@@ -12,6 +12,8 @@ A dedicated D1 database named `mr-siavash-ai-preview` is provisioned in the WEUR
 
 The Preview Worker `mr-siavash-ai-gateway-preview` uses Cloudflare's native Workers AI binding `AI` with `AI_MODEL=@cf/zai-org/glm-4.7-flash`. This is a platform binding, not a separately configured external-provider API-key or service-token binding. The selected GitHub Actions secret is used only by the release job for Cloudflare control-plane operations; it is not a runtime Worker binding.
 
+Query-string redaction is enabled by the Preview release through `observability.redactQueryString: true` and verified against Cloudflare's `observability.redact_query_string` readback before route/AI acceptance. Cloudflare then removes query strings from request URLs in logs and traces. This does not sanitize arbitrary values manually written by Worker code, so application logs must still avoid secrets, tokens, and request bodies.
+
 The Worker also uses the isolated Preview D1 binding `DB`, a 90-day support-retention policy, and the daily `0 3 * * *` UTC Cron schedule. The release workflow sets `keep_vars: true` and verifies the dashboard-managed administrator configuration remains present: `ADMIN_EMAILS`, `CF_ACCESS_TEAM_DOMAIN`, and `CF_ACCESS_AUD`. A dedicated Cloudflare Access self-hosted application protects `/admin` and `/v1/admin/*`; the Worker independently verifies the Access JWT signature, issuer, audience, expiry, not-before time, and administrator allowlist.
 
 ## D1 migration contract
