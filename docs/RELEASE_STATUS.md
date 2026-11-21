@@ -1,3 +1,41 @@
+# Live Cloudflare control-plane audit — 2026-11-21 UTC (local date 2026-11-22)
+
+This read-only audit supersedes earlier Cloudflare source-drift and deployment-state observations. It was performed after PR #248 merged and after the GitHub Pages publication on `main` commit `c05f6add5f67b3c99363a19e797c40a19ed7f130`. It is a dated evidence snapshot, not a live pointer.
+
+## GitHub source and static site
+
+- Current `main` at audit time: `c05f6add5f67b3c99363a19e797c40a19ed7f130`.
+- PR [#248](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/248) merged the Preview telemetry privacy fix. Its pre-merge checks passed: Gateway CI, Workflow Security Audit, repository tests, isolated D1 migration tests, Academy Chromium E2E, accessibility/responsive audit.
+- Post-merge Gateway CI [44949939028](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949939028), Workflow Security Audit [44949938909](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949938909), OpenSSF Scorecard [44949938945](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949938945), Production Runtime Smoke [44949938919](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949938919), and Preview Runtime Smoke [44949938925](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949938925) succeeded on the same main SHA.
+- Quality / GitHub Pages run [44949938924](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44949938924) succeeded. Repository tests, JavaScript syntax, OpenAPI validation, isolated D1 tests, Academy Chromium E2E, accessibility/responsive audit, Pages deployment, and exact published-static-asset verification all passed.
+
+## Production Worker
+
+- Active Worker: `mr-siavash-ai-gateway`, version **14**, receiving **100%** of Production traffic. Its active deployment was created on 2026-11-11 12:31 UTC.
+- The active version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b` (2026-11-11). The current `main` history contains **104 commits after that source commit** at this audit snapshot. This is a substantial source-drift condition; current-main Runtime Smoke success does not mean current-main Worker code is deployed.
+- Live settings still bind the dedicated Production D1 database, Workers AI (`AI` and `@cf/zai-org/glm-4.7-flash`), the published-site origin, administrator Access configuration, and the existing 90-day support-retention policy. The daily Cron schedule remains `0 3 * * *` UTC.
+- Production observability is enabled. Query-string redaction is **enabled**; logs persist, and traces are enabled with 10% sampling.
+- A read-only query of the Production D1 migration ledger confirmed migrations `0001` through `0005`. Cloudflare reported `changed_db=false` and `rows_written=0`; no schema or user data was modified.
+- The manual Production release workflow remains the only supported deployment path. For a routine release, its inputs must explicitly preserve the active Workers AI binding and 90-day retention policy: `enable_workers_ai=true`, `enable_support_retention=true`, `retention_days=90`, `allow_feature_removal=false`. The deployment input must be deliberately set to `deploy=true` only after the read-only validation and owner approval.
+
+## Isolated Preview Worker
+
+- Active Worker: `mr-siavash-ai-gateway-preview`, version **10**, receiving **100%** of Preview traffic. The active version was created on 2026-11-20 18:24 UTC via Wrangler. Its active version metadata does not identify a Git commit SHA; therefore its exact source provenance is **unverified**.
+- Live Preview settings retain the isolated Preview D1 binding, Workers AI, administrator Access variables, 90-day retention, and the daily `0 3 * * *` UTC schedule.
+- A read-only query of the Preview D1 migration ledger confirmed migrations `0001` through `0005`. Cloudflare reported `changed_db=false` and `rows_written=0`.
+- Preview observability is enabled, but `redact_query_string=false` in the currently active live configuration. This is a privacy-configuration gap because request URLs can retain query strings in telemetry.
+- PR #248 now configures `observability.redactQueryString: true` and makes the Preview release fail unless Cloudflare's post-deployment `redact_query_string` readback is true. This fix is merged in GitHub, **but the active Preview Worker has not yet been redeployed**; the live setting therefore remains false until the manual Preview release succeeds.
+
+## Governance and release boundaries
+
+- GitHub branch metadata reports `main.protected=false`, and the repository Rulesets list was empty at audit time. The detailed branch-protection endpoint returned HTTP 403 to the connected GitHub integration, so required-reviewer and required-check settings could not be independently inspected.
+- No Cloudflare Worker version was uploaded or deployed during this audit. No traffic split, Cron schedule, D1 schema/data, Secret, Access policy, or DNS setting was changed.
+- The D1 ledger is current through migration 0005 in both environments; no new D1 migration is indicated by this audit.
+- Remaining owner decisions: approve a reviewed Production Worker release from current `main`; authorize a manual isolated Preview redeployment to apply PR #248's telemetry redaction and attach source provenance; and configure GitHub branch protection / required checks using an authorized repository-admin session.
+- Do not treat successful Runtime Smoke checks as evidence of source freshness. Always verify the active Cloudflare version annotation and 100% traffic assignment independently.
+
+---
+
 # Verified GitHub Pages publication snapshot — 2026-11-21 18:47 UTC
 
 This dated snapshot records the GitHub source and Pages publication after PR #246 merged. It is historical evidence, not a live HEAD pointer or a fresh Cloudflare control-plane inventory.
