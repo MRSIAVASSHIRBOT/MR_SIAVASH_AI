@@ -47,6 +47,13 @@ test("production documentation distinguishes deployed routes from current source
   assert.doesNotMatch(gatewayReadme, /Production has no Workers AI binding/i);
   assert.doesNotMatch(roadmap, /production environment has no scheduled retention cron or Workers AI binding/i);
   assert.doesNotMatch(roadmap, /future production support-retention choice remains 30 days/i);
+  assert.ok(releaseStatus.includes("Live Cloudflare control-plane audit — 2026-11-21 UTC"));
+  assert.ok(releaseStatus.includes("c05f6add5f67b3c99363a19e797c40a19ed7f130"));
+  assert.ok(releaseStatus.includes("104 commits after that source commit"));
+  assert.ok(releaseStatus.includes("redact_query_string=false"));
+  assert.ok(releaseStatus.includes("rows_written=0"));
+  assert.ok(roadmap.includes("Live Cloudflare deployment audit — 2026-11-21 UTC"));
+
 });
 
 test("production release is manual, read-only by default and guarded by exact resource checks", () => {
