@@ -57,6 +57,17 @@ test("Preview keeps dashboard-managed admin variables while explicitly binding W
   }
 });
 
+test("Preview persists query-string redaction and verifies the live Cloudflare setting", () => {
+  assert.match(previewWorkflow, /observability:\s*\{\s*enabled:\s*true,\s*redactQueryString:\s*true\s*\}/);
+  const verifyStart = previewWorkflow.indexOf("Verify preview bindings and preserved admin access configuration");
+  const smokeStart = previewWorkflow.indexOf("Verify deployed preview routes and grounded AI");
+  assert.ok(verifyStart >= 0 && smokeStart > verifyStart);
+  const verifyStep = previewWorkflow.slice(verifyStart, smokeStart);
+  assert.match(verifyStep, /settings\.observability\?\.redact_query_string !== true/);
+  assert.match(verifyStep, /query-string redaction is not enabled/i);
+  assert.match(previewReleaseDoc, /query-string redaction is enabled/i);
+});
+
 test("Preview applies and verifies both additive D1 migrations before deploying its Worker", () => {
   const migrationStep = previewWorkflow.indexOf("Apply migrations to preview database only");
   const verificationStep = previewWorkflow.indexOf("Verify preview D1 migration contract");
