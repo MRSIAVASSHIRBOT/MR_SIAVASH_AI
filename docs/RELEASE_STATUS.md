@@ -1,6 +1,19 @@
-# Current source and Pages publication checkpoint — 2026-11-21 18:04 UTC
+# Current source and Pages publication checkpoint — 2026-11-21 18:12 UTC
 
-This checkpoint records the GitHub source and Pages deployment after PR #244 merged. It is not a fresh Cloudflare control-plane inventory.
+This checkpoint records the current GitHub source and GitHub Pages publication. It is not a fresh Cloudflare control-plane inventory.
+
+- Current GitHub `main`: `d1f3634b749e15fc90e29598bc64b19642dbb242`.
+- PR [#244](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/244) delivered the Dark Emerald visual identity, privacy page, shared navigation and Service Worker v69 privacy offline route. PR [#245](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/245) refreshed release evidence and documentation regression tests.
+- Main Quality / GitHub Pages run [44934172114](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172114) succeeded on this exact SHA: **369/369 repository tests**, JavaScript syntax, OpenAPI validation, isolated D1 validation (**5 migrations, 10 tables, 18 indexes**), Academy Chromium E2E, accessibility/responsive audit, Pages upload/deployment, and `Verify published static assets match this commit`.
+- Gateway CI [44934172124](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172124), Workflow Security Audit [44934172150](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172150), OpenSSF Scorecard [44934172186](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172186), Gateway Runtime Smoke [44934172162](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172162), and Preview Runtime Smoke [44934172119](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/44934172119) succeeded on the same SHA.
+- This latest commit updates documentation and documentation-regression assertions only; it does not change frontend runtime code, Worker source, D1, secrets, Access policy, DNS or traffic.
+- No fresh Cloudflare control-plane version/source readback was performed. Green GitHub runtime smoke checks do not establish which source revision is active in Production or Preview. Worker releases and Production data operations remain independently gated.
+
+---
+
+# Historical GitHub source and Pages publication checkpoint — 2026-11-21 18:04 UTC
+
+This historical checkpoint records the GitHub source and Pages deployment immediately after PR #244 merged; it is superseded by the current checkpoint above. It is not a fresh Cloudflare control-plane inventory.
 
 - Current GitHub `main`: `bd065af14f756d5bac1c2ef84adf6e931d566d72`.
 - PR [#244](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/244) merged at 2026-11-21 18:03:29 UTC as commit `bd065af14f756d5bac1c2ef84adf6e931d566d72`. It brings the Dark Emerald palette, privacy page and dedicated stylesheet, six-destination public navigation, Service Worker v69 offline navigation for `privacy.html`, and their regression/browser checks onto `main`.
