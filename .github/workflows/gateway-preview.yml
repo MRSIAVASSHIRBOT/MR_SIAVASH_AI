@@ -83,7 +83,7 @@ jobs:
             compatibility_date: "2026-11-08",
             workers_dev: true,
             keep_vars: true,
-            observability: { enabled: true },
+            observability: { enabled: true, redactQueryString: true },
             ai: { binding: "AI" },
             d1_databases: [{
               binding: "DB",
@@ -197,6 +197,9 @@ jobs:
           }
           const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
           const [settings, schedules] = await Promise.all([get(worker + "/settings"), get(worker + "/schedules")]);
+          if (settings.observability?.redact_query_string !== true) {
+            throw new Error("Preview Worker query-string redaction is not enabled.");
+          }
           const bindings = new Map((settings.bindings || []).map(item => [item.name, item]));
           for (const name of ["DB", "AI", "AI_MODEL", "ALLOWED_ORIGINS", "SUPPORT_RETENTION_DAYS", "ADMIN_EMAILS", "CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD"]) {
             if (!bindings.has(name)) throw new Error("A required Preview binding was not preserved.");
