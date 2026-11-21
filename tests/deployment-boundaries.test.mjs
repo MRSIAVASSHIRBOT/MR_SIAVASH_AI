@@ -41,7 +41,7 @@ test("production documentation distinguishes deployed routes from current source
   assert.ok(releaseStatus.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
   assert.ok(releaseStatus.includes("44934172114"));
   assert.ok(roadmap.includes("Main Quality / Pages run [44934172114]"));
-  assert.ok(roadmap.includes("Preview Worker Runtime Smoke checks"));
+  assert.ok(roadmap.includes("Preview Runtime Smoke"));
   assert.ok(roadmap.includes("no fresh Cloudflare control-plane version/source readback"));
   assert.ok(roadmap.includes("Production Worker releases and D1 changes remain independently gated"));
   assert.doesNotMatch(gatewayReadme, /Production has no Workers AI binding/i);
