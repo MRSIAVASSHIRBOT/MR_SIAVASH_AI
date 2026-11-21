@@ -275,12 +275,12 @@ test("security and roadmap docs define current publication and production gates"
   assert.doesNotMatch(roadmap, /^#\s*$/m);
   assert.doesNotMatch(roadmap, /source\.Product roadmap/);
   assert.match(roadmap, /parallel workstreams/);
-  assert.ok(roadmap.includes("Current GitHub/Pages checkpoint — 2026-11-21"));
-  assert.ok(roadmap.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
-  assert.ok(roadmap.includes("Main Quality / Pages run [44934172114]"));
+  assert.ok(roadmap.includes("Verified GitHub Pages publication snapshot — 2026-11-21 18:47 UTC (historical, not a live HEAD pointer)"));
+  assert.ok(roadmap.includes("fb216eaf10d04a0a0b6c1092640a5c2f72d4af8d"));
+  assert.ok(roadmap.includes("Main Quality / Pages run [44937374557]"));
   assert.ok(roadmap.includes("369/369 repository tests"));
-  assert.ok(releaseStatusText.includes("Current source and Pages publication checkpoint — 2026-11-21 18:12 UTC"));
-  assert.ok(releaseStatusText.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
+  assert.ok(releaseStatusText.includes("Verified GitHub Pages publication snapshot — 2026-11-21 18:47 UTC"));
+  assert.ok(releaseStatusText.includes("fb216eaf10d04a0a0b6c1092640a5c2f72d4af8d"));
   assert.ok(releaseStatusText.includes("Verify published static assets match this commit"));
   assert.ok(roadmap.includes("five isolated D1 migrations (10 tables, 18 indexes)"));
   assert.ok(roadmap.includes("Preview Runtime Smoke"));
