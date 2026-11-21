@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [architecture,gatewayReadme,backendGuide,roadmap,security,adminPage,workerSource,releaseWorkflow,releaseScript,previewSmokeWorkflow,previewReleaseWorkflow,supportClient] = await Promise.all([
+const [architecture,gatewayReadme,backendGuide,roadmap,releaseStatus,security,adminPage,workerSource,releaseWorkflow,releaseScript,previewSmokeWorkflow,previewReleaseWorkflow,supportClient] = await Promise.all([
   readFile(new URL("../docs/ARCHITECTURE.md", import.meta.url), "utf8"),
   readFile(new URL("../cloudflare/gateway/README.md", import.meta.url), "utf8"),
   readFile(new URL("../docs/backend/README.md", import.meta.url), "utf8"),
   readFile(new URL("../docs/ROADMAP.md", import.meta.url), "utf8"),
+  readFile(new URL("../docs/RELEASE_STATUS.md", import.meta.url), "utf8"),
   readFile(new URL("../SECURITY.md", import.meta.url), "utf8"),
   readFile(new URL("../admin-support.html", import.meta.url), "utf8"),
   readFile(new URL("../cloudflare/gateway/src/index.js", import.meta.url), "utf8"),
@@ -36,8 +37,10 @@ test("production documentation distinguishes deployed routes from current source
   assert.match(gatewayReadme, /Preview Worker traffic is at 100%/);
   assert.match(gatewayReadme, /AI.*Workers AI/);
   assert.ok(roadmap.includes("Current GitHub/Pages checkpoint — 2026-11-21"));
-  assert.ok(roadmap.includes("bd065af14f756d5bac1c2ef84adf6e931d566d72"));
-  assert.ok(roadmap.includes("Main Quality / Pages run [44933407104]"));
+  assert.ok(roadmap.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
+  assert.ok(releaseStatus.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
+  assert.ok(releaseStatus.includes("44934172114"));
+  assert.ok(roadmap.includes("Main Quality / Pages run [44934172114]"));
   assert.ok(roadmap.includes("Preview Worker Runtime Smoke checks"));
   assert.ok(roadmap.includes("no fresh Cloudflare control-plane version/source readback"));
   assert.ok(roadmap.includes("Production Worker releases and D1 changes remain independently gated"));
