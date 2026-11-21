@@ -283,7 +283,7 @@ test("security and roadmap docs define current publication and production gates"
   assert.ok(releaseStatusText.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
   assert.ok(releaseStatusText.includes("Verify published static assets match this commit"));
   assert.ok(roadmap.includes("five isolated D1 migrations (10 tables, 18 indexes)"));
-  assert.ok(roadmap.includes("Preview Worker Runtime Smoke checks"));
+  assert.ok(roadmap.includes("Preview Runtime Smoke"));
   assert.ok(roadmap.includes("no fresh Cloudflare control-plane version/source readback"));
   assert.ok(roadmap.includes("Production Worker releases and D1 changes remain independently gated"));
 });
