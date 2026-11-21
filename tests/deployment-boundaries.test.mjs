@@ -36,11 +36,11 @@ test("production documentation distinguishes deployed routes from current source
   assert.match(gatewayReadme, /daily.*0 3.*UTC schedule/);
   assert.match(gatewayReadme, /Preview Worker traffic is at 100%/);
   assert.match(gatewayReadme, /AI.*Workers AI/);
-  assert.ok(roadmap.includes("Current GitHub/Pages checkpoint — 2026-11-21"));
-  assert.ok(roadmap.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
-  assert.ok(releaseStatus.includes("d1f3634b749e15fc90e29598bc64b19642dbb242"));
-  assert.ok(releaseStatus.includes("44934172114"));
-  assert.ok(roadmap.includes("Main Quality / Pages run [44934172114]"));
+  assert.ok(roadmap.includes("Verified GitHub Pages publication snapshot — 2026-11-21 18:47 UTC (historical, not a live HEAD pointer)"));
+  assert.ok(roadmap.includes("fb216eaf10d04a0a0b6c1092640a5c2f72d4af8d"));
+  assert.ok(releaseStatus.includes("fb216eaf10d04a0a0b6c1092640a5c2f72d4af8d"));
+  assert.ok(releaseStatus.includes("44937374557"));
+  assert.ok(roadmap.includes("Main Quality / Pages run [44937374557]"));
   assert.ok(roadmap.includes("Preview Runtime Smoke"));
   assert.ok(roadmap.includes("no fresh Cloudflare control-plane version/source readback"));
   assert.ok(roadmap.includes("Production Worker releases and D1 changes remain independently gated"));
