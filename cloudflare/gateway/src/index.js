@@ -65,7 +65,9 @@ async function assistant(req,env,id){
  if(!found.length)return json(req,env,id,200,{answer:"برای این سؤال منبع تأییدشده‌ای در دانش سایت پیدا نکردم و نمی‌خواهم پاسخ حدسی بدهم. می‌توانی گفتگو را به پشتیبانی انسانی ارجاع بدهی.",sources:[],handoff:true,mode:"knowledge_fallback",request_id:id});
  const provider=createAssistantProvider(env);
  if(provider){
-  const history=Array.isArray(p.value.history)?p.value.history.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string"&&!(x.role==="user"&&x.content===message)).slice(-6).map(x=>({role:x.role,content:x.content.slice(0,800)})):[];
+  // Browser-supplied assistant messages are forgeable; retain prior user turns only.
+  // The current message is added separately below and all history remains untrusted.
+  const history=Array.isArray(p.value.history)?p.value.history.filter(x=>x&&x.role==="user"&&typeof x.content==="string"&&x.content.trim()&&x.content!==message).slice(-6).map(x=>({role:"user",content:x.content.slice(0,800)})):[];
   const messages=[
    {role:"system",content:"You are MR_SIAVASH_AI website support. Reply in the user's language. Answer only from verified website context. Never invent site features, status, pricing or policies. If context is insufficient, say so and recommend human support. Never request passwords or payment details. You cannot execute actions."},
    {role:"system",content:"Verified website context: "+JSON.stringify(found.map(x=>({title:x.title,text:x.text,href:x.href})))},
