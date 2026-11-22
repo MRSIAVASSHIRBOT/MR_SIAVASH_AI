@@ -166,23 +166,25 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
  const statements=[];
  const DB={
   prepare(sql){return{bind(...values){const statement={sql,values};statements.push(statement);return statement;}};},
-  async batch(items){assert.equal(items.length,4);return items;}
+  async batch(items){assert.equal(items.length,5);return items;}
  };
  const scheduledTime=Date.UTC(2026,10,13,3,0,0);
  await worker.scheduled({scheduledTime},{DB,SUPPORT_RETENTION_DAYS:"30"});
- assert.equal(statements.length,4);
+ assert.equal(statements.length,5);
  assert.match(statements[0].sql,/INSERT INTO support_retention_runs/);
  assert.match(statements[0].sql,/SELECT COUNT\(\*\) FROM support_tickets/);
  assert.equal(statements[0].values[1],new Date(scheduledTime).toISOString());
  assert.equal(statements[0].values[3],30);
  assert.match(statements[1].sql,/DELETE FROM support_tickets WHERE updated_at < \?/);
  assert.match(statements[2].sql,/DELETE FROM workspace_idempotency WHERE expires_at <= \?/);
- assert.match(statements[3].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
+ assert.match(statements[3].sql,/DELETE FROM support_message_idempotency WHERE expires_at <= \?/);
+ assert.match(statements[4].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
  const cutoff=Date.parse(statements[0].values[4]);
  assert.ok(Number.isFinite(cutoff));
  assert.ok(Math.abs((Date.now()-cutoff)-30*86400000)<5000);
  assert.ok(Number.isFinite(Date.parse(statements[0].values[5])));
- assert.ok(Number.isInteger(statements[0].values[6]));
+ assert.ok(Number.isFinite(Date.parse(statements[0].values[6])));
+ assert.ok(Number.isInteger(statements[0].values[7]));
 });
 test("ticket creation validates email before touching D1",async()=>{const r=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:"سؤال",message:"سلام",contact_email:"invalid"})}),{DB:db(),SUPPORT_RETENTION_DAYS:"90"});assert.equal(r.status,400);});
 test("public ticket reads require a bearer token",async()=>{const r=await worker.fetch(req("/v1/support/tickets/MS-ABC1234567"),{DB:db()});assert.equal(r.status,404);});
@@ -647,7 +649,7 @@ test("scheduled cleanup emits no completion event when D1 batch fails",async()=>
 });
 
 test("public support readiness is fail-closed until a valid retention policy is configured",async()=>{
- const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
+ const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
  const disabled=await worker.fetch(req("/v1/health/ready"),{DB:database()});
  const disabledBody=await disabled.json();
  assert.equal(disabledBody.features.publicSupport,false);
