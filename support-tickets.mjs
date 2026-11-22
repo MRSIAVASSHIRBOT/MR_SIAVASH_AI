@@ -250,16 +250,26 @@ async function loadTicket(code, secret, root, options = {}) {
     input.required = true;
     const send = node("button", "button button-primary", "ارسال پاسخ");
     send.type = "submit";
+    let idempotencyKey = crypto.randomUUID();
+    let lastAttemptedMessage = null;
     replyForm.append(label, input, send);
     replyForm.addEventListener("submit", async event => {
       event.preventDefault();
       const message = input.value.trim();
       if (!message || send.disabled) return;
+      if (lastAttemptedMessage !== message) {
+        idempotencyKey = crypto.randomUUID();
+        lastAttemptedMessage = message;
+      }
       send.disabled = true;
       try {
         await request("/v1/support/tickets/" + encodeURIComponent(code) + "/messages", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + secret,
+            "Idempotency-Key": idempotencyKey
+          },
           body: JSON.stringify({ message })
         });
         await loadTicket(code, secret, root);

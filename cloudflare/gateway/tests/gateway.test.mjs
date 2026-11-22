@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
+function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
  const supplied="123e4567-e89b-42d3-a456-426614174000";
@@ -17,8 +17,13 @@ test("request correlation echoes canonical UUIDs and replaces malformed values",
  const nil=await worker.fetch(req("/v1/health/live",{headers:{"X-Request-ID":"00000000-0000-0000-0000-000000000000"}}),{});
  assert.notEqual(nil.headers.get("x-request-id"),"00000000-0000-0000-0000-000000000000");
 });
-test("readiness requires the D1 binding",async()=>{assert.equal((await worker.fetch(req("/v1/health/ready"),{})).status,503);assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:db()})).status,200);});
-test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
+test("readiness requires the D1 binding and support idempotency migration",async()=>{
+ assert.equal((await worker.fetch(req("/v1/health/ready"),{})).status,503);
+ assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:db()})).status,200);
+ const missingMigration={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("migration missing");}};
+ assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingMigration})).status,503);
+});
+test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id,idempotency-key"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.match(r.headers.get("access-control-allow-headers"),/idempotency-key/i);assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
 test("unknown routes and unsupported methods fail closed",async()=>{assert.equal((await worker.fetch(req("/v1/nope"),{})).status,404);assert.equal((await worker.fetch(req("/v1/health/live",{method:"DELETE"}),{})).status,405);});
 test("assistant validates input and fails closed without database",async()=>{const r=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"سلام"})}),{});assert.equal(r.status,503);});
 test("admin dashboard and APIs reject requests without verified Access JWT",async()=>{const page=await worker.fetch(req("/admin"),{});assert.equal(page.status,401);const r=await worker.fetch(req("/v1/admin/support/tickets"),{DB:db()});assert.equal(r.status,401);assert.equal((await r.json()).error.code,"admin_auth_required");const history=await worker.fetch(req("/v1/admin/support/retention-runs"),{DB:db()});assert.equal(history.status,401);});
@@ -161,23 +166,25 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
  const statements=[];
  const DB={
   prepare(sql){return{bind(...values){const statement={sql,values};statements.push(statement);return statement;}};},
-  async batch(items){assert.equal(items.length,4);return items;}
+  async batch(items){assert.equal(items.length,5);return items;}
  };
  const scheduledTime=Date.UTC(2026,10,13,3,0,0);
  await worker.scheduled({scheduledTime},{DB,SUPPORT_RETENTION_DAYS:"30"});
- assert.equal(statements.length,4);
+ assert.equal(statements.length,5);
  assert.match(statements[0].sql,/INSERT INTO support_retention_runs/);
  assert.match(statements[0].sql,/SELECT COUNT\(\*\) FROM support_tickets/);
  assert.equal(statements[0].values[1],new Date(scheduledTime).toISOString());
  assert.equal(statements[0].values[3],30);
  assert.match(statements[1].sql,/DELETE FROM support_tickets WHERE updated_at < \?/);
  assert.match(statements[2].sql,/DELETE FROM workspace_idempotency WHERE expires_at <= \?/);
- assert.match(statements[3].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
+ assert.match(statements[3].sql,/DELETE FROM support_message_idempotency WHERE expires_at <= \?/);
+ assert.match(statements[4].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
  const cutoff=Date.parse(statements[0].values[4]);
  assert.ok(Number.isFinite(cutoff));
  assert.ok(Math.abs((Date.now()-cutoff)-30*86400000)<5000);
  assert.ok(Number.isFinite(Date.parse(statements[0].values[5])));
- assert.ok(Number.isInteger(statements[0].values[6]));
+ assert.ok(Number.isFinite(Date.parse(statements[0].values[6])));
+ assert.ok(Number.isInteger(statements[0].values[7]));
 });
 test("ticket creation validates email before touching D1",async()=>{const r=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:"سؤال",message:"سلام",contact_email:"invalid"})}),{DB:db(),SUPPORT_RETENTION_DAYS:"90"});assert.equal(r.status,400);});
 test("public ticket reads require a bearer token",async()=>{const r=await worker.fetch(req("/v1/support/tickets/MS-ABC1234567"),{DB:db()});assert.equal(r.status,404);});
@@ -294,6 +301,7 @@ function supportDb() {
  const tickets = new Map();
  const messages = [];
  const statusEvents = [];
+ const idempotency = new Map();
  const rates = new Map();
  const db = {
   prepare(sql) {
@@ -312,6 +320,13 @@ function supportDb() {
      if (sql.startsWith("SELECT id,ticket_code,category,subject,status,created_at,updated_at FROM support_tickets WHERE ticket_code=? AND access_token_hash=?")) {
       const [code, hash] = values;
       return [...tickets.values()].find(ticket => ticket.ticket_code === code && ticket.access_token_hash === hash) || null;
+     }
+     if (sql.startsWith("SELECT request_fingerprint FROM support_message_idempotency")) {
+      const [ticketId, key, now] = values;
+      const record = idempotency.get(`${ticketId}:${key}`);
+      return record && record.expires_at > now
+       ? { request_fingerprint: record.request_fingerprint }
+       : null;
      }
      return null;
     },
@@ -357,6 +372,16 @@ function supportDb() {
       id: statusEvents.length + 1, ticket_id: id,
       from_status: null, to_status: "open", created_at
      });
+    } else if (statement.sql.startsWith("DELETE FROM support_message_idempotency")) {
+     const [ticketId, key, expiredAt] = values;
+     const mapKey = `${ticketId}:${key}`;
+     const record = idempotency.get(mapKey);
+     if (record && record.expires_at <= expiredAt) idempotency.delete(mapKey);
+    } else if (statement.sql.startsWith("INSERT INTO support_message_idempotency")) {
+     const [ticket_id, idempotency_key, request_fingerprint, created_at, expires_at] = values;
+     idempotency.set(`${ticket_id}:${idempotency_key}`, {
+      ticket_id, idempotency_key, request_fingerprint, created_at, expires_at
+     });
     } else if (statement.sql.startsWith("INSERT INTO support_messages")) {
      const isPublicReply = statement.sql.includes("VALUES(?,?, 'user',?,?)");
      const [id, ticket_id, roleOrBody, bodyOrCreated, createdAt] = values;
@@ -381,7 +406,7 @@ function supportDb() {
    return [];
   }
  };
- return { db, tickets, messages, statusEvents };
+ return { db, tickets, messages, statusEvents, idempotency, rates };
 }
 
 test("support ticket credentials are stored as hashes and authorize private follow-up", async () => {
@@ -416,13 +441,39 @@ test("support ticket credentials are stored as hashes and authorize private foll
  assert.deepEqual(privateData.status_history.map(event => event.to_status), ["open"]);
 
  stored.status = "resolved";
+ const idempotencyKey = "123e4567-e89b-42d3-a456-426614174000";
+ const replyHeaders = {
+  "Content-Type": "application/json",
+  Authorization: "Bearer " + secret,
+  "Idempotency-Key": idempotencyKey
+ };
  const reply = await worker.fetch(req("/v1/support/tickets/" + code + "/messages", {
   method: "POST",
-  headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
+  headers: replyHeaders,
   body: JSON.stringify({ message: "ممنون از پاسخ‌گویی." })
  }), { DB: store.db });
  assert.equal(reply.status, 201);
  assert.equal(stored.status, "open");
+ const fingerprint = createHash("sha256")
+  .update(secret + "\n" + "ممنون از پاسخ‌گویی.")
+  .digest("hex");
+ assert.equal(store.idempotency.get(id + ":" + idempotencyKey).request_fingerprint, fingerprint);
+
+ const replay = await worker.fetch(req("/v1/support/tickets/" + code + "/messages", {
+  method: "POST",
+  headers: replyHeaders,
+  body: JSON.stringify({ message: "ممنون از پاسخ‌گویی." })
+ }), { DB: store.db });
+ assert.equal(replay.status, 200);
+ assert.equal((await replay.json()).duplicate, true);
+
+ const conflict = await worker.fetch(req("/v1/support/tickets/" + code + "/messages", {
+  method: "POST",
+  headers: replyHeaders,
+  body: JSON.stringify({ message: "پیام متفاوت" })
+ }), { DB: store.db });
+ assert.equal(conflict.status, 409);
+ assert.equal((await conflict.json()).error.code, "idempotency_conflict");
 
  const afterReply = await worker.fetch(req("/v1/support/tickets/" + code, {
   headers: { Authorization: "Bearer " + secret }
@@ -430,6 +481,41 @@ test("support ticket credentials are stored as hashes and authorize private foll
  const updated = await afterReply.json();
  assert.equal(updated.messages.length, 2);
  assert.equal(updated.messages[1].body, "ممنون از پاسخ‌گویی.");
+ const expiredKey = "223e4567-e89b-42d3-a456-426614174000";
+ store.idempotency.set(id + ":" + expiredKey, {
+  ticket_id: id,
+  idempotency_key: expiredKey,
+  request_fingerprint: "f".repeat(64),
+  created_at: "2020-01-01T00:00:00.000Z",
+  expires_at: "2020-01-02T00:00:00.000Z"
+ });
+ const afterExpiry = await worker.fetch(req("/v1/support/tickets/" + code + "/messages", {
+  method: "POST",
+  headers: { ...replyHeaders, "Idempotency-Key": expiredKey },
+  body: JSON.stringify({ message: "پیام پس از انقضای کلید" })
+ }), { DB: store.db });
+ assert.equal(afterExpiry.status, 201);
+ assert.equal(store.messages.length, 3);
+});
+
+test("support replies require a UUID idempotency key before rate limiting", async () => {
+ const store = supportDb();
+ const created = await worker.fetch(req("/v1/support/tickets", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ category: "question", subject: "پرسش", message: "سلام", consent: true })
+ }), { DB: store.db, SUPPORT_RETENTION_DAYS: "90" });
+ const { code, token: secret } = (await created.json()).ticket;
+ const rateBucketsBefore = store.rates.size;
+ const response = await worker.fetch(req("/v1/support/tickets/" + code + "/messages", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
+  body: JSON.stringify({ message: "پاسخ" })
+ }), { DB: store.db });
+ assert.equal(response.status, 400);
+ assert.equal((await response.json()).error.code, "invalid_idempotency_key");
+ assert.equal(store.messages.length, 1);
+ assert.equal(store.rates.size, rateBucketsBefore);
 });
 
 test("assistant rate limits are enforced before invoking Workers AI", async () => {
@@ -500,25 +586,27 @@ function retentionDb(){
  };
  return {db,statements};
 }
-test("scheduled cleanup expires inactive support tickets, idempotency rows and rate-limit buckets",async()=>{
+test("scheduled cleanup expires inactive support tickets, both idempotency stores and rate-limit buckets",async()=>{
  const store=retentionDb();
  await worker.scheduled({scheduledTime:Date.now()},{DB:store.db,SUPPORT_RETENTION_DAYS:"90"});
- assert.equal(store.statements.length,4);
+ assert.equal(store.statements.length,5);
  assert.match(store.statements[0].sql,/INSERT INTO support_retention_runs/);
  assert.match(store.statements[1].sql,/DELETE FROM support_tickets WHERE updated_at < \?/);
  assert.match(store.statements[2].sql,/DELETE FROM workspace_idempotency WHERE expires_at <= \?/);
- assert.match(store.statements[3].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
+ assert.match(store.statements[3].sql,/DELETE FROM support_message_idempotency WHERE expires_at <= \?/);
+ assert.match(store.statements[4].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
  const cutoff=Date.parse(store.statements[0].values[4]);
  assert.ok(Number.isFinite(cutoff));
  assert.ok(Math.abs((Date.now()-cutoff)-90*86400000)<5000);
  assert.ok(Number.isFinite(Date.parse(store.statements[0].values[5])));
- assert.ok(Number.isInteger(store.statements[0].values[6]));
+ assert.ok(Number.isFinite(Date.parse(store.statements[0].values[6])));
+ assert.ok(Number.isInteger(store.statements[0].values[7]));
 });
 test("scheduled cleanup emits aggregate telemetry without ticket or user data",async()=>{
  const events=[],originalInfo=console.info;
  const DB={
   prepare(sql){return{sql,bind(){return this;}};},
-  async batch(){return[{meta:{changes:1}},{meta:{changes:2}},{meta:{changes:3}},{meta:{changes:4}}];}
+  async batch(){return[{meta:{changes:1}},{meta:{changes:2}},{meta:{changes:3}},{meta:{changes:4}},{meta:{changes:5}}];}
  };
  const scheduledTime=Date.UTC(2026,10,11,3,0,0);
  console.info=(message)=>events.push(message);
@@ -533,7 +621,7 @@ test("scheduled cleanup emits aggregate telemetry without ticket or user data",a
   event:"support_retention_cleanup_completed",
   scheduled_time:new Date(scheduledTime).toISOString(),
   retention_days:90,
-  deleted:{support_tickets:2,idempotency_records:3,rate_limit_buckets:4}
+  deleted:{support_tickets:2,idempotency_records:7,rate_limit_buckets:5}
  });
  assert.doesNotMatch(events[0],/ticket_id|access_token|contact_email|message_body/i);
 });
@@ -561,7 +649,7 @@ test("scheduled cleanup emits no completion event when D1 batch fails",async()=>
 });
 
 test("public support readiness is fail-closed until a valid retention policy is configured",async()=>{
- const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
+ const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
  const disabled=await worker.fetch(req("/v1/health/ready"),{DB:database()});
  const disabledBody=await disabled.json();
  assert.equal(disabledBody.features.publicSupport,false);
