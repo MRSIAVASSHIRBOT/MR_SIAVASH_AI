@@ -17,6 +17,10 @@ const styles = await readFile(
 
 test("customer and admin support views render bounded status history as text nodes", () => {
   assert.match(worker, /readTicketStatusHistory/);
+  assert.match(worker, /support_message_idempotency/);
+  assert.match(worker, /idempotency-key/);
+  assert.match(tracking, /Idempotency-Key/);
+  assert.match(tracking, /lastAttemptedMessage !== message/);
   assert.match(worker, /status_history:page\.slice/);
   assert.match(worker, /status_history_has_more/);
   assert.match(worker, /status_history_next_cursor/);

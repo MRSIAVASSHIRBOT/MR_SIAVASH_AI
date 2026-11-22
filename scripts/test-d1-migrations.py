@@ -74,8 +74,8 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events"
-    } <= tables, "identity and workspace tables were not created")
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency"
+    } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
         row[0]
@@ -92,6 +92,7 @@ def main():
         "idx_api_rate_limits_expiry",
         "idx_support_retention_runs_completed",
         "idx_support_ticket_status_events_ticket_created",
+        "idx_support_message_idempotency_expiry",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -290,6 +291,49 @@ def main():
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
         (support_ticket, "MS-ABC1234567", "b" * 64, "question", "Support test", now, now),
     )
+    support_idempotency_key = "123e4567-e89b-42d3-a456-426614174000"
+    support_fingerprint = "e" * 64
+    support_idempotency_insert = (
+        "INSERT INTO support_message_idempotency "
+        "(ticket_id, idempotency_key, request_fingerprint, created_at, expires_at) "
+        "VALUES (?, ?, ?, ?, ?)"
+    )
+    db.execute(
+        support_idempotency_insert,
+        (support_ticket, support_idempotency_key, support_fingerprint, now, later),
+    )
+    require(
+        db.execute(
+            "SELECT request_fingerprint FROM support_message_idempotency "
+            "WHERE ticket_id = ? AND idempotency_key = ?",
+            (support_ticket, support_idempotency_key),
+        ).fetchone() == (support_fingerprint,),
+        "support reply idempotency fingerprint was not stored",
+    )
+    expect_integrity_error(
+        db,
+        support_idempotency_insert,
+        (support_ticket, support_idempotency_key, support_fingerprint, now, later),
+        "duplicate support reply idempotency key",
+    )
+    expect_integrity_error(
+        db,
+        support_idempotency_insert,
+        (support_ticket, "bad-key", support_fingerprint, now, later),
+        "malformed support reply idempotency key",
+    )
+    expect_integrity_error(
+        db,
+        support_idempotency_insert,
+        (support_ticket, "223e4567-e89b-42d3-a456-426614174000", "z" * 64, now, later),
+        "invalid support reply request fingerprint",
+    )
+    expect_integrity_error(
+        db,
+        support_idempotency_insert,
+        ("bbbbbbbb-1111-4111-8111-111111111111", "323e4567-e89b-42d3-a456-426614174000", support_fingerprint, now, later),
+        "support reply idempotency record with unknown ticket",
+    )
     initial_status_event = db.execute(
         "SELECT from_status, to_status, created_at FROM support_ticket_status_events "
         "WHERE ticket_id = ? ORDER BY id",
@@ -353,6 +397,13 @@ def main():
         ).fetchone()[0] == 0,
         "ticket deletion did not cascade to status history",
     )
+    require(
+        db.execute(
+            "SELECT count(*) FROM support_message_idempotency WHERE ticket_id = ?",
+            (support_ticket,),
+        ).fetchone()[0] == 0,
+        "ticket deletion did not cascade to support reply idempotency",
+    )
 
     require(not db.execute("PRAGMA foreign_key_check").fetchall(),
             "foreign key integrity check failed")
@@ -364,7 +415,7 @@ def main():
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support ticket constraints, message cascades, rate limits and query plan verified."
+        "idempotency, support reply deduplication, ticket constraints, message cascades, rate limits and query plan verified."
     )
     db.close()
 

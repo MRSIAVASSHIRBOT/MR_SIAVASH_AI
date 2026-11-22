@@ -2,7 +2,7 @@ import { createAssistantProvider } from "./assistant-provider.js";
 "use strict";
 const SERVICE="mr-siavash-ai-gateway";
 const METHODS=new Set(["GET","POST","PATCH"]);
-const HEADERS=new Set(["content-type","authorization","x-request-id"]);
+const HEADERS=new Set(["content-type","authorization","x-request-id","idempotency-key"]);
 const CATEGORIES=new Set(["question","suggestion","complaint","bug","other"]);
 const STATUSES=new Set(["open","in_progress","waiting_user","resolved"]);
 const REQUEST_ID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -104,9 +104,32 @@ async function publicTicket(req,env,id,ticketCode,reply){
   if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));
   const message=typeof p.value.message==="string"?p.value.message.trim():"";
   if(!message||message.length>4000)return json(req,env,id,400,fail("invalid_message","پیام باید بین ۱ تا ۴۰۰۰ نویسه باشد.",id));
+  const idempotencyKey=(req.headers.get("Idempotency-Key")||"").toLowerCase();
+  if(!REQUEST_ID_PATTERN.test(idempotencyKey))return json(req,env,id,400,fail("invalid_idempotency_key","کلید یکتای درخواست معتبر نیست.",id));
+  const now=new Date(),nowIso=now.toISOString();
+  const expiresAt=new Date(now.getTime()+86400000).toISOString();
+  const fingerprint=await sha(secret+"\n"+message);
+  const readReplay=()=>env.DB.prepare("SELECT request_fingerprint FROM support_message_idempotency WHERE ticket_id=? AND idempotency_key=? AND expires_at>?").bind(ticket.id,idempotencyKey,nowIso).first();
+  const replayResponse=record=>record.request_fingerprint===fingerprint
+    ?json(req,env,id,200,{accepted:true,duplicate:true,request_id:id})
+    :json(req,env,id,409,fail("idempotency_conflict","این کلید قبلاً برای پیام دیگری استفاده شده است.",id));
+  let existing;
+  try{existing=await readReplay();}catch{return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}
+  if(existing)return replayResponse(existing);
   if(!await limit(env.DB,"ticket-reply",req,10))return json(req,env,id,429,fail("rate_limited","کمی صبر کن و دوباره تلاش کن.",id));
-  const now=new Date().toISOString();
-  await env.DB.batch([env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?, 'user',?,?)").bind(crypto.randomUUID(),ticket.id,message,now),env.DB.prepare("UPDATE support_tickets SET status='open',updated_at=? WHERE id=?").bind(now,ticket.id)]);
+  try{
+   await env.DB.batch([
+    env.DB.prepare("DELETE FROM support_message_idempotency WHERE ticket_id=? AND idempotency_key=? AND expires_at<=?").bind(ticket.id,idempotencyKey,nowIso),
+    env.DB.prepare("INSERT INTO support_message_idempotency(ticket_id,idempotency_key,request_fingerprint,created_at,expires_at) VALUES(?,?,?,?,?)").bind(ticket.id,idempotencyKey,fingerprint,nowIso,expiresAt),
+    env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?, 'user',?,?)").bind(crypto.randomUUID(),ticket.id,message,nowIso),
+    env.DB.prepare("UPDATE support_tickets SET status='open',updated_at=? WHERE id=?").bind(nowIso,ticket.id)
+   ]);
+  }catch{
+   let raced;
+   try{raced=await readReplay();}catch{return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}
+   if(raced)return replayResponse(raced);
+   return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));
+  }
   return json(req,env,id,201,{accepted:true,request_id:id});
  }
  return json(req,env,id,405,fail("method_not_allowed","روش درخواست مجاز نیست.",id));
@@ -351,14 +374,15 @@ async function cleanupExpiredRecords(env,scheduledTime){
  // Insert aggregate counts and perform all deletes in one D1 batch. A failed
  // batch rolls back both the audit row and every deletion.
  return env.DB.batch([
-  env.DB.prepare("INSERT INTO support_retention_runs(id,scheduled_time,completed_at,retention_days,deleted_support_tickets,deleted_idempotency_records,deleted_rate_limit_buckets) VALUES(?,?,?,?,(SELECT COUNT(*) FROM support_tickets WHERE updated_at < ?),(SELECT COUNT(*) FROM workspace_idempotency WHERE expires_at <= ?),(SELECT COUNT(*) FROM api_rate_limits WHERE expires_at <= ?))").bind(crypto.randomUUID(),scheduledIso,nowIso,retentionDays,cutoff,nowIso,nowSeconds),
+  env.DB.prepare("INSERT INTO support_retention_runs(id,scheduled_time,completed_at,retention_days,deleted_support_tickets,deleted_idempotency_records,deleted_rate_limit_buckets) VALUES(?,?,?,?,(SELECT COUNT(*) FROM support_tickets WHERE updated_at < ?),((SELECT COUNT(*) FROM workspace_idempotency WHERE expires_at <= ?)+(SELECT COUNT(*) FROM support_message_idempotency WHERE expires_at <= ?)),(SELECT COUNT(*) FROM api_rate_limits WHERE expires_at <= ?))").bind(crypto.randomUUID(),scheduledIso,nowIso,retentionDays,cutoff,nowIso,nowIso,nowSeconds),
   env.DB.prepare("DELETE FROM support_tickets WHERE updated_at < ?").bind(cutoff),
   env.DB.prepare("DELETE FROM workspace_idempotency WHERE expires_at <= ?").bind(nowIso),
+  env.DB.prepare("DELETE FROM support_message_idempotency WHERE expires_at <= ?").bind(nowIso),
   env.DB.prepare("DELETE FROM api_rate_limits WHERE expires_at <= ?").bind(nowSeconds)
  ]);
 }
 function configuredSupportRetention(env){const days=Number(env.SUPPORT_RETENTION_DAYS??0);return Number.isInteger(days)&&days>=30&&days<=365?days:null;}
-async function ready(env){try{return Boolean(env.DB&&await env.DB.prepare("SELECT 1 AS ok").first().then(x=>x?.ok===1));}catch{return false;}}
+async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();return true;}catch{return false;}}
 export default{async fetch(req,env){const id=requestIdFor(req),u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/modules"&&req.method==="GET")return listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return assistant(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));},async scheduled(controller,env){
  const results=await cleanupExpiredRecords(env,controller?.scheduledTime);
  const changes=Array.isArray(results)?results.slice(1).map(result=>Number(result?.meta?.changes??0)):[];
@@ -369,8 +393,8 @@ export default{async fetch(req,env){const id=requestIdFor(req),u=new URL(req.url
   retention_days:configuredSupportRetention(env),
   deleted:{
    support_tickets:changes[0]??0,
-   idempotency_records:changes[1]??0,
-   rate_limit_buckets:changes[2]??0
+   idempotency_records:(changes[1]??0)+(changes[2]??0),
+   rate_limit_buckets:changes[3]??0
   }
  }));
 }};

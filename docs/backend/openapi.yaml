@@ -243,6 +243,14 @@ paths:
       summary: Add a user reply using the ticket's private bearer credential
       security:
         - ticketToken: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Stable UUID reused only when retrying the exact same reply after an ambiguous network outcome.
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -251,13 +259,19 @@ paths:
               $ref: "#/components/schemas/SupportReply"
       responses:
         "201":
-          description: Reply accepted.
+          description: New reply accepted.
+        "200":
+          description: Exact replay of a reply accepted within the idempotency retention window.
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          description: The same idempotency key was already used with a different reply.
         "429":
           $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
 components:
   securitySchemes:
