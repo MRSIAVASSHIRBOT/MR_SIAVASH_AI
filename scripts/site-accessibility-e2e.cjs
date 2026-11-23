@@ -369,6 +369,35 @@ async function main() {
       serviceWorkers: "allow"
     });
     page.setDefaultTimeout(10000);
+    // Use a deterministic, read-only content fixture so the accessibility
+    // audit does not depend on a live Gateway deployment or real editorial data.
+    await page.route("https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/content**", async route => {
+      const url = new URL(route.request().url());
+      const requestId = "123e4567-e89b-42d3-a456-426614174000";
+      const item = {
+        id: requestId,
+        slug: "accessibility-sample",
+        type: "article",
+        status: "published",
+        title: "نمونه محتوای منتشرشده",
+        summary: "نمونه‌ای برای بررسی رابط کتابخانه محتوا.",
+        body: "متن ساده و قابل دسترس.\nاین مقدار باید بدون اجرای HTML نمایش داده شود.",
+        tags: ["نمونه", "دسترس‌پذیری"],
+        references: ["https://docs.example.test/content"],
+        version: 1,
+        created_at: "2026-11-23T12:00:00.000Z",
+        updated_at: "2026-11-23T12:00:00.000Z",
+        published_at: "2026-11-23T12:00:00.000Z"
+      };
+      const payload = url.pathname.endsWith("/v1/content")
+        ? { items: [{ ...item, body: undefined }], count: 1, has_more: false, next_cursor: null, request_id: requestId }
+        : { item, request_id: requestId };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json; charset=utf-8",
+        body: JSON.stringify(payload)
+      });
+    });
 
     const results = [];
     for (const route of ROUTES) results.push(await auditPage(page, route));
