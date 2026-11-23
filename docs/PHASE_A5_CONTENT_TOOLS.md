@@ -22,6 +22,19 @@ Draft → Review → Approved → Published → Archived. Publishing and externa
 ## External integrations
 Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
 
+## Server-backed editorial API — candidate A5 implementation
+
+- [x] Migration 0008 defines validated content entries, append-only revision snapshots and metadata-only admin content audit.
+- [x] Public `GET /v1/content` and `GET /v1/content/:slug` expose only rows whose status is `published`; list results omit the body.
+- [x] Access-protected `GET/POST /v1/admin/content` lists the editorial queue and creates draft-only entries.
+- [x] Access-protected `GET/PATCH /v1/admin/content/:id` applies bounded validation, optimistic version checks and an explicit review/approval/publication workflow.
+- [x] Access-protected revision history and paginated metadata-only content audit endpoints are added.
+- [x] Each create/edit/status transition writes content, a snapshot revision and an audit event in one D1 batch.
+- [x] Readiness checks table existence via `sqlite_master`, so empty but correctly migrated tables do not cause false not-ready results.
+- [ ] Add an editorial UI to the Access-protected Admin panel; the APIs are available in source but no web form is claimed yet.
+- [ ] Apply and verify migration 0008 in isolated Preview, then complete the manual Preview release/SSE acceptance.
+- [ ] Implement platform-specific social publishing adapters only after API scopes, OAuth, revocation and consent reviews.
+
 ## Merged Content Studio implementation
 
 - [x] Typed local draft records for lessons, articles, research notes, project showcases and tool guides.
@@ -45,8 +58,9 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E, and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Service Worker cache v71 includes the Tools route and assets.
 
 ## Remaining acceptance checklist
-- [ ] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions.
-- [ ] Server-side content API with authorization, audit history and safe public rendering.
+- [x] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions in the candidate API.
+- [x] Server-side content API with Access authorization, audit history and public-only read filtering.
+- [ ] Add the Access-protected editorial UI and a reviewed safe body renderer.
 - [ ] Search across published content, categories and a shared online index.
 - [ ] Tool registry integration and verified capability-state labels.
 - [ ] Platform adapters implemented with least-privilege scopes and server-side secret storage.
