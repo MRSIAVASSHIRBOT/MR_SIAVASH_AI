@@ -147,6 +147,7 @@ test("content studio provides explicit metadata inputs and separates approval fr
   assert.match(html, /به معنی انتشار عمومی نیست/);
   assert.match(js, /version:2/);
   assert.match(js, /\[1,2\]\.includes\(parsed\.version\)/);
+  assert.match(js, /tags:\$\("#academyDraftTags"\)\.value\.split\(\/\[,،;؛\\r\\n\]\+\/\)/);
 });
 
 test("local draft discovery normalizes Persian text and composes type and status filters", () => {
