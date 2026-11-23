@@ -31,6 +31,15 @@ test("assistant API contract matches the grounded Worker request and response en
   assert.match(worker, /truncateUtf16\(text, 3000\)/);
 });
 
+test("OpenAPI documents the bounded SSE streaming endpoint separately from JSON chat", () => {
+  assert.match(api, /^  \/assistant\/chat\/stream:/m);
+  assert.match(api, /operationId: createAssistantChatStream/);
+  assert.match(api, /text\/event-stream:/);
+  assert.match(api, /UTF-8 SSE frames containing meta, token, error and done events/);
+  assert.match(api, /Gateway caps streamed text at 12,000 characters/);
+  assert.match(validator, /path == "\/assistant\/chat\/stream"/);
+});
+
 test("OpenAPI Problem schema describes the exact safe Worker error envelope", () => {
   assert.match(api, /required: \[error, request_id\]/);
   assert.match(api, /required: \[code, message\]/);
