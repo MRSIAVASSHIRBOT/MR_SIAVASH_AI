@@ -63,9 +63,11 @@ The first milestone should be read-only and narrow:
 
 Every request/response must include a correlation ID, bounded payload size, stable error code and schema version. Authentication and authorization failures must not reveal whether private resources exist. Secrets must remain in Worker secret bindings or Hub-side protected storage, never in browser code, localStorage, public JSON, logs or error text.
 
-## 6. Streaming decision
+## 6. Public assistant streaming
 
-Streaming is not enabled by this phase. Add it only after the provider, Worker runtime, browser cancellation, partial-output validation, timeout behavior, rate accounting and privacy contract are tested. A streaming path must preserve request correlation and must not bypass the same content grounding and output validation rules as the JSON endpoint.
+The current `main` source includes `POST /v1/assistant/chat/stream` and a Workers AI streaming adapter. The public support client can consume SSE and retains the bounded JSON endpoint as a compatibility fallback. Source-level tests cover event framing, bounded output, cancellation propagation, consent and the public/private boundary. Both paths preserve verified-knowledge grounding, request correlation and D1-backed rate limits.
+
+Merging the source does not prove that the active Production Worker is running this version. Preview and Production activation, browser smoke checks against the deployed version, and rollback readiness remain separate release gates. This public SSE route is not a Hub stream and cannot execute agents or read private Hub data.
 
 ## 7. Acceptance gates
 
@@ -80,4 +82,4 @@ Before any live pairing implementation:
 
 ## 8. Current phase result
 
-The public AI Gateway and its frontend client already exist. This phase makes their verified behavior and missing identity/Hub capabilities explicit and provides the safe contract for the next implementation. **The Hub connection remains intentionally unimplemented** until the Hub-side pairing endpoint and owner-controlled connectivity model exist.
+The public AI Gateway, its JSON/SSE assistant routes and frontend clients now exist in `main` source. Gateway CI verifies the source contract; live Production activation must be verified independently. Consumer cloud identity and private Gateway-to-Hub pairing remain unimplemented. **No Hub connection is implied** until an owner-initiated pairing endpoint and owner-controlled connectivity model exist.
