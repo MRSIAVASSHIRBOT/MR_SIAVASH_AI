@@ -60,6 +60,7 @@ test("tools directory is fully precached and served through offline navigation r
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
   assert.match(worker, /requestUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href, cacheUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href/);
+  assert.ok(worker.includes('requestUrl: new URL("./identity.html", scopeUrl).href, cacheUrl: new URL("./identity.html", scopeUrl).href'));
 });
 
 test("home and projects pages link to the tools directory", () => {
