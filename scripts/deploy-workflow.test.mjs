@@ -241,7 +241,7 @@ test("manual Pages deployment verifies every public asset against the checked-ou
   assert.match(verifyStep, /PAGES_URL:\s*\$\{\{\s*steps\.deployment\.outputs\.page_url\s*\}\}/);
   assert.match(verifyStep, /PAGES_SOURCE_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/);
   assert.match(verifyStep, /node scripts\/verify-pages-publication\.mjs/);
-  assert.deepEqual(PAGES_PUBLIC_ASSETS, ["support.js", "search-index.json", "site-search.js", "sw.js", "identity.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "tools.html", "assets/css/tools.css", "assets/js/tools.js", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "favicon.svg", "manifest.webmanifest", "privacy.html", "assets/css/style.css", "assets/css/privacy.css", "assets/js/main.js"]);
+  assert.deepEqual(PAGES_PUBLIC_ASSETS, ["support.js", "search-index.json", "site-search.js", "sw.js", "identity.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "tools.html", "content.html", "assets/css/content.css", "assets/js/content.js", "assets/css/tools.css", "assets/js/tools.js", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "favicon.svg", "manifest.webmanifest", "privacy.html", "assets/css/style.css", "assets/css/privacy.css", "assets/js/main.js"]);
 });
 
 test("Pages URL normalization requires HTTPS and preserves a project subpath", () => {
