@@ -115,7 +115,7 @@ export function buildAcademyDraftPreview(input) {
   const errors = [];
   if (type === "lesson" && !Object.hasOwn(COURSE_LABELS, course)) errors.push("مسیر آموزشی");
   if (!title) errors.push("عنوان");
-  if (!objective) errors.push("هدف یادگیری یا چکیده");
+  if (!objective) errors.push("هدف یا چکیده");
   if (!content) errors.push("محتوا");
   return {
     type,
