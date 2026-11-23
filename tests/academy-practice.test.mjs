@@ -56,7 +56,7 @@ test("practice runner readiness uses an eager iframe and a race-safe ping handsh
 test("content authoring remains browser-local and has no publish API", async () => {
   const html = await readFile(new URL("../academy-content-studio.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../academy-content-studio.js", import.meta.url), "utf8");
-  assert.ok(html.includes("این صفحه انتشار مستقیم ندارد"));
+  assert.ok(html.includes("امکان انتشار مستقیم ندارد"));
   assert.ok(js.includes("localStorage"));
   assert.ok(js.includes("mr-siavash-ai-academy-drafts"));
   assert.ok(js.includes("slice(0, 100)"));
