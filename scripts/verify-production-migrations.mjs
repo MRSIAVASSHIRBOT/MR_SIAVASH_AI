@@ -64,7 +64,7 @@ export async function verifyProductionMigrationLedger({
   ]);
   const verified = assertRequiredMigrations(migrationRows, required);
   const presentTables = new Set(requiredTables.map(row => row && typeof row.name === "string" ? row.name : null).filter(Boolean));
-  const requiredTableNames = ["support_message_idempotency"];
+  const requiredTableNames = ["support_message_idempotency", "admin_audit_events"];
   const missingTables = requiredTableNames.filter(name => !presentTables.has(name));
   if (missingTables.length) {
     throw new Error("Production D1 is missing required tables: " + missingTables.join(", ") + ". Verify the reviewed additive migration before deploying this Worker version.");
