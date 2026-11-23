@@ -189,6 +189,16 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
 test("ticket creation validates email before touching D1",async()=>{const r=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:"سؤال",message:"سلام",contact_email:"invalid"})}),{DB:db(),SUPPORT_RETENTION_DAYS:"90"});assert.equal(r.status,400);});
 test("public ticket reads require a bearer token",async()=>{const r=await worker.fetch(req("/v1/support/tickets/MS-ABC1234567"),{DB:db()});assert.equal(r.status,404);});
 test("request body limits are enforced",async()=>{const r=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"x".repeat(13000)})}),{DB:db()});assert.equal(r.status,413);});
+test("unexpected gateway failures return a correlated generic response without leaking internal error details",async()=>{
+ const response=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"آموزش پایتون"})}),{
+  DB:{prepare(){throw new Error("sensitive-database-connection-detail");}}
+ });
+ assert.equal(response.status,503);
+ const payload=await response.json();
+ assert.equal(payload.error.code,"service_unavailable");
+ assert.equal(payload.request_id,response.headers.get("x-request-id"));
+ assert.doesNotMatch(JSON.stringify(payload),/sensitive-database-connection-detail/);
+});
 
 function rateDb(){return{prepare(){return{bind(){return this;},first:async()=>({request_count:1})};}};}
 
