@@ -10,6 +10,7 @@ const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const projects = await readFile(new URL("../projects.html", import.meta.url), "utf8");
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
 const publication = await readFile(new URL("../scripts/verify-pages-publication.mjs", import.meta.url), "utf8");
+const accessibility = await readFile(new URL("../scripts/site-accessibility-e2e.cjs", import.meta.url), "utf8");
 
 test("tools directory exposes a Persian RTL page with canonical and social metadata", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
@@ -75,4 +76,9 @@ test("identity and tools public routes are listed in sitemap and publication man
   for (const asset of ["identity.html", "tools.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
+});
+
+test("tools page is included in the full accessibility and responsive route audit", () => {
+  assert.match(accessibility, /const ROUTES = \\[.*?tools\\.html/s);
+  assert.match(accessibility, /"privacy\\.html", "tools\\.html"\\]\\.includes\\(route\\)/);
 });
