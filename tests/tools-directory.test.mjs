@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../tools.html", import.meta.url), "utf8");
+const js = await readFile(new URL("../assets/js/tools.js", import.meta.url), "utf8");
+const css = await readFile(new URL("../assets/css/tools.css", import.meta.url), "utf8");
+const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const projects = await readFile(new URL("../projects.html", import.meta.url), "utf8");
+
+test("tools directory exposes a Persian RTL page with canonical and social metadata", () => {
+  assert.match(html, /<html lang="fa" dir="rtl">/);
+  assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/tools\.html"/);
+  assert.match(html, /property="og:url"/);
+  assert.match(html, /name="twitter:card"/);
+  assert.match(html, /<main id="main"/);
+  assert.match(html, /class="skip-link" href="#main"/);
+});
+
+test("tool cards distinguish existing tools and their actual availability boundaries", () => {
+  for (const route of [
+    "./python.html",
+    "./academy.html",
+    "./subtitle-studio.html",
+    "./academy-content-studio.html",
+    "./index.html",
+    "./studio.html",
+    "./learn.html#security-ai"
+  ]) assert.ok(html.includes('href="' + route + '"'), "missing tool link " + route);
+  assert.equal((html.match(/data-tool-card/g) || []).length, 8);
+  assert.match(html, /فایل‌های انتخابی به سرور ارسال نمی‌شوند/);
+  assert.match(html, /ارسال پرسش به Gateway فقط پس از انتخاب حالت آنلاین و تأیید همان پرسش/);
+  assert.match(html, /انتشار عمومی خودکار انجام نمی‌شود/);
+  assert.match(html, /اتصال API انتشار.*پیاده‌سازی نشده است/);
+});
+
+test("search and category filters use bounded, accessible native controls", () => {
+  assert.match(html, /<label class="sr-only" for="toolsSearch"/);
+  assert.match(html, /id="toolsSearch" type="search" maxlength="100"/);
+  assert.match(html, /id="toolsResultCount" aria-live="polite"/);
+  assert.match(html, /id="toolsEmpty" hidden/);
+  for (const category of ["all", "learning", "creation", "ai", "security"]) {
+    assert.match(html, new RegExp('data-tool-filter="' + category + '"'));
+  }
+  assert.match(js, /setAttribute\("aria-pressed"/);
+  assert.match(js, /card\.hidden=/);
+  assert.match(js, /toLocaleLowerCase\("fa"\)/);
+  assert.match(js, /replace\(\/\[يى\]\//);
+  assert.match(css, /@media\(max-width:520px\)/);
+  assert.match(css, /min-height:48px/);
+  assert.match(css, /min-height:44px/);
+});
+
+test("tools directory is fully precached and served through offline navigation routing", () => {
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v71"/);
+  assert.match(worker, /"\.\/tools\.html"/);
+  assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
+  assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
+  assert.match(worker, /requestUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href, cacheUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href/);
+});
+
+test("home and projects pages link to the tools directory", () => {
+  assert.match(home, /href="\.\/tools\.html"/);
+  assert.match(projects, /href="\.\/tools\.html"/);
+});
