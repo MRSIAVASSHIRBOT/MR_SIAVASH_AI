@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - phase/a3-ai-platform-audit-2026-11-23
   pull_request:
     branches:
       - main
+      - phase/a3-ai-platform-audit-2026-11-23
       - feature/python-academy-beginner-course-2026-11-08
   workflow_dispatch:
 
