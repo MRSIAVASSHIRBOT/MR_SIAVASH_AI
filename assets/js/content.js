@@ -9,6 +9,11 @@
     "project-showcase": "معرفی پروژه",
     "tool-guide": "راهنمای ابزار"
   };
+  function contentTypeLabel(item) {
+    const contentType = typeof item?.content_type === "string" ? item.content_type : item?.type;
+    return TYPE_LABELS[contentType] || "محتوا";
+  }
+
   let cursor = null;
   let loading = false;
   const root = $("#contentList");
@@ -40,7 +45,7 @@
 
   function appendCard(item) {
     const card = element("article", "content-card");
-    const type = element("span", "content-type", TYPE_LABELS[item.type] || "محتوا");
+    const type = element("span", "content-type", contentTypeLabel(item));
     const title = element("h2", "", item.title);
     const summary = element("p", "", item.summary);
     const tags = element("div", "content-tags");
@@ -61,7 +66,7 @@
       root.replaceChildren();
       loadMore.hidden = true;
     }
-    const params = new URLSearchParams({ limit: "50" });
+    const params = new URLSearchParams({ limit: "30" });
     const query = $("#contentSearch").value.trim().slice(0, 100);
     const type = $("#contentType").value;
     if (query) params.set("q", query);
@@ -92,7 +97,7 @@
     try {
       const data = await api("/content/" + encodeURIComponent(slug));
       const item = data.item;
-      $("#contentArticleType").textContent = TYPE_LABELS[item.type] || "محتوا";
+      $("#contentArticleType").textContent = contentTypeLabel(item);
       $("#contentArticleTitle").textContent = item.title;
       $("#contentArticleSummary").textContent = item.summary;
       $("#contentArticleMeta").textContent = "آخرین به‌روزرسانی: " +
