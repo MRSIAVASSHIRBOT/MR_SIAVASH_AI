@@ -1457,22 +1457,38 @@ test("editorial workflow uses optimistic versions, requires approval and explici
   assert.equal(current.status,"approved");
   assert.equal(current.version,3);
 
-  const missingConfirmation=await patch({expected_version:3,status:"published"});
-  assert.equal(missingConfirmation.status,400);
-  assert.equal((await missingConfirmation.json()).error.code,"publish_confirmation_required");
+  const staleApproval=await patch({expected_version:3,title:"نسخهٔ ویرایش‌شده"});
+  assert.equal(staleApproval.status,409);
+  assert.equal((await staleApproval.json()).error.code,"content_reapproval_required");
   assert.equal(current.status,"approved");
   assert.equal(current.version,3);
 
-  const published=await patch({expected_version:3,status:"published",confirm_publish:true});
+  const sendBackToReview=await patch({expected_version:3,status:"review",title:"نسخهٔ ویرایش‌شده"});
+  assert.equal(sendBackToReview.status,200);
+  assert.equal(current.status,"review");
+  assert.equal(current.version,4);
+
+  const reapproved=await patch({expected_version:4,status:"approved"});
+  assert.equal(reapproved.status,200);
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,5);
+
+  const missingConfirmation=await patch({expected_version:5,status:"published"});
+  assert.equal(missingConfirmation.status,400);
+  assert.equal((await missingConfirmation.json()).error.code,"publish_confirmation_required");
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,5);
+
+  const published=await patch({expected_version:5,status:"published",confirm_publish:true});
   assert.equal(published.status,200);
   assert.equal(current.status,"published");
-  assert.equal(current.version,4);
+  assert.equal(current.version,6);
   assert.equal(typeof current.published_at,"string");
   assert.ok(Number.isFinite(Date.parse(current.published_at)));
   assert.equal(lastRevisionAction,"status_changed");
   assert.equal(lastAuditAction,"content.published");
 
-  const stale=await patch({expected_version:3,status:"archived"});
+  const stale=await patch({expected_version:5,status:"archived"});
   assert.equal(stale.status,409);
   assert.equal((await stale.json()).error.code,"content_version_conflict");
  }finally{
