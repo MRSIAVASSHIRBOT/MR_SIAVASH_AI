@@ -42,10 +42,14 @@ export async function verifyProductionMigrationLedger({
   databaseId,
   fetchImpl = fetch,
   required = REQUIRED_PRODUCTION_MIGRATIONS,
-  requiredTables = REQUIRED_PRODUCTION_TABLES
+  requiredTables = REQUIRED_PRODUCTION_TABLES,
+  timeoutMs = 15_000
 } = {}) {
   if (!token || !/^[0-9a-f]{32}$/i.test(accountId || "") || !/^[0-9a-f-]{36}$/i.test(databaseId || "")) {
     throw new Error("Cloudflare token, account ID and production D1 database ID are required.");
+  }
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+    throw new Error("Production D1 preflight timeout must be between 1 and 60000 milliseconds.");
   }
   async function query(sql) {
     const response = await fetchImpl(API + "/accounts/" + accountId + "/d1/database/" + databaseId + "/query", {
@@ -55,7 +59,8 @@ export async function verifyProductionMigrationLedger({
         Accept: "application/json",
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ sql })
+      body: JSON.stringify({ sql }),
+      signal: AbortSignal.timeout(timeoutMs)
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || payload.success !== true) {
