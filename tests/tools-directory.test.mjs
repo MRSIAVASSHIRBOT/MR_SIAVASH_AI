@@ -40,7 +40,7 @@ test("tool cards distinguish existing tools and their actual availability bounda
 test("search and category filters use bounded, accessible native controls", () => {
   assert.match(html, /<label class="sr-only" for="toolsSearch"/);
   assert.match(html, /id="toolsSearch" type="search" maxlength="100"/);
-  assert.match(html, /id="toolsResultCount" aria-live="polite"/);
+  assert.match(html, /id="toolsResultCount" aria-live="polite"/);\n  assert.equal((html.match(/aria-controls="toolsGrid"/g) || []).length, 5);
   assert.match(html, /id="toolsEmpty" hidden/);
   for (const category of ["all", "learning", "creation", "ai", "security"]) {
     assert.match(html, new RegExp('data-tool-filter="' + category + '"'));
