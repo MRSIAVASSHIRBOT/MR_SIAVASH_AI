@@ -117,7 +117,8 @@ export function createAssistantProvider(env) {
     capabilities: Object.freeze({
       streaming: true,
       requestTimeout: true,
-      cancellation: true
+      streamTimeout: false,
+      cancellation: false
     }),
     requestTimeoutMs,
     retryPolicy: Object.freeze({
