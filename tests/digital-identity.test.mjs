@@ -6,7 +6,7 @@ const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const pages = ["research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "identity.html"];
 
 test("Digital Identity pages have static shell entries and offline navigation fallbacks", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v71"/);
   for (const page of pages) {
     assert.ok(worker.includes('"./' + page + '"'), "missing shell entry for " + page);
     assert.ok(worker.includes('requestUrl: new URL("./' + page + '", scopeUrl).href, cacheUrl: new URL("./' + page + '", scopeUrl).href'), "missing offline navigation target for " + page);
@@ -17,6 +17,7 @@ const identity = await readFile(new URL("../identity.html", import.meta.url), "u
 const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const projects = await readFile(new URL("../projects.html", import.meta.url), "utf8");
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+const publication = await readFile(new URL("../scripts/verify-pages-publication.mjs", import.meta.url), "utf8");
 
 test("Digital Identity profile is linked from primary entry points and included in sitemap", () => {
   assert.match(home, /href="\.\/identity\.html"/);
@@ -43,4 +44,11 @@ test("Digital Identity profile links to source-backed work and public technical 
   assert.match(identity, /ادعای مهارت تأییدنشده/);
   assert.match(identity, /آمار زنده یا شمارندهٔ ساختگی نمایش نمی‌دهد/);
   assert.match(identity, /اتصال زنده ندارد/);
+});
+
+test("Digital Identity pages are discoverable and publication-verified", () => {
+  for (const page of ["identity.html", ...pages]) {
+    assert.ok(sitemap.includes("/" + page), "missing sitemap entry for " + page);
+    assert.ok(publication.includes('"' + page + '"'), "missing publication manifest entry for " + page);
+  }
 });
