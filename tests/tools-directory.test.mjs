@@ -59,7 +59,7 @@ test("search and category filters use bounded, accessible native controls", () =
 });
 
 test("tools directory is fully precached and served through offline navigation routing", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v71"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v72"/);
   assert.match(worker, /"\.\/tools\.html"/);
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
@@ -75,7 +75,7 @@ test("home and projects pages link to the tools directory", () => {
 test("identity and tools public routes are listed in sitemap and publication manifest", () => {
   assert.match(sitemap, /\/identity\.html/);
   assert.match(sitemap, /\/tools\.html/);
-  for (const asset of ["identity.html", "tools.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js"]) {
+  for (const asset of ["identity.html", "tools.html", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
 });

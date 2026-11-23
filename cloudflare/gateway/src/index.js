@@ -22,7 +22,7 @@ const json=(req,env,id,status,data)=>{const h=new Headers({"Content-Type":"appli
 const fail=(code,message,id)=>({error:{code,message},request_id:id});
 function origins(env){return new Set((env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(x=>{try{const u=new URL(x);return u.origin===x&&["https:","http:"].includes(u.protocol);}catch{return false;}}));}
 function preflight(req,env,id){const origin=req.headers.get("Origin"),method=req.headers.get("Access-Control-Request-Method"),headers=(req.headers.get("Access-Control-Request-Headers")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);if(!origin||!origins(env).has(origin)||!METHODS.has(method)||headers.some(x=>!HEADERS.has(x)||!/^[!#$%&'*+.^_`|~0-9a-z-]+$/.test(x)))return json(req,env,id,403,fail("cors_preflight_rejected","CORS preflight rejected.",id));const h=new Headers({"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Credentials":"true","Access-Control-Allow-Methods":"GET, POST, PATCH","Access-Control-Allow-Headers":"content-type, authorization, x-request-id, idempotency-key","Access-Control-Max-Age":"600","Vary":"Origin","X-Request-ID":id});return new Response(null,{status:204,headers:h});}
-async function body(req){const length=Number(req.headers.get("content-length")||0);if(length>12288)return{ok:false,status:413};if(!req.body)return{ok:false,status:400};const r=req.body.getReader(),chunks=[];let size=0;try{while(true){const x=await r.read();if(x.done)break;size+=x.value.byteLength;if(size>12288){await r.cancel();return{ok:false,status:413};}chunks.push(x.value);}}finally{r.releaseLock();}try{const bytes=new Uint8Array(size);let off=0;for(const x of chunks){bytes.set(x,off);off+=x.byteLength;}const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));return value&&typeof value==="object"&&!Array.isArray(value)?{ok:true,value}:{ok:false,status:400};}catch{return{ok:false,status:400};}}
+async function body(req,maxBytes=12288){const length=Number(req.headers.get("content-length")||0);if(length>maxBytes)return{ok:false,status:413};if(!req.body)return{ok:false,status:400};const r=req.body.getReader(),chunks=[];let size=0;try{while(true){const x=await r.read();if(x.done)break;size+=x.value.byteLength;if(size>maxBytes){await r.cancel();return{ok:false,status:413};}chunks.push(x.value);}}finally{r.releaseLock();}try{const bytes=new Uint8Array(size);let off=0;for(const x of chunks){bytes.set(x,off);off+=x.byteLength;}const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));return value&&typeof value==="object"&&!Array.isArray(value)?{ok:true,value}:{ok:false,status:400};}catch{return{ok:false,status:400};}}
 const sha=async s=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");};
 function token(){const b=new Uint8Array(32);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}
 async function limit(db,scope,req,max){const ip=req.headers.get("CF-Connecting-IP")||"unknown",bucket=await sha(scope+":"+ip);const row=await db.prepare("INSERT INTO api_rate_limits(bucket,window_started_at,request_count,expires_at) VALUES(?,unixepoch(),1,unixepoch()+3600) ON CONFLICT(bucket) DO UPDATE SET request_count=CASE WHEN excluded.window_started_at>=api_rate_limits.window_started_at+60 THEN 1 ELSE api_rate_limits.request_count+1 END,window_started_at=CASE WHEN excluded.window_started_at>=api_rate_limits.window_started_at+60 THEN excluded.window_started_at ELSE api_rate_limits.window_started_at END,expires_at=unixepoch()+3600 RETURNING request_count").bind(bucket).first();return Boolean(row&&row.request_count<=max);}
@@ -54,6 +54,84 @@ export function knowledge(q){
   .slice(0,3)
   .map(({index,...item})=>item);
 }
+
+const CONTENT_TYPES=new Set(["lesson","article","research-note","project-showcase","tool-guide"]);
+const CONTENT_STATUSES=new Set(["draft","review","approved","published","archived"]);
+const CONTENT_SLUG_PATTERN=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function decodeContentCursor(value){
+ if(typeof value!=="string"||value.length>128)return null;
+ const separator=value.lastIndexOf("|");
+ if(separator<1)return null;
+ const publishedAt=value.slice(0,separator),id=value.slice(separator+1);
+ if(publishedAt.length>64||!Number.isFinite(Date.parse(publishedAt))||!REQUEST_ID_PATTERN.test(id))return null;
+ return {publishedAt,id};
+}
+function encodeContentCursor(row){return row.published_at+"|"+row.id;}
+function parseContentJson(value,fallback=[]){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:fallback;}catch{return fallback;}}
+function contentToWire(row,includeBody=true){
+ return {
+  id:row.id,slug:row.slug,type:row.content_type,status:row.status,title:row.title,summary:row.summary,
+  ...(includeBody?{body:row.body}:{}),
+  tags:parseContentJson(row.tags_json),references:parseContentJson(row.references_json),
+  version:Number(row.version),created_at:row.created_at,updated_at:row.updated_at,published_at:row.published_at||null
+ };
+}
+function normalizeContentPayload(input,{allowSlug=true}={}){
+ if(!input||typeof input!=="object"||Array.isArray(input))return null;
+ const allowed=new Set(["slug","type","title","summary","body","tags","references"]);
+ if(Object.keys(input).some(key=>!allowed.has(key)))return null;
+ const slug=typeof input.slug==="string"?input.slug.trim():"";
+ const type=typeof input.type==="string"?input.type:"";
+ const title=typeof input.title==="string"?input.title.trim():"";
+ const summary=typeof input.summary==="string"?input.summary.trim():"";
+ const bodyText=typeof input.body==="string"?input.body.trim():"";
+ if((allowSlug&&(!CONTENT_SLUG_PATTERN.test(slug)||slug.length<3||slug.length>80))||
+   !CONTENT_TYPES.has(type)||!title||title.length>120||!summary||summary.length>1000||!bodyText||bodyText.length>12000)return null;
+ const rawTags=input.tags===undefined?[]:input.tags;
+ if(!Array.isArray(rawTags)||rawTags.length>10)return null;
+ const tags=[],seen=new Set();
+ for(const value of rawTags){
+  if(typeof value!=="string")return null;
+  const tag=value.trim().replace(/\s+/g," ");
+  if(!tag||tag.length>40)return null;
+  const key=tag.toLocaleLowerCase("fa");
+  if(!seen.has(key)){seen.add(key);tags.push(tag);}
+ }
+ const rawReferences=input.references===undefined?[]:input.references;
+ if(!Array.isArray(rawReferences)||rawReferences.length>5)return null;
+ const references=[];
+ for(const value of rawReferences){
+  if(typeof value!=="string"||value.length>2048)return null;
+  try{
+   const url=new URL(value.trim());
+   if(url.protocol!=="https:"||!url.hostname||url.username||url.password)return null;
+   if(!references.includes(url.href))references.push(url.href);
+  }catch{return null;}
+ }
+ return {slug,type,title,summary,body:bodyText,tags,references};
+}
+async function listPublishedContent(req,env,id,url){
+ if(!env.DB)return json(req,env,id,503,fail("database_unavailable","محتوای منتشرشده فعلاً در دسترس نیست.",id));
+ const rawLimit=url.searchParams.get("limit"),limit=rawLimit===null?20:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ const type=url.searchParams.get("type"),query=(url.searchParams.get("q")||"").trim(),rawCursor=url.searchParams.get("cursor");
+ const cursor=rawCursor===null?null:decodeContentCursor(rawCursor);
+ if(!Number.isInteger(limit)||limit<1||limit>50||(type!==null&&!CONTENT_TYPES.has(type))||query.length>100||(rawCursor!==null&&!cursor))
+  return json(req,env,id,400,fail("invalid_content_query","پارامترهای جست‌وجوی محتوا نامعتبر هستند.",id));
+ const clauses=["status='published'"],parameters=[];
+ if(type){clauses.push("content_type=?");parameters.push(type);}
+ if(query){clauses.push("(instr(lower(title),lower(?))>0 OR instr(lower(summary),lower(?))>0 OR instr(lower(tags_json),lower(?))>0)");parameters.push(query,query,query);}
+ if(cursor){clauses.push("(published_at<? OR (published_at=? AND id<?))");parameters.push(cursor.publishedAt,cursor.publishedAt,cursor.id);}
+ const result=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE "+clauses.join(" AND ")+" ORDER BY published_at DESC,id DESC LIMIT ?").bind(...parameters,limit+1).all();
+ const rows=Array.isArray(result.results)?result.results:[],hasMore=rows.length>limit,items=rows.slice(0,limit),last=items[items.length-1];
+ return json(req,env,id,200,{items:items.map(row=>contentToWire(row,false)),count:items.length,has_more:hasMore,next_cursor:hasMore&&last?encodeContentCursor(last):null,request_id:id});
+}
+async function readPublishedContent(req,env,id,slug){
+ if(!env.DB)return json(req,env,id,503,fail("database_unavailable","محتوا فعلاً در دسترس نیست.",id));
+ const row=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE slug=? AND status='published'").bind(slug).first();
+ if(!row)return json(req,env,id,404,fail("content_not_found","محتوای منتشرشده پیدا نشد.",id));
+ return json(req,env,id,200,{item:contentToWire(row,true),request_id:id});
+}
+
 async function assistant(req,env,id){
  if(!env.DB)return json(req,env,id,503,fail("database_unavailable","سرویس پشتیبانی موقتاً در دسترس نیست.",id));
  const p=await body(req);
@@ -322,6 +400,110 @@ function decodeAdminAuditCursor(value){
 function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
 
 async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));
+
+if(path==="/v1/admin/content"&&req.method==="GET"){
+ const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawStatus=url.searchParams.get("status"),rawType=url.searchParams.get("type"),query=(url.searchParams.get("q")||"").trim();
+ const limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ if(!Number.isInteger(limit)||limit<1||limit>50||(rawStatus!==null&&!CONTENT_STATUSES.has(rawStatus))||(rawType!==null&&!CONTENT_TYPES.has(rawType))||query.length>100)
+  return json(req,env,id,400,fail("invalid_content_query","فیلترهای مدیریت محتوا نامعتبر هستند.",id));
+ const clauses=[],parameters=[];
+ if(rawStatus){clauses.push("status=?");parameters.push(rawStatus);}
+ if(rawType){clauses.push("content_type=?");parameters.push(rawType);}
+ if(query){clauses.push("(instr(lower(title),lower(?))>0 OR instr(lower(summary),lower(?))>0 OR instr(lower(slug),lower(?))>0)");parameters.push(query,query,query);}
+ const result=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries"+(clauses.length?" WHERE "+clauses.join(" AND "):"")+" ORDER BY updated_at DESC,id DESC LIMIT ?").bind(...parameters,limit).all();
+ const items=Array.isArray(result.results)?result.results:[];
+ return json(req,env,id,200,{items:items.map(row=>contentToWire(row,true)),count:items.length,admin:identity.email,request_id:id});
+}
+if(path==="/v1/admin/content"&&req.method==="POST"){
+ if(!await limit(env.DB,"admin-content-write",req,30))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا بیش از حد مجاز است.",id));
+ const p=await body(req,65536);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه محتوا نامعتبر یا بیش از حد بزرگ است.",id));
+ const input=normalizeContentPayload(p.value);
+ if(!input)return json(req,env,id,400,fail("invalid_content","نوع، نامک، عنوان، چکیده، متن، برچسب‌ها یا منابع معتبر نیستند.",id));
+ const exists=await env.DB.prepare("SELECT id FROM content_entries WHERE slug=?").bind(input.slug).first();
+ if(exists)return json(req,env,id,409,fail("content_slug_conflict","این نامک قبلاً استفاده شده است.",id));
+ const contentId=crypto.randomUUID(),now=new Date().toISOString(),tags=JSON.stringify(input.tags),references=JSON.stringify(input.references);
+ await env.DB.batch([
+  env.DB.prepare("INSERT INTO content_entries(id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_by,updated_by,created_at,updated_at,published_at) VALUES(?,?,?,'draft',?,?,?,?,?,1,?,?,?, ?,NULL)").bind(contentId,input.slug,input.type,input.title,input.summary,input.body,tags,references,identity.email,identity.email,now,now),
+  env.DB.prepare("INSERT INTO content_revisions(content_id,revision,content_type,status,title,summary,body,tags_json,references_json,editor_email,action,created_at) VALUES(?,1,?,'draft',?,?,?,?,?,?, 'created',?)").bind(contentId,input.type,input.title,input.summary,input.body,tags,references,identity.email,now),
+  env.DB.prepare("INSERT INTO admin_content_audit_events(event_id,actor_email,action,content_id,request_id,summary,created_at) VALUES(?,?, 'content.created',?,?,?,?)").bind(crypto.randomUUID(),identity.email,contentId,id,"پیش‌نویس محتوا ایجاد شد.",now)
+ ]);
+ const created=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(contentId).first();
+ return json(req,env,id,201,{item:created?contentToWire(created,true):null,request_id:id});
+}
+const contentStatus=/^\/v1\/admin\/content\/([0-9a-f-]{36})\/status$/.exec(path);
+const contentRevisions=/^\/v1\/admin\/content\/([0-9a-f-]{36})\/revisions$/.exec(path);
+const contentItem=/^\/v1\/admin\/content\/([0-9a-f-]{36})$/.exec(path);
+if(contentRevisions&&req.method==="GET"){
+ const rawLimit=new URL(req.url).searchParams.get("limit"),limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ if(!Number.isInteger(limit)||limit<1||limit>50)return json(req,env,id,400,fail("invalid_revision_query","محدوده تاریخچه نامعتبر است.",id));
+ const query=await env.DB.prepare("SELECT revision,content_type,status,title,summary,body,tags_json,references_json,editor_email,action,created_at FROM content_revisions WHERE content_id=? ORDER BY revision DESC LIMIT ?").bind(contentRevisions[1],limit).all();
+ return json(req,env,id,200,{items:(query.results||[]).map(row=>({
+  revision:Number(row.revision),type:row.content_type,status:row.status,title:row.title,summary:row.summary,
+  body:row.body,tags:parseContentJson(row.tags_json),references:parseContentJson(row.references_json),
+  editor_email:row.editor_email,action:row.action,created_at:row.created_at
+ })),request_id:id});
+}
+if(contentItem&&req.method==="PATCH"){
+ if(!await limit(env.DB,"admin-content-write",req,30))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا بیش از حد مجاز است.",id));
+ const p=await body(req,65536);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه محتوا نامعتبر یا بیش از حد بزرگ است.",id));
+ if(!p.value||typeof p.value!=="object"||Array.isArray(p.value))return json(req,env,id,400,fail("invalid_content_update","بدنه ویرایش محتوا باید یک شیء JSON باشد.",id));
+ const current=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(contentItem[1]).first();
+ if(!current)return json(req,env,id,404,fail("content_not_found","محتوا پیدا نشد.",id));
+ if(["published","archived"].includes(current.status))return json(req,env,id,409,fail("content_locked","برای ویرایش محتوای منتشرشده یا بایگانی‌شده، ابتدا آن را به پیش‌نویس برگردان.",id));
+ const updateKeys=new Set(["version","type","title","summary","body","tags","references"]);
+ if(Object.keys(p.value).some(key=>!updateKeys.has(key))||!Number.isSafeInteger(p.value.version)||p.value.version<1||
+   !Object.keys(p.value).some(key=>key!=="version"))
+  return json(req,env,id,400,fail("invalid_content_update","فقط فیلدهای ویرایش‌شدنی و شماره نسخه پذیرفته می‌شوند.",id));
+ if(p.value.version!==Number(current.version))return json(req,env,id,409,fail("content_version_conflict","محتوا تغییر کرده است؛ نسخه تازه را دریافت و دوباره ویرایش کن.",id));
+ const merged={
+  slug:current.slug,type:p.value.type??current.content_type,title:p.value.title??current.title,
+  summary:p.value.summary??current.summary,body:p.value.body??current.body,
+  tags:p.value.tags??parseContentJson(current.tags_json),references:p.value.references??parseContentJson(current.references_json)
+ };
+ const input=normalizeContentPayload(merged,{allowSlug:true});
+ if(!input)return json(req,env,id,400,fail("invalid_content","فیلدهای محتوا معتبر نیستند.",id));
+ const nextVersion=Number(current.version)+1,now=new Date().toISOString(),tags=JSON.stringify(input.tags),references=JSON.stringify(input.references);
+ await env.DB.batch([
+  env.DB.prepare("UPDATE content_entries SET content_type=?,title=?,summary=?,body=?,tags_json=?,references_json=?,version=?,updated_by=?,updated_at=? WHERE id=? AND version=? AND status IN ('draft','review','approved')").bind(input.type,input.title,input.summary,input.body,tags,references,nextVersion,identity.email,now,current.id,current.version),
+  env.DB.prepare("INSERT INTO content_revisions(content_id,revision,content_type,status,title,summary,body,tags_json,references_json,editor_email,action,created_at) SELECT id,version,content_type,status,title,summary,body,tags_json,references_json,?,'updated',updated_at FROM content_entries WHERE id=? AND version=?").bind(identity.email,current.id,nextVersion),
+  env.DB.prepare("INSERT INTO admin_content_audit_events(event_id,actor_email,action,content_id,request_id,summary,created_at) SELECT ?,?,'content.updated',id,?,?,? FROM content_entries WHERE id=? AND version=?").bind(crypto.randomUUID(),identity.email,id,"نسخه محتوای مدیریتی ویرایش شد.",now,current.id,nextVersion)
+ ]);
+ const updated=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(current.id).first();
+ if(!updated||Number(updated.version)!==nextVersion)return json(req,env,id,409,fail("content_version_conflict","محتوا هم‌زمان تغییر کرده است؛ دوباره بارگذاری کن.",id));
+ return json(req,env,id,200,{item:contentToWire(updated,true),request_id:id});
+}
+if(contentStatus&&req.method==="POST"){
+ if(!await limit(env.DB,"admin-content-write",req,30))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا بیش از حد مجاز است.",id));
+ const p=await body(req);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","درخواست تغییر وضعیت نامعتبر است.",id));
+ if(!p.value||typeof p.value!=="object"||Array.isArray(p.value))return json(req,env,id,400,fail("invalid_status","بدنه تغییر وضعیت باید یک شیء JSON باشد.",id));
+ if(Object.keys(p.value).some(key=>!["status","version"].includes(key))||Object.keys(p.value).length!==2)
+  return json(req,env,id,400,fail("invalid_status","فقط وضعیت و نسخه مورد انتظار پذیرفته می‌شوند.",id));
+ const target=p.value.status,version=p.value.version;
+ if(!CONTENT_STATUSES.has(target)||!Number.isSafeInteger(version)||version<1)return json(req,env,id,400,fail("invalid_status","وضعیت یا نسخه محتوا معتبر نیست.",id));
+ const current=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(contentStatus[1]).first();
+ if(!current)return json(req,env,id,404,fail("content_not_found","محتوا پیدا نشد.",id));
+ if(Number(current.version)!==version)return json(req,env,id,409,fail("content_version_conflict","نسخه محتوا منقضی شده است.",id));
+ const transitions={draft:["review"],review:["draft","approved"],approved:["review","published"],published:["archived"],archived:["draft"]};
+ if(!transitions[current.status]?.includes(target))return json(req,env,id,409,fail("invalid_content_transition","این گذار وضعیت محتوا مجاز نیست.",id));
+ const nextVersion=version+1,now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("UPDATE content_entries SET status=?,version=?,updated_by=?,updated_at=?,published_at=CASE WHEN ?='published' THEN ? WHEN ?='draft' THEN NULL ELSE published_at END WHERE id=? AND version=? AND status=?").bind(target,nextVersion,identity.email,now,target,now,target,current.id,version,current.status),
+  env.DB.prepare("INSERT INTO content_revisions(content_id,revision,content_type,status,title,summary,body,tags_json,references_json,editor_email,action,created_at) SELECT id,version,content_type,status,title,summary,body,tags_json,references_json,?,'status_changed',updated_at FROM content_entries WHERE id=? AND version=?").bind(identity.email,current.id,nextVersion),
+  env.DB.prepare("INSERT INTO admin_content_audit_events(event_id,actor_email,action,content_id,request_id,summary,created_at) SELECT ?,?,'content.status_changed',id,?,?,? FROM content_entries WHERE id=? AND version=?").bind(crypto.randomUUID(),identity.email,id,"وضعیت محتوا از "+current.status+" به "+target+" تغییر کرد.",now,current.id,nextVersion)
+ ]);
+ const updated=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(current.id).first();
+ if(!updated||Number(updated.version)!==nextVersion)return json(req,env,id,409,fail("content_version_conflict","محتوا هم‌زمان تغییر کرده است؛ دوباره بارگذاری کن.",id));
+ return json(req,env,id,200,{item:contentToWire(updated,true),request_id:id});
+}
+if(path==="/v1/admin/content-audit-events"&&req.method==="GET"){
+ const rawLimit=new URL(req.url).searchParams.get("limit"),limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ if(!Number.isInteger(limit)||limit<1||limit>50)return json(req,env,id,400,fail("invalid_audit_query","محدوده گزارش محتوا نامعتبر است.",id));
+ const query=await env.DB.prepare("SELECT event_id,actor_email,action,content_id,request_id,summary,created_at FROM admin_content_audit_events ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit).all();
+ return json(req,env,id,200,{events:query.results||[],request_id:id});
+}
 if(path==="/v1/admin/dashboard"&&req.method==="GET"){
  const nowSeconds=Math.floor(Date.now()/1000);
  const [ticketCounts,messageCounts,activeLimits,lastRetention,auditCounts]=await Promise.all([
@@ -430,14 +612,15 @@ if(change&&req.method==="PATCH"){
 function adminPage(identity,id){
   const nonce=token();
   const page=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>مرکز پشتیبانی | MR_SIAVASH_AI</title><style nonce="${nonce}">
-  *{box-sizing:border-box}body{margin:0;background:#0b100e;color:#e8f2eb;font:14px Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #26352b;padding-bottom:18px}.brand{color:#a4e8b4;font-weight:bold;letter-spacing:1px}.muted{color:#9aa99e;font-size:12px}.intro{padding:28px 0}.intro h1{font-size:clamp(28px,5vw,44px);margin:8px 0}.intro h1 span{color:#8fdda3}.layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.8fr);gap:14px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.stat{display:grid;gap:5px;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.stat strong{font-size:22px;color:#a4e8b4}.audit-list{display:grid;gap:8px;margin-top:12px}.panel{border:1px solid #26352b;border-radius:14px;background:#111a14;padding:15px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.items{display:grid;gap:7px;margin-top:12px}.ticket{display:grid;gap:5px;text-align:right;padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;color:#e8f2eb;cursor:pointer}.ticket small{color:#9aa99e}.button,input,select,textarea{border:1px solid #315d40;border-radius:8px;background:#14231a;color:#e8f2eb;padding:9px;font:inherit}.button{cursor:pointer}#ticketSearch{width:100%;margin-top:8px}#loadMore{width:100%;margin-top:8px}#loadOlderMessages,#loadOlderStatusHistory{width:100%;margin-top:8px}.messages{display:grid;gap:9px;max-height:480px;overflow:auto;padding:15px 0}.status-history{display:grid;gap:7px;margin:14px 0;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.status-history-item{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid #26352b}.status-history-item:last-child{border-bottom:0}.status-history-item small{color:#9aa99e}.message{padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}.message.admin{border-color:#477d55;background:#14251a}.message small{display:block;color:#9fdfae;margin-bottom:5px}.form{display:grid;gap:9px}.form textarea{width:100%;min-height:95px;resize:vertical}.empty{padding:30px;text-align:center;color:#9aa99e}.error{color:#f0b2a7;font-size:12px;white-space:pre-wrap}@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
-  </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="auditPanel" aria-labelledby="auditHeading"><div class="head"><strong id="auditHeading">گزارش رویدادهای مدیریتی</strong><span class="muted" id="auditStatus">در حال دریافت...</span></div><div class="audit-list" id="auditEvents" aria-live="polite"></div><button class="button" id="loadMoreAudit" type="button" hidden>بارگذاری رویدادهای قدیمی‌تر</button></section><section class="layout"><aside class="panel"><div class="head"><strong>درخواست‌ها</strong><button class="button" id="refresh">بروزرسانی</button></div><p class="muted" id="status">در حال دریافت...</p><select id="filter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select><input id="ticketSearch" type="search" maxlength="100" placeholder="جست‌وجو در کد، موضوع، ایمیل یا متن پیام" aria-label="جست‌وجوی درخواست"><div class="items" id="tickets"></div><button class="button" id="loadMore" type="button" hidden>بارگذاری درخواست‌های قدیمی‌تر</button></aside><section class="panel"><div id="empty" class="empty">برای مشاهده گفتگو، یک درخواست را انتخاب کن.</div><div id="detail" hidden><div class="head"><div><small class="muted" id="code"></small><h2 id="subject"></h2><p class="muted" id="meta"></p></div><select id="ticketStatus" aria-label="وضعیت درخواست"><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select></div><div class="status-history" id="statusHistory" aria-label="تاریخچه تغییر وضعیت"></div><button class="button" id="loadOlderStatusHistory" type="button" hidden>بارگذاری تغییر وضعیت‌های قدیمی‌تر</button><button class="button" id="loadOlderMessages" type="button" hidden>بارگذاری پیام‌های قدیمی‌تر</button><div class="messages" id="messages"></div><form class="form" id="reply"><label for="replyText">پاسخ شما</label><textarea id="replyText" maxlength="4000" required></textarea><button class="button" type="submit">ارسال پاسخ</button></form></div><p class="error" id="error" role="status" aria-live="polite"></p></section></section><section class="panel" id="retentionPanel"><div class="head"><strong>سابقه پاک‌سازی نگهداری</strong><span class="muted" id="retentionStatus">در حال دریافت...</span></div><div class="items" id="retentionRuns"></div><button class="button" id="loadMoreRetention" type="button" hidden>بارگذاری اجراهای قدیمی‌تر</button></section></main><script nonce="${nonce}">
+  *{box-sizing:border-box}body{margin:0;background:#0b100e;color:#e8f2eb;font:14px Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #26352b;padding-bottom:18px}.brand{color:#a4e8b4;font-weight:bold;letter-spacing:1px}.muted{color:#9aa99e;font-size:12px}.intro{padding:28px 0}.intro h1{font-size:clamp(28px,5vw,44px);margin:8px 0}.intro h1 span{color:#8fdda3}.layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.8fr);gap:14px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.stat{display:grid;gap:5px;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.stat strong{font-size:22px;color:#a4e8b4}.audit-list{display:grid;gap:8px;margin-top:12px}.content-admin-revision-head,.content-admin-audit-head{margin-top:18px}.content-admin-grid{display:grid;grid-template-columns:minmax(230px,.7fr) minmax(0,1.5fr);gap:12px;margin-top:12px}.content-admin-list{display:grid;gap:7px;max-height:620px;overflow:auto}.content-admin-row{display:grid;gap:4px;padding:10px;border:1px solid #26352b;border-radius:9px;background:#0b120d;color:#e8f2eb;text-align:right}.content-admin-row small{color:#9aa99e}.content-admin-form{display:grid;gap:9px}.content-admin-form input,.content-admin-form textarea,.content-admin-form select{width:100%}.content-admin-form textarea{min-height:82px;resize:vertical}.content-admin-actions{display:flex;flex-wrap:wrap;gap:7px}.content-admin-actions .button{min-height:40px}@media(max-width:760px){.content-admin-grid{grid-template-columns:1fr}}.panel{border:1px solid #26352b;border-radius:14px;background:#111a14;padding:15px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.items{display:grid;gap:7px;margin-top:12px}.ticket{display:grid;gap:5px;text-align:right;padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;color:#e8f2eb;cursor:pointer}.ticket small{color:#9aa99e}.button,input,select,textarea{border:1px solid #315d40;border-radius:8px;background:#14231a;color:#e8f2eb;padding:9px;font:inherit}.button{cursor:pointer}#ticketSearch{width:100%;margin-top:8px}#loadMore{width:100%;margin-top:8px}#loadOlderMessages,#loadOlderStatusHistory{width:100%;margin-top:8px}.messages{display:grid;gap:9px;max-height:480px;overflow:auto;padding:15px 0}.status-history{display:grid;gap:7px;margin:14px 0;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.status-history-item{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid #26352b}.status-history-item:last-child{border-bottom:0}.status-history-item small{color:#9aa99e}.message{padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}.message.admin{border-color:#477d55;background:#14251a}.message small{display:block;color:#9fdfae;margin-bottom:5px}.form{display:grid;gap:9px}.form textarea{width:100%;min-height:95px;resize:vertical}.empty{padding:30px;text-align:center;color:#9aa99e}.error{color:#f0b2a7;font-size:12px;white-space:pre-wrap}@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+  </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="auditPanel" aria-labelledby="auditHeading"><div class="head"><strong id="auditHeading">گزارش رویدادهای مدیریتی</strong><span class="muted" id="auditStatus">در حال دریافت...</span></div><div class="audit-list" id="auditEvents" aria-live="polite"></div><button class="button" id="loadMoreAudit" type="button" hidden>بارگذاری رویدادهای قدیمی‌تر</button></section><section class="panel" id="contentAdminPanel" aria-labelledby="contentAdminHeading"><div class="head"><strong id="contentAdminHeading">مدیریت و انتشار محتوا</strong><span class="muted" id="contentAdminStatus">انتشار عمومی فقط پس از تأیید و اقدام صریح انجام می‌شود.</span></div><div class="content-admin-grid"><aside><div class="head"><strong>فهرست محتوا</strong><button class="button" id="refreshContent" type="button">بروزرسانی</button></div><div class="content-admin-list" id="contentAdminList" aria-live="polite"></div></aside><form class="content-admin-form" id="contentAdminForm"><label for="contentSlug">نامک یکتا (پس از ایجاد ثابت است)</label><input id="contentSlug" maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required><label for="contentType">نوع محتوا</label><select id="contentType"><option value="lesson">درس آموزشی</option><option value="article">مقاله</option><option value="research-note">یادداشت پژوهشی</option><option value="project-showcase">معرفی پروژه</option><option value="tool-guide">راهنمای ابزار</option></select><label for="contentTitle">عنوان</label><input id="contentTitle" maxlength="120" required><label for="contentSummary">چکیده</label><textarea id="contentSummary" maxlength="1000" required></textarea><label for="contentBody">متن محتوا (متن ساده؛ حداکثر ۱۲٬۰۰۰ نویسه)</label><textarea id="contentBody" maxlength="12000" required></textarea><label for="contentTags">برچسب‌ها (با ویرگول جدا کن؛ حداکثر ۱۰ مورد)</label><input id="contentTags" maxlength="500"><label for="contentReferences">منابع HTTPS (هر پیوند در یک خط؛ حداکثر ۵ مورد)</label><textarea id="contentReferences" maxlength="6000"></textarea><div class="content-admin-actions"><button class="button" id="newContent" type="button">پیش‌نویس تازه</button><button class="button" type="submit">ذخیره نسخه</button><button class="button" id="contentReview" type="button">ارسال برای بازبینی</button><button class="button" id="contentApprove" type="button">تأیید</button><button class="button" id="contentPublish" type="button">انتشار عمومی</button><button class="button" id="contentArchive" type="button">بایگانی</button></div><small class="muted" id="contentVersion">نسخه جدید</small></form></div><div class="head content-admin-revision-head"><strong>تاریخچه نسخه‌های محتوا</strong><span class="muted" id="contentRevisionStatus">یک محتوا را انتخاب کن.</span></div><div class="audit-list" id="contentRevisionList" aria-live="polite"></div><div class="head content-admin-audit-head"><strong>گزارش تغییرات محتوا</strong><span class="muted" id="contentAuditStatus">در حال دریافت...</span></div><div class="audit-list" id="contentAuditEvents" aria-live="polite"></div></section><section class="layout"><aside class="panel"><div class="head"><strong>درخواست‌ها</strong><button class="button" id="refresh">بروزرسانی</button></div><p class="muted" id="status">در حال دریافت...</p><select id="filter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select><input id="ticketSearch" type="search" maxlength="100" placeholder="جست‌وجو در کد، موضوع، ایمیل یا متن پیام" aria-label="جست‌وجوی درخواست"><div class="items" id="tickets"></div><button class="button" id="loadMore" type="button" hidden>بارگذاری درخواست‌های قدیمی‌تر</button></aside><section class="panel"><div id="empty" class="empty">برای مشاهده گفتگو، یک درخواست را انتخاب کن.</div><div id="detail" hidden><div class="head"><div><small class="muted" id="code"></small><h2 id="subject"></h2><p class="muted" id="meta"></p></div><select id="ticketStatus" aria-label="وضعیت درخواست"><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select></div><div class="status-history" id="statusHistory" aria-label="تاریخچه تغییر وضعیت"></div><button class="button" id="loadOlderStatusHistory" type="button" hidden>بارگذاری تغییر وضعیت‌های قدیمی‌تر</button><button class="button" id="loadOlderMessages" type="button" hidden>بارگذاری پیام‌های قدیمی‌تر</button><div class="messages" id="messages"></div><form class="form" id="reply"><label for="replyText">پاسخ شما</label><textarea id="replyText" maxlength="4000" required></textarea><button class="button" type="submit">ارسال پاسخ</button></form></div><p class="error" id="error" role="status" aria-live="polite"></p></section></section><section class="panel" id="retentionPanel"><div class="head"><strong>سابقه پاک‌سازی نگهداری</strong><span class="muted" id="retentionStatus">در حال دریافت...</span></div><div class="items" id="retentionRuns"></div><button class="button" id="loadMoreRetention" type="button" hidden>بارگذاری اجراهای قدیمی‌تر</button></section></main><script nonce="${nonce}">
   const $=s=>document.querySelector(s);
 let selected=null,nextCursor=null,loading=false,reloadRequested=false,searchTimer=null,messageCursor=null,messageLoading=false,statusCursor=null,statusLoading=false;
 const labels={open:"باز",in_progress:"در حال بررسی",waiting_user:"منتظر کاربر",resolved:"بسته‌شده"};
 async function api(path,options={}){const r=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error?.message||"درخواست ناموفق بود");return d}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 const auditActionLabels={"support.ticket.reply":"پاسخ پشتیبانی ثبت شد","support.ticket.status_changed":"وضعیت درخواست تغییر کرد"};
+const contentStatusLabels={draft:"پیش‌نویس",review:"در انتظار بازبینی",approved:"تأییدشده",published:"منتشرشده",archived:"بایگانی‌شده"};
 async function loadDashboard(){
  const root=$("#dashboardStats");
  try{
@@ -582,7 +765,133 @@ $("#loadOlderMessages").addEventListener("click",async()=>{if(!selected||!messag
 $("#loadOlderStatusHistory").addEventListener("click",async()=>{if(!selected||!statusCursor||statusLoading)return;statusLoading=true;const button=$("#loadOlderStatusHistory"),id=selected,cursor=statusCursor;button.disabled=true;try{const params=new URLSearchParams({status_limit:"50",status_cursor:cursor});const page=await api("/v1/admin/support/tickets/"+id+"?"+params.toString());if(selected!==id)return;appendStatusHistory(page.status_history,true);statusCursor=page.status_history_next_cursor||null;button.hidden=!page.status_history_has_more;}catch(e){$("#error").textContent=e.message}finally{statusLoading=false;button.disabled=false}});
 $("#ticketStatus").addEventListener("change",async e=>{if(!selected)return;try{await api("/v1/admin/support/tickets/"+selected+"/status",{method:"PATCH",body:JSON.stringify({status:e.target.value})});await load();await open(selected)}catch(x){$("#error").textContent=x.message}});
 $("#reply").addEventListener("submit",async e=>{e.preventDefault();if(!selected)return;const input=$("#replyText"),message=input.value.trim();if(!message)return;try{await api("/v1/admin/support/tickets/"+selected+"/messages",{method:"POST",body:JSON.stringify({message})});input.value="";await open(selected);await load()}catch(x){$("#error").textContent=x.message}});
-Promise.all([load(),loadRetention(),loadDashboard(),loadAudit()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
+
+let selectedContent=null;
+function setContentActions(){
+ const status=selectedContent?.status;
+ $("#contentReview").hidden=!["draft","review","approved"].includes(status);
+ $("#contentReview").textContent=status==="review"?"بازگشت به پیش‌نویس":status==="approved"?"بازگشت به بازبینی":"ارسال برای بازبینی";
+ $("#contentApprove").hidden=status!=="review";
+ $("#contentPublish").hidden=status!=="approved";
+ $("#contentArchive").hidden=status!=="published";
+ for(const selector of ["#contentType","#contentTitle","#contentSummary","#contentBody","#contentTags","#contentReferences"])
+  $(selector).disabled=Boolean(selectedContent&&["published","archived"].includes(status));
+ $("#contentSlug").disabled=Boolean(selectedContent);
+ $("#contentVersion").textContent=selectedContent?"نسخه "+selectedContent.version+" · "+(contentStatusLabels[status]||status):"پیش‌نویس جدید";
+}
+function resetContentForm(){
+ selectedContent=null;
+ $("#contentAdminForm").reset();
+ $("#contentRevisionList").replaceChildren();
+ $("#contentRevisionStatus").textContent="یک محتوا را انتخاب کن.";
+ setContentActions();
+}
+function fillContentForm(item){
+ selectedContent=item;
+ $("#contentSlug").value=item.slug;
+ $("#contentType").value=item.type;
+ $("#contentTitle").value=item.title;
+ $("#contentSummary").value=item.summary;
+ $("#contentBody").value=item.body;
+ $("#contentTags").value=(item.tags||[]).join("، ");
+ $("#contentReferences").value=(item.references||[]).join("\n");
+ setContentActions();
+ loadContentRevisions(item.id);
+}
+async function loadContentAdmin(){
+ const root=$("#contentAdminList");
+ root.replaceChildren();
+ try{
+  const data=await api("/v1/admin/content?limit=50");
+  for(const item of data.items){
+   const button=el("button","content-admin-row");
+   button.type="button";
+   button.append(el("strong","",item.title),el("small","",item.slug+" · "+(contentStatusLabels[item.status]||item.status)+" · v"+item.version));
+   button.setAttribute("aria-pressed",String(selectedContent?.id===item.id));
+   button.addEventListener("click",async()=>{
+    try{const detail=await api("/v1/admin/content?limit=50");const fresh=detail.items.find(row=>row.id===item.id);if(!fresh)throw Error("محتوا دیگر در دسترس نیست.");fillContentForm(fresh);await loadContentAdmin();}
+    catch(error){$("#contentAdminStatus").textContent=error.message;}
+   });
+   root.append(button);
+  }
+  if(!data.items.length)root.append(el("p","muted","هنوز محتوایی ثبت نشده است."));
+  $("#contentAdminStatus").textContent=data.count+" مورد در فهرست";
+ }catch(error){$("#contentAdminStatus").textContent="فهرست محتوا در دسترس نیست";}
+}
+
+async function loadContentRevisions(id){
+ const root=$("#contentRevisionList");
+ root.replaceChildren();
+ if(!id){$("#contentRevisionStatus").textContent="یک محتوا را انتخاب کن.";return;}
+ try{
+  const data=await api("/v1/admin/content/"+id+"/revisions?limit=50");
+  for(const revision of data.items){
+   const item=el("article","message");
+   const timestamp=typeof revision.created_at==="string"&&Number.isFinite(Date.parse(revision.created_at))
+    ?new Date(revision.created_at).toLocaleString("fa-IR"):"زمان نامشخص";
+   item.append(
+    el("strong","", "نسخه "+revision.revision+" · "+(contentStatusLabels[revision.status]||revision.status)),
+    el("small","", (revision.editor_email||"مدیر")+ " · "+timestamp+" · "+revision.action)
+   );
+   root.append(item);
+  }
+  $("#contentRevisionStatus").textContent=data.items.length+" نسخه ثبت‌شده";
+  if(!data.items.length)root.append(el("p","muted","تاریخچه‌ای ثبت نشده است."));
+ }catch(error){$("#contentRevisionStatus").textContent="تاریخچه نسخه در دسترس نیست";}
+}
+
+async function loadContentAudit(){
+ const root=$("#contentAuditEvents");
+ root.replaceChildren();
+ try{
+  const data=await api("/v1/admin/content-audit-events?limit=20");
+  for(const event of data.events){
+   const item=el("article","message");
+   const time=typeof event.created_at==="string"&&Number.isFinite(Date.parse(event.created_at))?new Date(event.created_at).toLocaleString("fa-IR"):"زمان نامشخص";
+   item.append(el("strong","",event.summary),el("small","",event.actor_email+" · "+time));
+   root.append(item);
+  }
+  $("#contentAuditStatus").textContent=data.events.length+" رویداد اخیر";
+  if(!data.events.length)root.append(el("p","muted","هنوز رویدادی ثبت نشده است."));
+ }catch(error){$("#contentAuditStatus").textContent="گزارش محتوا در دسترس نیست";}
+}
+$("#newContent").addEventListener("click",resetContentForm);
+$("#refreshContent").addEventListener("click",()=>Promise.all([loadContentAdmin(),loadContentAudit()]));
+$("#contentAdminForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const value={
+  slug:$("#contentSlug").value.trim(),
+  type:$("#contentType").value,
+  title:$("#contentTitle").value,
+  summary:$("#contentSummary").value,
+  body:$("#contentBody").value,
+  tags:$("#contentTags").value.split(/[,،;؛\r\n]+/).map(x=>x.trim()).filter(Boolean),
+  references:$("#contentReferences").value.split("\n").map(x=>x.trim()).filter(Boolean)
+ };
+ try{
+  const result=selectedContent
+   ?await api("/v1/admin/content/"+selectedContent.id,{method:"PATCH",body:JSON.stringify({...value,version:selectedContent.version})})
+   :await api("/v1/admin/content",{method:"POST",body:JSON.stringify(value)});
+  fillContentForm(result.item);
+  $("#contentAdminStatus").textContent="نسخه "+result.item.version+" با موفقیت ذخیره شد.";
+  await Promise.all([loadContentAdmin(),loadContentAudit()]);
+ }catch(error){$("#contentAdminStatus").textContent=error.message;}
+});
+async function changeContentStatus(target){
+ if(!selectedContent)return;
+ try{
+  const result=await api("/v1/admin/content/"+selectedContent.id+"/status",{method:"POST",body:JSON.stringify({status:target,version:selectedContent.version})});
+  fillContentForm(result.item);
+  $("#contentAdminStatus").textContent="وضعیت محتوا: "+(contentStatusLabels[result.item.status]||result.item.status);
+  await Promise.all([loadContentAdmin(),loadContentAudit()]);
+ }catch(error){$("#contentAdminStatus").textContent=error.message;}
+}
+$("#contentReview").addEventListener("click",()=>changeContentStatus(selectedContent?.status==="review"?"draft":"review"));
+$("#contentApprove").addEventListener("click",()=>changeContentStatus("approved"));
+$("#contentPublish").addEventListener("click",()=>{if(window.confirm("این محتوا پس از انتشار برای عموم قابل مشاهده خواهد بود. انتشار انجام شود؟"))changeContentStatus("published");});
+$("#contentArchive").addEventListener("click",()=>changeContentStatus("archived"));
+
+Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContentAdmin(),loadContentAudit()]).catch(e=>{$('#status').textContent='خطا در بارگذاری';$('#error').textContent=e.message});
   </script></body></html>`;
   return new Response(page,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'","X-Request-ID":id}});
 }
@@ -618,8 +927,8 @@ async function cleanupExpiredRecords(env,scheduledTime){
  ]);
 }
 function configuredSupportRetention(env){const days=Number(env.SUPPORT_RETENTION_DAYS??0);return Number.isInteger(days)&&days>=30&&days<=365?days:null;}
-async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM admin_audit_events LIMIT 1").first();return true;}catch{return false;}}
-export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/assistant/chat/stream"&&req.method==="POST")return await assistantStream(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
+async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;for(const table of ["support_message_idempotency","admin_audit_events","content_entries","content_revisions","admin_content_audit_events"])await env.DB.prepare("SELECT 1 AS ok FROM "+table+" LIMIT 1").first();return true;}catch{return false;}}
+export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/content"&&req.method==="GET")return await listPublishedContent(req,env,id,u);const publishedContent=/^\/v1\/content\/([a-z0-9-]{3,80})$/.exec(u.pathname);if(publishedContent&&req.method==="GET")return await readPublishedContent(req,env,id,publishedContent[1]);if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/assistant/chat/stream"&&req.method==="POST")return await assistantStream(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
  const results=await cleanupExpiredRecords(env,controller?.scheduledTime);
  const changes=Array.isArray(results)?results.slice(1).map(result=>Number(result?.meta?.changes??0)):[];
  const scheduledTime=Number.isFinite(controller?.scheduledTime)?new Date(controller.scheduledTime).toISOString():null;

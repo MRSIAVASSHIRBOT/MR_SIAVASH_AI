@@ -69,7 +69,10 @@ paths.each do |path, path_item|
     if path.start_with?("/me/")
       fail_contract("#{method.upcase} #{path} must require bearerAuth") unless
         operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("bearerAuth") }
-    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/assistant/chat/stream" || path == "/support/tickets"
+    elsif path.start_with?("/admin/")
+      fail_contract("#{method.upcase} #{path} must require cloudflareAccess") unless
+        operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("cloudflareAccess") }
+    elsif path.start_with?("/health/") || path == "/modules" || path.start_with?("/content") || path == "/assistant/chat" || path == "/assistant/chat/stream" || path == "/support/tickets"
       fail_contract("#{method.upcase} #{path} must be explicitly public") unless operation_security == []
     end
 
@@ -106,6 +109,30 @@ fail_contract("Problem must match the Worker error envelope") unless
   Array(schemas.dig("Problem", "required")) == %w[error request_id] &&
   schemas.dig("Problem", "properties", "error", "properties", "message", "type") == "string"
 fail_contract("TaskCollection must cap pagination at 100 items") unless schemas.dig("TaskCollection", "properties", "items", "maxItems").to_i == 100
+
+fail_contract("Cloudflare Access scheme must use the assertion header") unless
+  security_schemes.dig("cloudflareAccess", "type") == "apiKey" &&
+  security_schemes.dig("cloudflareAccess", "in") == "header" &&
+  security_schemes.dig("cloudflareAccess", "name") == "Cf-Access-Jwt-Assertion"
+fail_contract("public content routes must be documented") unless paths.key?("/content") && paths.key?("/content/{slug}")
+admin_content_paths = [
+  "/admin/content",
+  "/admin/content/{contentId}",
+  "/admin/content/{contentId}/status",
+  "/admin/content/{contentId}/revisions",
+  "/admin/content-audit-events"
+]
+fail_contract("admin content lifecycle routes must be documented") unless admin_content_paths.all? { |path| paths.key?(path) }
+fail_contract("ContentWrite body and tags must be bounded") unless
+  schemas.dig("ContentWrite", "properties", "body", "maxLength").to_i == 12_000 &&
+  schemas.dig("ContentWrite", "properties", "tags", "maxItems").to_i == 10
+fail_contract("ContentStatusChange must require optimistic version") unless
+  Array(schemas.dig("ContentStatusChange", "required")).sort == %w[status version] &&
+  schemas.dig("ContentStatusChange", "properties", "version", "minimum").to_i == 1
+fail_contract("content revisions and audit responses must be bounded") unless
+  schemas.dig("ContentRevisionCollection", "properties", "items", "maxItems").to_i == 50 &&
+  schemas.dig("ContentAuditCollection", "properties", "events", "maxItems").to_i == 50
+
 
 create_task = paths.dig("/me/tasks", "post")
 idempotency = Array(create_task && create_task["parameters"]).find { |parameter| parameter["name"] == "Idempotency-Key" }
