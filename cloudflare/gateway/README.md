@@ -4,6 +4,10 @@ The production Worker and isolated preview Worker are dedicated Cloudflare servi
 
 The active production deployment is tracked separately from source uploads; a successful version upload does not mean that version is receiving live traffic.
 
+## Latest live audit — 2026-11-23
+
+See [the read-only Cloudflare Gateway audit](../../docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md) for Production/Preview source, settings and migration evidence. This audit is not deployment approval.
+
 ## Cloudflare resources
 
 | Environment | Worker | D1 |
@@ -37,6 +41,17 @@ Production has the `AI` Workers AI binding, `SUPPORT_RETENTION_DAYS=90`, and the
 ## Preview state
 
 The preview Worker uses only the dedicated preview D1 database; migrations 0001–0003 are recorded there. On 2026-11-09, Worker version 6 (`2b737abb-0303-41cc-b96d-2b02bdb1dea8`) was uploaded from `main` commit `92ef4c4fb646cd7c9045de5aacffa6d161f84a2d` and activated at 100% traffic under deployment `29a0269b-3fd8-4211-b1db-fd59e697db5d`. A fresh control-plane readback on 2026-11-10 confirms Preview Worker traffic is at 100% on version 6 under latest deployment `66ccb720-01cb-43e0-9b14-6d1500fa2581`. Its bindings include the isolated preview D1 database, the exact website origin, `AI` (Workers AI), `SUPPORT_RETENTION_DAYS=90`, and the dedicated Cloudflare Access team domain, application audience, and administrator allowlist. A separate Access application (`3c1f14e3-c6ac-4dc9-9575-859a71694a24`) protects both `/admin` and `/v1/admin/*` using the existing single-administrator reusable policy and an 8-hour session. The daily `0 3 * * *` UTC schedule remains configured. Preview AI binding presence is verified; successful model-inference behavior still requires an authenticated runtime smoke test. No service token was added. Version 5 (`2376809c-6fbb-46e2-8d27-a7df5f104926`) is the immediate rollback target. Runtime smoke verification against version 5 passed before the Access rollout. After version 6 was activated, anonymous admin requests were additionally checked at the Access edge and must remain blocked; the post-rollout smoke run is tracked in GitHub Actions. Cryptographic unit tests now cover signed JWT acceptance, issuer, audience, expiry, not-before, administrator allowlist, signature tampering, and fail-closed behavior when the signing-key endpoint is unavailable. The separate production read-only runtime smoke also passed without changing the production deployment. The earlier version 4 attempt was rolled back after failed verification.
+
+## Administrator dashboard and audit (Phase A4 candidate)
+
+The current Phase A4 source adds an Access-protected support console at `/admin` and two authenticated read-only APIs:
+
+- `GET /v1/admin/dashboard` — aggregate ticket counts by status, total messages, active rate-limit buckets, audit-event total, configured retention days and last completed retention time. It does not return ticket bodies, contact details, bearer tokens, raw logs or secrets.
+- `GET /v1/admin/audit-events?limit=30&cursor=...` — append-only administrator events, ordered newest first. The page size is 1–50 (default 30); the optional keyset cursor is returned as `next_cursor` and should be round-tripped unchanged. The feed returns event IDs, actor, action, target, outcome, a bounded summary and timestamp only.
+
+The edge Access application protects `/admin` and `/v1/admin/*`. The Worker independently verifies the Access JWT signature, issuer, audience, expiry and configured administrator allowlist; a UI-only check is not an authorization boundary. Successful support replies and status changes write their audit event in the same D1 batch as the underlying mutation.
+
+Migration `0007_admin_audit_events.sql` creates the constrained audit table, ordering index and database triggers that reject UPDATE and DELETE. It is additive. Apply and verify it in an isolated Preview database before any Worker source that requires the table is deployed. The readiness check fails closed if the audit table is missing. This repository change does not itself apply the migration or deploy a Worker; Preview acceptance and all production release actions remain separately gated.
 
 ## Assistant provider adapter
 
