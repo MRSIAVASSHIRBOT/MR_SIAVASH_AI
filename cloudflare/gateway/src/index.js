@@ -570,6 +570,21 @@ function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
 
 async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));
 if(path==="/v1/admin/content"||path==="/v1/admin/content-audit"||path.startsWith("/v1/admin/content/"))return await adminContent(req,env,id,identity,path);
+if(path==="/v1/admin/services"&&req.method==="GET"){
+ let databaseStatus="unavailable";
+ try{const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok===1)databaseStatus="ready";}catch{}
+ const schemaStatus=databaseStatus==="ready"?(await ready(env)?"ready":"migration_required"):"unavailable";
+ const retentionDays=configuredSupportRetention(env);
+ return json(req,env,id,200,{
+  services:[
+   {id:"database",label:"پایگاه داده D1",status:databaseStatus},
+   {id:"schema",label:"طرح پایگاه داده",status:schemaStatus},
+   {id:"workers_ai",label:"اتصال Workers AI",status:env.AI?"configured":"not_configured"},
+   {id:"support_retention",label:"سیاست نگهداری پشتیبانی",status:retentionDays!==null?"configured":"not_configured",retention_days:retentionDays}
+  ],
+  request_id:id
+ });
+}
 if(path==="/v1/admin/dashboard"&&req.method==="GET"){
  const nowSeconds=Math.floor(Date.now()/1000);
  const [ticketCounts,messageCounts,activeLimits,lastRetention,auditCounts]=await Promise.all([
@@ -696,7 +711,12 @@ function adminPage(identity,id){
 #contentError{min-height:1.5em;color:#f0b2a7;font-size:12px;white-space:pre-wrap}
 #contentStatus{min-height:1.5em}
 @media(max-width:760px){.layout,.content-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
-  </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="contentAdminPanel" aria-labelledby="contentHeading">
+  </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="adminServicesPanel" aria-labelledby="servicesHeading">
+ <div class="head"><strong id="servicesHeading">وضعیت سرویس‌ها و هوش مصنوعی</strong><div><span class="muted" id="servicesStatus" role="status" aria-live="polite">در حال بررسی...</span> <button class="button" id="refreshServices" type="button">بروزرسانی</button></div></div>
+ <div class="stats" id="serviceStatusList"><article class="stat"><span class="muted">پایگاه داده D1</span><strong>—</strong></article><article class="stat"><span class="muted">طرح پایگاه داده</span><strong>—</strong></article><article class="stat"><span class="muted">اتصال Workers AI</span><strong>—</strong></article><article class="stat"><span class="muted">نگهداری پشتیبانی</span><strong>—</strong></article></div>
+ <p class="muted">این نما فقط وضعیت اتصال و پیکربندی را گزارش می‌کند؛ هیچ مقدار Secret یا کلید دسترسی نمایش داده نمی‌شود.</p>
+</section>
+<section class="panel" id="contentAdminPanel" aria-labelledby="contentHeading">
 <div class="head"><strong id="contentHeading">مدیریت و انتشار محتوا</strong><span class="muted" id="contentStatus" role="status" aria-live="polite">در حال دریافت...</span></div>
 <div class="content-layout">
 <section>
@@ -742,6 +762,23 @@ const labels={open:"باز",in_progress:"در حال بررسی",waiting_user:"�
 async function api(path,options={}){const r=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error?.message||"درخواست ناموفق بود");return d}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 const auditActionLabels={"support.ticket.reply":"پاسخ پشتیبانی ثبت شد","support.ticket.status_changed":"وضعیت درخواست تغییر کرد"};
+async function loadServices(){
+ const root=$("#serviceStatusList");
+ const labels={ready:"آماده",unavailable:"در دسترس نیست",migration_required:"نیازمند مهاجرت",configured:"پیکربندی شده",not_configured:"پیکربندی نشده"};
+ try{
+  const data=await api("/v1/admin/services");
+  root.replaceChildren();
+  for(const service of data.services){
+   const item=el("article","stat");
+   const label=el("span","muted",service.label);
+   const value=el("strong","",labels[service.status]||"نامشخص");
+   item.append(label,value);
+   if(service.id==="support_retention"&&service.retention_days!==null)item.append(el("small","muted",Number(service.retention_days).toLocaleString("fa-IR")+" روز"));
+   root.append(item);
+  }
+  $("#servicesStatus").textContent="وضعیت در "+new Date().toLocaleTimeString("fa-IR")+" بررسی شد";
+ }catch(error){$("#servicesStatus").textContent="وضعیت سرویس‌ها در دسترس نیست";}
+}
 async function loadDashboard(){
  const root=$("#dashboardStats");
  try{
@@ -1037,7 +1074,8 @@ async function open(id,{append=false,cursor=null}={}){
  messageCursor=d.next_cursor||null;
  $("#loadOlderMessages").hidden=!d.has_more;
 }
-$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit()]).catch(e=>$("#error").textContent=e.message));
+$("#refresh").addEventListener("click",()=>$("#refreshServices").addEventListener("click",()=>loadServices().catch(()=>{}));
+Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()]).catch(e=>$("#error").textContent=e.message));
 $("#filter").addEventListener("change",()=>load().catch(e=>$("#error").textContent=e.message));
 $("#ticketSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load().catch(e=>$("#error").textContent=e.message),250)});
 $("#loadMore").addEventListener("click",()=>load({append:true}).catch(e=>$("#error").textContent=e.message));
