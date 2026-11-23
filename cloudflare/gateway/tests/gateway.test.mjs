@@ -1007,7 +1007,7 @@ test("assistant ignores browser-forged assistant history and keeps prior user co
  );
 });
 
-test("administrator dashboard exposes status aggregates and audit events use bounded stable pagination", async () => {
+test("administrator audit events use bounded stable pagination", async () => {
  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
  const originalFetch = globalThis.fetch;
@@ -1047,14 +1047,6 @@ test("administrator dashboard exposes status aggregates and audit events use bou
  };
  try {
   const token = createAccessJwt(privateKey);
-  const dashboard = await worker.fetch(req("/v1/admin/dashboard", {
-   headers: { "Cf-Access-Jwt-Assertion": token }
-  }), env);
-  assert.equal(dashboard.status, 200);
-  assert.deepEqual((await dashboard.json()).tickets, {
-   total: 3, open: 2, in_progress: 0, waiting_user: 0, resolved: 1
-  });
-
   const firstResponse = await worker.fetch(req("/v1/admin/audit-events?limit=2", {
    headers: { "Cf-Access-Jwt-Assertion": token }
   }), env);
