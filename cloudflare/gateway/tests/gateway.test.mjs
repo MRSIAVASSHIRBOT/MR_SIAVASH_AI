@@ -1287,6 +1287,8 @@ test("admin service status is Access-protected and never exposes secret values",
   assert.match(html, /adminServicesPanel/);
   assert.match(html, /loadServices/);
   assert.match(html, /refreshServices/);
+  assert.ok(html.includes('$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()])'));
+  assert.ok(html.includes('$("#refreshServices").addEventListener("click",()=>loadServices().catch(()=>{}));'));
  } finally {
   globalThis.fetch = originalFetch;
  }
