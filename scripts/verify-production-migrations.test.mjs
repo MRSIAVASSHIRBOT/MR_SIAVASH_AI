@@ -46,6 +46,8 @@ test("queries only the production migration ledger and required table inventory"
   assert.deepEqual(result.applied, REQUIRED_PRODUCTION_MIGRATIONS);
   assert.deepEqual(result.tables, REQUIRED_PRODUCTION_TABLES);
   assert.equal(requests.length, 2);
+  assert.ok(requests.every(request => request.options.signal instanceof AbortSignal));
+  assert.ok(requests.every(request => request.options.signal.aborted === false));
   for (const request of requests) {
     assert.match(request.url, /\/d1\/database\/87c15170-7995-4929-b00c-20b5b491c05f\/query$/);
     assert.equal(request.options.method, "POST");
