@@ -48,6 +48,7 @@ Read-only queries against `sqlite_master` confirmed the expected Gateway tables 
 | 0004 support retention runs | Applied | Applied |
 | 0005 support ticket status history | Applied | Applied |
 | 0006 support message idempotency | **Missing** | **Missing** |
+| 0007 append-only admin audit events | **Missing** | **Missing** |
 
 The current repository contains migration 0006. A separate Admin Panel change adds migration 0007 for append-only administrator audit events. Neither change was present in the live D1 ledger at the time of this read-only audit. The current Gateway readiness check expects the `support_message_idempotency` table; the Admin Panel audit routes additionally require `admin_audit_events`. Deploying those Worker changes before their respective additive migrations are applied would fail their database contracts.
 
