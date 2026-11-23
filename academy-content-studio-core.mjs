@@ -59,8 +59,11 @@ function safeReferences(value) {
 
 export function normalizeAcademyDraft(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-  const type = Object.hasOwn(CONTENT_TYPES, input.type) ? input.type : "lesson";
-  const course = typeof input.course === "string" && Object.hasOwn(COURSE_LABELS, input.course)
+  const type = input.type === undefined
+    ? "lesson"
+    : Object.hasOwn(CONTENT_TYPES, input.type) ? input.type : "";
+  if (!type) return null;
+  const course = type === "lesson" && typeof input.course === "string" && Object.hasOwn(COURSE_LABELS, input.course)
     ? input.course
     : "";
   const title = cleanText(input.title, 120);
@@ -99,7 +102,7 @@ export function normalizeAcademyDraft(input) {
 export function buildAcademyDraftPreview(input) {
   const source = input && typeof input === "object" ? input : {};
   const type = Object.hasOwn(CONTENT_TYPES, source.type) ? source.type : "lesson";
-  const course = typeof source.course === "string" ? source.course : "";
+  const course = type === "lesson" && typeof source.course === "string" ? source.course : "";
   const title = cleanText(source.title, 120);
   const objective = cleanText(source.objective, 1000);
   const content = cleanText(source.content, 8000);
