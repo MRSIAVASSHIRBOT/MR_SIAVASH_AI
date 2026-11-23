@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - phase/a3-ai-platform-audit-2026-11-23
+      - feat/phase-a3-ai-platform
   pull_request:
     branches:
       - main
