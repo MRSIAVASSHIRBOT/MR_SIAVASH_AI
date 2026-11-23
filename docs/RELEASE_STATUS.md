@@ -1,6 +1,53 @@
-# Current source and CI checkpoint — 2026-11-23 UTC
+# Current source and release checkpoint — 2026-11-23 15:48 UTC
 
-This section records the current GitHub source integration and automated verification. It does **not** replace a live Cloudflare control-plane inventory or prove the active Worker source version.
+This is the newest source and live-release checkpoint. It supersedes the pre-PR #300 values retained in the historical section below. It combines GitHub evidence with a fresh read-only Cloudflare/D1 inspection; the two sources of evidence are deliberately distinguished.
+
+## GitHub source integration
+
+- Current `main`: `d0e33d046bd1f3ab90d4fba29fa084bda5443256`.
+- [PR #296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/296) merged A5 server-backed editorial publishing and migration 0008.
+- [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300) merged the A1 responsive/accessibility matrix, A3 private Hub connector boundary, and A4 Access-protected read-only service status plus OpenAPI contract coverage.
+- PR #300 exact-head CI passed before merge: Gateway CI **78/78**, repository suite **432/432**, OpenAPI validation, isolated D1 migration validation (**8 migrations, 15 tables, 33 indexes**), Academy Chromium E2E, WCAG/accessibility and responsive audit (**18 routes × 7 viewports**), and Workflow Security Audit.
+- Post-merge checks on exact main commit `d0e33d046bd1f3ab90d4fba29fa084bda5443256` all succeeded: [Quality/Pages](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449272), [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449291), [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449488), [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448995), [Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449013) and [Production Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448854).
+- The post-merge Quality/Pages run verified **432/432 repository tests**, eight isolated migrations, 15 tables and 33 indexes, Academy Chromium E2E, the accessibility/viewport matrix, successful Pages deployment, and exact published static assets for this commit. Gateway CI reported **78/78** tests; the Workflow Security Audit and Scorecard also passed.
+- Runtime Smoke exercises the currently deployed endpoints; it does not prove that the newly merged Worker source is live. The Cloudflare read-only inventory above still shows Production v14 and Preview v10.
+
+## Fresh Cloudflare state — read-only inspection
+
+- Production Worker `mr-siavash-ai-gateway`: active version **v14**, **100%** traffic, created 2026-11-11 12:31 UTC. Its version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`. Current `main` is **169 commits ahead / 0 behind** that source commit.
+- Preview Worker `mr-siavash-ai-gateway-preview`: active version **v10**, **100%** traffic, created 2026-11-20 18:24 UTC. The active version has no repository commit annotation; exact source provenance is unverified.
+- Production observability: query-string redaction enabled; traces enabled at 10% head sampling; persistent invocation logs enabled.
+- Preview observability: query-string redaction **disabled**; traces disabled; persistent invocation logs enabled. This is an active Preview privacy/configuration blocker.
+
+## Live D1 migration ledger
+
+Read-only SELECT queries against both dedicated databases confirmed that Production and Preview currently record only migrations **0001–0005**. The current source contains migrations 0006, 0007 and 0008; none is recorded as applied in either live D1 ledger. The isolated eight-migration CI run is not evidence of a live D1 migration.
+
+## GitHub repository governance
+
+- The live GitHub branch endpoint reports `main.protected=false`.
+- The repository rulesets endpoint returned an empty list.
+- The integration received HTTP 403 when reading the detailed branch-protection endpoint; required reviewers and individual protection settings therefore could not be inspected.
+- An authorized repository owner/admin should configure and independently verify appropriate required-review and status-check rules before relying on `main` as a protected release branch.
+
+## Release gates — not completed
+
+1. Review and run the approved manual Preview workflow for migrations 0006–0008 and the reviewed source. Verify the migration ledger, required tables, active version/source annotation and 100% traffic.
+2. Make Preview query-string redaction true through the reviewed Preview release path, then confirm the live settings readback.
+3. Complete authenticated Preview acceptance for the Admin service-status route, A5 editorial workflow, public published-content reads and grounded SSE; capture request IDs and redacted logs.
+4. Complete and record a backup/restore rehearsal and rollback review before Production changes.
+5. Review additive Production migrations 0006–0008, obtain separate owner authorization, run the SELECT-only Production preflight, and only then consider the manual Production release with explicit `deploy=true` approval.
+6. After any approved release, verify the exact active Worker source annotation, version, traffic assignment, readiness, route smoke and D1 ledger again.
+
+No Cloudflare Worker version was uploaded or deployed, no traffic split was changed, no D1 migration or write was executed, and no secrets, Access policies, DNS records or production data were modified during the source integration or read-only audit above.
+
+---
+
+# Historical source and CI checkpoint — earlier 2026-11-23 snapshot
+
+The following checkpoint is retained for audit history only. Its main SHA, test counts and phase status predate PR #296 and PR #300 and are not current.
+
+This historical section records source integration before PR #296 and PR #300. Its SHA, test counts and release observations are historical only; use the fresh checkpoint above for current state.
 
 ## Phase A1–A6 source integration
 
