@@ -361,7 +361,7 @@ function supportDb() {
     get values() { return values; },
     bind(...args) { values = args; return this; },
     async first() {
-     if (sql === "SELECT 1 AS ok" || sql === "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1" || sql === "SELECT 1 AS ok FROM admin_audit_events LIMIT 1") return { ok: 1 };
+     if (sql === "SELECT 1 AS ok") return { ok: 1 };
      if (sql.startsWith("INSERT INTO api_rate_limits")) {
       const bucket = values[0];
       const count = (rates.get(bucket) || 0) + 1;
@@ -382,6 +382,7 @@ function supportDb() {
      return null;
     },
     async all() {
+     if (sql.startsWith("SELECT name FROM sqlite_master")) return { results: REQUIRED_READY_TABLES.map(name => ({ name })) };
      if (sql.startsWith("SELECT id,from_status,to_status,created_at FROM support_ticket_status_events WHERE ticket_id=?")) {
       const matching = statusEvents
        .filter(event => event.ticket_id === values[0])
@@ -700,7 +701,7 @@ test("scheduled cleanup emits no completion event when D1 batch fails",async()=>
 });
 
 test("public support readiness is fail-closed until a valid retention policy is configured",async()=>{
- const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
+ const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:REQUIRED_READY_TABLES.map(name=>({name}))})};throw new Error("unexpected SQL");}});
  const disabled=await worker.fetch(req("/v1/health/ready"),{DB:database()});
  const disabledBody=await disabled.json();
  assert.equal(disabledBody.features.publicSupport,false);
@@ -716,7 +717,7 @@ test("public support readiness is fail-closed until a valid retention policy is 
 });
 
 test("new public support tickets are rejected server-side until retention is configured",async()=>{
- const database={prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};if(sql.startsWith("INSERT INTO api_rate_limits"))return{bind(){return this;},first:async()=>({request_count:1})};throw new Error("ticket creation must stop before D1 writes");}};
+ const database={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:REQUIRED_READY_TABLES.map(name=>({name}))})};if(sql.startsWith("INSERT INTO api_rate_limits"))return{bind(){return this;},first:async()=>({request_count:1})};throw new Error("ticket creation must stop before D1 writes");}};
  const response=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:"question",subject:"آزمون",message:"پیام آزمایشی",consent:true})}),{DB:database});
  assert.equal(response.status,503);
  assert.equal((await response.json()).error.code,"support_retention_required");
