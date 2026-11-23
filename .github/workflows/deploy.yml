@@ -5,11 +5,13 @@ on:
     branches:
       - main
       - phase/a2-digital-identity-2026-11-23
+      - phase/a5-tools-final-2026-11-23
   pull_request:
     branches:
       - main
       - feature/python-academy-beginner-course-2026-11-08
       - phase/a2-digital-identity-2026-11-23
+      - phase/a5-tools-final-2026-11-23
   workflow_dispatch:
 
 permissions:
