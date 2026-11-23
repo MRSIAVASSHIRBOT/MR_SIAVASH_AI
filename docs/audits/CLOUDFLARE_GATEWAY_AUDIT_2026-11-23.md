@@ -1,4 +1,63 @@
-# Cloudflare Gateway live audit — 2026-11-23
+# Cloudflare Gateway live audit — 2026-11-23 15:48 UTC
+
+This is the latest read-only Cloudflare control-plane and D1 checkpoint, collected after source `main` advanced to `d0e33d046bd1f3ab90d4fba29fa084bda5443256`. The older observations below are historical and superseded where values differ. No secrets were read.
+
+## Active Workers and provenance
+
+| Environment | Worker | Active version | Traffic | Version created | Source annotation |
+|---|---|---:|---:|---|---|
+| Production | `mr-siavash-ai-gateway` | v14 | 100% | 2026-11-11 12:31 UTC | `1616545a2e204cb378e2c824299412ca20ef598b` |
+| Preview | `mr-siavash-ai-gateway-preview` | v10 | 100% | 2026-11-20 18:24 UTC | No repository commit annotation |
+
+The current GitHub `main` is 169 commits ahead / 0 behind the source annotation on active Production v14. This is Git history distance, not a recommendation to deploy every commit. Preview v10 source provenance remains unverified.
+
+## Observability configuration readback
+
+| Setting | Production | Preview |
+|---|---:|---:|
+| Query-string redaction | **true** | **false** |
+| Traces enabled | true | false |
+| Trace head sampling | 10% | Not active |
+| Logs enabled | true | true |
+| Invocation logs persistent | true | true |
+
+Preview query-string redaction remains a privacy gap. The merged workflow configuration is not proof of live configuration; the Preview release path must apply the setting and verify its control-plane readback.
+
+## Live D1 migration ledger (SELECT-only)
+
+The `d1_migrations` ledger in both `mr-siavash-ai-prod` and `mr-siavash-ai-preview` contains only:
+
+- `0001_workspace_tasks.sql`
+- `0002_principal_identity_foreign_keys.sql`
+- `0003_support_inbox.sql`
+- `0004_support_retention_runs.sql`
+- `0005_support_ticket_status_history.sql`
+
+Migrations **0006, 0007 and 0008 are absent** from both live ledgers. Current source and isolated CI include those migration files, but this does not mean they have been applied to either Cloudflare database. The SELECT-only metadata/ledger queries returned `changed_db=false` and `rows_written=0`.
+
+## Source verification and release boundary
+
+- PR #300 merged source commit `d0e33d046bd1f3ab90d4fba29fa084bda5443256` after exact-head checks passed.
+- Exact-head validation passed 432 repository tests, 78 Gateway tests, OpenAPI validation, eight isolated D1 migrations, Academy Chromium E2E, and the 18-route × 7-viewport responsive/accessibility matrix.
+- Post-merge GitHub Gateway CI, Preview Runtime Smoke, Production Runtime Smoke and OpenSSF Scorecard succeeded. Quality/Pages and Workflow Security were queued at this checkpoint.
+- Runtime Smoke does not prove that current `main` is deployed. Active Production remains v14 on the older annotated source; Preview remains v10 without a source annotation.
+
+## Outstanding release gates
+
+1. Review and run the approved Preview migration/release path for migrations 0006–0008; verify the ledger and schema afterwards.
+2. Correct Preview query-string redaction to true through the reviewed path and verify the live readback.
+3. Perform authenticated Preview acceptance for Admin service status, editorial workflow, public content and SSE.
+4. Complete a backup/restore rehearsal and rollback review.
+5. Separately authorize additive Production migrations 0006–0008 and run the mandatory read-only Production preflight.
+6. Only after all preceding gates and explicit owner approval, perform the manual Production Worker release and independently verify source annotation, version, traffic, readiness and routes.
+
+No Worker upload/deployment, traffic change, D1 migration/write, secret read/change, Access policy change, DNS change or production-data mutation occurred during this audit.
+
+---
+
+## Historical audit snapshot — earlier 2026-11-23
+
+The following earlier read-only observations are retained as history only; values are superseded by the fresh checkpoint above.
 
 This audit is based on read-only Cloudflare control-plane inspection and read-only D1 metadata queries. No Worker version was uploaded, no traffic split was changed, no secret was read, and no D1 write or migration was run.
 
