@@ -1,6 +1,6 @@
 # Phase A3 — AI Platform Gateway contract
 
-This document describes the required boundaries for the AI-facing site layer. Existing Gateway functionality must be verified against the live contract before adding duplicate endpoints.
+This document describes the required boundaries for the AI-facing site layer. Existing Gateway functionality must be verified against the live contract before adding duplicate endpoints. The separate [Hub connector boundary and cross-repository acceptance plan](./PHASE_A3_HUB_CONNECTOR_BOUNDARY.md) defines the currently unimplemented private Hub integration.
 
 ## Request lifecycle
 1. Frontend sends only the current user-approved question to the same-origin or explicitly allowlisted gateway.
