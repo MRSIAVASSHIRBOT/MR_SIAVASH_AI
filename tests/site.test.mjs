@@ -218,7 +218,7 @@ test("web manifest is valid and scoped to the deployment path", () => {
 });
 
 test("service worker caches the static shell and ignores non-GET requests", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
   assert.match(sw, /SHELL_FILES/);
   assert.match(sw, /"\.\/modules\.json"/);
   assert.match(sw, /"\.\/python\.html"/);
@@ -304,7 +304,7 @@ test("workspace task controls are wired to accessible UI elements", () => {
 });
 
 test("service worker cache is versioned after front-end asset changes", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 test("workspace import rejects oversized backups and malformed task records", () => {
@@ -465,7 +465,7 @@ test("service worker caches only exact allowlisted static shell URLs", () => {
   assert.match(sw, /if \(!shellUrls\.has\(requestUrl\.href\)\) return/);
   assert.match(sw, /request\.method !== "GET"/);
   assert.match(sw, /contentType\.includes\("text\/html"\)/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 
@@ -1324,7 +1324,7 @@ test("flagship styles and interface audio are loaded on both entry points and of
   assert.match(sw, /"\.\/experience\.css"/);
   assert.match(sw, /"\.\/studio\.css"/);
   assert.match(sw, /"\.\/ui-sounds\.js"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 test("homepage foundation experience is present and versioned", () => {
@@ -1385,7 +1385,7 @@ test("multi-course academy is linked from the home page and cached offline", asy
   assert.match(academyCss, /#a8e2b7/);
   assert.doesNotMatch(academyCss, /#9c8cff|#68dff5|#b7aaff/);
   assert.match(sw, /"\.\/academy\.js"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 
@@ -1446,7 +1446,7 @@ test("local support guide stays private and ticket APIs fail closed behind reten
   assert.match(supportTickets, /consent: \$\("#supportConsent"\)\.checked/);
   assert.doesNotMatch(supportTickets, /localStorage|sessionStorage|innerHTML\s*=/);
   assert.match(sw, /"\.\/support-tickets\.mjs"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 test("local support guide retries loading its index after an initial offline failure", async () => {
@@ -1695,30 +1695,13 @@ test("online support sends only the current question after per-question consent"
         timeoutCallback();
         throw Object.assign(new Error("aborted"), { name: "AbortError" });
       }
-      const encoder = new TextEncoder();
-      const frames = [
-        `event: meta
-data: {"mode":"ai_streaming","sources":[{"title":"آموزش پایتون","href":"./python.html"}]}
-
-`,
-        `event: token
-data: {"content":"دوره پایتون در سایت موجود است."}
-
-`,
-        `event: done
-data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
-
-`
-      ];
       return {
         ok: true,
         status: 200,
-        headers: { get: name => name.toLowerCase() === "content-type" ? "text/event-stream; charset=utf-8" : null },
-        body: new ReadableStream({
-          start(controller) {
-            for (const frame of frames) controller.enqueue(encoder.encode(frame));
-            controller.close();
-          }
+        json: async () => ({
+          answer: "دوره پایتون در سایت موجود است.",
+          mode: "ai_grounded",
+          sources: [{ title: "آموزش پایتون", href: "./python.html" }]
         })
       };
     },
@@ -1733,7 +1716,7 @@ data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
     }
   };
   vm.runInNewContext(support, {
-    document, window, URL, TextEncoder, TextDecoder, AbortController, location: { href: "https://example.test/" }
+    document, window, URL, TextEncoder, AbortController, location: { href: "https://example.test/" }
   });
   ready();
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -1751,7 +1734,7 @@ data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
   await submit({ preventDefault() {}, currentTarget: form });
   assert.equal(fetchCalls, 1);
   assert.equal(timeoutMs, 80000, "online request timeout must exceed the 75-second Gateway budget");
-  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat/stream");
+  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat");
   assert.equal(requestOptions.method, "POST");
   assert.equal(requestOptions.credentials, "omit");
   assert.equal(requestOptions.referrerPolicy, "no-referrer");
@@ -1761,7 +1744,7 @@ data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
   assert.equal(JSON.parse(requestOptions.body).message, "آموزش پایتون");
   assert.equal(consent.checked, false, "consent is reset after each online request");
   assert.equal(clearedTimeouts, 1, "the request timeout is cleared after a response");
-  assert.ok(messages.children.some(node => String(node.textContent).includes("دوره پایتون")), "assistant output missing: " + status.textContent);
+  assert.ok(messages.children.some(node => String(node.textContent).includes("دوره پایتون")));
   assert.equal(submitButton.disabled, false);
 
   input.value = "سؤال دوم";
@@ -1987,7 +1970,7 @@ test("all local assets referenced by public HTML pages exist and core routes are
     if (["legacy-app.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "privacy.html"].includes(asset)) continue;
     assert.ok(shell.has(asset), asset + " is referenced by a public page but missing from the offline shell");
   }
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
 });
 
 
@@ -2004,7 +1987,7 @@ test("curated knowledge library is searchable and included in the offline shell"
     assert.equal(item.type, "page");
     assert.ok(item.href.startsWith("./legacy-app.html#"));
   }
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v69"'));
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v70"'));
 });
 
 test("Hub integration is documented as separate until the security gates pass", async () => {

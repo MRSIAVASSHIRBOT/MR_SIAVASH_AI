@@ -2,7 +2,6 @@
   "use strict";
   const $ = selector => document.querySelector(selector);
   const ASSISTANT_API = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat";
-  const ASSISTANT_STREAM_API = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat/stream";
   const ASSISTANT_REQUEST_TIMEOUT_MS = 80_000;
   const normalise = value => String(value || "").normalize("NFKC").toLocaleLowerCase("fa")
     .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
@@ -10,32 +9,28 @@
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   let knowledge = [], loaded = false, loading = null, assistantMode = "local";
 
-  function appendSources(sources = []) {
-    if (!Array.isArray(sources) || !sources.length) return;
-    const refs = document.createElement("div");
-    refs.className = "assistant-sources";
-    for (const source of sources.slice(0, 3)) {
-      try {
-        const url = new URL(source.href, location.href);
-        if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) continue;
-        const link = document.createElement("a");
-        link.href = url.href;
-        link.textContent = String(source.title || "منبع مرتبط");
-        refs.append(link);
-      } catch {}
-    }
-    if (refs.childElementCount) $("#assistantMessages").append(refs);
-  }
-
   function message(text, role = "assistant", sources = []) {
     const paragraph = document.createElement("p");
     paragraph.className = "assistant-bubble" + (role === "user" ? " user" : "");
     paragraph.textContent = text;
     $("#assistantMessages").append(paragraph);
-    if (role === "assistant") appendSources(sources);
+    if (role === "assistant" && sources.length) {
+      const refs = document.createElement("div");
+      refs.className = "assistant-sources";
+      for (const source of sources.slice(0, 3)) {
+        try {
+          const url = new URL(source.href, location.href);
+          if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) continue;
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.textContent = String(source.title || "منبع مرتبط");
+          refs.append(link);
+        } catch {}
+      }
+      if (refs.childElementCount) $("#assistantMessages").append(refs);
+    }
     const container = $("#assistantMessages");
     container.scrollTop = container.scrollHeight;
-    return paragraph;
   }
 
   function tab(name) {
@@ -135,94 +130,23 @@
     return ranked.filter(result => result.score >= relevanceFloor).slice(0, 3);
   }
 
-  async function readAssistantStream(response) {
-    if (!response.body || typeof response.body.getReader !== "function") {
-      throw new Error("مرورگر امکان دریافت پاسخ جریانی را فراهم نکرد؛ دوباره تلاش کن.");
-    }
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "", answer = "", metadata = null, streamError = null, bubble = null;
-    const consume = frame => {
-      let event = "message";
-      const dataLines = [];
-      for (const line of frame.split(/\r?\n/)) {
-        if (line.startsWith("event:")) event = line.slice(6).trim();
-        else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
-      }
-      if (!dataLines.length) return;
-      let payload;
-      try { payload = JSON.parse(dataLines.join("\n")); } catch { return; }
-      if (event === "meta") {
-        metadata = payload;
-        if (!bubble) bubble = message("", "assistant");
-      } else if (event === "token" && typeof payload.content === "string") {
-        if (!bubble) bubble = message("", "assistant");
-        answer += payload.content;
-        bubble.textContent = answer;
-        const container = $("#assistantMessages");
-        container.scrollTop = container.scrollHeight;
-      } else if (event === "error") {
-        streamError = typeof payload.message === "string"
-          ? payload.message
-          : "تولید پاسخ جریانی کامل نشد.";
-      }
-    };
-    try {
-      while (true) {
-        const part = await reader.read();
-        if (part.done) break;
-        buffer += decoder.decode(part.value, { stream: true });
-        const frames = buffer.split(/\r?\n\r?\n/);
-        buffer = frames.pop() || "";
-        for (const frame of frames) consume(frame);
-      }
-      buffer += decoder.decode();
-      if (buffer.trim()) consume(buffer);
-    } finally {
-      reader.releaseLock();
-    }
-    if (streamError) throw new Error(streamError);
-    if (!answer.trim()) throw new Error("پاسخ متنی از مسیر جریانی دریافت نشد؛ دوباره تلاش کن.");
-    const prefix = metadata?.mode === "ai_streaming"
-      ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\n"
-      : "پاسخ از دانش تأییدشده سایت:\n";
-    if (bubble) bubble.textContent = prefix + answer;
-    appendSources(Array.isArray(metadata?.sources) ? metadata.sources : []);
-  }
-
   async function askOnline(query) {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timeoutId = controller ? window.setTimeout(() => controller.abort(), ASSISTANT_REQUEST_TIMEOUT_MS) : null;
     let response, data = {};
     try {
-      response = await window.fetch(ASSISTANT_STREAM_API, {
+      response = await window.fetch(ASSISTANT_API, {
         method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
-        headers: { Accept: "text/event-stream, application/json", "Content-Type": "application/json" },
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({ message: query }),
         ...(controller ? { signal: controller.signal } : {})
       });
-      if (response.status === 404 || response.status === 405) {
-        // The static site may be published before the separately gated Worker
-        // release. Keep the established JSON endpoint as a compatibility path.
-        response = await window.fetch(ASSISTANT_API, {
-          method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
-          headers: { Accept: "application/json", "Content-Type": "application/json" },
-          body: JSON.stringify({ message: query }),
-          ...(controller ? { signal: controller.signal } : {})
-        });
-      }
-      if (response.ok && /text\/event-stream/i.test(response.headers.get("content-type") || "")) {
-        await readAssistantStream(response);
-        return;
-      }
-      try { data = await response.json(); } catch (error) {
-        if (error?.name === "AbortError") throw error;
-      }
+      try { data = await response.json(); } catch (error) { if (error?.name === "AbortError") throw error; }
     } catch (error) {
       if (error?.name === "AbortError") {
         throw new Error("پاسخ آنلاین بیش از ۸۰ ثانیه طول کشید؛ اتصال را بررسی کن یا از راهنمای محلی استفاده کن.");
       }
-      throw new Error(error?.message || "ارتباط آنلاین برقرار نشد؛ اتصال را بررسی کن یا از راهنمای محلی استفاده کن.");
+      throw new Error("ارتباط آنلاین برقرار نشد؛ اتصال را بررسی کن یا از راهنمای محلی استفاده کن.");
     } finally {
       if (timeoutId !== null) window.clearTimeout(timeoutId);
     }
