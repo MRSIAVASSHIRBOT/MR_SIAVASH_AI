@@ -448,6 +448,7 @@ if(contentItem&&req.method==="PATCH"){
  if(!await limit(env.DB,"admin-content-write",req,30))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا بیش از حد مجاز است.",id));
  const p=await body(req,65536);
  if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه محتوا نامعتبر یا بیش از حد بزرگ است.",id));
+ if(!p.value||typeof p.value!=="object"||Array.isArray(p.value))return json(req,env,id,400,fail("invalid_content_update","بدنه ویرایش محتوا باید یک شیء JSON باشد.",id));
  const current=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,tags_json,references_json,version,created_at,updated_at,published_at FROM content_entries WHERE id=?").bind(contentItem[1]).first();
  if(!current)return json(req,env,id,404,fail("content_not_found","محتوا پیدا نشد.",id));
  if(["published","archived"].includes(current.status))return json(req,env,id,409,fail("content_locked","برای ویرایش محتوای منتشرشده یا بایگانی‌شده، ابتدا آن را به پیش‌نویس برگردان.",id));
@@ -477,6 +478,7 @@ if(contentStatus&&req.method==="POST"){
  if(!await limit(env.DB,"admin-content-write",req,30))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا بیش از حد مجاز است.",id));
  const p=await body(req);
  if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","درخواست تغییر وضعیت نامعتبر است.",id));
+ if(!p.value||typeof p.value!=="object"||Array.isArray(p.value))return json(req,env,id,400,fail("invalid_status","بدنه تغییر وضعیت باید یک شیء JSON باشد.",id));
  if(Object.keys(p.value).some(key=>!["status","version"].includes(key))||Object.keys(p.value).length!==2)
   return json(req,env,id,400,fail("invalid_status","فقط وضعیت و نسخه مورد انتظار پذیرفته می‌شوند.",id));
  const target=p.value.status,version=p.value.version;
