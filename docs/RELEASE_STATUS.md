@@ -38,7 +38,7 @@ No Cloudflare Worker version was uploaded or deployed, no traffic split was chan
 
 The following checkpoint is retained for audit history only. Its main SHA, test counts and phase status predate PR #296 and PR #300 and are not current.
 
-This section records the current GitHub source integration and automated verification. It does **not** replace a live Cloudflare control-plane inventory or prove the active Worker source version.
+This historical section records source integration before PR #296 and PR #300. Its SHA, test counts and release observations are historical only; use the fresh checkpoint above for current state.
 
 ## Phase A1–A6 source integration
 
