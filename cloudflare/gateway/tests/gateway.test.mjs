@@ -1311,7 +1311,7 @@ test("admin content creation is Access-protected, draft-only and writes revision
   },
   async batch(statements){
    batches.push(statements);
-   for(const statement of statements)assert.equal((statement.sql.match(/\\?/g)||[]).length,statement.parameters.length,"D1 statement placeholders must match bound content parameters");
+   for(const statement of statements)assert.equal((statement.sql.match(/\?/g)||[]).length,statement.parameters.length,"D1 statement placeholders must match bound content parameters");
    const insert=statements.find(x=>x.sql.startsWith("INSERT INTO content_entries"));
    if(insert){
     const p=insert.parameters;
