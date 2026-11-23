@@ -71,5 +71,5 @@ test("OpenAPI contract protects admin editorial routes and leaves only published
   assert.match(openapi, /ContentPayloadTooLarge/);
   assert.match(openapi, /32 KiB content endpoint limit/);
   assert.match(validator, /must require cloudflareAccess/);
-  assert.match(validator, /public content routes must be documented/);
+  assert.match(validator, /public content catalog and slug routes must be documented/);
 });
