@@ -293,23 +293,110 @@ jobs:
             fail("cors.preflight contract", "expected HTTP 204 and Access-Control-Allow-Origin matching configured origin; received HTTP " +
               cors.response.status + " and allow-origin=" + String(allowOrigin));
           }
-          const assistant = await request("assistant.workers-ai (single inference; max 75s)", "/v1/assistant/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: "آموزش پایتون" }),
-            timeoutMs: 75000
-          });
-          const answerLength = typeof assistant.payload?.answer === "string" ? assistant.payload.answer.trim().length : 0;
-          const sourceCount = Array.isArray(assistant.payload?.sources) ? assistant.payload.sources.length : 0;
-          if (assistant.payload?.mode !== "ai_grounded" || sourceCount < 1 || answerLength < 1) {
-            fail("assistant.workers-ai contract", "expected mode=ai_grounded, sources>=1, non-empty answer; received " + JSON.stringify({
-              mode: assistant.payload?.mode ?? null, sourceCount, answerLength,
-              requestId: assistant.payload?.request_id ?? null,
-              error: assistant.payload?.error ?? assistant.payload?.code ?? null
-            }));
+          let streamResponse;
+          try {
+            streamResponse = await fetch(new URL("/v1/assistant/chat/stream", base), {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "text/event-stream"
+              },
+              body: JSON.stringify({ message: "آموزش پایتون" }),
+              signal: AbortSignal.timeout(75000)
+            });
+          } catch (error) {
+            fail("assistant.sse", (error?.name || "NetworkError") + ": " + (error?.message || "request failed"));
           }
-          console.log("PASS assistant.workers-ai — mode=ai_grounded, sources=" + sourceCount + ", answerChars=" + answerLength);
-          console.log("Preview acceptance passed: liveness, D1 readiness, 9-module catalog, trusted-origin CORS, grounded Workers AI.");
+          if (!streamResponse.ok) {
+            fail("assistant.sse", "HTTP " + streamResponse.status);
+          }
+          const streamContentType = streamResponse.headers.get("content-type") || "";
+          const streamRequestId = streamResponse.headers.get("x-request-id");
+          if (!streamContentType.toLowerCase().startsWith("text/event-stream") || typeof streamRequestId !== "string" || !streamRequestId) {
+            fail("assistant.sse headers", "expected text/event-stream and X-Request-ID");
+          }
+          if (!streamResponse.body || typeof streamResponse.body.getReader !== "function") {
+            fail("assistant.sse body", "expected a readable response stream");
+          }
+          const streamReader = streamResponse.body.getReader();
+          const streamDecoder = new TextDecoder();
+          let streamBuffer = "";
+          let streamMeta = null;
+          let streamDone = false;
+          let streamTokenChars = 0;
+          function consumeAssistantFrame(frame) {
+            let eventName = "message";
+            const data = [];
+            for (const line of frame.split(/\r?\n/)) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+            }
+            if (!data.length) return;
+            let payload;
+            try { payload = JSON.parse(data.join("\n")); }
+            catch { fail("assistant.sse frame", "invalid JSON event payload"); }
+            if (eventName === "meta") {
+              if (
+                payload?.mode !== "ai_streaming" ||
+                !Array.isArray(payload.sources) ||
+                payload.sources.length < 1 ||
+                payload.request_id !== streamRequestId
+              ) {
+                fail("assistant.sse meta", "expected ai_streaming, verified sources and matching request ID");
+              }
+              streamMeta = payload;
+              return;
+            }
+            if (eventName === "token") {
+              if (typeof payload?.content !== "string" || !payload.content) {
+                fail("assistant.sse token", "expected non-empty token content");
+              }
+              streamTokenChars += payload.content.length;
+              if (streamTokenChars > 12000) fail("assistant.sse token", "stream output exceeded the 12000-character ceiling");
+              return;
+            }
+            if (eventName === "done") {
+              if (payload?.request_id !== streamRequestId) {
+                fail("assistant.sse done", "request ID mismatch");
+              }
+              streamDone = true;
+              return;
+            }
+            if (eventName === "error") {
+              fail("assistant.sse provider", "stream returned a safe error event: " + String(payload?.code || "unknown"));
+            }
+            fail("assistant.sse event", "unexpected event type: " + eventName);
+          }
+          try {
+            while (true) {
+              const part = await streamReader.read();
+              if (part.done) {
+                streamBuffer += streamDecoder.decode();
+                if (streamBuffer.trim()) consumeAssistantFrame(streamBuffer);
+                break;
+              }
+              streamBuffer += streamDecoder.decode(part.value, { stream: true });
+              if (streamBuffer.length > 32768) fail("assistant.sse frame", "event buffer exceeded 32768 characters");
+              const frames = streamBuffer.split(/\r?\n\r?\n/);
+              streamBuffer = frames.pop() || "";
+              for (const frame of frames) {
+                consumeAssistantFrame(frame);
+                if (streamDone) break;
+              }
+              if (streamDone) {
+                await streamReader.cancel().catch(() => {});
+                break;
+              }
+            }
+          } catch (error) {
+            if (error?.message?.startsWith("Preview acceptance failed")) throw error;
+            fail("assistant.sse read", (error?.name || "StreamError") + ": " + (error?.message || "stream read failed"));
+          }
+          if (!streamMeta || !streamDone || streamTokenChars < 1) {
+            fail("assistant.sse contract", "expected meta, at least one token, and final done event");
+          }
+          console.log("PASS assistant.sse — mode=ai_streaming, sources=" + streamMeta.sources.length + ", answerChars=" + streamTokenChars + ", requestId=" + streamRequestId);
+          console.log("Preview acceptance passed: liveness, D1 readiness, 9-module catalog, trusted-origin CORS, and grounded SSE assistant.");
           NODE
       - name: Roll back Preview traffic after failed deployment or smoke checks
         if: ${{ failure() && steps.deploy_preview.outcome != 'skipped' }}
