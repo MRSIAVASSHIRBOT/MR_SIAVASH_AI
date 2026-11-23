@@ -82,5 +82,8 @@ test("identity and tools public routes are listed in sitemap and publication man
 
 test("tools page is included in the full accessibility and responsive route audit", () => {
   assert.match(accessibility, /const ROUTES = \[.*?tools\.html/s);
-  assert.match(accessibility, /"privacy\.html", "tools\.html"\]\.includes\(route\)/);
+  assert.match(accessibility, /"privacy\.html", "tools\.html", "content\.html"\]\.includes\(route\)/);
+  assert.match(accessibility, /contentHtmlCached: await cached\("content\.html"\)/);
+  assert.match(accessibility, /contentCssCached: await cached\("assets\/css\/content\.css"\)/);
+  assert.match(accessibility, /contentJsCached: await cached\("assets\/js\/content\.js"\)/);
 });
