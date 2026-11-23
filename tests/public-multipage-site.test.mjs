@@ -12,6 +12,13 @@ const [
   contact,
   privacy,
   notFound,
+  identity,
+  research,
+  aiEngineering,
+  softwareEngineering,
+  cybersecurity,
+  lab,
+  tools,
   css,
   js,
   sw,
@@ -26,6 +33,13 @@ const [
   "contact.html",
   "privacy.html",
   "404.html",
+  "identity.html",
+  "research.html",
+  "ai-engineering.html",
+  "software-engineering.html",
+  "cybersecurity.html",
+  "lab.html",
+  "tools.html",
   "assets/css/style.css",
   "assets/js/main.js",
   "sw.js",
@@ -34,8 +48,8 @@ const [
   "manifest.webmanifest",
 ].map(read));
 
-test("seven public pages use Persian RTL semantics and shared assets", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound]) {
+test("fourteen public pages use Persian RTL semantics and shared assets", () => {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
@@ -58,7 +72,14 @@ test("public routes expose the expected primary navigation destinations", () => 
     [knowledge, 6],
     [contact, 6],
     [privacy, 6],
-    [notFound, 6]
+    [notFound, 6],
+    [identity, 8],
+    [research, 8],
+    [aiEngineering, 8],
+    [softwareEngineering, 8],
+    [cybersecurity, 8],
+    [lab, 8],
+    [tools, 7]
   ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
     assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
@@ -98,15 +119,33 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v70 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
+test("service worker v71 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v71"/);
   for (const path of [
     "learn.html",
     "projects.html",
     "knowledge.html",
     "contact.html",
     "404.html",
+    "identity.html",
+    "research.html",
+    "ai-engineering.html",
+    "software-engineering.html",
+    "cybersecurity.html",
+    "lab.html",
+    "tools.html",
+    "assets/css/tools.css",
+    "assets/js/tools.js",
     "privacy.html",
+    "identity.html",
+    "research.html",
+    "ai-engineering.html",
+    "software-engineering.html",
+    "cybersecurity.html",
+    "lab.html",
+    "tools.html",
+    "assets/css/tools.css",
+    "assets/js/tools.js",
     "favicon.svg",
     "assets/css/style.css",
     "assets/css/privacy.css",
@@ -115,7 +154,7 @@ test("service worker v70 precaches all active public pages and privacy assets", 
 });
 
 test("public pages do not expose internal admin controls or placeholders", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound]) {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
     assert.doesNotMatch(html, /admin-support|پنل مدیریت|نسخه توسعه|در حال بررسی اتصال|فهرست ماژول‌ها در دسترس نیست/);
   }
 });
