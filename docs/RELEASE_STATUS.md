@@ -1,3 +1,42 @@
+# Current source and CI checkpoint — 2026-11-23 UTC
+
+This section records the current GitHub source integration and automated verification. It does **not** replace a live Cloudflare control-plane inventory or prove the active Worker source version.
+
+## Phase A1–A6 source integration
+
+The following implementation PRs are merged to `main`:
+
+- A1 Website Core — [PR #255](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/255).
+- A2 Digital Identity — [PR #256](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/256).
+- A3 AI Platform and public assistant streaming — [PR #273](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/273); the earlier Gateway contract PR [#261](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/261) is also merged.
+- A4 Access-protected Admin Panel and append-only audit — [PR #283](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/283).
+- A5 Content Studio and searchable Tools directory — [PR #275](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/275).
+- A6 read-only D1 release preflight and guarded Worker release — [PR #286](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/286).
+
+Current `main` after the A5 merge is `e9127c341cca1d05add53e0d88a9fb6fab6a46db`. It includes the bounded SSE public assistant route and the JSON compatibility route. Private Gateway-to-Hub pairing, owner cloud identity and remote agent execution remain **not implemented** by design; the public assistant does not access private Hub state.
+
+## Exact-main verification observed on 2026-11-23
+
+On main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db`:
+
+- Gateway CI [45171666094](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666094) — **success**.
+- Workflow Security Audit [45171666072](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666072) — **success**.
+- OpenSSF Scorecard [45171666131](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666131) — **success**.
+- Cloudflare Gateway Runtime Smoke [45171666132](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666132) — **success** for liveness/readiness, public support consent gating, anonymous Admin denial and CORS.
+- Cloudflare Gateway Preview Runtime Smoke [45171666062](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666062) — **success** for Preview liveness/readiness, support consent gating, anonymous Admin denial and CORS.
+- Quality / GitHub Pages [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354) — source syntax/structure and repository test job **success**. The run reported **419/419 repository tests**, D1 validation of **7 migrations, 12 tables and 22 indexes**, Academy Chromium E2E **PASS**, and accessibility/responsive browser smoke **PASS** at 390×844 and 1440×900 with active Service Worker cache v71. The Pages artifact was uploaded successfully; the final static-site deployment job was still queued at the time of this snapshot.
+
+Runtime smoke checks exercise configured endpoints but do not compare the active Cloudflare Worker version annotation with this Git commit. They also do not exercise the new SSE route. Therefore this snapshot makes no claim that the A3 streaming source or A4 audit-enabled Worker has been activated on Production.
+
+## Release boundaries and remaining gates
+
+- No Production Worker deployment, traffic split, D1 schema migration, secret, Access policy, DNS record or Cron configuration was changed by these source PRs.
+- A6 adds a read-only Production preflight that requires migrations 0001–0007 and both `support_message_idempotency` and `admin_audit_events` tables before an explicitly approved manual Worker deployment. It does not apply migrations.
+- The separate private Hub pairing and owner-controlled connectivity model remain a distinct follow-on implementation in the Hub repository. The local Hub API must not be exposed through an ad-hoc public tunnel.
+- Before describing the new Gateway source as live, independently inspect the active Worker version/source annotation and perform the reviewed Preview release acceptance, including an SSE smoke against the deployed Preview version. Production deployment remains a manual owner-approved operation.
+
+---
+
 # Live Cloudflare control-plane audit — 2026-11-21 UTC (local date 2026-11-22)
 
 This read-only audit supersedes earlier Cloudflare source-drift and deployment-state observations. It was performed after PR #248 merged and after the GitHub Pages publication on `main` commit `c05f6add5f67b3c99363a19e797c40a19ed7f130`. It is a dated evidence snapshot, not a live pointer.
