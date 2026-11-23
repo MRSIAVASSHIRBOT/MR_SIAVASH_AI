@@ -1,3 +1,39 @@
+# GitHub source and Actions checkpoint — 2026-11-23 UTC
+
+This addendum records GitHub source, PR, branch metadata and Actions evidence observed on 2026-11-23. It is **not** a fresh Cloudflare control-plane inventory, a Worker deployment, a D1 read, or a Production release approval.
+
+## Current GitHub source
+
+- Current `main`: `b4f6f49c68cff907f18b04de6f02f7217541f552`.
+- Website PR [#257](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/257), which adds a correlated generic failure response for unexpected asynchronous Gateway errors, is merged. Its exact-head Gateway CI, repository Quality checks and Workflow Security Audit completed successfully before merge.
+- Comparing current `main` with the **last recorded Production Worker source annotation** `1616545a2e204cb378e2c824299412ca20ef598b` yields **135 commits ahead and 0 behind**. This is a Git-history comparison against a historical annotation; it does not establish the source currently serving live Production traffic.
+
+## Exact-main GitHub Actions evidence
+
+All eight observed check-runs on `b4f6f49` completed successfully:
+
+- [Gateway CI #45167111616](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167111616).
+- [Production Gateway Runtime Smoke #45167111539](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167111539).
+- [Preview Gateway Runtime Smoke #45167111419](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167111419).
+- [Workflow Security Audit #45167112491](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167112491).
+- [OpenSSF Scorecard #45167111475](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167111475).
+- [Quality / GitHub Pages #45167112487](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45167112487), including successful static-site artifact preparation, deployment and syntax/structure checks.
+
+The Gateway smoke workflows validate the configured endpoints and their public contracts. They do **not** prove that the current `main` source is deployed to either Worker.
+
+## Cloudflare evidence boundary
+
+- No Cloudflare control-plane read was performed on 2026-11-23 in this maintenance run. The latest documented live inventory remains the dated 2026-11-21 audit above; its Worker versions, traffic allocation, bindings, D1 ledger, Access configuration, schedules and telemetry are historical observations until independently re-read.
+- The 2026-11-21 audit recorded Production Worker version 14 and Preview Worker version 10. It also recorded Preview query-string redaction as false, while the source fix from PR #248 had merged but had not yet been redeployed. **Do not treat those values as current live state.**
+- PR #248's source configuration requires `observability.redactQueryString: true` and a post-deploy readback. A manual isolated Preview release and a fresh Cloudflare read are still required before claiming the privacy gap is closed.
+- Production remains a separate manual-only release. A routine release must preserve the active Workers AI binding and the owner-selected 90-day support-retention policy, pass read-only preflight, use the protected `cloudflare-production` environment and receive explicit owner approval. No Worker version, traffic split, D1 data/schema, secret, Access policy, route, DNS or Cron schedule was changed by this checkpoint.
+
+## Governance and next actions
+
+- GitHub reports `main.protected=false`; required current-head checks are not enforced by branch protection. No ruleset or repository setting was changed. An owner/admin must configure and verify the policy.
+- The open Website phase PRs are stacked across declared base branches. Merge them in dependency order only after the required predecessor is integrated and the resulting exact-head checks pass.
+- Next release gate: re-read Preview and Production Cloudflare metadata, verify source provenance and query-string redaction, confirm D1 migration/backup/rollback state, then request a separate owner decision for any deployment.
+
 # Live Cloudflare control-plane audit — 2026-11-21 UTC (local date 2026-11-22)
 
 This read-only audit supersedes earlier Cloudflare source-drift and deployment-state observations. It was performed after PR #248 merged and after the GitHub Pages publication on `main` commit `c05f6add5f67b3c99363a19e797c40a19ed7f130`. It is a dated evidence snapshot, not a live pointer.
