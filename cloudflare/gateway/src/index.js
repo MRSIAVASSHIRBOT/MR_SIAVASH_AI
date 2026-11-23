@@ -218,7 +218,7 @@ async function admin(req,env,id,path){const identity=await adminIdentity(req,env
 }
 if(path==="/v1/admin/audit-events"&&req.method==="GET"){
  const url=new URL(req.url),rawLimit=url.searchParams.get("limit");
- const limit=rawLimit===null?20:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ const limit=rawLimit===null?20:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
  if(!Number.isInteger(limit)||limit<1||limit>50)return json(req,env,id,400,fail("invalid_audit_query","پارامترهای گزارش رویدادهای مدیریتی نامعتبر هستند.",id));
  const query=await env.DB.prepare("SELECT id,actor_email,action,target_type,target_id,request_id,metadata_json,created_at FROM admin_audit_events ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit+1).all();
  const rows=Array.isArray(query.results)?query.results:[],hasMore=rows.length>limit;
