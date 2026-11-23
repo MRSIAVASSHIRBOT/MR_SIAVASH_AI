@@ -44,3 +44,10 @@ test("Digital Identity profile links to source-backed work and public technical 
   assert.match(identity, /آمار زنده یا شمارندهٔ ساختگی نمایش نمی‌دهد/);
   assert.match(identity, /اتصال زنده ندارد/);
 });
+
+test("Digital Identity pages are discoverable and publication-verified", () => {
+  for (const page of ["identity.html", ...pages]) {
+    assert.ok(sitemap.includes("/" + page), "missing sitemap entry for " + page);
+    assert.ok(publication.includes('"' + page + '"'), "missing publication manifest entry for " + page);
+  }
+});
