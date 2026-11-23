@@ -45,7 +45,7 @@ The `enable_support_retention` dispatch input defaults to false for safety. The 
 1. Confirm the Production D1 ledger records migrations 0001–0008 and all five required feature tables are present. The current live audit finds only 0001–0005, so this gate is presently blocked. Review and separately authorize the additive migrations; this Worker workflow does not apply them. See [docs/RELEASE_STATUS.md](../../docs/RELEASE_STATUS.md).
 2. Complete and record a backup/restore rehearsal and rollback review before any Production D1 migration or Worker deployment.
 3. Confirm the production environment secret is configured and required reviewers are enabled.
-4. Run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. This performs a read-only binding validation.
+4. After the D1 prerequisites and backup/restore gate have been completed, run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. This repeats the read-only migration/table preflight and validates the current Worker bindings; it must pass before a deployment is considered.
 5. After reviewing the validation result and the exact candidate SHA, dispatch again from `main` with `deploy=true`.
 6. For a routine release, set `enable_workers_ai=true` to preserve the active Workers AI binding and run one grounded smoke inference using `@cf/zai-org/glm-4.7-flash`.
 7. For a routine release, set `enable_support_retention=true` and `retention_days=90` to preserve the active 90-day policy and daily schedule. Keep `allow_feature_removal=false`.
