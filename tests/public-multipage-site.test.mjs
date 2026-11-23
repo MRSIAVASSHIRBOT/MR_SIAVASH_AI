@@ -50,10 +50,18 @@ test("seven public pages use Persian RTL semantics and shared assets", () => {
   assert.match(privacy, /حریم خصوصی/);
 });
 
-test("all public routes expose six primary navigation destinations", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound]) {
+test("public routes expose the expected primary navigation destinations", () => {
+  for (const [html, expectedLinks] of [
+    [index, 7],
+    [learn, 6],
+    [projects, 6],
+    [knowledge, 6],
+    [contact, 6],
+    [privacy, 6],
+    [notFound, 6]
+  ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
-    assert.equal((nav.match(/class="nav-link"/g) || []).length, 6);
+    assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
     assert.match(nav, /href="\.\/privacy\.html"/);
     assert.doesNotMatch(nav, /ادمین|مدیریت|داشبورد|نسخه توسعه|بررسی اتصال/);
   }
@@ -90,8 +98,8 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v69 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v69"/);
+test("service worker v70 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v70"/);
   for (const path of [
     "learn.html",
     "projects.html",

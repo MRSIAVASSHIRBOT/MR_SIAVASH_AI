@@ -9,7 +9,7 @@ The current public Cloudflare Worker provides:
 - `GET /v1/health/live` and `GET /v1/health/ready`.
 - `GET /v1/modules` with bounded filtering and pagination.
 - `POST /v1/assistant/chat`, the stable bounded JSON assistant contract.
-- `POST /v1/assistant/chat/stream`, a candidate-source SSE route using the same verified public-site knowledge gate, D1 rate limit, request correlation and Workers AI binding; it returns the established JSON fallback when no grounded source or stream-capable provider is available.
+- `POST /v1/assistant/chat/stream`, the A3 source-branch SSE route using the same verified public-site knowledge gate, D1 rate limit, request correlation and Workers AI binding; it returns the established JSON fallback when no grounded source or stream-capable provider is available.
 - Public support-ticket routes protected by one-time bearer tokens.
 - Access-protected `/admin` and `/v1/admin/*` routes for support operations and retention history.
 
@@ -28,7 +28,7 @@ The following must not be described as live:
 - Remote agent execution initiated by an anonymous website visitor.
 - Private Hub streaming or live Gateway-to-Hub transport. The public Gateway candidate adds Workers AI SSE; this does not stream private Hub state or agent runs.
 
-The Hub repository documents a local-first FastAPI control plane with its own owner authentication, bearer sessions, task/policy/approval APIs and a separate pull-driven worker. The local API is not a public service and must not be exposed through an ad-hoc tunnel.
+The Hub repository documents a local-first FastAPI control plane with its own owner authentication, bearer sessions, task/policy/approval APIs and a separate pull-driven worker. Its existing `backend/mrhub/integrations/cloudflare.py` module is a narrow read-only Cloudflare-resource client using a separate gateway credential and owner-granted `cloudflare.read` tools; it is not a private Hub-pairing client and does not share website identity or Hub owner sessions. The local Hub API is not a public service and must not be exposed through an ad-hoc tunnel.
 
 ## 3. Required trust boundary
 
@@ -66,7 +66,7 @@ Every request/response must include a correlation ID, bounded payload size, stab
 
 ## 6. Public assistant streaming candidate
 
-The A3 working branch adds `POST /v1/assistant/chat/stream` as a separate SSE transport; the existing JSON route remains unchanged. The candidate path keeps the same body/message bounds, verified-site knowledge gate, D1-backed assistant rate limit, trusted user-only conversation context, request ID, exact-origin CORS and generic provider-error handling. It emits `meta`, `token`, `error` and `done` events, enforces a 12,000-character output ceiling and a bounded stream lifetime, and does not forward provider reasoning or upstream error details. When the question has no verified source or the provider cannot start a stream, it returns the established JSON knowledge fallback. The browser client retries the existing JSON route when the separate stream route is not yet available (404/405), preserving compatibility while the static site and Worker releases remain independently gated.
+The A3 source branch adds `POST /v1/assistant/chat/stream` as a separate SSE transport; the existing JSON route remains unchanged. This is repository implementation evidence only, not a Production deployment or Preview acceptance claim. The candidate path keeps the same body/message bounds, verified-site knowledge gate, D1-backed assistant rate limit, trusted user-only conversation context, request ID, exact-origin CORS and generic provider-error handling. It emits `meta`, `token`, `error` and `done` events, enforces a 12,000-character output ceiling and a bounded stream lifetime, and does not forward provider reasoning or upstream error details. When the question has no verified source or the provider cannot start a stream, it returns the established JSON knowledge fallback. The browser client retries the existing JSON route when the separate stream route is not yet available (404/405), preserving compatibility while the static site and Worker releases remain independently gated.
 
 This is a source-branch implementation, not evidence that the Production Worker has been deployed or accepted. Run provider, Worker-stream, browser-cancellation, timeout, partial-frame, privacy and exact-candidate Preview tests before a separately approved Gateway release. Private Hub streams and remote agent execution remain out of scope until the owner-initiated pairing contract is implemented in the Hub repository.
 ## 7. Acceptance gates
@@ -82,4 +82,4 @@ Before any live pairing implementation:
 
 ## 8. Current phase result
 
-The public AI Gateway and its frontend client already exist. The A3 candidate source adds a separate grounded SSE assistant transport while retaining the JSON compatibility route. This phase makes the distinction between public AI inference and missing identity/Hub capabilities explicit. **The Hub connection remains intentionally unimplemented** until the Hub-side pairing endpoint and owner-controlled connectivity model exist.
+The public AI Gateway and its frontend client exist in the repository, and the A3 source branch adds a separate grounded SSE assistant transport while retaining the JSON compatibility route. Final CI and isolated Preview acceptance remain pending. This phase makes the distinction between public AI inference and missing identity/Hub capabilities explicit. **The Hub connection remains intentionally unimplemented** until the Hub-side pairing endpoint and owner-controlled connectivity model exist.

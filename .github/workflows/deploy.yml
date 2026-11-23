@@ -4,13 +4,16 @@ on:
   push:
     branches:
       - main
+      - phase/a2-digital-identity-2026-11-23
       - phase/a3-ai-platform-audit-2026-11-23
       - feat/phase-a3-ai-platform
   pull_request:
     branches:
       - main
-      - phase/a3-ai-platform-audit-2026-11-23
       - feature/python-academy-beginner-course-2026-11-08
+      - phase/a2-digital-identity-2026-11-23
+      - phase/a3-ai-platform-audit-2026-11-23
+      - feat/phase-a3-ai-platform
   workflow_dispatch:
 
 permissions:
