@@ -186,11 +186,12 @@ import { buildAcademyDraftPreview, filterAcademyDrafts, normalizeAcademyDraft } 
       if(incoming.some(item=>!item))throw new Error("فایل شامل پیش‌نویس نامعتبر است؛ هیچ تغییری اعمال نشد.");
       const merged=new Map(drafts.map(x=>[x.id,x]));
       for(const item of incoming)merged.set(item.id,item);
-      const nextDrafts = [...merged.values()].slice(0,100);
+      if (merged.size > 100) { status.textContent = "سقف ۱۰۰ پیش‌نویس پر است؛ بخشی از موارد فعلی را خروجی بگیر یا حذف کن و دوباره وارد کن."; return; }
+      const nextDrafts = [...merged.values()];
       if (!persist(nextDrafts)) return;
       drafts = nextDrafts;
       render();status.textContent=incoming.length+" پیش‌نویس معتبر وارد شد.";
-    }catch{status.textContent="فایل JSON قابل‌خواندن یا مطابق قالب آکادمی نیست.";}
+    }catch(error){status.textContent=error?.message==="فایل شامل پیش‌نویس نامعتبر است؛ هیچ تغییری اعمال نشد."?error.message:"فایل JSON قابل‌خواندن یا مطابق قالب آکادمی نیست."; }
     finally{event.target.value="";}
   });
   updateCourseField();
