@@ -430,6 +430,20 @@ async function publicContent(req,env,id,url,slug=null){
  return json(req,env,id,200,{items:items.map(row=>contentDto(row,{includeBody:false})),count:items.length,has_more:hasMore,next_cursor:hasMore&&last?encodeContentCursor(last):null,request_id:id});
 }
 async function adminContent(req,env,id,identity,path){
+ if(path==="/v1/admin/content-audit"&&req.method==="GET"){
+  const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
+  const limitValue=rawLimit===null?30:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+  const cursor=rawCursor===null?null:decodeAdminAuditCursor(rawCursor);
+  if(!Number.isInteger(limitValue)||limitValue<1||limitValue>50||(rawCursor!==null&&!cursor))
+   return json(req,env,id,400,fail("invalid_content_audit_query","پارامترهای تاریخچه انتشار معتبر نیستند.",id));
+  const sql="SELECT id,event_id,actor_email,action,target_type,target_id,from_status,to_status,revision_no,request_id,summary,created_at FROM admin_content_audit_events"+
+   (cursor?" WHERE created_at<? OR (created_at=? AND id<?)":"")+
+   " ORDER BY created_at DESC,id DESC LIMIT ?";
+  const parameters=cursor?[cursor.createdAt,cursor.createdAt,cursor.id,limitValue+1]:[limitValue+1];
+  const result=await env.DB.prepare(sql).bind(...parameters).all();
+  const rows=Array.isArray(result.results)?result.results:[],hasMore=rows.length>limitValue,events=rows.slice(0,limitValue),last=events[events.length-1];
+  return json(req,env,id,200,{events,count:events.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminAuditCursor(last):null,admin:identity.email,request_id:id});
+ }
  if(path==="/v1/admin/content"&&req.method==="GET"){
   const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
   const limitValue=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
@@ -522,7 +536,7 @@ async function adminContent(req,env,id,identity,path){
   if(nextStatus==="published"&&current.status!=="approved"&&current.status!=="published")
    return json(req,env,id,409,fail("content_not_approved","محتوا باید ابتدا تأیید شود و سپس منتشر شود.",id));
   if(!await limit(env.DB,"admin-content-write",req,40))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
-  const now=new Date().toISOString(),expected=p.value.expected_version,nextPublishedAt=nextStatus==="published"?(current.published_at||now):(current.status==="published"&&nextStatus!=="archived"?null:current.published_at);
+  const now=new Date().toISOString(),expected=p.value.expected_version,nextStatusPublished=nextStatus==="published"?(current.status==="published"?(current.published_at||now):now):(current.status==="published"&&nextStatus!=="archived"?null:current.published_at);
   const action=statusChanged?(nextStatus==="published"?"content.published":"content.status_changed"):"content.updated";
   const revisionAction=statusChanged?"status_changed":"updated";
   const summary=action==="content.published"?"محتوا منتشر شد.":statusChanged?"وضعیت محتوا تغییر کرد.":"نسخهٔ تازهٔ محتوا ثبت شد.";
