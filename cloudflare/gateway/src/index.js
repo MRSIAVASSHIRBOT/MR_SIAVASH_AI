@@ -83,6 +83,116 @@ async function assistant(req,env,id){
  }
  return json(req,env,id,200,{answer:found[0].text,sources:found.map(x=>({title:x.title,href:x.href})),handoff:false,mode:"knowledge_fallback",request_id:id});
 }
+const MAX_ASSISTANT_STREAM_CHARS=12000;
+const SSE_ENCODER=new TextEncoder();
+function sseFrame(event,payload){return SSE_ENCODER.encode("event: "+event+"\ndata: "+JSON.stringify(payload)+"\n\n");}
+function assistantStreamResponse(req,env,id,source,sources,provider){
+ const headers=new Headers({
+  "Content-Type":"text/event-stream; charset=utf-8",
+  "Cache-Control":"no-store, no-transform",
+  "X-Content-Type-Options":"nosniff",
+  "Referrer-Policy":"no-referrer",
+  "X-Request-ID":id,
+  "Vary":"Origin"
+ });
+ const origin=req.headers.get("Origin");
+ if(origin&&origins(env).has(origin)){
+  headers.set("Access-Control-Allow-Origin",origin);
+  headers.set("Access-Control-Allow-Credentials","true");
+ }
+ const reader=source.getReader();
+ let timeoutHandle=null,closed=false;
+ const stream=new ReadableStream({
+  start(controller){
+   let totalChars=0,buffer="";
+   const decoder=new TextDecoder();
+   const send=(event,payload)=>{if(!closed)controller.enqueue(sseFrame(event,payload));};
+   const finish=(event,payload)=>{
+    if(closed)return;
+    if(event)send(event,payload);
+    send("done",{request_id:id});
+    closed=true;
+    if(timeoutHandle!==null)clearTimeout(timeoutHandle);
+    reader.cancel().catch(()=>{});
+    controller.close();
+   };
+   const parseFrame=frame=>{
+    const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trimStart()).join("\n");
+    if(!data)return;
+    if(data.trim()==="[DONE]"){finish();return;}
+    let value;
+    try{value=JSON.parse(data);}catch{return;}
+    if(value?.error){finish("error",{code:"assistant_stream_failed",message:"پاسخ دستیار کامل نشد؛ دوباره تلاش کن."});return;}
+    const delta=value?.choices?.[0]?.delta?.content??value?.response??value?.result?.response;
+    if(typeof delta!=="string"||!delta)return;
+    totalChars+=delta.length;
+    if(totalChars>MAX_ASSISTANT_STREAM_CHARS){finish("error",{code:"assistant_stream_limit",message:"پاسخ از حد مجاز طولانی‌تر شد."});return;}
+    send("token",{content:delta});
+   };
+   const pump=async()=>{
+    try{
+     send("meta",{sources,mode:"ai_streaming",request_id:id,model:provider.model});
+     while(!closed){
+      const part=await reader.read();
+      if(part.done){
+       buffer+=decoder.decode();
+       if(buffer.trim())parseFrame(buffer);
+       finish();
+       return;
+      }
+      buffer+=decoder.decode(part.value,{stream:true});
+      const frames=buffer.split(/\r?\n\r?\n/);
+      buffer=frames.pop()||"";
+      if(buffer.length>32768){finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});return;}
+      for(const frame of frames){parseFrame(frame);if(closed)return;}
+     }
+    }catch(error){
+     console.error(JSON.stringify({event:"assistant_stream_failed",request_id:id,provider:provider.provider,category:error?.category||"stream_error"}));
+     finish("error",{code:"assistant_stream_failed",message:"پاسخ دستیار کامل نشد؛ دوباره تلاش کن."});
+    }
+   };
+   timeoutHandle=setTimeout(()=>{
+    finish("error",{code:"assistant_stream_timeout",message:"زمان مجاز تولید پاسخ به پایان رسید."});
+   },provider.requestTimeoutMs);
+   pump();
+  },
+  cancel(reason){
+   closed=true;
+   if(timeoutHandle!==null)clearTimeout(timeoutHandle);
+   return reader.cancel(reason).catch(()=>{});
+  }
+ });
+ return new Response(stream,{status:200,headers});
+}
+async function assistantStream(req,env,id){
+ if(!env.DB)return json(req,env,id,503,fail("database_unavailable","سرویس پشتیبانی موقتاً در دسترس نیست.",id));
+ const p=await body(req);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر یا بیش از حد بزرگ است.",id));
+ const message=typeof p.value.message==="string"?p.value.message.trim():"";
+ if(!message||message.length>1200)return json(req,env,id,400,fail("invalid_message","پیام باید بین ۱ تا ۱۲۰۰ نویسه باشد.",id));
+ if(!await limit(env.DB,"assistant",req,20))return json(req,env,id,429,fail("rate_limited","کمی صبر کن و دوباره تلاش کن.",id));
+ const found=knowledge(message);
+ const sources=found.map(item=>({title:item.title,href:item.href}));
+ if(!found.length)return json(req,env,id,200,{answer:"برای این سؤال منبع تأییدشده‌ای در دانش سایت پیدا نکردم و نمی‌خواهم پاسخ حدسی بدهم. می‌توانی گفتگو را به پشتیبانی انسانی ارجاع بدهی.",sources:[],handoff:true,mode:"knowledge_fallback",request_id:id});
+ const provider=createAssistantProvider(env);
+ if(provider?.stream){
+  const history=Array.isArray(p.value.history)?p.value.history.filter(item=>item&&item.role==="user"&&typeof item.content==="string"&&item.content.trim()&&item.content!==message).slice(-6).map(item=>({role:"user",content:item.content.slice(0,800)})):[];
+  const messages=[
+   {role:"system",content:"You are MR_SIAVASH_AI website support. Reply in the user's language. Answer only from verified website context. Never invent site features, status, pricing or policies. If context is insufficient, say so and recommend human support. Never request passwords or payment details. You cannot execute actions."},
+   {role:"system",content:"Verified website context: "+JSON.stringify(found.map(item=>({title:item.title,text:item.text,href:item.href})))},
+   ...history,
+   {role:"user",content:message}
+  ];
+  try{
+   const stream=await provider.stream({messages});
+   return assistantStreamResponse(req,env,id,stream,sources,provider);
+  }catch(error){
+   console.error(JSON.stringify({event:"assistant_stream_start_failed",request_id:id,provider:provider.provider,category:error?.category||"unavailable"}));
+  }
+ }
+ return json(req,env,id,200,{answer:found[0].text,sources,handoff:false,mode:"knowledge_fallback",request_id:id});
+}
+
 function fromB64(s){const v=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0));}
 function jwtPart(s){return JSON.parse(new TextDecoder().decode(fromB64(s)));}
 async function adminIdentity(req,env){if(!env.CF_ACCESS_TEAM_DOMAIN||!env.CF_ACCESS_AUD||!env.ADMIN_EMAILS)return null;let issuer;try{const u=new URL(env.CF_ACCESS_TEAM_DOMAIN.startsWith("https://")?env.CF_ACCESS_TEAM_DOMAIN:"https://"+env.CF_ACCESS_TEAM_DOMAIN);if(u.protocol!=="https:"||u.pathname!=="/")return null;issuer=u.origin;}catch{return null;}const jwt=req.headers.get("Cf-Access-Jwt-Assertion");if(!jwt||jwt.length>8192)return null;const parts=jwt.split(".");if(parts.length!==3)return null;try{const h=jwtPart(parts[0]),c=jwtPart(parts[1]),now=Math.floor(Date.now()/1000);if(h.alg!=="RS256"||!h.kid||c.iss!==issuer||!Array.isArray(c.aud)||!c.aud.includes(env.CF_ACCESS_AUD)||!Number.isFinite(c.exp)||c.exp<=now||(Number.isFinite(c.nbf)&&c.nbf>now)||typeof c.email!=="string")return null;if(!env.ADMIN_EMAILS.split(",").map(x=>x.trim().toLowerCase()).includes(c.email.toLowerCase()))return null;const r=await fetch(issuer+"/cdn-cgi/access/certs");if(!r.ok)return null;const keys=await r.json(),jwk=keys.keys?.find(x=>x.kid===h.kid&&x.kty==="RSA"&&x.alg==="RS256");if(!jwk)return null;const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,fromB64(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));return valid?{email:c.email.toLowerCase()}:null;}catch{return null;}}
@@ -385,7 +495,7 @@ async function cleanupExpiredRecords(env,scheduledTime){
 }
 function configuredSupportRetention(env){const days=Number(env.SUPPORT_RETENTION_DAYS??0);return Number.isInteger(days)&&days>=30&&days<=365?days:null;}
 async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();return true;}catch{return false;}}
-export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
+export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/assistant/chat/stream"&&req.method==="POST")return await assistantStream(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
  const results=await cleanupExpiredRecords(env,controller?.scheduledTime);
  const changes=Array.isArray(results)?results.slice(1).map(result=>Number(result?.meta?.changes??0)):[];
  const scheduledTime=Number.isFinite(controller?.scheduledTime)?new Date(controller.scheduledTime).toISOString():null;

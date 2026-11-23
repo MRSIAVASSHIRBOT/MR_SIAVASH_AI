@@ -1695,14 +1695,24 @@ test("online support sends only the current question after per-question consent"
         timeoutCallback();
         throw Object.assign(new Error("aborted"), { name: "AbortError" });
       }
+      const encoder = new TextEncoder();
+      const frames = [
+        'event: meta\ndata: {"mode":"ai_streaming","sources":[{"title":"آموزش پایتون","href":"./python.html"}]}\n\n',
+        'event: token\ndata: {"content":"دوره پایتون"}\n\n',
+        'event: token\ndata: {"content":" در سایت موجود است."}\n\n',
+        'event: done\ndata: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}\n\n'
+      ];
       return {
         ok: true,
         status: 200,
-        json: async () => ({
-          answer: "دوره پایتون در سایت موجود است.",
-          mode: "ai_grounded",
-          sources: [{ title: "آموزش پایتون", href: "./python.html" }]
-        })
+        headers: { get: name => name.toLowerCase() === "content-type" ? "text/event-stream; charset=utf-8" : null },
+        body: new ReadableStream({
+          start(controller) {
+            for (const frame of frames) controller.enqueue(encoder.encode(frame));
+            controller.close();
+          }
+        }),
+        json: async () => ({})
       };
     },
     setTimeout(callback, delay) {
@@ -1716,7 +1726,7 @@ test("online support sends only the current question after per-question consent"
     }
   };
   vm.runInNewContext(support, {
-    document, window, URL, TextEncoder, AbortController, location: { href: "https://example.test/" }
+    document, window, URL, TextEncoder, TextDecoder, ReadableStream, AbortController, location: { href: "https://example.test/" }
   });
   ready();
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -1734,7 +1744,8 @@ test("online support sends only the current question after per-question consent"
   await submit({ preventDefault() {}, currentTarget: form });
   assert.equal(fetchCalls, 1);
   assert.equal(timeoutMs, 80000, "online request timeout must exceed the 75-second Gateway budget");
-  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat");
+  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat/stream");
+  assert.equal(requestOptions.headers.Accept, "text/event-stream, application/json");
   assert.equal(requestOptions.method, "POST");
   assert.equal(requestOptions.credentials, "omit");
   assert.equal(requestOptions.referrerPolicy, "no-referrer");
