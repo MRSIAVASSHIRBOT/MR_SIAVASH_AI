@@ -51,7 +51,7 @@ const [
 ].map(read));
 
 test("fifteen public pages use Persian RTL semantics and shared assets", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
@@ -64,14 +64,16 @@ test("fifteen public pages use Persian RTL semantics and shared assets", () => {
   assert.match(index, /شروع یادگیری/);
   assert.match(index, /دیدن پروژه‌ها/);
   assert.match(privacy, /حریم خصوصی/);
+  assert.match(content, /id="contentList"/);
+  assert.match(content, /id="contentArticleBody"/);
 });
 
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
-    [index, 8],
+    [index, 9],
     [learn, 6],
-    [projects, 7],
-    [knowledge, 6],
+    [projects, 8],
+    [knowledge, 7],
     [contact, 6],
     [privacy, 6],
     [notFound, 6],
@@ -137,9 +139,6 @@ test("service worker v71 precaches all active public pages and privacy assets", 
     "cybersecurity.html",
     "lab.html",
     "tools.html",
-    "content.html",
-    "assets/css/content.css",
-    "assets/js/content.js",
     "assets/css/tools.css",
     "assets/js/tools.js",
     "privacy.html",
