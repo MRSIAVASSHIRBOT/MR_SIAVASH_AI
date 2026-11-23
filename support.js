@@ -141,7 +141,7 @@
     }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = "", answer = "", metadata = null, streamError = null, bubble = null;
+    let buffer = "", answer = "", metadata = null, streamError = null;
     const consume = frame => {
       let event = "message";
       const dataLines = [];
@@ -154,13 +154,11 @@
       try { payload = JSON.parse(dataLines.join("\n")); } catch { return; }
       if (event === "meta") {
         metadata = payload;
-        if (!bubble) bubble = message("", "assistant");
       } else if (event === "token" && typeof payload.content === "string") {
-        if (!bubble) bubble = message("", "assistant");
         answer += payload.content;
-        bubble.textContent = answer;
-        const container = $("#assistantMessages");
-        container.scrollTop = container.scrollHeight;
+        if (answer.length > 12000) {
+          streamError = "پاسخ از حد مجاز طولانی‌تر شد.";
+        }
       } else if (event === "error") {
         streamError = typeof payload.message === "string"
           ? payload.message
@@ -175,19 +173,21 @@
         const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || "";
         for (const frame of frames) consume(frame);
+        if (streamError) break;
       }
       buffer += decoder.decode();
-      if (buffer.trim()) consume(buffer);
+      if (buffer.trim() && !streamError) consume(buffer);
     } finally {
+      if (streamError) await reader.cancel().catch(() => {});
       reader.releaseLock();
     }
     if (streamError) throw new Error(streamError);
     if (!answer.trim()) throw new Error("پاسخ متنی از مسیر جریانی دریافت نشد؛ دوباره تلاش کن.");
-    const prefix = metadata?.mode === "ai_streaming"
-      ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\n"
-      : "پاسخ از دانش تأییدشده سایت:\n";
-    if (bubble) bubble.textContent = prefix + answer;
-    appendSources(Array.isArray(metadata?.sources) ? metadata.sources : []);
+    return {
+      answer,
+      sources: Array.isArray(metadata?.sources) ? metadata.sources : [],
+      mode: metadata?.mode
+    };
   }
 
   async function askOnline(query) {
@@ -212,7 +212,11 @@
         });
       }
       if (response.ok && /text\/event-stream/i.test(response.headers.get("content-type") || "")) {
-        await readAssistantStream(response);
+        const streamed = await readAssistantStream(response);
+        const prefix = streamed.mode === "ai_streaming"
+          ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\n"
+          : "پاسخ از دانش تأییدشده سایت:\n";
+        message(prefix + streamed.answer, "assistant", streamed.sources);
         return;
       }
       try { data = await response.json(); } catch (error) {
