@@ -1,3 +1,6 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
 const API = "https://api.cloudflare.com/client/v4";
 export const REQUIRED_PRODUCTION_MIGRATIONS = Object.freeze([
   "0001_workspace_tasks.sql",
@@ -57,7 +60,7 @@ async function main() {
   console.log("Production D1 migration ledger verified: " + result.applied.join(", "));
 }
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
     console.error(error.message);
     process.exitCode = 1;
