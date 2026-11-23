@@ -173,6 +173,8 @@ test("local draft discovery normalizes Persian text and composes type and status
   assert.equal(filterAcademyDrafts(drafts, { query: "هوش مصنوعی" }).length, 2);
   assert.equal(filterAcademyDrafts(drafts, { query: "یادداشت پژوهشی", type: "research-note", status: "review" }).length, 1);
   assert.equal(filterAcademyDrafts(drafts, { query: "هوش مصنوعی", type: "article" })[0].id, drafts[0].id);
+  assert.equal(filterAcademyDrafts(drafts, { query: "مصنوعى" }).length, 2);
+  assert.equal(filterAcademyDrafts(drafts, { query: "سامانه های" }).length, 1);
   assert.equal(filterAcademyDrafts(drafts, { status: "missing" }).length, 0);
   assert.deepEqual(filterAcademyDrafts(null), []);
 });
