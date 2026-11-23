@@ -189,7 +189,6 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
 test("ticket creation validates email before touching D1",async()=>{const r=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:"سؤال",message:"سلام",contact_email:"invalid"})}),{DB:db(),SUPPORT_RETENTION_DAYS:"90"});assert.equal(r.status,400);});
 test("public ticket reads require a bearer token",async()=>{const r=await worker.fetch(req("/v1/support/tickets/MS-ABC1234567"),{DB:db()});assert.equal(r.status,404);});
 test("request body limits are enforced",async()=>{const r=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"x".repeat(13000)})}),{DB:db()});assert.equal(r.status,413);});
-
 test("unexpected gateway failures return a correlated generic response without leaking internal error details",async()=>{
  const response=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"آموزش پایتون"})}),{
   DB:{prepare(){throw new Error("sensitive-database-connection-detail");}}
@@ -202,6 +201,37 @@ test("unexpected gateway failures return a correlated generic response without l
 });
 
 function rateDb(){return{prepare(){return{bind(){return this;},first:async()=>({request_count:1})};}};}
+
+test("assistant rate limit responses include a safe Retry-After header", async () => {
+ let count = 0;
+ const DB = {
+  prepare(sql) {
+   assert.match(sql, /INSERT INTO api_rate_limits/);
+   return {
+    bind() {
+     return {
+      first: async () => ({ request_count: ++count })
+     };
+    }
+   };
+  }
+ };
+ let limited;
+ for (let index = 0; index < 21; index += 1) {
+  const response = await worker.fetch(req("/v1/assistant/chat", {
+   method: "POST",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({ message: "آموزش پایتون" })
+  }), { DB });
+  if (index < 20) assert.equal(response.status, 200);
+  else limited = response;
+ }
+ assert.equal(limited.status, 429);
+ assert.equal(limited.headers.get("retry-after"), "60");
+ const payload = await limited.json();
+ assert.equal(payload.error.code, "rate_limited");
+ assert.equal(payload.request_id, limited.headers.get("x-request-id"));
+});
 test("assistant defaults to the multilingual free-tier model and returns grounded sources",async()=>{
  let selectedModel=null;
  const response=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"آموزش پایتون"})}),{
