@@ -16,17 +16,21 @@
 <header class="topbar"><a class="brand" href="./academy.html"><span class="brand-mark">M<i>/</i></span><span class="brand-copy"><strong>MR_SIAVASH_AI</strong><small>ACADEMY CONTENT DRAFTS</small></span></a><a class="button button-quiet" href="./academy.html">بازگشت به آکادمی ↗</a></header>
 <main class="academy-page academy-content-studio">
 <section class="academy-hero"><div><div class="eyebrow">LOCAL AUTHORING WORKSPACE</div><h1>تدوین <span>پیش‌نویس آموزشی.</span></h1><p>ساختاردهی ایده‌ها و محتوای دوره‌ها، ذخیره پیش‌نویس در مرورگر و انتقال فایل JSON برای بازبینی و انتشار کنترل‌شده.</p></div><div class="academy-orbit" aria-hidden="true"><span>WRITE</span><b>REVIEW</b><i>REFINE</i></div></section>
-<section class="academy-content-notice" role="note"><strong>محدودهٔ این ابزار:</strong> پیش‌نویس‌ها فقط در مرورگر فعلی ذخیره می‌شوند. این صفحه به مخزن GitHub یا پایگاه داده متصل نیست و امکان انتشار مستقیم ندارد. محتوای خروجی باید پیش از انتشار بازبینی و از مسیر تغییرات کنترل‌شده وارد مخزن شود.</section>
+<section class="academy-content-notice" role="note"><strong>محدودهٔ این ابزار:</strong> محتوا و وضعیت بازبینی فقط در مرورگر فعلی ذخیره می‌شوند. این صفحه امکان انتشار مستقیم ندارد؛ وضعیت «تأییدشده برای انتشار» به معنی انتشار عمومی نیست. انتشار واقعی باید از مسیر PR و استقرار کنترل‌شده انجام شود. فقط پیوندهای HTTPS به‌عنوان منبع پذیرفته می‌شوند.</section>
 <div class="academy-content-layout">
 <section class="academy-content-form">
 <h2>پیش‌نویس جدید یا ویرایش</h2>
 <form id="academyDraftForm">
-<label for="academyDraftCourse">مسیر آموزشی</label><select id="academyDraftCourse" required><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="git">Git</option><option value="linux">Linux</option><option value="web-security">امنیت وب دفاعی</option></select>
-<label for="academyDraftTitle">عنوان درس</label><input id="academyDraftTitle" maxlength="120" required>
-<label for="academyDraftObjective">هدف یادگیری</label><textarea id="academyDraftObjective" rows="3" maxlength="1000" required></textarea>
+<label for="academyDraftType">نوع محتوا</label><select id="academyDraftType" required><option value="lesson">درس آموزشی</option><option value="article">مقاله</option><option value="research-note">یادداشت پژوهشی</option><option value="project-showcase">معرفی پروژه</option><option value="tool-guide">راهنمای ابزار</option></select>
+<label for="academyDraftCourse">مسیر آموزشی (فقط برای درس)</label><select id="academyDraftCourse" required><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="git">Git</option><option value="linux">Linux</option><option value="web-security">امنیت وب دفاعی</option></select>
+<label for="academyDraftStatusField">وضعیت بازبینی</label><select id="academyDraftStatusField"><option value="draft">پیش‌نویس</option><option value="review">در انتظار بازبینی</option><option value="approved">تأییدشده برای انتشار</option></select>
+<label for="academyDraftTitle">عنوان</label><input id="academyDraftTitle" maxlength="120" required>
+<label for="academyDraftObjective">هدف یا چکیده</label><textarea id="academyDraftObjective" rows="3" maxlength="1000" required></textarea>
 <label for="academyDraftContent">محتوای آموزشی</label><textarea id="academyDraftContent" rows="8" maxlength="8000" required></textarea>
 <label for="academyDraftExercise">تمرین یا پروژه کوچک</label><textarea id="academyDraftExercise" rows="4" maxlength="2000"></textarea>
 <label for="academyDraftCriteria">معیارهای ارزیابی (هر مورد در یک خط)</label><textarea id="academyDraftCriteria" rows="4" maxlength="2000"></textarea>
+<label for="academyDraftTags">برچسب‌ها (با ویرگول جدا کن؛ حداکثر ۱۰ مورد)</label><input id="academyDraftTags" maxlength="500" placeholder="مثلاً: هوش مصنوعی، پژوهش، آموزش">
+<label for="academyDraftReferences">منابع و شواهد (هر پیوند HTTPS در یک خط؛ حداکثر ۵ مورد)</label><textarea id="academyDraftReferences" rows="3" maxlength="6000" placeholder="https://example.org/source"></textarea>
 <div class="academy-content-actions"><button class="button button-primary" type="submit">ذخیره پیش‌نویس</button><button class="button button-quiet" id="academyDraftNew" type="button">پاک‌کردن فرم</button></div>
 <p id="academyDraftStatus" role="status" aria-live="polite"></p>
 </form>
@@ -39,7 +43,20 @@
 </section>
 </section>
 <aside class="academy-content-list">
-<h2>پیش‌نویس‌های محلی</h2><div id="academyDraftList" class="academy-draft-list"></div>
+<h2>پیش‌نویس‌های محلی</h2>
+<div class="academy-content-filters" role="group" aria-label="جست‌وجو و فیلتر پیش‌نویس‌ها">
+<label for="academyDraftSearch">جست‌وجو در عنوان، چکیده، محتوا و برچسب‌ها</label>
+<input id="academyDraftSearch" type="search" maxlength="120" autocomplete="off" placeholder="عبارت موردنظر را بنویس">
+<div class="academy-content-filter-row">
+<label for="academyDraftFilterType">نوع محتوا</label>
+<select id="academyDraftFilterType"><option value="all">همه انواع</option><option value="lesson">درس آموزشی</option><option value="article">مقاله</option><option value="research-note">یادداشت پژوهشی</option><option value="project-showcase">معرفی پروژه</option><option value="tool-guide">راهنمای ابزار</option></select>
+<label for="academyDraftFilterStatus">وضعیت</label>
+<select id="academyDraftFilterStatus"><option value="all">همه وضعیت‌ها</option><option value="draft">پیش‌نویس</option><option value="review">در انتظار بازبینی</option><option value="approved">تأییدشده برای انتشار</option></select>
+</div>
+<button class="button button-quiet" id="academyDraftClearFilters" type="button">پاک‌کردن فیلترها</button>
+<p id="academyDraftFilterSummary" class="academy-content-caption" role="status" aria-live="polite"></p>
+</div>
+<div id="academyDraftList" class="academy-draft-list"></div>
 <div class="academy-content-actions"><button class="button button-primary" id="academyDraftExport" type="button">خروجی JSON</button><label class="button button-quiet academy-import-label" for="academyDraftImport">واردکردن JSON</label><input id="academyDraftImport" type="file" accept="application/json,.json" hidden></div>
 <p class="academy-content-caption">حداکثر ۱۰۰ پیش‌نویس در این مرورگر نگهداری می‌شود. خروجی JSON را در محل امن نگه دار.</p>
 </aside>
