@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
-const ROUTES = ["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html"];
+const ROUTES = ["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "content.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -270,10 +270,13 @@ async function auditPage(page, route) {
       cacheName,
       privacyHtmlCached: await cached("privacy.html"),
       privacyCssCached: await cached("assets/css/privacy.css"),
+      contentHtmlCached: await cached("content.html"),
+      contentCssCached: await cached("assets/css/content.css"),
+      contentJsCached: await cached("assets/js/content.js"),
       sharedCssCached: await cached("assets/css/style.css")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v71") {
+  if (serviceWorkerState.declaredCacheVersion !== "v72") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -281,21 +284,24 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v71") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v71: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v72") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v72: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
       !serviceWorkerState.privacyCssCached ||
+      !serviceWorkerState.contentHtmlCached ||
+      !serviceWorkerState.contentCssCached ||
+      !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.sharedCssCached) {
-    findings.push("service worker shell is missing a required privacy/shared asset: " +
+    findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
   }
 
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html"].includes(route) &&
+  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
     findings.push("shared assets/css/style.css did not load with HTTP 200: " +
       JSON.stringify(sharedStylesheet || null));
@@ -369,6 +375,40 @@ async function main() {
       serviceWorkers: "allow"
     });
     page.setDefaultTimeout(10000);
+    // Use a deterministic, read-only content fixture so the accessibility
+    // audit does not depend on a live Gateway deployment or real editorial data.
+    await page.route("https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/content**", async route => {
+      const url = new URL(route.request().url());
+      const requestId = "123e4567-e89b-42d3-a456-426614174000";
+      const item = {
+        id: requestId,
+        slug: "accessibility-sample",
+        type: "article",
+        status: "published",
+        title: "نمونه محتوای منتشرشده",
+        summary: "نمونه‌ای برای بررسی رابط کتابخانه محتوا.",
+        body: "متن ساده و قابل دسترس.\nاین مقدار باید بدون اجرای HTML نمایش داده شود.",
+        tags: ["نمونه", "دسترس‌پذیری"],
+        references: ["https://docs.example.test/content"],
+        version: 1,
+        created_at: "2026-11-23T12:00:00.000Z",
+        updated_at: "2026-11-23T12:00:00.000Z",
+        published_at: "2026-11-23T12:00:00.000Z"
+      };
+      const payload = url.pathname.endsWith("/v1/content")
+        ? { items: [{ ...item, body: undefined }], count: 1, has_more: false, next_cursor: null, request_id: requestId }
+        : { item, request_id: requestId };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json; charset=utf-8",
+        headers: {
+          "Access-Control-Allow-Origin": "http://127.0.0.1:4174",
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Vary": "Origin"
+        },
+        body: JSON.stringify(payload)
+      });
+    });
 
     const results = [];
     for (const route of ROUTES) results.push(await auditPage(page, route));
@@ -408,7 +448,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v71 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v72 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

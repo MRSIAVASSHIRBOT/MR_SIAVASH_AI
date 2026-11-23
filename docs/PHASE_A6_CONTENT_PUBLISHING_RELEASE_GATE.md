@@ -1,7 +1,7 @@
 # Phase A6 — Content schema release gate
 
 ## Scope
-This change makes the A5 server-side content schema a hard release prerequisite. It does not apply a migration or deploy a Worker.
+The A5 server-side content API and schema are implemented in the current feature branch. This document retains the strict release gate: source implementation does not apply a migration or deploy a Worker.
 
 ## Required migration
 - `0008_content_publishing.sql` creates `content_entries`, `content_revisions`, and `admin_content_audit_events`.
@@ -12,9 +12,10 @@ This change makes the A5 server-side content schema a hard release prerequisite.
 ## Release order
 1. A3 Preview SSE acceptance (#291).
 2. This A6 migration gate.
-3. A5 server-side content publishing.
-4. Exact-head Gateway, OpenAPI, migration, repository, browser/accessibility and workflow-security checks.
-5. Owner-reviewed Preview release and route acceptance.
-6. Separate owner-approved Production migration and manual Worker release.
+3. A5 server-side content publishing implementation and exact-head test evidence.
+4. Merge the A5 implementation, then run the manual Preview workflow to apply and verify migration 0008 and exercise the published-only API plus SSE acceptance.
+5. Exact-head Gateway, OpenAPI, migration, repository, browser/accessibility and workflow-security checks.
+6. Owner-reviewed Preview release and route acceptance.
+7. Separate owner-approved Production migration and manual Worker release.
 
 No live D1 migration, Worker deployment, traffic change, secrets update, Access policy, DNS or schedule change is included.

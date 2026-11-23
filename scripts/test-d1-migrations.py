@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -95,6 +95,12 @@ def main():
         "idx_support_ticket_status_events_ticket_created",
         "idx_support_message_idempotency_expiry",
         "idx_admin_audit_events_created",
+        "idx_content_entries_publication",
+        "idx_content_entries_category",
+        "idx_content_entries_type",
+        "idx_content_revisions_entry",
+        "idx_admin_content_audit_events_created",
+        "idx_admin_content_audit_events_target",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -159,6 +165,128 @@ def main():
             "Administrator changed a support ticket status.",
         ),
         "administrator audit event was not preserved",
+    )
+
+    content_id = "aaaaaaaa-0000-4000-8000-000000000002"
+    content_revision_id = "bbbbbbbb-0000-4000-8000-000000000002"
+    content_request_id = "cccccccc-0000-4000-8000-000000000002"
+    content_audit_id = "dddddddd-0000-4000-8000-000000000002"
+    content_entry = (
+        content_id, "python-basics", "article", "draft",
+        "آموزش مقدماتی پایتون", "مبانی برنامه‌نویسی",
+        "متن آموزشی نمونه", "fa", "education", '["پایتون"]',
+        "آموزش مقدماتی پایتون مبانی برنامه نویسی پایتون",
+        None, "admin@example.test", "admin@example.test", now, now, None, 1,
+    )
+    content_insert = """INSERT INTO content_entries
+        (id, slug, content_type, status, title, summary, body, locale,
+         category, tags_json, search_text, canonical_url, created_by,
+         updated_by, created_at, updated_at, published_at, version)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+    db.execute(content_insert, content_entry)
+    require(
+        db.execute(
+            "SELECT slug, status, version FROM content_entries WHERE id = ?",
+            (content_id,),
+        ).fetchone() == ("python-basics", "draft", 1),
+        "content draft was not inserted with its initial state",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE content_entries SET status = 'published' WHERE id = ?",
+        (content_id,),
+        "publishing content without a published_at timestamp",
+    )
+    expect_integrity_error(
+        db,
+        content_insert,
+        (*content_entry[:3], "published", *content_entry[4:]),
+        "published content without a publication timestamp",
+    )
+    expect_integrity_error(
+        db,
+        content_insert,
+        (content_id, *content_entry[1:]),
+        "duplicate content entry ID and slug",
+    )
+
+    revision = (
+        content_revision_id, content_id, 1, "created", "article", "draft",
+        "python-basics", "آموزش مقدماتی پایتون", "مبانی برنامه‌نویسی",
+        "متن آموزشی نمونه", "fa", "education", '["پایتون"]', None, None,
+        "admin@example.test", content_request_id, now,
+    )
+    db.execute(
+        """INSERT INTO content_revisions
+        (revision_id, entry_id, revision_no, action, content_type, status,
+         slug, title, summary, body, locale, category, tags_json, canonical_url,
+         published_at, actor_email, request_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        revision,
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE content_revisions SET title = ? WHERE revision_id = ?",
+        ("tampered", content_revision_id),
+        "mutation of immutable content revision",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM content_revisions WHERE revision_id = ?",
+        (content_revision_id,),
+        "deletion of immutable content revision",
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO content_revisions
+        (revision_id, entry_id, revision_no, action, content_type, status,
+         slug, title, summary, body, locale, category, tags_json, canonical_url,
+         published_at, actor_email, request_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        ("eeeeeeee-0000-4000-8000-000000000002", content_id, 1, "updated",
+         "article", "draft", "python-basics", "Duplicate revision",
+         "Summary", "Body", "fa", "education", "[]", None, None,
+         "admin@example.test", content_request_id, now),
+        "duplicate content revision number",
+    )
+
+    content_audit = (
+        content_audit_id, "admin@example.test", "content.created",
+        "content_entry", content_id, None, "draft", 1, content_request_id,
+        "پیش‌نویس محتوای جدید ساخته شد.", now,
+    )
+    db.execute(
+        """INSERT INTO admin_content_audit_events
+        (event_id, actor_email, action, target_type, target_id, from_status,
+         to_status, revision_no, request_id, summary, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        content_audit,
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE admin_content_audit_events SET summary = ? WHERE event_id = ?",
+        ("tampered", content_audit_id),
+        "mutation of append-only content audit",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM admin_content_audit_events WHERE event_id = ?",
+        (content_audit_id,),
+        "deletion of append-only content audit",
+    )
+    require(
+        db.execute(
+            "SELECT action, target_type, to_status FROM admin_content_audit_events WHERE event_id = ?",
+            (content_audit_id,),
+        ).fetchone() == ("content.created", "content_entry", "draft"),
+        "content audit event was not preserved",
+    )
+    require(
+        db.execute(
+            "SELECT action, status, actor_email FROM content_revisions WHERE revision_id = ?",
+            (content_revision_id,),
+        ).fetchone() == ("created", "draft", "admin@example.test"),
+        "content revision snapshot was not preserved",
     )
 
     legacy_user = db.execute(
@@ -459,7 +587,7 @@ def main():
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only admin audit, rate limits and query plan verified."
+        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only support/admin audit, versioned content publishing, immutable revisions, rate limits and query plan verified."
     )
     db.close()
 

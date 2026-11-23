@@ -19,6 +19,7 @@ const [
   cybersecurity,
   lab,
   tools,
+  content,
   css,
   js,
   sw,
@@ -40,6 +41,7 @@ const [
   "cybersecurity.html",
   "lab.html",
   "tools.html",
+  "content.html",
   "assets/css/style.css",
   "assets/js/main.js",
   "sw.js",
@@ -48,8 +50,8 @@ const [
   "manifest.webmanifest",
 ].map(read));
 
-test("fourteen public pages use Persian RTL semantics and shared assets", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
+test("fifteen public pages use Persian RTL semantics and shared assets", () => {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
@@ -62,14 +64,16 @@ test("fourteen public pages use Persian RTL semantics and shared assets", () => 
   assert.match(index, /شروع یادگیری/);
   assert.match(index, /دیدن پروژه‌ها/);
   assert.match(privacy, /حریم خصوصی/);
+  assert.match(content, /id="contentList"/);
+  assert.match(content, /id="contentArticleBody"/);
 });
 
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
-    [index, 8],
+    [index, 9],
     [learn, 6],
-    [projects, 7],
-    [knowledge, 6],
+    [projects, 8],
+    [knowledge, 7],
     [contact, 6],
     [privacy, 6],
     [notFound, 6],
@@ -79,7 +83,8 @@ test("public routes expose the expected primary navigation destinations", () => 
     [softwareEngineering, 8],
     [cybersecurity, 8],
     [lab, 8],
-    [tools, 7]
+    [tools, 8],
+    [content, 9]
   ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
     assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
@@ -119,8 +124,8 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v71 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v71"/);
+test("service worker v72 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v72"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -154,7 +159,7 @@ test("service worker v71 precaches all active public pages and privacy assets", 
 });
 
 test("public pages do not expose internal admin controls or placeholders", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
     assert.doesNotMatch(html, /admin-support|پنل مدیریت|نسخه توسعه|در حال بررسی اتصال|فهرست ماژول‌ها در دسترس نیست/);
   }
 });
@@ -173,6 +178,9 @@ test("published-content verification covers every public route and shared asset"
     "assets/css/style.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
+    "content.html",
+    "assets/css/content.css",
+    "assets/js/content.js",
   ]) assert.ok(publication.includes('"' + path + '"'), path);
 });
 

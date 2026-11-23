@@ -66,6 +66,8 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/health/live` | GET | Process liveness |
 | `/v1/health/ready` | GET | D1 readiness |
 | `/v1/modules` | GET | Public module catalog with bounded filtering and pagination |
+| `/v1/content` | GET | Rate-limited published-content catalog; draft/review/approved/archived records are excluded |
+| `/v1/content/:slug` | GET | Public read of one published content item |
 | `/v1/assistant/chat` | POST | Grounded assistant; Workers AI when configured, verified knowledge fallback when unavailable |
 | `/v1/assistant/chat/stream` | POST | Bounded grounded SSE assistant in current `main` source; JSON compatibility route retained. Production activation requires separate release verification |
 | `/v1/support/tickets` | POST | Create ticket and return one-time bearer token |
@@ -76,6 +78,25 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/admin/support/tickets/:id` | GET | Access-protected ticket detail |
 | `/v1/admin/support/tickets/:id/messages` | POST | Access-protected administrator reply |
 | `/v1/admin/support/tickets/:id/status` | PATCH | Access-protected status update |
+| `/v1/admin/content` | GET, POST | Access-protected editorial queue and draft creation |
+| `/v1/admin/content/:id` | GET, PATCH | Access-protected revisioned edits and explicit review/publish transitions |
+| `/v1/admin/content/:id/revisions` | GET | Access-protected immutable content snapshots |
+| `/v1/admin/content-audit` | GET | Access-protected metadata-only editorial audit history |
+
+## Editorial content publishing
+
+The candidate A5 server-side editorial API is defined by migration `0008_content_publishing.sql`.
+
+- Public reads are restricted in SQL to `status='published'`; list results omit body text and detail requests return only published slugs.
+- Draft creation is Access-protected and always starts in `draft`.
+- Allowed workflow is `draft → review → approved → published → archived`, with controlled return transitions for rework.
+- Publishing requires approval and an explicit `confirm_publish=true`. Editing an already published item also requires explicit confirmation.
+- Updates require `expected_version` and use optimistic concurrency to reject stale edits.
+- Each create/update/status transition is stored with an immutable revision snapshot and metadata-only audit event in one D1 batch. Revision and audit tables reject UPDATE/DELETE.
+- Content bodies are plain text returned as JSON. Frontends must render them as text or apply a reviewed, safe Markdown renderer; never inject untrusted body content with `innerHTML`.
+- Canonical URLs are limited to HTTPS origins configured in `ALLOWED_ORIGINS`. No social OAuth/publishing adapters or background posting are implemented by this API.
+
+Migration 0008 and its tables are required by readiness and the read-only Production preflight. The migration file in a feature branch is not proof that Preview or Production D1 has applied it. Run the manual Preview workflow and read back the ledger/tables before considering any Worker release.
 
 ## Privacy and retention
 
@@ -87,7 +108,7 @@ Ticket creation requires an explicit privacy acknowledgement and an active 30–
 
 ## Production release boundary
 
-`.github/workflows/gateway-production.yml` is manual-only. Its `deploy` input defaults to false; the default path performs read-only validation of the production D1 binding, migration ledger (0001–0007), required D1 tables and Access configuration before any optional deployment step. A real deployment requires an explicit manual dispatch with `deploy=true`, a configured `cloudflare-production` GitHub environment, and its narrowly scoped `CLOUDFLARE_API_TOKEN` secret.
+`.github/workflows/gateway-production.yml` is manual-only. Its `deploy` input defaults to false; the default path performs read-only validation of the production D1 binding, migration ledger (0001–0008), required D1 tables (`support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`) and Access configuration before any optional deployment step. A real deployment requires an explicit manual dispatch with `deploy=true`, a configured `cloudflare-production` GitHub environment, and its narrowly scoped `CLOUDFLARE_API_TOKEN` secret.
 
 The release client uploads a version through the Cloudflare Workers Versions API, creates a separate 100% deployment, applies only explicitly selected retention/AI settings, runs readiness/module/privacy/CORS and grounded AI smoke checks, verifies observability privacy settings, and restores the previous traffic split and schedules if post-deploy verification fails. Workers AI and support retention remain explicit inputs because they affect account usage and data lifecycle. The production release remains manual-only and must use the exact reviewed `main` commit. The uploader must include both `index.js` and its imported `assistant-provider.js` module.
 

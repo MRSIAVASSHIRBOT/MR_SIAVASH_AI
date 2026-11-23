@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
+const REQUIRED_READY_TABLES=["support_message_idempotency","admin_audit_events","content_entries","content_revisions","admin_content_audit_events"];
+function db(available=REQUIRED_READY_TABLES){return{prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:available.map(name=>({name}))})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
  const supplied="123e4567-e89b-42d3-a456-426614174000";
@@ -17,13 +18,14 @@ test("request correlation echoes canonical UUIDs and replaces malformed values",
  const nil=await worker.fetch(req("/v1/health/live",{headers:{"X-Request-ID":"00000000-0000-0000-0000-000000000000"}}),{});
  assert.notEqual(nil.headers.get("x-request-id"),"00000000-0000-0000-0000-000000000000");
 });
-test("readiness requires the D1 binding, support idempotency and admin audit migrations",async()=>{
+test("readiness checks required D1 tables by schema even when tables contain no rows",async()=>{
  assert.equal((await worker.fetch(req("/v1/health/ready"),{})).status,503);
  assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:db()})).status,200);
- const missingSupportMigration={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("support migration missing");}};
- assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingSupportMigration})).status,503);
- const missingAuditMigration={prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("admin audit migration missing");}};
- assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingAuditMigration})).status,503);
+ for(const missing of REQUIRED_READY_TABLES){
+  const available=REQUIRED_READY_TABLES.filter(name=>name!==missing);
+  const response=await worker.fetch(req("/v1/health/ready"),{DB:db(available)});
+  assert.equal(response.status,503,"readiness must fail when "+missing+" is absent");
+ }
 });
 test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id,idempotency-key"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.match(r.headers.get("access-control-allow-headers"),/idempotency-key/i);assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
 test("unknown routes and unsupported methods fail closed",async()=>{assert.equal((await worker.fetch(req("/v1/nope"),{})).status,404);assert.equal((await worker.fetch(req("/v1/health/live",{method:"DELETE"}),{})).status,405);});
@@ -90,8 +92,18 @@ test("admin routes accept only a valid signed Access JWT for the configured audi
   assert.match(pageHtml, /loadRetention/);
   assert.match(pageHtml, /loadMoreRetention/);
   assert.match(pageHtml, /loadOlderMessages/);
+  assert.match(pageHtml, /contentAdminPanel/);
+  assert.match(pageHtml, /contentEditor/);
+  assert.match(pageHtml, /contentWorkflowStatus/);
+  assert.match(pageHtml, /contentAuditEvents/);
+  assert.match(pageHtml, /loadContentRevisions/);
   assert.match(pageHtml, /ticketSearch/);
   assert.match(pageHtml, /loadMore/);
+  assert.match(pageHtml, /contentAdminPanel/);
+  assert.match(pageHtml, /contentEditor/);
+  assert.match(pageHtml, /contentWorkflowStatus/);
+  assert.match(pageHtml, /contentAuditEvents/);
+  assert.match(pageHtml, /loadContentRevisions/);
 
   const api = await worker.fetch(req("/v1/admin/support/tickets", {
    headers: { "Cf-Access-Jwt-Assertion": valid }
@@ -354,7 +366,7 @@ function supportDb() {
     get values() { return values; },
     bind(...args) { values = args; return this; },
     async first() {
-     if (sql === "SELECT 1 AS ok" || sql === "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1" || sql === "SELECT 1 AS ok FROM admin_audit_events LIMIT 1") return { ok: 1 };
+     if (sql === "SELECT 1 AS ok") return { ok: 1 };
      if (sql.startsWith("INSERT INTO api_rate_limits")) {
       const bucket = values[0];
       const count = (rates.get(bucket) || 0) + 1;
@@ -375,6 +387,7 @@ function supportDb() {
      return null;
     },
     async all() {
+     if (sql.startsWith("SELECT name FROM sqlite_master")) return { results: REQUIRED_READY_TABLES.map(name => ({ name })) };
      if (sql.startsWith("SELECT id,from_status,to_status,created_at FROM support_ticket_status_events WHERE ticket_id=?")) {
       const matching = statusEvents
        .filter(event => event.ticket_id === values[0])
@@ -693,7 +706,7 @@ test("scheduled cleanup emits no completion event when D1 batch fails",async()=>
 });
 
 test("public support readiness is fail-closed until a valid retention policy is configured",async()=>{
- const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
+ const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:REQUIRED_READY_TABLES.map(name=>({name}))})};throw new Error("unexpected SQL");}});
  const disabled=await worker.fetch(req("/v1/health/ready"),{DB:database()});
  const disabledBody=await disabled.json();
  assert.equal(disabledBody.features.publicSupport,false);
@@ -709,7 +722,7 @@ test("public support readiness is fail-closed until a valid retention policy is 
 });
 
 test("new public support tickets are rejected server-side until retention is configured",async()=>{
- const database={prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};if(sql.startsWith("INSERT INTO api_rate_limits"))return{bind(){return this;},first:async()=>({request_count:1})};throw new Error("ticket creation must stop before D1 writes");}};
+ const database={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:REQUIRED_READY_TABLES.map(name=>({name}))})};if(sql.startsWith("INSERT INTO api_rate_limits"))return{bind(){return this;},first:async()=>({request_count:1})};throw new Error("ticket creation must stop before D1 writes");}};
  const response=await worker.fetch(req("/v1/support/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:"question",subject:"آزمون",message:"پیام آزمایشی",consent:true})}),{DB:database});
  assert.equal(response.status,503);
  assert.equal((await response.json()).error.code,"support_retention_required");
@@ -1225,5 +1238,333 @@ test("admin dashboard requires Access and exposes aggregate-only service metrics
   assert.doesNotMatch(JSON.stringify(payload), /contact_email|bearer|secret|message body|metadata_json/i);
  } finally {
   globalThis.fetch = originalFetch;
+ }
+});
+
+
+test("public content endpoints reveal only published entries and use bounded search", async () => {
+ const published = {
+  id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", slug:"python-basics",
+  content_type:"article", status:"published", title:"آموزش پایتون",
+  summary:"مبانی برنامه‌نویسی", body:"متن منتشرشده", locale:"fa",
+  category:"education", tags_json:'["پایتون"]',
+  canonical_url:"https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/articles/python-basics",
+  published_at:"2026-11-23T10:00:00.000Z", created_at:"2026-11-22T10:00:00.000Z",
+  updated_at:"2026-11-23T10:00:00.000Z", version:2
+ };
+ const statements=[];
+ const DB={
+  prepare(sql){
+   return {
+    bind(...parameters){
+     statements.push({sql,parameters});
+     return {
+      first:async()=>{
+       if(sql.startsWith("INSERT INTO api_rate_limits"))return {request_count:1};
+       if(sql.includes("FROM content_entries WHERE slug=? AND status='published'")&&parameters[0]==="python-basics")return published;
+       return null;
+      },
+      all:async()=>({results:[published]})
+     };
+    },
+    first:async()=>null
+   };
+  }
+ };
+ const response=await worker.fetch(req("/v1/content?type=article&category=education&q=پایتون&limit=10"),{DB});
+ assert.equal(response.status,200);
+ const payload=await response.json();
+ assert.equal(payload.count,1);
+ assert.equal(payload.items[0].slug,"python-basics");
+ assert.equal(payload.items[0].status,"published");
+ assert.ok(!Object.hasOwn(payload.items[0],"body"),"collection items must not include full article bodies");
+ const searchQuery=statements.find(statement=>statement.sql.includes("FROM content_entries"));
+  assert.ok(searchQuery,"public content query should execute after rate limiting");
+  assert.match(searchQuery.sql,/status='published'/);
+  assert.ok(searchQuery.sql.includes("content_type=?"));
+  assert.ok(searchQuery.sql.includes("category=?"));
+  assert.ok(searchQuery.sql.includes("instr(search_text,?)>0"));
+  assert.ok(searchQuery.parameters.includes("پایتون"));
+
+ const detail=await worker.fetch(req("/v1/content/python-basics"),{DB});
+ assert.equal(detail.status,200);
+ const article=await detail.json();
+ assert.equal(article.item.body,"متن منتشرشده");
+ const hidden=await worker.fetch(req("/v1/content/private-draft"),{DB});
+ assert.equal(hidden.status,404);
+ assert.equal((await hidden.json()).error.code,"content_not_found");
+ const invalid=await worker.fetch(req("/v1/content?limit=99"),{DB});
+ assert.equal(invalid.status,400);
+});
+
+test("admin content creation is Access-protected, draft-only and writes revision plus audit atomically", async () => {
+ const {publicKey,privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const jwk={...publicKey.export({format:"jwk"}),kid:"preview-test-key",alg:"RS256",use:"sig"};
+ const originalFetch=globalThis.fetch;
+ const batches=[];
+ let created=null;
+ const DB={
+  prepare(sql){
+   return {
+    bind(...parameters){
+     const statement={sql,parameters};
+     return {
+      ...statement,
+      first:async()=>{
+       if(sql.startsWith("INSERT INTO api_rate_limits"))return {request_count:1};
+       if(sql==="SELECT id FROM content_entries WHERE slug=?")return null;
+       if(sql.startsWith("SELECT id,slug,content_type,status,title,summary,body,locale,category,tags_json,canonical_url,published_at,created_at,updated_at,version FROM content_entries WHERE id=?"))return created;
+       return null;
+      },
+      all:async()=>({results:[]})
+     };
+    },
+    first:async()=>null
+   };
+  },
+  async batch(statements){
+   batches.push(statements);
+   for(const statement of statements)assert.equal((statement.sql.match(/\?/g)||[]).length,statement.parameters.length,"D1 statement placeholders must match bound content parameters");
+   const insert=statements.find(x=>x.sql.startsWith("INSERT INTO content_entries"));
+   if(insert){
+    const p=insert.parameters;
+    created={
+     id:p[0],slug:p[1],content_type:p[2],status:"draft",title:p[3],summary:p[4],
+     body:p[5],locale:p[6],category:p[7],tags_json:p[8],canonical_url:p[10],
+     published_at:null,created_at:p[13],updated_at:p[14],version:1
+    };
+   }
+   return statements.map(()=>({success:true}));
+  }
+ };
+ const env={
+  CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test",ALLOWED_ORIGINS:"https://app.example.test",DB
+ };
+ globalThis.fetch=async url=>{
+  assert.equal(String(url),"https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:200,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const anonymous=await worker.fetch(req("/v1/admin/content"),env);
+  assert.equal(anonymous.status,401);
+  const headers={"Cf-Access-Jwt-Assertion":createAccessJwt(privateKey),"Content-Type":"application/json"};
+  const forbidden=await worker.fetch(req("/v1/admin/content",{
+   method:"POST",headers,body:JSON.stringify({
+    slug:"python-basics",content_type:"article",status:"published",title:"آموزش پایتون",
+    summary:"مبانی",body:"متن",locale:"fa",category:"education",tags:["پایتون"]
+   })
+  }),env);
+  assert.equal(forbidden.status,400);
+  assert.equal(batches.length,0);
+
+  const response=await worker.fetch(req("/v1/admin/content",{
+   method:"POST",headers,body:JSON.stringify({
+    slug:"python-basics",content_type:"article",title:"آموزش پایتون",
+    summary:"مبانی برنامه‌نویسی",body:"متن آموزشی",locale:"fa",
+    category:"education",tags:["پایتون","برنامه‌نویسی"]
+   })
+  }),env);
+  assert.equal(response.status,201);
+  const payload=await response.json();
+  assert.equal(payload.item.status,"draft");
+  assert.equal(payload.item.slug,"python-basics");
+  assert.equal(payload.item.body,"متن آموزشی");
+  assert.equal(payload.item.version,1);
+  assert.equal(batches.length,1);
+  assert.equal(batches[0].length,3);
+  assert.match(batches[0][0].sql,/INSERT INTO content_entries/);
+  assert.match(batches[0][1].sql,/INSERT INTO content_revisions/);
+  assert.match(batches[0][2].sql,/INSERT INTO admin_content_audit_events/);
+  assert.equal(batches[0][1].parameters[2],"article");
+  assert.match(batches[0][2].sql,/content\.created/);
+  assert.doesNotMatch(JSON.stringify(batches[0][2].parameters),/متن آموزشی/);
+ }finally{
+  globalThis.fetch=originalFetch;
+ }
+});
+
+test("editorial workflow uses optimistic versions, requires approval and explicit publish confirmation", async () => {
+ const {publicKey,privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const jwk={...publicKey.export({format:"jwk"}),kid:"preview-test-key",alg:"RS256",use:"sig"};
+ const originalFetch=globalThis.fetch;
+ const entryId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+ let current={
+  id:entryId,slug:"python-basics",content_type:"article",status:"draft",
+  title:"آموزش پایتون",summary:"مبانی",body:"متن آموزشی",locale:"fa",
+  category:"education",tags_json:'["پایتون"]',canonical_url:null,
+  published_at:null,created_at:"2026-11-23T10:00:00.000Z",
+  updated_at:"2026-11-23T10:00:00.000Z",created_by:"admin@example.test",
+  updated_by:"admin@example.test",search_text:"آموزش پایتون مبانی متن آموزشی education پایتون",version:1
+ };
+ const batches=[];
+ let lastRevisionAction=null,lastAuditAction=null;
+ const DB={
+  prepare(sql){
+   return {
+    bind(...parameters){
+     const statement={sql,parameters};
+     return {
+      ...statement,
+      first:async()=>{
+       if(sql.startsWith("INSERT INTO api_rate_limits"))return {request_count:1};
+       if(sql==="SELECT * FROM content_entries WHERE id=?")return current;
+       if(sql.startsWith("SELECT revision_id FROM content_revisions"))return {revision_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"};
+       if(sql.startsWith("SELECT id,slug,content_type,status,title,summary,body,locale,category,tags_json,canonical_url,published_at,created_at,updated_at,version FROM content_entries WHERE id=?"))return current;
+       return null;
+      },
+      all:async()=>({results:[]})
+     };
+    },
+    first:async()=>null
+   };
+  },
+  async batch(statements){
+   batches.push(statements);
+   const update=statements.find(x=>x.sql.startsWith("UPDATE content_entries SET"));
+   const revision=statements.find(x=>x.sql.startsWith("INSERT INTO content_revisions"));
+   const audit=statements.find(x=>x.sql.startsWith("INSERT INTO admin_content_audit_events"));
+   if(update){
+    const p=update.parameters;
+    if(current.version===p[15]){
+     Object.assign(current,{
+      slug:p[0],content_type:p[1],status:p[2],title:p[3],summary:p[4],body:p[5],
+      locale:p[6],category:p[7],tags_json:p[8],search_text:p[9],canonical_url:p[10],
+      updated_by:p[11],updated_at:p[12],published_at:p[13],version:current.version+1
+     });
+    }
+   }
+   lastRevisionAction=revision?.parameters[1]||null;
+   lastAuditAction=audit?.parameters[2]||null;
+   return statements.map(()=>({success:true}));
+  }
+ };
+ const env={
+  CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test",
+  ALLOWED_ORIGINS:"https://app.example.test",DB
+ };
+ globalThis.fetch=async()=>new Response(JSON.stringify({keys:[jwk]}),{
+  status:200,headers:{"Content-Type":"application/json"}
+ });
+ try{
+  const headers={"Cf-Access-Jwt-Assertion":createAccessJwt(privateKey),"Content-Type":"application/json"};
+  const patch=async(value)=>worker.fetch(req("/v1/admin/content/"+entryId,{
+   method:"PATCH",headers,body:JSON.stringify(value)
+  }),env);
+
+  const notApproved=await patch({expected_version:1,status:"published",confirm_publish:true});
+  assert.equal(notApproved.status,409);
+  assert.equal((await notApproved.json()).error.code,"invalid_content_transition");
+  assert.equal(batches.length,0);
+
+  const review=await patch({expected_version:1,status:"review"});
+  assert.equal(review.status,200);
+  assert.equal(current.status,"review");
+  assert.equal(current.version,2);
+  assert.equal(lastRevisionAction,"status_changed");
+  assert.equal(lastAuditAction,"content.status_changed");
+
+  const approved=await patch({expected_version:2,status:"approved"});
+  assert.equal(approved.status,200);
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,3);
+
+  const staleApproval=await patch({expected_version:3,title:"نسخهٔ ویرایش‌شده"});
+  assert.equal(staleApproval.status,409);
+  assert.equal((await staleApproval.json()).error.code,"content_reapproval_required");
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,3);
+
+  const directPublishAfterEdit=await patch({expected_version:3,status:"published",title:"نسخهٔ ویرایش‌شده",confirm_publish:true});
+  assert.equal(directPublishAfterEdit.status,409);
+  assert.equal((await directPublishAfterEdit.json()).error.code,"content_reapproval_required");
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,3);
+
+  const sendBackToReview=await patch({expected_version:3,status:"review",title:"نسخهٔ ویرایش‌شده"});
+  assert.equal(sendBackToReview.status,200);
+  assert.equal(current.status,"review");
+  assert.equal(current.version,4);
+
+  const reapproved=await patch({expected_version:4,status:"approved"});
+  assert.equal(reapproved.status,200);
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,5);
+
+  const missingConfirmation=await patch({expected_version:5,status:"published"});
+  assert.equal(missingConfirmation.status,400);
+  assert.equal((await missingConfirmation.json()).error.code,"publish_confirmation_required");
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,5);
+
+  const published=await patch({expected_version:5,status:"published",confirm_publish:true});
+  assert.equal(published.status,200);
+  assert.equal(current.status,"published");
+  assert.equal(current.version,6);
+  assert.equal(typeof current.published_at,"string");
+  assert.ok(Number.isFinite(Date.parse(current.published_at)));
+  assert.equal(lastRevisionAction,"status_changed");
+  assert.equal(lastAuditAction,"content.published");
+
+  const stale=await patch({expected_version:5,status:"archived"});
+  assert.equal(stale.status,409);
+  assert.equal((await stale.json()).error.code,"content_version_conflict");
+ }finally{
+  globalThis.fetch=originalFetch;
+ }
+});
+
+
+test("editorial audit feed is Access-protected and uses bounded keyset pagination", async () => {
+ const {publicKey,privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const jwk={...publicKey.export({format:"jwk"}),kid:"preview-test-key",alg:"RS256",use:"sig"};
+ const originalFetch=globalThis.fetch;
+ const rows=[
+  {id:2,event_id:"22222222-2222-4222-8222-222222222222",actor_email:"admin@example.test",action:"content.published",target_type:"content_entry",target_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",from_status:"approved",to_status:"published",revision_no:4,request_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",summary:"محتوا منتشر شد.",created_at:"2026-11-23T12:00:02.000Z"},
+  {id:1,event_id:"11111111-1111-4111-8111-111111111111",actor_email:"admin@example.test",action:"content.created",target_type:"content_entry",target_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",from_status:null,to_status:"draft",revision_no:1,request_id:"dddddddd-dddd-4ddd-8ddd-dddddddddddd",summary:"پیش‌نویس محتوای جدید ساخته شد.",created_at:"2026-11-23T12:00:01.000Z"}
+ ];
+ const queries=[];
+ const DB={
+  prepare(sql){
+   return{
+    bind(...parameters){
+     queries.push({sql,parameters});
+     return{all:async()=>{
+      const cursor=parameters.length===4;
+      const selected=cursor?rows.filter(row=>row.created_at<parameters[0]||(row.created_at===parameters[1]&&row.id<parameters[2])):rows;
+      return{results:selected.slice(0,parameters[parameters.length-1])};
+     }};
+    }
+   };
+  }
+ };
+ const env={CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test",DB};
+ globalThis.fetch=async url=>{
+  assert.equal(String(url),"https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:200,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const anonymous=await worker.fetch(req("/v1/admin/content-audit"),env);
+  assert.equal(anonymous.status,401);
+  const headers={"Cf-Access-Jwt-Assertion":createAccessJwt(privateKey)};
+  const firstResponse=await worker.fetch(req("/v1/admin/content-audit?limit=1",{headers}),env);
+  assert.equal(firstResponse.status,200);
+  const first=await firstResponse.json();
+  assert.equal(first.count,1);
+  assert.equal(first.events[0].action,"content.published");
+  assert.equal(first.has_more,true);
+  assert.equal(first.next_cursor,rows[0].created_at+"|2");
+  assert.doesNotMatch(JSON.stringify(first),/body|secret|token/i);
+  const secondResponse=await worker.fetch(req("/v1/admin/content-audit?limit=1&cursor="+encodeURIComponent(first.next_cursor),{headers}),env);
+  assert.equal(secondResponse.status,200);
+  const second=await secondResponse.json();
+  assert.equal(second.count,1);
+  assert.equal(second.events[0].action,"content.created");
+  assert.equal(second.has_more,false);
+  assert.equal(second.next_cursor,null);
+  assert.deepEqual(queries[1].parameters,[rows[0].created_at,rows[0].created_at,rows[0].id,2]);
+ }finally{
+  globalThis.fetch=originalFetch;
  }
 });

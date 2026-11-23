@@ -69,7 +69,10 @@ paths.each do |path, path_item|
     if path.start_with?("/me/")
       fail_contract("#{method.upcase} #{path} must require bearerAuth") unless
         operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("bearerAuth") }
-    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/assistant/chat/stream" || path == "/support/tickets"
+    elsif path.start_with?("/admin/")
+      fail_contract("#{method.upcase} #{path} must require cloudflareAccess") unless
+        operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("cloudflareAccess") }
+    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/assistant/chat/stream" || path == "/support/tickets" || path == "/content" || path.start_with?("/content/")
       fail_contract("#{method.upcase} #{path} must be explicitly public") unless operation_security == []
     end
 
@@ -95,6 +98,12 @@ fail_contract("Task schema must not accept a client-supplied owner ID") if schem
 fail_contract("ModuleCollection must cap pagination at 50 items") unless schemas.dig("ModuleCollection", "properties", "items", "maxItems").to_i == 50
 fail_contract("live and ready health routes must be documented") unless
   paths.key?("/health/live") && paths.key?("/health/ready") && !paths.key?("/health")
+fail_contract("public content catalog and slug routes must be documented") unless
+  paths.key?("/content") && paths.key?("/content/{slug}") &&
+  paths.dig("/content", "get", "security") == [] && paths.dig("/content/{slug}", "get", "security") == []
+fail_contract("editorial mutation routes must be Access-protected") unless
+  paths.dig("/admin/content", "post", "security").is_a?(Array) &&
+  paths.dig("/admin/content", "post", "security").any? { |entry| entry.key?("cloudflareAccess") }
 assistant_request = schemas["AssistantChatRequest"] || {}
 fail_contract("assistant message must be bounded to 1200 characters") unless
   assistant_request.dig("properties", "message", "maxLength").to_i == 1200
