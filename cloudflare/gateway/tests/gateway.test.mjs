@@ -1010,9 +1010,9 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
  const encoder=new TextEncoder();
  const upstream=new ReadableStream({
   start(controller){
-   controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"سلام "}}]}\\n\\n'));
-   controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"جهان"}}]}\\n\\n'));
-   controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+   controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"سلام "}}]}\n\n'));
+   controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"جهان"}}]}\n\n'));
+   controller.enqueue(encoder.encode("data: [DONE]\n\n"));
    controller.close();
   }
  });
@@ -1032,7 +1032,7 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
   AI:{run:async(_model,input)=>{observedInput=input;observedMessages=input.messages;return upstream;}}
  });
  assert.equal(response.status,200);
- assert.match(response.headers.get("content-type"),/text\\/event-stream/i);
+ assert.match(response.headers.get("content-type"),/text\/event-stream/i);
  assert.equal(response.headers.get("access-control-allow-origin"),"https://app.example.test");
  assert.equal(observedInput.stream,true);
  assert.equal(observedInput.max_completion_tokens,512);
@@ -1054,7 +1054,7 @@ test("assistant streaming falls back to verified JSON when the query has no grou
   body:JSON.stringify({message:"quasar astrophysics interstellar nucleosynthesis"})
  }),{DB:rateDb(),AI:{run:async()=>{throw new Error("should not call model without verified sources");}}});
  assert.equal(response.status,200);
- assert.match(response.headers.get("content-type"),/application\\/json/i);
+ assert.match(response.headers.get("content-type"),/application\/json/i);
  const data=await response.json();
  assert.equal(data.mode,"knowledge_fallback");
  assert.equal(data.handoff,true);
