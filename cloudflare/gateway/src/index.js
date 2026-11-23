@@ -732,7 +732,7 @@ function adminPage(identity,id){
 </div>
 <div id="contentItems" class="items" aria-live="polite"></div>
 <button class="button" id="contentLoadMore" type="button" hidden>محتوای قدیمی‌تر</button>
-<div class="content-secondary"><strong>Audit انتشار محتوا</strong><span class="muted" id="contentAuditStatus">در حال دریافت...</span><div id="contentAuditEvents" class="content-secondary-list" aria-live="polite"></div></div>
+<div class="content-secondary"><strong>Audit انتشار محتوا</strong><span class="muted" id="contentAuditStatus">در حال دریافت...</span><div id="contentAuditEvents" class="content-secondary-list" aria-live="polite"></div><button class="button" id="contentAuditMore" type="button" hidden>رویدادهای قدیمی‌تر</button></div>
 </section>
 </div>
 </section><section class="panel" id="auditPanel" aria-labelledby="auditHeading"><div class="head"><strong id="auditHeading">گزارش رویدادهای مدیریتی</strong><span class="muted" id="auditStatus">در حال دریافت...</span></div><div class="audit-list" id="auditEvents" aria-live="polite"></div><button class="button" id="loadMoreAudit" type="button" hidden>بارگذاری رویدادهای قدیمی‌تر</button></section><section class="layout"><aside class="panel"><div class="head"><strong>درخواست‌ها</strong><button class="button" id="refresh">بروزرسانی</button></div><p class="muted" id="status">در حال دریافت...</p><select id="filter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select><input id="ticketSearch" type="search" maxlength="100" placeholder="جست‌وجو در کد، موضوع، ایمیل یا متن پیام" aria-label="جست‌وجوی درخواست"><div class="items" id="tickets"></div><button class="button" id="loadMore" type="button" hidden>بارگذاری درخواست‌های قدیمی‌تر</button></aside><section class="panel"><div id="empty" class="empty">برای مشاهده گفتگو، یک درخواست را انتخاب کن.</div><div id="detail" hidden><div class="head"><div><small class="muted" id="code"></small><h2 id="subject"></h2><p class="muted" id="meta"></p></div><select id="ticketStatus" aria-label="وضعیت درخواست"><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر کاربر</option><option value="resolved">بسته‌شده</option></select></div><div class="status-history" id="statusHistory" aria-label="تاریخچه تغییر وضعیت"></div><button class="button" id="loadOlderStatusHistory" type="button" hidden>بارگذاری تغییر وضعیت‌های قدیمی‌تر</button><button class="button" id="loadOlderMessages" type="button" hidden>بارگذاری پیام‌های قدیمی‌تر</button><div class="messages" id="messages"></div><form class="form" id="reply"><label for="replyText">پاسخ شما</label><textarea id="replyText" maxlength="4000" required></textarea><button class="button" type="submit">ارسال پاسخ</button></form></div><p class="error" id="error" role="status" aria-live="polite"></p></section></section><section class="panel" id="retentionPanel"><div class="head"><strong>سابقه پاک‌سازی نگهداری</strong><span class="muted" id="retentionStatus">در حال دریافت...</span></div><div class="items" id="retentionRuns"></div><button class="button" id="loadMoreRetention" type="button" hidden>بارگذاری اجراهای قدیمی‌تر</button></section></main><script nonce="${nonce}">
@@ -888,7 +888,7 @@ async function loadContentRevisions(id){
 async function loadContentAudit({append=false}={}){
  const root=$("#contentAuditEvents");
  try{
-  if(!append){contentAuditCursor=null;root.replaceChildren();}
+  if(!append){contentAuditCursor=null;root.replaceChildren();$("#contentAuditMore").hidden=true;}
   const params=new URLSearchParams({limit:"20"});
   if(append&&contentAuditCursor)params.set("cursor",contentAuditCursor);
   const data=await api("/v1/admin/content-audit?"+params.toString());
@@ -903,6 +903,7 @@ async function loadContentAudit({append=false}={}){
    root.append(item);
   }
   contentAuditCursor=data.next_cursor||null;
+  $("#contentAuditMore").hidden=!data.has_more;
   $("#contentAuditStatus").textContent=data.count+" رویداد در این صفحه"+(data.has_more?" · موارد قدیمی‌تر موجود است":"");
   if(!data.events.length&&!append)root.append(el("p","muted","هنوز رویداد انتشار ثبت نشده است."));
  }catch(error){$("#contentAuditStatus").textContent="Audit محتوا در دسترس نیست";root.append(el("p","error",error.message));}
@@ -922,7 +923,7 @@ async function saveContent(event){
    let nextStatus=$("#contentWorkflowStatus").value;
    const changed=!!contentSnapshot&&["slug","content_type","title","summary","body","locale","category","canonical_url"].some(key=>(contentSnapshot[key]||"")!==(data[key]||""))||
     !!contentSnapshot&&JSON.stringify(contentSnapshot.tags||[])!==JSON.stringify(data.tags);
-   if(currentContentStatus==="approved"&&changed&&nextStatus==="approved"){
+   if(currentContentStatus==="approved"&&changed&&nextStatus!=="review"){
     if(!window.confirm("ویرایش، تأیید قبلی را باطل می‌کند. محتوا به مرحله بازبینی برگردد؟"))return;
     nextStatus="review";$("#contentWorkflowStatus").value="review";
    }
@@ -1036,18 +1037,25 @@ async function open(id,{append=false,cursor=null}={}){
  messageCursor=d.next_cursor||null;
  $("#loadOlderMessages").hidden=!d.has_more;
 }
-$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit()]).catch(e=>$("#error").textContent=e.message));
+$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit()]).catch(e=>$("#error").textContent=e.message));
 $("#filter").addEventListener("change",()=>load().catch(e=>$("#error").textContent=e.message));
 $("#ticketSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load().catch(e=>$("#error").textContent=e.message),250)});
 $("#loadMore").addEventListener("click",()=>load({append:true}).catch(e=>$("#error").textContent=e.message));
 $("#loadMoreRetention").addEventListener("click",()=>loadRetention({append:true}).catch(e=>$("#error").textContent=e.message));
 $("#loadMoreAudit").addEventListener("click",()=>loadAudit({append:true}));
+$("#contentEditor").addEventListener("submit",saveContent);
+$("#contentNew").addEventListener("click",resetContentEditor);
+$("#contentSearch").addEventListener("input",()=>{clearTimeout(contentSearchTimer);contentSearchTimer=setTimeout(()=>loadContent().catch(e=>$("#contentError").textContent=e.message),250)});
+$("#contentFilterStatus").addEventListener("change",()=>loadContent().catch(e=>$("#contentError").textContent=e.message));
+$("#contentFilterType").addEventListener("change",()=>loadContent().catch(e=>$("#contentError").textContent=e.message));
+$("#contentLoadMore").addEventListener("click",()=>loadContent({append:true}));
+$("#contentAuditMore").addEventListener("click",()=>loadContentAudit({append:true}));
 $("#loadOlderMessages").addEventListener("click",async()=>{if(!selected||!messageCursor||messageLoading)return;messageLoading=true;const button=$("#loadOlderMessages"),id=selected,cursor=messageCursor;button.disabled=true;try{await open(id,{append:true,cursor})}catch(e){$("#error").textContent=e.message}finally{messageLoading=false;button.disabled=false}});
 
 $("#loadOlderStatusHistory").addEventListener("click",async()=>{if(!selected||!statusCursor||statusLoading)return;statusLoading=true;const button=$("#loadOlderStatusHistory"),id=selected,cursor=statusCursor;button.disabled=true;try{const params=new URLSearchParams({status_limit:"50",status_cursor:cursor});const page=await api("/v1/admin/support/tickets/"+id+"?"+params.toString());if(selected!==id)return;appendStatusHistory(page.status_history,true);statusCursor=page.status_history_next_cursor||null;button.hidden=!page.status_history_has_more;}catch(e){$("#error").textContent=e.message}finally{statusLoading=false;button.disabled=false}});
 $("#ticketStatus").addEventListener("change",async e=>{if(!selected)return;try{await api("/v1/admin/support/tickets/"+selected+"/status",{method:"PATCH",body:JSON.stringify({status:e.target.value})});await load();await open(selected)}catch(x){$("#error").textContent=x.message}});
 $("#reply").addEventListener("submit",async e=>{e.preventDefault();if(!selected)return;const input=$("#replyText"),message=input.value.trim();if(!message)return;try{await api("/v1/admin/support/tickets/"+selected+"/messages",{method:"POST",body:JSON.stringify({message})});input.value="";await open(selected);await load()}catch(x){$("#error").textContent=x.message}});
-Promise.all([load(),loadRetention(),loadDashboard(),loadAudit()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
+Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
   </script></body></html>`;
   return new Response(page,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'","X-Request-ID":id}});
 }
