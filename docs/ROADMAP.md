@@ -163,3 +163,12 @@ Acceptance gates:
 ## Academy draft review workflow — 2026-11-17
 
 The browser-local content studio now provides a live, text-only lesson preview with field-level completeness feedback. User-authored content is rendered with DOM text nodes rather than HTML interpretation, and the authoring page plus preview module are included in the offline shell. The workspace remains local-only: drafts are not published, synced, or sent to a remote service. Browser acceptance covers malicious markup as text, incomplete-field feedback, and offline authoring.
+
+## Repository progress checkpoint — 2026-11-23
+
+- **A5 — Public content and editorial CMS:** merged to `main` in PR #296 at commit `56591804bc863346318991b0d6412673f949b4eb`. The repository now contains the revisioned publishing API, public published-content reads, Access-protected editorial workflow, immutable revisions and audit records. Migration `0008` is source-controlled; this does **not** mean it has been applied to Preview or Production D1. No Worker deployment or D1 mutation was performed as part of the merge.
+- **A1 — Responsive audit:** the consolidated follow-up expands browser acceptance to 18 public routes and seven viewport sizes from 320×640 through 1440×900.
+- **A3 — Hub boundary:** the connector boundary and acceptance plan explicitly keep private Hub pairing and remote agent execution unimplemented. The proposed first step is a Hub-initiated outbound connector; no public tunnel or private-context forwarding is introduced.
+- **A4 — Admin status:** the consolidated follow-up adds an Access-protected, read-only service-status endpoint and UI for D1, schema readiness, Workers AI binding presence and support-retention configuration. The response does not expose secret values. The dashboard and service-only refresh handlers are independently registered and covered by regression assertions.
+- The A1/A3/A4 changes are grouped in PR #300. Historical checks on their predecessor branches are not substitutes for exact-head validation; the consolidated PR remains Draft until its own CI and batch tests complete.
+- Keep static Pages publication, Cloudflare Worker release, D1 migration, secrets/configuration changes, and live Hub/Telegram acceptance as separate gates. A source merge does not satisfy those operational gates.
