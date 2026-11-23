@@ -18,6 +18,7 @@ tags:
   - name: AI
   - name: Support
   - name: Admin
+  - name: Content
 paths:
   /health/live:
     get:
@@ -251,6 +252,324 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /content:
+    get:
+      tags: [Content]
+      operationId: listPublishedContent
+      summary: List published content only
+      description: |
+        Public, rate-limited catalog. Draft, review, approved and archived entries
+        are excluded by the Worker query. Collection results omit the body.
+      security: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+            default: 20
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [article, lesson, research-note, project-showcase, tool-guide]
+        - in: query
+          name: category
+          schema:
+            type: string
+            pattern: "^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$"
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 160
+      responses:
+        "200":
+          description: A bounded collection of published metadata; body fields are omitted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /content/{slug}:
+    parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: "^[a-z0-9](?:[a-z0-9-]{1,98}[a-z0-9])$"
+    get:
+      tags: [Content]
+      operationId: getPublishedContent
+      summary: Read one published content item
+      security: []
+      responses:
+        "200":
+          description: Published content and its text body.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/content:
+    get:
+      tags: [Admin]
+      operationId: listAdminContent
+      summary: List editorial entries across workflow states
+      description: Access-protected editorial queue. Supports bounded filters and keyset pagination.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, review, approved, published, archived]
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [article, lesson, research-note, project-showcase, tool-guide]
+        - in: query
+          name: category
+          schema:
+            type: string
+            maxLength: 40
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 160
+      responses:
+        "200":
+          description: Bounded editorial queue; body text is omitted from list items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      tags: [Admin]
+      operationId: createContentDraft
+      summary: Create a validated content draft
+      description: New entries are always created as draft. Direct publication is rejected.
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentCreate"
+      responses:
+        "201":
+          description: Draft, first revision and audit event created atomically.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Slug or content identity conflict.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /admin/content/{entryId}:
+    parameters:
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Admin]
+      operationId: getAdminContentEntry
+      summary: Read an editorial entry including its body
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Editorial entry in any workflow state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Admin]
+      operationId: updateAdminContentEntry
+      summary: Update an entry or advance its editorial workflow
+      description: |
+        Requires expected_version for optimistic concurrency. Status transitions are
+        constrained. Publishing requires approved status and confirm_publish=true.
+        Modifying an already published entry also requires explicit confirmation.
+        The update, revision snapshot and metadata-only audit are written in one D1 batch.
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentUpdate"
+      responses:
+        "200":
+          description: Updated entry and new revision.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item, changed, request_id]
+                properties:
+                  item:
+                    $ref: "#/components/schemas/ContentEntry"
+                  changed:
+                    type: boolean
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Workflow transition, approval or expected-version conflict.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /admin/content/{entryId}/revisions:
+    parameters:
+      - in: path
+        name: entryId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Admin]
+      operationId: listContentRevisions
+      summary: List immutable snapshots for an editorial entry
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            pattern: "^\\d{1,6}$"
+      responses:
+        "200":
+          description: Append-only revision snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentRevisionCollection"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/content-audit:
+    get:
+      tags: [Admin]
+      operationId: listContentAuditEvents
+      summary: List metadata-only content administration audit events
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        "200":
+          description: Bounded metadata-only editorial audit history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentAuditCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /modules:
     get:
       tags: [Modules]
@@ -805,6 +1124,192 @@ components:
         nextCursor:
           type: [string, "null"]
           maxLength: 512
+    ContentEntry:
+      type: object
+      additionalProperties: false
+      required: [id, slug, content_type, status, title, summary, body, locale, category, tags, canonical_url, published_at, created_at, updated_at, version]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+    ContentSummary:
+      type: object
+      additionalProperties: false
+      required: [id, slug, content_type, status, title, summary, locale, category, tags, canonical_url, published_at, created_at, updated_at, version]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+    ContentCollection:
+      type: object
+      additionalProperties: false
+      required: [items, count, has_more, next_cursor, request_id]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentSummary"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 160 }
+        request_id: { type: string, format: uuid }
+    ContentCreate:
+      type: object
+      additionalProperties: false
+      required: [slug, content_type, title, body, category]
+      properties:
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en], default: fa }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        status:
+          type: string
+          const: draft
+          description: New entries can only be created as drafts.
+    ContentUpdate:
+      type: object
+      additionalProperties: false
+      required: [expected_version]
+      properties:
+        expected_version: { type: integer, minimum: 1 }
+        slug: { type: string, minLength: 3, maxLength: 100 }
+        content_type:
+          type: string
+          enum: [article, lesson, research-note, project-showcase, tool-guide]
+        title: { type: string, minLength: 2, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, minLength: 1, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, minLength: 2, maxLength: 40 }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, minLength: 1, maxLength: 32 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        status:
+          type: string
+          enum: [draft, review, approved, published, archived]
+        confirm_publish:
+          type: boolean
+          description: Must be true when publishing or modifying an already published entry.
+    ContentRevision:
+      type: object
+      additionalProperties: false
+      required: [revision_no, action, content_type, status, slug, title, summary, body, locale, category, tags_json, canonical_url, published_at, actor_email, request_id, created_at, tags]
+      properties:
+        revision_no: { type: integer, minimum: 1 }
+        action: { type: string, enum: [created, updated, status_changed] }
+        content_type: { type: string, enum: [article, lesson, research-note, project-showcase, tool-guide] }
+        status: { type: string, enum: [draft, review, approved, published, archived] }
+        slug: { type: string, maxLength: 100 }
+        title: { type: string, maxLength: 160 }
+        summary: { type: string, maxLength: 600 }
+        body: { type: string, maxLength: 9000 }
+        locale: { type: string, enum: [fa, en] }
+        category: { type: string, maxLength: 40 }
+        tags_json: { type: string, maxLength: 2048 }
+        canonical_url: { type: [string, "null"], maxLength: 2048 }
+        published_at: { type: [string, "null"], format: date-time }
+        actor_email: { type: string, format: email, maxLength: 254 }
+        request_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string, maxLength: 32 }
+    ContentRevisionCollection:
+      type: object
+      additionalProperties: false
+      required: [revisions, count, has_more, next_cursor, request_id]
+      properties:
+        revisions:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentRevision"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 6 }
+        request_id: { type: string, format: uuid }
+    ContentAuditEvent:
+      type: object
+      additionalProperties: false
+      required: [id, event_id, actor_email, action, target_type, target_id, from_status, to_status, revision_no, request_id, summary, created_at]
+      properties:
+        id: { type: integer, minimum: 1 }
+        event_id: { type: string, format: uuid }
+        actor_email: { type: string, format: email, maxLength: 254 }
+        action: { type: string, enum: [content.created, content.updated, content.status_changed, content.published] }
+        target_type: { type: string, const: content_entry }
+        target_id: { type: string, format: uuid }
+        from_status: { type: [string, "null"], enum: [draft, review, approved, published, archived, null] }
+        to_status: { type: string, enum: [draft, review, approved, published, archived] }
+        revision_no: { type: integer, minimum: 1 }
+        request_id: { type: string, format: uuid }
+        summary: { type: string, minLength: 1, maxLength: 160 }
+        created_at: { type: string, format: date-time }
+    ContentAuditCollection:
+      type: object
+      additionalProperties: false
+      required: [events, count, has_more, next_cursor, request_id]
+      properties:
+        events:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentAuditEvent"
+        count: { type: integer, minimum: 0, maximum: 50 }
+        has_more: { type: boolean }
+        next_cursor: { type: [string, "null"], maxLength: 128 }
+        request_id: { type: string, format: uuid }
     Task:
       type: object
       additionalProperties: false
