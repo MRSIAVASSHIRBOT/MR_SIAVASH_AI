@@ -1042,7 +1042,8 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
  assert.match(body,/event: meta/);
  assert.match(body,/ai_streaming/);
  assert.match(body,/event: token/);
- assert.match(body,/سلام جهان/);
+ assert.match(body,/data: \{"content":"سلام "\}/);
+ assert.match(body,/data: \{"content":"جهان"\}/);
  assert.match(body,/event: done/);
  assert.ok(!body.includes("reasoning"));
 });
