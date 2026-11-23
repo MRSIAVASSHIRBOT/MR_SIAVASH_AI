@@ -75,7 +75,7 @@ test("home and projects pages link to the tools directory", () => {
 test("identity and tools public routes are listed in sitemap and publication manifest", () => {
   assert.match(sitemap, /\/identity\.html/);
   assert.match(sitemap, /\/tools\.html/);
-  for (const asset of ["identity.html", "tools.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js"]) {
+  for (const asset of ["identity.html", "tools.html", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
 });
