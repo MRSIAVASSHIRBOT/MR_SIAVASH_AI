@@ -29,7 +29,7 @@ Record event ID, timestamp, authenticated administrator identity, action, target
 - [x] Source: Access-protected, read-only `GET /v1/admin/services` reports D1 connectivity/schema readiness, Workers AI binding presence (not live inference health), and support-retention configuration without exposing secret values; merged in PR #300 with anonymous-denial, authenticated-access and secret-non-disclosure regression coverage.
 - [x] Support reply and status mutations record metadata-only audit events in the same D1 batch.
 - [x] Execute Gateway tests and isolated D1 migration tests on the merged A4 source and current mainline.
-- [ ] Preview acceptance: verify the endpoint and service-status panel with an authenticated Cloudflare Access session after the reviewed Preview migration/deployment; source merge and CI do not prove live acceptance.
+- [ ] Preview acceptance: after the reviewed Preview workflow applies and verifies migrations 0006–0008, authenticate with Cloudflare Access and verify the service-status endpoint/UI, dashboard reads, pagination, support/admin audit behavior, content workflow and request-level fail-closed behavior. Current live Preview D1 still records only migrations 0001–0005; source merge and CI do not prove live acceptance.
 - [ ] Complete content/project/service/AI configuration, logs and error-management modules.
 - [ ] Review the complete authorization matrix, redaction, observability and CSRF/session boundaries.
 - [ ] Obtain independent release approval before any Production D1 migration or Worker deployment.
