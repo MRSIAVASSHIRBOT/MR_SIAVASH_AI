@@ -126,18 +126,18 @@ jobs:
             return Array.isArray(result?.results) ? result.results : [];
           }
           const [tables, migrations] = await Promise.all([
-            query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_retention_runs','support_ticket_status_events') ORDER BY name"),
-            query("SELECT name FROM d1_migrations WHERE name IN ('0004_support_retention_runs.sql','0005_support_ticket_status_history.sql') ORDER BY name")
+            query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_retention_runs','support_ticket_status_events','support_message_idempotency','admin_audit_events') ORDER BY name"),
+            query("SELECT name FROM d1_migrations WHERE name IN ('0004_support_retention_runs.sql','0005_support_ticket_status_history.sql','0006_support_message_idempotency.sql','0007_admin_audit_events.sql') ORDER BY name")
           ]);
           const tableNames = new Set(tables.map(row => row.name));
           const migrationNames = new Set(migrations.map(row => row.name));
-          for (const name of ["support_retention_runs", "support_ticket_status_events"]) {
+          for (const name of ["support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events"]) {
             if (!tableNames.has(name)) throw new Error("Preview D1 is missing a required migration table.");
           }
-          for (const name of ["0004_support_retention_runs.sql", "0005_support_ticket_status_history.sql"]) {
+          for (const name of ["0004_support_retention_runs.sql", "0005_support_ticket_status_history.sql", "0006_support_message_idempotency.sql", "0007_admin_audit_events.sql"]) {
             if (!migrationNames.has(name)) throw new Error("Preview D1 migration ledger is incomplete.");
           }
-          console.log("Preview D1 migration contract verified (migrations 0004 and 0005).");
+          console.log("Preview D1 migration contract verified (migrations 0004, 0005, 0006 and 0007).");
           NODE
       - name: Deploy preview Worker
         id: deploy_preview
