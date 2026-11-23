@@ -649,7 +649,7 @@ test("scheduled cleanup emits no completion event when D1 batch fails",async()=>
 });
 
 test("public support readiness is fail-closed until a valid retention policy is configured",async()=>{
- const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
+ const database=()=>({prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL");}});
  const disabled=await worker.fetch(req("/v1/health/ready"),{DB:database()});
  const disabledBody=await disabled.json();
  assert.equal(disabledBody.features.publicSupport,false);
@@ -1037,7 +1037,7 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
       };
       if (sql.includes("FROM support_messages")) return { total: 19 };
       if (sql.includes("FROM api_rate_limits")) return { active: 4 };
-      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };
+      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };
       throw new Error("unexpected overview query");
      },
      bind: (...parameters) => ({
