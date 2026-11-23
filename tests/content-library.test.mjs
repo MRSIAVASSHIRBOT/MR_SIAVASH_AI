@@ -32,9 +32,9 @@ test("public renderer uses text nodes for content and validates external referen
   assert.match(js, /credentials: "omit"/);
   assert.match(js, /cache: "no-store"/);
   assert.match(js, /\.textContent = item\.body/);
-  assert.match(js, /typeof item\\?\\.content_type === "string"/);
+  assert.match(js, /typeof item\?\.content_type === "string"/);
   assert.match(js, /TYPE_LABELS\\[contentType\\]/);
-  assert.equal((js.match(/contentTypeLabel\\(item\\)/g) || []).length, 2, "cards and detail views must use the API content_type field");
+  assert.equal((js.match(/contentTypeLabel\(item\)/g) || []).length, 2, "cards and detail views must use the API content_type field");
   assert.match(js, /url\.protocol !== "https:"/);
   assert.match(js, /noopener noreferrer nofollow/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
