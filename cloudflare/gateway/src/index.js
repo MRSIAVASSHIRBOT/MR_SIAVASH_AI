@@ -483,7 +483,7 @@ async function adminContent(req,env,id,identity,path){
     .bind(itemId,data.slug,data.content_type,data.title,data.summary,data.body,data.locale,data.category,data.tags_json,data.search_text,data.canonical_url,identity.email,identity.email,now,now),
    env.DB.prepare("INSERT INTO content_revisions (revision_id,entry_id,revision_no,action,content_type,status,slug,title,summary,body,locale,category,tags_json,canonical_url,published_at,actor_email,request_id,created_at) VALUES (?,?,1,'created',?,'draft',?,?,?,?,?,?,?,?,NULL,?,?,?)")
     .bind(revisionId,itemId,data.content_type,data.slug,data.title,data.summary,data.body,data.locale,data.category,data.tags_json,data.canonical_url,identity.email,id,now),
-   env.DB.prepare("INSERT INTO admin_content_audit_events (event_id,actor_email,action,target_type,target_id,from_status,to_status,revision_no,request_id,summary,created_at) VALUES (?,?, 'content.created','content_entry',?,NULL,'draft',1,?,?,?,?)")
+   env.DB.prepare("INSERT INTO admin_content_audit_events (event_id,actor_email,action,target_type,target_id,from_status,to_status,revision_no,request_id,summary,created_at) VALUES (?,?, 'content.created','content_entry',?,NULL,'draft',1,?,?,?)")
     .bind(eventId,identity.email,itemId,id,"پیش‌نویس محتوای جدید ساخته شد.",now)
   ]);
   const row=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,locale,category,tags_json,canonical_url,published_at,created_at,updated_at,version FROM content_entries WHERE id=?").bind(itemId).first();
