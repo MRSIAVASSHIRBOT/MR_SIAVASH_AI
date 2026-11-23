@@ -1495,3 +1495,57 @@ test("editorial workflow uses optimistic versions, requires approval and explici
   globalThis.fetch=originalFetch;
  }
 });
+
+
+test("editorial audit feed is Access-protected and uses bounded keyset pagination", async () => {
+ const {publicKey,privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const jwk={...publicKey.export({format:"jwk"}),kid:"preview-test-key",alg:"RS256",use:"sig"};
+ const originalFetch=globalThis.fetch;
+ const rows=[
+  {id:2,event_id:"22222222-2222-4222-8222-222222222222",actor_email:"admin@example.test",action:"content.published",target_type:"content_entry",target_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",from_status:"approved",to_status:"published",revision_no:4,request_id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",summary:"محتوا منتشر شد.",created_at:"2026-11-23T12:00:02.000Z"},
+  {id:1,event_id:"11111111-1111-4111-8111-111111111111",actor_email:"admin@example.test",action:"content.created",target_type:"content_entry",target_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",from_status:null,to_status:"draft",revision_no:1,request_id:"dddddddd-dddd-4ddd-8ddd-dddddddddddd",summary:"پیش‌نویس محتوای جدید ساخته شد.",created_at:"2026-11-23T12:00:01.000Z"}
+ ];
+ const queries=[];
+ const DB={
+  prepare(sql){
+   return{
+    bind(...parameters){
+     queries.push({sql,parameters});
+     return{all:async()=>{
+      const cursor=parameters.length===4;
+      const selected=cursor?rows.filter(row=>row.created_at<parameters[0]||(row.created_at===parameters[1]&&row.id<parameters[2])):rows;
+      return{results:selected.slice(0,parameters[parameters.length-1])};
+     }};
+    }
+   };
+  }
+ };
+ const env={CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test",DB};
+ globalThis.fetch=async url=>{
+  assert.equal(String(url),"https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:200,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const anonymous=await worker.fetch(req("/v1/admin/content-audit"),env);
+  assert.equal(anonymous.status,401);
+  const headers={"Cf-Access-Jwt-Assertion":createAccessJwt(privateKey)};
+  const firstResponse=await worker.fetch(req("/v1/admin/content-audit?limit=1",{headers}),env);
+  assert.equal(firstResponse.status,200);
+  const first=await firstResponse.json();
+  assert.equal(first.count,1);
+  assert.equal(first.events[0].action,"content.published");
+  assert.equal(first.has_more,true);
+  assert.equal(first.next_cursor,rows[0].created_at+"|2");
+  assert.doesNotMatch(JSON.stringify(first),/body|secret|token/i);
+  const secondResponse=await worker.fetch(req("/v1/admin/content-audit?limit=1&cursor="+encodeURIComponent(first.next_cursor),{headers}),env);
+  assert.equal(secondResponse.status,200);
+  const second=await secondResponse.json();
+  assert.equal(second.count,1);
+  assert.equal(second.events[0].action,"content.created");
+  assert.equal(second.has_more,false);
+  assert.equal(second.next_cursor,null);
+  assert.deepEqual(queries[1].parameters,[rows[0].created_at,rows[0].created_at,rows[0].id,2]);
+ }finally{
+  globalThis.fetch=originalFetch;
+ }
+});
