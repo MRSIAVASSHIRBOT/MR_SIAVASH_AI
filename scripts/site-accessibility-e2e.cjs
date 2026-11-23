@@ -270,6 +270,9 @@ async function auditPage(page, route) {
       cacheName,
       privacyHtmlCached: await cached("privacy.html"),
       privacyCssCached: await cached("assets/css/privacy.css"),
+      contentHtmlCached: await cached("content.html"),
+      contentCssCached: await cached("assets/css/content.css"),
+      contentJsCached: await cached("assets/js/content.js"),
       sharedCssCached: await cached("assets/css/style.css")
     };
   });
@@ -287,15 +290,18 @@ async function auditPage(page, route) {
   }
   if (!serviceWorkerState.privacyHtmlCached ||
       !serviceWorkerState.privacyCssCached ||
+      !serviceWorkerState.contentHtmlCached ||
+      !serviceWorkerState.contentCssCached ||
+      !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.sharedCssCached) {
-    findings.push("service worker shell is missing a required privacy/shared asset: " +
+    findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
   }
 
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html"].includes(route) &&
+  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
     findings.push("shared assets/css/style.css did not load with HTTP 200: " +
       JSON.stringify(sharedStylesheet || null));
