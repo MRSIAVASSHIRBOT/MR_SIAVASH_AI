@@ -32,6 +32,14 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Bounded JSON v1/v2 import/export; malformed or over-capacity imports are rejected rather than silently truncated.
 - [x] Browser-local storage with a 100-draft cap and explicit status messaging when persistence fails.
 
+## Tools directory in this candidate branch
+
+- [x] Public Persian-first Tools page with bounded search and category filters for learning, creation, AI and defensive-security learning.
+- [x] Availability labels distinguish browser-local, public, consent-gated online and educational capabilities.
+- [x] Homepage and Projects links, sitemap entry, exact Pages asset manifest and Service Worker v71 shell integration.
+- [x] Dedicated HTML/CSS/JavaScript, directory regression tests and inclusion in the multi-route Accessibility/Responsive smoke audit.
+- [x] Social destinations are shown as links only; no account connection or publishing API is claimed.
+
 ## Remaining acceptance checklist
 - [ ] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions.
 - [ ] Server-side content API with authorization, audit history and safe public rendering.
