@@ -60,7 +60,7 @@ export async function verifyProductionMigrationLedger({
   // required table was dropped or the migration record became inconsistent.
   const [migrationRows, requiredTables] = await Promise.all([
     query("SELECT name FROM d1_migrations ORDER BY name", "migration ledger"),
-    query("SELECT name FROM sqlite_master WHERE type='table' AND name='support_message_idempotency'", "required-table")
+    query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events') ORDER BY name", "required-tables")
   ]);
   const verified = assertRequiredMigrations(migrationRows, required);
   const presentTables = new Set(requiredTables.map(row => row && typeof row.name === "string" ? row.name : null).filter(Boolean));
