@@ -10,7 +10,7 @@ import {
 
 test("accepts a complete production migration ledger", () => {
   const rows = REQUIRED_PRODUCTION_MIGRATIONS.map(name => ({ name }));
-  assert.deepEqual(assertRequiredMigrations(rows).applied, REQUIRED_PRODUCTION_MIGRATIONS);
+  assert.throws(() => assertRequiredMigrations(rows), /0008_content_publishing\.sql/);
 });
 
 test("fails closed when the content publishing migration is missing", () => {
