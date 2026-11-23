@@ -131,7 +131,7 @@ async function withAdmin(t, callback) {
     return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
-    await callback({ jwt });
+    await callback({ jwt, environment: { CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com", CF_ACCESS_AUD: "preview-aud", ADMIN_EMAILS: "admin@example.test" } });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -171,14 +171,15 @@ test("public content API exposes published entries only and returns plain-text c
 
 test("admin content lifecycle requires Access and uses explicit review, approval and publication transitions", async () => {
   const DB = database();
-  await withAdmin(null, async ({ jwt }) => {
+  await withAdmin(null, async ({ jwt, environment }) => {
     const unauthenticated = await worker.fetch(request("/v1/admin/content", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug: "safe-python-intro", type: "article", title: "Python", summary: "intro", body: "body" })
-    }), { DB });
+    }), env);
     assert.equal(unauthenticated.status, 401);
 
     const headers = { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": jwt };
+    const env = { DB, ...environment };
     const created = await worker.fetch(request("/v1/admin/content", {
       method: "POST", headers,
       body: JSON.stringify({
@@ -224,6 +225,24 @@ test("admin content lifecycle requires Access and uses explicit review, approval
     assert.equal(locked.status, 409);
     assert.ok(DB.revisions.length >= 5);
     assert.ok(DB.audit.length >= 5);
+
+    const revisions = await worker.fetch(request("/v1/admin/content/" + item.id + "/revisions?limit=50", { headers }), env);
+    assert.equal(revisions.status, 200);
+    const revisionPayload = await revisions.json();
+    assert.ok(revisionPayload.items.length >= 5);
+    assert.deepEqual(revisionPayload.items[0].tags, ["python", "آموزش"]);
+    assert.equal(Object.hasOwn(revisionPayload.items[0], "tags_json"), false);
+
+    const audit = await worker.fetch(request("/v1/admin/content-audit-events?limit=20", { headers }), env);
+    assert.equal(audit.status, 200);
+    assert.ok((await audit.json()).events.length >= 5);
+
+    const adminPage = await worker.fetch(request("/admin", { headers }), env);
+    assert.equal(adminPage.status, 200);
+    const adminHtml = await adminPage.text();
+    assert.match(adminHtml, /contentAdminPanel/);
+    assert.match(adminHtml, /contentRevisionList/);
+    assert.match(adminHtml, /window\.confirm/);
   });
 });
 
