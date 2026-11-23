@@ -442,7 +442,7 @@ async function adminContent(req,env,id,identity,path){
   const parameters=cursor?[cursor.createdAt,cursor.createdAt,cursor.id,limitValue+1]:[limitValue+1];
   const result=await env.DB.prepare(sql).bind(...parameters).all();
   const rows=Array.isArray(result.results)?result.results:[],hasMore=rows.length>limitValue,events=rows.slice(0,limitValue),last=events[events.length-1];
-  return json(req,env,id,200,{events,count:events.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminAuditCursor(last):null,admin:identity.email,request_id:id});
+  return json(req,env,id,200,{events,count:events.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminAuditCursor(last):null,request_id:id});
  }
  if(path==="/v1/admin/content"&&req.method==="GET"){
   const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
@@ -464,7 +464,7 @@ async function adminContent(req,env,id,identity,path){
     (clauses.length?" WHERE "+clauses.join(" AND "):"")+" ORDER BY updated_at DESC,id DESC LIMIT ?";
   const result=await env.DB.prepare(sql).bind(...parameters,limitValue+1).all();
   const rows=Array.isArray(result.results)?result.results:[],hasMore=rows.length>limitValue,items=rows.slice(0,limitValue),last=items[items.length-1];
-  return json(req,env,id,200,{items:items.map(row=>contentDto(row,{includeBody:false})),count:items.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminContentCursor(last):null,admin:identity.email,request_id:id});
+  return json(req,env,id,200,{items:items.map(row=>contentDto(row,{includeBody:false})),count:items.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminContentCursor(last):null,request_id:id});
  }
  if(path==="/v1/admin/content"&&req.method==="POST"){
   const p=await body(req,32768);
@@ -568,7 +568,7 @@ function decodeAdminAuditCursor(value){
 function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
 
 async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));
-if(path==="/v1/admin/content"||path.startsWith("/v1/admin/content/"))return await adminContent(req,env,id,identity,path);
+if(path==="/v1/admin/content"||path==="/v1/admin/content-audit"||path.startsWith("/v1/admin/content/"))return await adminContent(req,env,id,identity,path);
 if(path==="/v1/admin/dashboard"&&req.method==="GET"){
  const nowSeconds=Math.floor(Date.now()/1000);
  const [ticketCounts,messageCounts,activeLimits,lastRetention,auditCounts]=await Promise.all([
