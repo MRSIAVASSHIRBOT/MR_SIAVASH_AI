@@ -379,8 +379,8 @@ function validateContentFields(value,current,env){
  if(!Array.isArray(rawTags)||rawTags.length>10)return{ok:false,code:"invalid_content_tags",message:"حداکثر ۱۰ برچسب مجاز است."};
  const tags=[],seen=new Set();
  for(const raw of rawTags){
-  if(typeof raw!=="string"||!raw.trim()||raw.trim().length>32||/[\\u0000-\\u001f\\u007f]/.test(raw))return{ok:false,code:"invalid_content_tags",message:"هر برچسب باید حداکثر ۳۲ نویسهٔ معتبر داشته باشد."};
-  const tag=raw.normalize("NFKC").trim().replace(/\\s+/g," ");
+  if(typeof raw!=="string"||!raw.trim()||raw.trim().length>32||/[\u0000-\u001f\u007f]/.test(raw))return{ok:false,code:"invalid_content_tags",message:"هر برچسب باید حداکثر ۳۲ نویسهٔ معتبر داشته باشد."};
+  const tag=raw.normalize("NFKC").trim().replace(/\s+/g," ");
   const key=norm(tag);
   if(!key||seen.has(key))continue;
   seen.add(key);tags.push(tag);
@@ -394,7 +394,7 @@ function validateContentFields(value,current,env){
    canonicalUrl=parsed.href;
   }catch{return{ok:false,code:"invalid_canonical_url",message:"نشانی canonical معتبر نیست."};}
  }
- const normalizedBody=contentBody.replace(/\\r\\n?/g,"\\n");
+ const normalizedBody=contentBody.replace(/\r\n?/g,"\n");
  const searchText=norm([title,summary,normalizedBody,category,...tags].join(" "));
  return{ok:true,data:{
   slug,content_type:contentType,title:title.trim(),summary:summary.trim(),body:normalizedBody,
@@ -411,7 +411,7 @@ async function publicContent(req,env,id,url,slug=null){
   return json(req,env,id,200,{item:contentDto(row),request_id:id});
  }
  const rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
- const limitValue=rawLimit===null?20:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ const limitValue=rawLimit===null?20:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
  const type=url.searchParams.get("type"),category=url.searchParams.get("category"),query=(url.searchParams.get("q")||"").trim();
  const cursor=rawCursor===null?null:decodeContentCursor(rawCursor);
  if(!Number.isInteger(limitValue)||limitValue<1||limitValue>30||
@@ -432,7 +432,7 @@ async function publicContent(req,env,id,url,slug=null){
 async function adminContent(req,env,id,identity,path){
  if(path==="/v1/admin/content"&&req.method==="GET"){
   const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
-  const limitValue=rawLimit===null?30:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+  const limitValue=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
   const status=url.searchParams.get("status"),type=url.searchParams.get("type"),category=url.searchParams.get("category"),query=(url.searchParams.get("q")||"").trim();
   const cursor=rawCursor===null?null:decodeAdminContentCursor(rawCursor);
   if(!Number.isInteger(limitValue)||limitValue<1||limitValue>50||
@@ -461,6 +461,8 @@ async function adminContent(req,env,id,identity,path){
   const validated=validateContentFields(p.value,null,env);
   if(!validated.ok)return json(req,env,id,400,fail(validated.code,validated.message,id));
   if(!await limit(env.DB,"admin-content-write",req,40))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
+  const slugTaken=await env.DB.prepare("SELECT id FROM content_entries WHERE slug=?").bind(validated.data.slug).first();
+  if(slugTaken)return json(req,env,id,409,fail("content_slug_conflict","این نشانی قبلاً برای محتوای دیگری ثبت شده است.",id));
   const itemId=crypto.randomUUID(),revisionId=crypto.randomUUID(),eventId=crypto.randomUUID(),now=new Date().toISOString(),data=validated.data;
   await env.DB.batch([
    env.DB.prepare("INSERT INTO content_entries (id,slug,content_type,status,title,summary,body,locale,category,tags_json,search_text,canonical_url,created_by,updated_by,created_at,updated_at,published_at,version) VALUES (?,?,?,'draft',?,?,?,?,?,?,?,?,?,?,?,?,NULL,1)")
@@ -474,11 +476,11 @@ async function adminContent(req,env,id,identity,path){
   if(!row)return json(req,env,id,409,fail("content_conflict","شناسه یا نشانی این محتوا قبلاً استفاده شده است.",id));
   return json(req,env,id,201,{item:contentDto(row),request_id:id});
  }
- const revisionMatch=/^\\/v1\\/admin\\/content\\/([0-9a-f-]{36})\\/revisions$/.exec(path);
+ const revisionMatch=/^\/v1\/admin\/content\/([0-9a-f-]{36})\/revisions$/.exec(path);
  if(revisionMatch&&req.method==="GET"){
   const limitRaw=new URL(req.url).searchParams.get("limit"),cursorRaw=new URL(req.url).searchParams.get("cursor");
-  const limitValue=limitRaw===null?20:/^\\d{1,2}$/.test(limitRaw)?Number(limitRaw):NaN;
-  const cursor=cursorRaw===null?null:/^\\d{1,6}$/.test(cursorRaw)?Number(cursorRaw):NaN;
+  const limitValue=limitRaw===null?20:/^\d{1,2}$/.test(limitRaw)?Number(limitRaw):NaN;
+  const cursor=cursorRaw===null?null:/^\d{1,6}$/.test(cursorRaw)?Number(cursorRaw):NaN;
   if(!Number.isInteger(limitValue)||limitValue<1||limitValue>50||(cursorRaw!==null&&(!Number.isInteger(cursor)||cursor<1)))
    return json(req,env,id,400,fail("invalid_revision_query","پارامترهای تاریخچهٔ نسخه معتبر نیستند.",id));
   const exists=await env.DB.prepare("SELECT id FROM content_entries WHERE id=?").bind(revisionMatch[1]).first();
@@ -488,7 +490,7 @@ async function adminContent(req,env,id,identity,path){
   const rows=Array.isArray(result.results)?result.results:[],hasMore=rows.length>limitValue,revisions=rows.slice(0,limitValue).map(row=>({...row,tags:contentTags(row)})),last=revisions[revisions.length-1];
   return json(req,env,id,200,{revisions,count:revisions.length,has_more:hasMore,next_cursor:hasMore&&last?String(last.revision_no):null,request_id:id});
  }
- const detail=/^\\/v1\\/admin\\/content\\/([0-9a-f-]{36})$/.exec(path);
+ const detail=/^\/v1\/admin\/content\/([0-9a-f-]{36})$/.exec(path);
  if(detail&&req.method==="GET"){
   const row=await env.DB.prepare("SELECT id,slug,content_type,status,title,summary,body,locale,category,tags_json,canonical_url,published_at,created_at,updated_at,version FROM content_entries WHERE id=?").bind(detail[1]).first();
   if(!row)return json(req,env,id,404,fail("content_not_found","محتوا پیدا نشد.",id));
@@ -849,7 +851,7 @@ async function cleanupExpiredRecords(env,scheduledTime){
 }
 function configuredSupportRetention(env){const days=Number(env.SUPPORT_RETENTION_DAYS??0);return Number.isInteger(days)&&days>=30&&days<=365?days:null;}
 async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM admin_audit_events LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM content_entries LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM content_revisions LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM admin_content_audit_events LIMIT 1").first();return true;}catch{return false;}}
-export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/content"&&req.method==="GET")return await publicContent(req,env,id,u);const publicContentMatch=/^\\/v1\\/content\\/([a-z0-9-]{3,100})$/.exec(u.pathname);if(publicContentMatch&&req.method==="GET")return await publicContent(req,env,id,u,publicContentMatch[1]);if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/assistant/chat/stream"&&req.method==="POST")return await assistantStream(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
+export default{async fetch(req,env){const id=requestIdFor(req);try{const u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/content"&&req.method==="GET")return await publicContent(req,env,id,u);const publicContentMatch=/^\/v1\/content\/([a-z0-9-]{3,100})$/.exec(u.pathname);if(publicContentMatch&&req.method==="GET")return await publicContent(req,env,id,u,publicContentMatch[1]);if(u.pathname==="/v1/modules"&&req.method==="GET")return await listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return await assistant(req,env,id);if(u.pathname==="/v1/assistant/chat/stream"&&req.method==="POST")return await assistantStream(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return await createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return await publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return await admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));}catch(error){try{console.error(JSON.stringify({event:"gateway_request_failed",request_id:id,method:req.method,error_name:String(error?.name||"Error").slice(0,48)}));}catch{}return json(req,env,id,503,fail("service_unavailable","سرویس موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.",id));}},async scheduled(controller,env){
  const results=await cleanupExpiredRecords(env,controller?.scheduledTime);
  const changes=Array.isArray(results)?results.slice(1).map(result=>Number(result?.meta?.changes??0)):[];
  const scheduledTime=Number.isFinite(controller?.scheduledTime)?new Date(controller.scheduledTime).toISOString():null;
