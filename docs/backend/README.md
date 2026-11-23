@@ -8,9 +8,11 @@ The deployed Production Worker serves health/readiness, public module metadata, 
 
 ### Production
 
+The latest read-only Cloudflare settings and D1 migration audit is documented in [CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md](../audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md). Production and Preview both require migration 0006 before the current source can pass readiness.
+
 The production Worker is `mr-siavash-ai-gateway`; its dedicated D1 database is `mr-siavash-ai-prod`. The 2026-11-10 control-plane readback confirms version `146709f7-8158-40c8-aa80-b8b0772787f1` (version 12) at 100% traffic under deployment `cb861582-86ea-4899-8cff-273062d9b36c`, sourced from `main` commit `971a5e702876a0bc78b19c55b8b0daf358471c5b`.
 
-The deployed bundle serves health/readiness, public `/v1/modules` metadata, a grounded Workers AI assistant, public support-ticket create/read/reply endpoints, and the Access-protected administrator console and support APIs. New ticket intake requires explicit privacy acknowledgement and a configured 30–365-day inactivity-retention period; existing ticket tracking is separate. Production Workers AI inference and the scheduled retention handler are enabled. The production release smoke verified a grounded assistant response with non-empty sources.
+The deployed bundle serves health/readiness, public `/v1/modules` metadata, a grounded Workers AI assistant, public support-ticket create/read/reply endpoints, and the Access-protected administrator console and support APIs. The current source also adds an Access-protected aggregate `/v1/admin/overview` endpoint; its release status follows the Gateway release process. New ticket intake requires explicit privacy acknowledgement and a configured 30–365-day inactivity-retention period; existing ticket tracking is separate. Production Workers AI inference and the scheduled retention handler are enabled. The production release smoke verified a grounded assistant response with non-empty sources.
 
 Production D1 already contains the workspace, identity and support schema. Support records are present; their contents were not inspected. Migrations 0001–0003 are already applied. Do not reapply them or clear production data.
 
