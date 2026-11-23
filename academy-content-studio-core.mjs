@@ -136,6 +136,38 @@ export function buildAcademyDraftPreview(input) {
   };
 }
 
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase("fa")
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[\\u064b-\\u065f\\u0670\\u0640]/g, "")
+    .replace(/\\u200c/g, " ")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+export function filterAcademyDrafts(items, { query = "", type = "all", status = "all" } = {}) {
+  if (!Array.isArray(items)) return [];
+  const normalizedQuery = normalizeSearchText(query);
+  return items.filter(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (type !== "all" && item.type !== type) return false;
+    if (status !== "all" && item.status !== status) return false;
+    if (!normalizedQuery) return true;
+    const searchable = normalizeSearchText([
+      item.title,
+      item.objective,
+      item.content,
+      item.exercise,
+      ...(Array.isArray(item.tags) ? item.tags : [])
+    ].join(" "));
+    return searchable.includes(normalizedQuery);
+  });
+}
+
 export const academyContentLimits = Object.freeze({
   tags: MAX_TAGS,
   references: MAX_REFERENCES,
