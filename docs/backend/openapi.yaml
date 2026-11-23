@@ -377,6 +377,8 @@ paths:
                 $ref: "#/components/schemas/ContentDocument"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/ContentPayloadTooLarge"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "409":
@@ -416,6 +418,8 @@ paths:
                 $ref: "#/components/schemas/ContentDocument"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/ContentPayloadTooLarge"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -1107,7 +1111,7 @@ components:
           type: string
           minLength: 1
           maxLength: 12000
-          description: Plain text. Clients must render it as text, never as executable HTML.
+          description: Plain text. Clients must render it as text, never as executable HTML. Combined request JSON is limited to 64 KiB.
         tags:
           type: array
           maxItems: 10
@@ -1441,6 +1445,12 @@ components:
             $ref: "#/components/schemas/Problem"
     NotFound:
       description: Resource does not exist or is not visible to this principal.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ContentPayloadTooLarge:
+      description: The content JSON request body exceeds the 64 KiB gateway limit.
       content:
         application/json:
           schema:
