@@ -14,7 +14,7 @@
 | Admin authentication | Cloudflare Access JWT independently verified by Worker | Implemented for administrators |
 | Consumer authentication | No public consumer account/session system | Not implemented |
 | Hub pairing | No live Gateway-to-Hub private connection | Not implemented |
-| Streaming response | Current public assistant returns bounded JSON | Not implemented |
+| Public AI streaming | Candidate `/v1/assistant/chat/stream` SSE route, bounded and knowledge-grounded; existing JSON route retained | Implemented in PR source; not yet a Production deployment |\n| Private Hub streaming | No paired Gateway-to-Hub stream or remote agent transport | Not implemented |
 
 ## Frontend behavior
 
