@@ -9,12 +9,21 @@ This checklist is an implementation and release gate, not a claim that every ite
 - Rate limits, request validation, CORS allowlisting, health/readiness routes, support retention, and release-smoke automation are already documented.
 - Production release is independently gated. Do not deploy, change secrets, Access policies, DNS, Cron schedules, traffic weights, or production D1 data as part of routine code work.
 
+## Implemented in this candidate PR
+
+- The Worker's top-level request handler now awaits asynchronous route handlers inside a single exception boundary.
+- Unexpected request-path failures return a stable generic 503 response with a correlated request ID.
+- Structured failure logs include only the request ID, HTTP method and bounded error name; raw error text, headers, request bodies, credentials and database details are not logged.
+- A regression test injects a sensitive D1 exception and asserts that the caller receives only the generic error envelope.
+
+This change is source-level hardening only. It does not change health/readiness semantics, public CORS policy, authentication rules, D1 data, or Cloudflare deployment state.
+
 ## A6 acceptance checklist
 - [ ] OpenAPI operations, request/response schemas, error codes, and Worker routes remain aligned.
-- [ ] Body limits and JSON parsing fail closed; reject malformed, oversized, and unexpected payloads.
+- [x] Existing body limits and JSON parsing fail closed for malformed and oversized payloads; the new top-level exception boundary also contains unexpected asynchronous request failures.
 - [ ] CORS accepts only explicitly configured origins and rejects untrusted preflights.
 - [ ] Rate limits are applied to public endpoints and administrative workflows as appropriate; avoid leaking raw IPs or secrets in logs.
-- [ ] Request IDs are propagated to response and structured logs; log payloads remain redacted.
+- [x] The new failure path propagates the request ID to the response and redacted structured log; broader route-by-route logging review remains pending.
 - [ ] Liveness and readiness have distinct semantics and do not expose sensitive configuration.
 - [ ] Authentication and authorization checks are tested for missing, malformed, expired, wrong-audience, and unauthorized principals.
 - [ ] Hub integration remains owner-initiated, authenticated, scoped, and separate from the public site; no public tunnel, wildcard CORS, or browser-held long-lived credentials.
