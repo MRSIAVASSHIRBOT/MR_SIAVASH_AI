@@ -17,6 +17,7 @@ tags:
   - name: Workspace
   - name: AI
   - name: Support
+  - name: Admin
 paths:
   /health/live:
     get:
@@ -157,6 +158,102 @@ paths:
                 $ref: "#/components/schemas/ModuleCollection"
         "400":
           $ref: "#/components/responses/BadRequest"
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      operationId: getAdminDashboard
+      summary: Read aggregate administrator dashboard metrics
+      description: Cloudflare Access-protected aggregate counts for support, rate limits, retention and audit activity.
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Aggregate administrator metrics.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tickets, messages, rateLimits, audit, retention, request_id]
+                properties:
+                  tickets:
+                    type: object
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                      open: { type: integer, minimum: 0 }
+                      in_progress: { type: integer, minimum: 0 }
+                      waiting_user: { type: integer, minimum: 0 }
+                      resolved: { type: integer, minimum: 0 }
+                  messages:
+                    type: object
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                  rateLimits:
+                    type: object
+                    properties:
+                      active: { type: integer, minimum: 0 }
+                  audit:
+                    type: object
+                    properties:
+                      total: { type: integer, minimum: 0 }
+                  retention:
+                    type: object
+                    properties:
+                      days: { type: integer, minimum: 1 }
+                      lastCompletedAt: { type: [string, "null"], format: date-time }
+                  request_id: { type: string, format: uuid }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/audit-events:
+    get:
+      tags: [Admin]
+      operationId: listAdminAuditEvents
+      summary: List recent immutable administrator audit events
+      description: Access-protected, cursor-paginated event feed. Event summaries exclude ticket message bodies, contact details and credentials.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 30 }
+        - in: query
+          name: cursor
+          schema: { type: string, maxLength: 512 }
+      responses:
+        "200":
+          description: Recent audit events and an opaque next-page cursor.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events, count, has_more, next_cursor, request_id]
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, event_id, actor_email, action, target_type, outcome, summary, created_at]
+                      properties:
+                        id: { type: string, format: uuid }
+                        event_id: { type: string, format: uuid }
+                        actor_email: { type: string, format: email }
+                        action: { type: string, maxLength: 80 }
+                        target_type: { type: string, maxLength: 80 }
+                        target_id: { type: [string, "null"], maxLength: 128 }
+                        outcome: { type: string, enum: [success, failure] }
+                        summary: { type: string, maxLength: 500 }
+                        created_at: { type: string, format: date-time }
+                  count: { type: integer, minimum: 0, maximum: 50 }
+                  has_more: { type: boolean }
+                  next_cursor: { type: [string, "null"], maxLength: 512 }
+                  request_id: { type: string, format: uuid }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /me/tasks:
     get:
       tags: [Workspace]
@@ -367,6 +464,13 @@ paths:
 
 components:
   securitySchemes:
+    cloudflareAccess:
+      type: apiKey
+      in: header
+      name: Cf-Access-Jwt-Assertion
+      description: |
+        Administrator-only Cloudflare Access JWT. The Worker independently verifies
+        the signature, issuer, audience, expiry and configured administrator allowlist.
     bearerAuth:
       type: http
       scheme: bearer
