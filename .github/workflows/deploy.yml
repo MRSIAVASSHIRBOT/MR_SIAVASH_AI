@@ -6,10 +6,9 @@ on:
       - main
       - phase/a2-digital-identity-2026-11-23
   pull_request:
-    branches:
-      - main
-      - feature/python-academy-beginner-course-2026-11-08
-      - phase/a2-digital-identity-2026-11-23
+    # Run full repository quality/browser checks for stacked feature PRs too.
+    # Pages publication remains separately restricted to main push/manual runs below.
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
