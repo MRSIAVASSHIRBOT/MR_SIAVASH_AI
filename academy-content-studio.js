@@ -147,7 +147,7 @@ import { buildAcademyDraftPreview, filterAcademyDrafts, normalizeAcademyDraft } 
     const item=validate({id:selectedId||crypto.randomUUID(),type:$("#academyDraftType").value,course:$("#academyDraftCourse").value,
       status:$("#academyDraftStatusField").value,title:$("#academyDraftTitle").value,objective:$("#academyDraftObjective").value,
       content:$("#academyDraftContent").value,exercise:$("#academyDraftExercise").value,
-      criteria:$("#academyDraftCriteria").value.split("\n"),tags:$("#academyDraftTags").value.split(","),
+      criteria:$("#academyDraftCriteria").value.split("\n"),tags:$("#academyDraftTags").value.split(/[,،;؛\r\n]+/),
       references:$("#academyDraftReferences").value.split("\n"),updatedAt:new Date().toISOString()});
     if(!item){status.textContent="مسیر، عنوان، هدف و محتوای آموزشی معتبر لازم است.";return;}
     const index=drafts.findIndex(x=>x.id===item.id);
