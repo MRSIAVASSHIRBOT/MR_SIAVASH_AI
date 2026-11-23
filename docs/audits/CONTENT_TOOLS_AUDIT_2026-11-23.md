@@ -18,7 +18,7 @@ The directory covers:
 - Public Digital Studio portfolio.
 - Defensive cybersecurity learning path.
 
-Added the directory to the homepage and Projects page. Added the HTML, CSS and JavaScript assets to the Service Worker exact shell allowlist and incremented the cache to v71.
+Added the directory to the homepage and Projects page. Added the HTML, CSS and JavaScript assets to the Service Worker exact shell allowlist and offline navigation fallback map, incremented the cache to v71, and retained the five Digital Identity pages in the same shell.
 
 ## Social channels and publishing status
 
