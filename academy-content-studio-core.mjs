@@ -142,10 +142,10 @@ function normalizeSearchText(value) {
     .toLocaleLowerCase("fa")
     .replace(/[يى]/g, "ی")
     .replace(/ك/g, "ک")
-    .replace(/[\\u064b-\\u065f\\u0670\\u0640]/g, "")
-    .replace(/\\u200c/g, " ")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/\u200c/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
