@@ -98,7 +98,7 @@ test("preview assistant acceptance uses one bounded inference attempt and a long
   assert.doesNotMatch(smokeAssistantLine, /--retry/);
 
   const releaseSmoke = previewReleaseWorkflow.slice(
-    previewReleaseWorkflow.indexOf("assistant.sse"),
+    previewReleaseWorkflow.indexOf("Verify deployed preview routes and grounded AI"),
     previewReleaseWorkflow.indexOf("Roll back Preview traffic"),
   );
   assert.ok(releaseSmoke.length > 0, "post-deploy Preview acceptance must exercise SSE");
