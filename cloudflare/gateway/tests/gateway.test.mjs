@@ -1097,9 +1097,9 @@ test("administrator reply and status changes append metadata-only audit events",
     bind(...parameters) {
      const statement = { sql, parameters };
      return {
+      ...statement,
       first: async () => sql.startsWith("SELECT id FROM support_tickets") ? { id: ticketId } :
-       sql.startsWith("SELECT status FROM support_tickets") ? { status: "open" } : null,
-      statement
+       sql.startsWith("SELECT status FROM support_tickets") ? { status: "open" } : null
      };
     }
    };
@@ -1141,7 +1141,7 @@ test("administrator reply and status changes append metadata-only audit events",
    assert.equal(write.parameters[1], "admin@example.test");
    assert.equal(write.parameters[3], "support_ticket");
    assert.equal(write.parameters[4], ticketId);
-   assert.equal(write.parameters[5], write.parameters[5]); // request ID is bound by the trusted request path
+   assert.match(write.parameters[5], /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
    assert.doesNotMatch(JSON.stringify(write.parameters), new RegExp(replyText));
   }
  } finally {
