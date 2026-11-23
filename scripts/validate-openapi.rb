@@ -69,7 +69,7 @@ paths.each do |path, path_item|
     if path.start_with?("/me/")
       fail_contract("#{method.upcase} #{path} must require bearerAuth") unless
         operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("bearerAuth") }
-    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/support/tickets"
+    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/assistant/chat/stream" || path == "/support/tickets"
       fail_contract("#{method.upcase} #{path} must be explicitly public") unless operation_security == []
     end
 
