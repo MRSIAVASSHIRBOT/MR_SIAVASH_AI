@@ -395,6 +395,11 @@ async function main() {
       await route.fulfill({
         status: 200,
         contentType: "application/json; charset=utf-8",
+        headers: {
+          "Access-Control-Allow-Origin": "http://127.0.0.1:4174",
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Vary": "Origin"
+        },
         body: JSON.stringify(payload)
       });
     });
