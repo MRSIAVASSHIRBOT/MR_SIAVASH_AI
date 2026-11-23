@@ -8,7 +8,7 @@ The current public Cloudflare Worker provides:
 
 - `GET /v1/health/live` and `GET /v1/health/ready`.
 - `GET /v1/modules` with bounded filtering and pagination.
-- `POST /v1/assistant/chat`, using verified public-site knowledge and the configured Workers AI adapter, with a verified-knowledge fallback.
+- `POST /v1/assistant/chat` and `POST /v1/assistant/chat/stream`, using the same verified public-site knowledge gate, configured Workers AI adapter and verified-knowledge fallback. The bounded SSE path emits `meta`, `token`, `error` and `done` events.
 - Public support-ticket routes protected by one-time bearer tokens.
 - Access-protected `/admin` and `/v1/admin/*` routes for support operations and retention history.
 
@@ -25,7 +25,8 @@ The following must not be described as live:
 - A live private Gateway-to-Hub connection.
 - Public access to Hub memory, private tasks, files, prompts, agent runs or tool results.
 - Remote agent execution initiated by an anonymous website visitor.
-- Streaming assistant responses; the current assistant contract is a bounded JSON response.
+- A shared identity/session between the public site and the local-first Hub.
+- A live private Gateway-to-Hub connection.
 
 The Hub repository documents a local-first FastAPI control plane with its own owner authentication, bearer sessions, task/policy/approval APIs and a separate pull-driven worker. The local API is not a public service and must not be exposed through an ad-hoc tunnel.
 
@@ -63,9 +64,11 @@ The first milestone should be read-only and narrow:
 
 Every request/response must include a correlation ID, bounded payload size, stable error code and schema version. Authentication and authorization failures must not reveal whether private resources exist. Secrets must remain in Worker secret bindings or Hub-side protected storage, never in browser code, localStorage, public JSON, logs or error text.
 
-## 6. Streaming decision
+## 6. Streaming implementation status
 
-Streaming is not enabled by this phase. Add it only after the provider, Worker runtime, browser cancellation, partial-output validation, timeout behavior, rate accounting and privacy contract are tested. A streaming path must preserve request correlation and must not bypass the same content grounding and output validation rules as the JSON endpoint.
+The A3 implementation branch now includes `POST /v1/assistant/chat/stream` with Server-Sent Events. It shares the verified-source gate, D1-backed rate limit, request correlation and bounded output policy with JSON chat. The stream emits `meta`, `token`, `error` and `done` events; the browser reader renders incremental text and source references.
+
+This is repository implementation evidence, not a Production deployment claim. Automated tests and CI are intentionally deferred until the phase PR set is ready, and the streaming path must still pass those checks plus an isolated Preview verification before release. Client cancellation, stream timeout, malformed provider frames and partial failure are covered by regression tests added to the A3 branch but are not yet test-verified.
 
 ## 7. Acceptance gates
 
@@ -80,4 +83,8 @@ Before any live pairing implementation:
 
 ## 8. Current phase result
 
-The public AI Gateway and its frontend client already exist. This phase makes their verified behavior and missing identity/Hub capabilities explicit and provides the safe contract for the next implementation. **The Hub connection remains intentionally unimplemented** until the Hub-side pairing endpoint and owner-controlled connectivity model exist.
+The repository phase branches now contain the public JSON and SSE assistant routes, the browser streaming client, Access-protected Admin Panel, and append-only support audit trail. They have not yet passed the final CI/Preview gate and are not a claim of Production deployment.
+
+The Hub remains a separate local-first FastAPI control plane with owner authentication, private memory/knowledge, task and agent APIs, tool grants and a pull-driven worker. Its existing `backend/mrhub/integrations/cloudflare.py` adapter is a narrow read-only Cloudflare-resource client; it is not a Gateway-to-Hub pairing client and does not share website identity or Hub owner sessions.
+
+**The private Hub connection remains intentionally unimplemented.** It requires a Hub-owned pairing protocol, outbound connectivity, owner-approved scopes, proof-of-possession credentials, revocation and tenant-isolation tests. The public Gateway must not proxy arbitrary requests into the Hub or accept a browser-supplied owner identity.
