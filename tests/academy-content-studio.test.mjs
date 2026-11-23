@@ -193,6 +193,7 @@ test("content studio exposes accessible draft search and type/status filters", a
 
 test("content studio controls use unique element IDs", async () => {
   const source = await readFile(new URL("../academy-content-studio.html", import.meta.url), "utf8");
-  const ids = [...source.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(ids.length > 0, "content studio must expose stable labelled control IDs");
   assert.equal(new Set(ids).size, ids.length, "content studio must not contain duplicate IDs");
 });
