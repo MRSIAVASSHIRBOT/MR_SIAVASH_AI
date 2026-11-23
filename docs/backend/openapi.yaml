@@ -14,114 +14,24 @@ servers:
 tags:
   - name: System
   - name: Modules
-  - name: Workspace
   - name: AI
+  - name: Workspace
   - name: Support
+  - name: Admin
 paths:
-  /health/live:
+  /health:
     get:
       tags: [System]
-      operationId: getLiveness
-      summary: Check whether the Worker request process is responding
+      operationId: getHealth
+      summary: Minimal service health check
       security: []
       responses:
         "200":
-          description: The Worker is responding; this does not assert database readiness.
+          description: Service is responding without infrastructure details.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Liveness"
-  /health/ready:
-    get:
-      tags: [System]
-      operationId: getReadiness
-      summary: Check database readiness and public support feature gates
-      security: []
-      responses:
-        "200":
-          description: Required D1 tables are ready. Public support may still be disabled if retention is not configured.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Readiness"
-        "503":
-          description: D1 is unavailable or a required migration is missing.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Readiness"
-  /assistant/chat:
-    post:
-      tags: [AI]
-      operationId: createAssistantChatResponse
-      summary: Generate a knowledge-grounded assistant answer
-      description: |
-        Accepts one current question and optional untrusted prior history. The Worker
-        retains only prior user-role turns, clips each to 800 characters, and uses at
-        most the latest six. The complete UTF-8 JSON body is limited to 12 KiB.
-        A configured Workers AI provider may generate the answer; otherwise the
-        service returns verified knowledge. No consumer account or durable session
-        is created. The endpoint does not execute tools or actions.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AssistantChatRequest"
-      responses:
-        "200":
-          description: Grounded model output or verified knowledge fallback.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AssistantChatResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "503":
-          $ref: "#/components/responses/ServiceUnavailable"
-  /assistant/chat/stream:
-    post:
-      tags: [AI]
-      operationId: createAssistantChatStream
-      summary: Stream a grounded assistant response as server-sent events
-      description: |
-        Uses the same bounded request envelope, source grounding, history filtering,
-        provider selection, and rate limit as JSON chat. A successful AI response is
-        emitted as server-sent events: meta, token, error, and done. The gateway caps
-        streamed text at 12,000 characters. If no verified source exists or streaming
-        is unavailable, it returns the bounded JSON fallback response. Provider-side
-        inference cannot be cancelled by the Workers AI binding; client disconnects
-        cancel the response reader where supported.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AssistantChatRequest"
-      responses:
-        "200":
-          description: SSE stream for a grounded answer, or JSON fallback when streaming is unavailable.
-          content:
-            text/event-stream:
-              schema:
-                type: string
-                description: UTF-8 SSE frames containing meta, token, error and done events.
-                example: "event: meta\ndata: {\"mode\":\"ai_streaming\"}\n\nevent: token\ndata: {\"content\":\"Hello\"}\n\nevent: done\ndata: {\"request_id\":\"123e4567-e89b-42d3-a456-426614174000\"}\n\n"
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AssistantChatResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
-        "429":
-          $ref: "#/components/responses/RateLimited"
+                $ref: "#/components/schemas/Health"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
   /modules:
@@ -157,6 +67,182 @@ paths:
                 $ref: "#/components/schemas/ModuleCollection"
         "400":
           $ref: "#/components/responses/BadRequest"
+  /assistant/chat/stream:
+    post:
+      tags: [AI]
+      operationId: streamGroundedAssistantReply
+      summary: Stream a grounded public-site assistant response
+      description: |
+        Uses the same verified-site knowledge gate, bounded request body, D1-backed
+        rate limit and request correlation as the JSON assistant route. The Worker
+        may return a JSON knowledge fallback when no verified source is available
+        or when the Workers AI stream cannot be started. This public route does not
+        provide private Hub data, owner sessions or agent execution.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  minLength: 1
+                  maxLength: 1200
+      responses:
+        "200":
+          description: |
+            A grounded SSE stream, or the existing JSON knowledge fallback when
+            a stream is not available or the query has no verified source.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: |
+                  UTF-8 SSE events: meta contains source references and request ID;
+                  token carries bounded response text; error carries a stable code
+                  and safe message; done terminates the response.
+              examples:
+                token:
+                  value: |
+                    event: meta
+                    data: {"mode":"ai_streaming","request_id":"123e4567-e89b-42d3-a456-426614174000","sources":[]}
+
+                    event: token
+                    data: {"content":"Grounded response"}
+
+                    event: done
+                    data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
+            application/json:
+              schema:
+                type: object
+                required: [answer, sources, handoff, mode, request_id]
+                properties:
+                  answer:
+                    type: string
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [title, href]
+                      properties:
+                        title:
+                          type: string
+                        href:
+                          type: string
+                  handoff:
+                    type: boolean
+                  mode:
+                    type: string
+                    enum: [knowledge_fallback]
+                  request_id:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/overview:
+    get:
+      tags: [Admin]
+      operationId: getAdminOverview
+      summary: Read aggregate operational metrics
+      description: Access-protected administrator endpoint. Returns aggregate counts only; no ticket bodies, contact details, raw logs or secrets.
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Aggregate Gateway operations metrics.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, dependencies, counts, retention, request_id]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  dependencies:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        const: ready
+                  counts:
+                    type: object
+                    properties:
+                      tickets: { type: integer, minimum: 0 }
+                      openTickets: { type: integer, minimum: 0 }
+                      inProgressTickets: { type: integer, minimum: 0 }
+                      waitingUserTickets: { type: integer, minimum: 0 }
+                      resolvedTickets: { type: integer, minimum: 0 }
+                      messages: { type: integer, minimum: 0 }
+                      activeRateLimitBuckets: { type: integer, minimum: 0 }
+                      auditEvents: { type: integer, minimum: 0 }
+                  retention:
+                    type: object
+                    properties:
+                      days: { type: integer, minimum: 1 }
+                      lastCompletedAt: { type: [string, "null"], format: date-time }
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/audit-events:
+    get:
+      tags: [Admin]
+      operationId: listAdminAuditEvents
+      summary: List recent immutable administrator events
+      description: Access-protected, bounded audit feed. Event metadata contains only controlled non-secret status fields.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Recent administrator audit events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events, count, has_more, request_id]
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, actor_email, action, target_type, request_id, metadata, created_at]
+                      properties:
+                        id: { type: string, format: uuid }
+                        actor_email: { type: string, format: email }
+                        action: { type: string, maxLength: 80 }
+                        target_type: { type: string, maxLength: 80 }
+                        target_id: { type: [string, "null"], maxLength: 128 }
+                        request_id: { type: string, format: uuid }
+                        metadata: { type: object, additionalProperties: true }
+                        created_at: { type: string, format: date-time }
+                  count: { type: integer, minimum: 0, maximum: 50 }
+                  has_more: { type: boolean }
+                  request_id: { type: string, format: uuid }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /me/tasks:
     get:
       tags: [Workspace]
@@ -367,6 +453,13 @@ paths:
 
 components:
   securitySchemes:
+    cloudflareAccess:
+      type: apiKey
+      in: header
+      name: Cf-Access-Jwt-Assertion
+      description: |
+        Administrator-only Cloudflare Access JWT. The Worker independently verifies
+        signature, issuer, audience, expiry and configured administrator allowlist.
     bearerAuth:
       type: http
       scheme: bearer
@@ -515,116 +608,6 @@ components:
           maxItems: 50
           items:
             $ref: "#/components/schemas/SupportTicketStatusEvent"
-    Liveness:
-      type: object
-      additionalProperties: false
-      required: [status, service, request_id]
-      properties:
-        status:
-          type: string
-          const: ok
-        service:
-          type: string
-          const: mr-siavash-ai-gateway
-        request_id:
-          type: string
-          format: uuid
-    Readiness:
-      type: object
-      additionalProperties: false
-      required: [status, service, dependencies, features, request_id]
-      properties:
-        status:
-          type: string
-          enum: [ready, not_ready]
-        service:
-          type: string
-          const: mr-siavash-ai-gateway
-        dependencies:
-          type: object
-          additionalProperties: false
-          required: [database]
-          properties:
-            database:
-              type: string
-              enum: [ready, unavailable]
-        features:
-          type: object
-          additionalProperties: false
-          required: [publicSupport, supportTracking, supportConsentRequired, supportRetentionDays]
-          properties:
-            publicSupport:
-              type: boolean
-            supportTracking:
-              type: boolean
-            supportConsentRequired:
-              type: boolean
-              const: true
-            supportRetentionDays:
-              type: [integer, "null"]
-              minimum: 30
-              maximum: 365
-        request_id:
-          type: string
-          format: uuid
-    AssistantChatRequest:
-      type: object
-      required: [message]
-      properties:
-        message:
-          type: string
-          minLength: 1
-          maxLength: 1200
-        history:
-          type: array
-          description: Untrusted conversational context. Only user-role entries are retained; at most the latest six are used and each content value is clipped to 800 characters.
-          items:
-            type: object
-            required: [role, content]
-            properties:
-              role:
-                type: string
-                enum: [user, assistant, system]
-              content:
-                type: string
-                minLength: 1
-                maxLength: 8000
-    AssistantSource:
-      type: object
-      additionalProperties: false
-      required: [title, href]
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 120
-        href:
-          type: string
-          minLength: 1
-          maxLength: 2048
-          description: Relative same-site path to a verified knowledge source.
-    AssistantChatResponse:
-      type: object
-      additionalProperties: false
-      required: [answer, sources, handoff, mode, request_id]
-      properties:
-        answer:
-          type: string
-          minLength: 1
-          maxLength: 3000
-        sources:
-          type: array
-          maxItems: 3
-          items:
-            $ref: "#/components/schemas/AssistantSource"
-        handoff:
-          type: boolean
-        mode:
-          type: string
-          enum: [ai_grounded, knowledge_fallback]
-        request_id:
-          type: string
-          format: uuid
     Health:
       type: object
       additionalProperties: false
@@ -727,23 +710,27 @@ components:
     Problem:
       type: object
       additionalProperties: false
-      required: [error, request_id]
+      required: [type, title, status, code]
       properties:
-        error:
-          type: object
-          additionalProperties: false
-          required: [code, message]
-          properties:
-            code:
-              type: string
-              pattern: "^[a-z0-9_]{2,64}$"
-            message:
-              type: string
-              minLength: 1
-              maxLength: 500
-        request_id:
+        type:
           type: string
-          format: uuid
+          format: uri-reference
+        title:
+          type: string
+          maxLength: 120
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          maxLength: 500
+        code:
+          type: string
+          pattern: "^[a-z0-9_]{2,64}$"
+        requestId:
+          type: string
+          maxLength: 80
   responses:
     BadRequest:
       description: Request failed schema or semantic validation.
@@ -763,21 +750,12 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Problem"
-    PayloadTooLarge:
-      description: The request body exceeds the 12 KiB gateway limit.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Problem"
     RateLimited:
       description: Request limit exceeded.
       headers:
         Retry-After:
-          description: Minimum delay before retrying.
           schema:
             type: integer
-            minimum: 1
-            example: 60
       content:
         application/json:
           schema:
