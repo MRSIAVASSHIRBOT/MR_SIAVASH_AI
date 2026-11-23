@@ -1037,7 +1037,8 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
       };
       if (sql.includes("FROM support_messages")) return { total: 19 };
       if (sql.includes("FROM api_rate_limits")) return { active: 4 };
-      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };
+      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };
+      if (sql.includes("FROM admin_audit_events")) return { total: 5 };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };
       throw new Error("unexpected overview query");
      },
      bind: (...parameters) => ({
@@ -1064,7 +1065,7 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
   assert.deepEqual(payload.counts, {
    tickets: 7, openTickets: 2, inProgressTickets: 1,
    waitingUserTickets: 1, resolvedTickets: 3,
-   messages: 19, activeRateLimitBuckets: 4
+   messages: 19, activeRateLimitBuckets: 4, auditEvents: 5
   });
   assert.deepEqual(payload.retention, {
    days: 90, lastCompletedAt: "2026-11-23T03:00:00.000Z"
