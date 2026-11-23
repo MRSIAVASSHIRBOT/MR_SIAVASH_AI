@@ -26,7 +26,7 @@ Record event ID, timestamp, authenticated administrator identity, action, target
 - [x] Cloudflare Access verification and Worker-side JWT validation are present in the existing console.
 - [x] Safe aggregate dashboard endpoint and responsive dashboard panel are merged to `main`.
 - [x] Bounded, keyset-paginated audit feed and append-only D1 storage are merged to `main`.
-- [x] Access-protected, read-only service status reports D1 connectivity/schema readiness, Workers AI binding presence and support-retention configuration without exposing secret values.
+- [ ] Access-protected, read-only service status reports D1 connectivity/schema readiness, Workers AI binding presence and support-retention configuration without exposing secret values (implemented in stacked PR #297; pending merge and Preview acceptance).
 - [x] Support reply and status mutations record metadata-only audit events in the same D1 batch.
 - [x] Execute Gateway tests and isolated D1 migration tests on the merged A4 source and current mainline.
 - [ ] Perform authenticated Preview acceptance, including the new 0007 migration, dashboard reads, pagination and audit-write rollback behavior.
