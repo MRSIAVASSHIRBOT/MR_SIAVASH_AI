@@ -17,6 +17,7 @@ const identity = await readFile(new URL("../identity.html", import.meta.url), "u
 const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const projects = await readFile(new URL("../projects.html", import.meta.url), "utf8");
 const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+const publication = await readFile(new URL("../scripts/verify-pages-publication.mjs", import.meta.url), "utf8");
 
 test("Digital Identity profile is linked from primary entry points and included in sitemap", () => {
   assert.match(home, /href="\.\/identity\.html"/);
