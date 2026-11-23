@@ -28,7 +28,7 @@ test("tool cards distinguish existing tools and their actual availability bounda
     "./studio.html",
     "./learn.html#security-ai"
   ]) assert.ok(html.includes('href="' + route + '"'), "missing tool link " + route);
-  assert.equal((html.match(/data-tool-card/g) || []).length, 8);
+  assert.equal((html.match(/data-tool-card/g) || []).length, 7);
   assert.match(html, /فایل‌های انتخابی به سرور ارسال نمی‌شوند/);
   assert.match(html, /ارسال پرسش به Gateway فقط پس از انتخاب حالت آنلاین و تأیید همان پرسش/);
   assert.match(html, /انتشار عمومی خودکار انجام نمی‌شود/);
