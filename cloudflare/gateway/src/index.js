@@ -206,7 +206,7 @@ function decodeAdminAuditCursor(value){
  const separator=value.lastIndexOf("|");
  if(separator<1)return null;
  const createdAt=value.slice(0,separator),rawId=value.slice(separator+1),id=Number(rawId);
- if(createdAt.length>64||!Number.isFinite(Date.parse(createdAt))||!/^\\d{1,16}$/.test(rawId)||!Number.isSafeInteger(id)||id<1)return null;
+ if(createdAt.length>64||!Number.isFinite(Date.parse(createdAt))||!/^\d{1,16}$/.test(rawId)||!Number.isSafeInteger(id)||id<1)return null;
  return {createdAt,id};
 }
 function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
@@ -223,7 +223,7 @@ if(path==="/v1/admin/dashboard"&&req.method==="GET"){
 }
 if(path==="/v1/admin/audit-events"&&req.method==="GET"){
  const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
- const limit=rawLimit===null?30:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ const limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
  const cursor=rawCursor===null?null:decodeAdminAuditCursor(rawCursor);
  if(!Number.isInteger(limit)||limit<1||limit>50||(rawCursor!==null&&!cursor))
   return json(req,env,id,400,fail("invalid_audit_query","پارامترهای سابقه مدیریتی نامعتبر هستند.",id));
