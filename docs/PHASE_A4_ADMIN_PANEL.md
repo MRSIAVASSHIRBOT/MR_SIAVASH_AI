@@ -11,7 +11,7 @@ Administrative routes must remain behind Cloudflare Access and server-side JWT v
 - Logs and errors with redaction, retention and bounded pagination.
 - Audit trail for administrator actions.
 
-## Implemented in the current A4 pull request
+## Implemented in merged A4 source
 - Append-only D1 migration: `0007_admin_audit_events.sql`, sequenced after `0006_support_message_idempotency.sql`.
 - Signed Cloudflare Access JWT and administrator allowlist guard the `/admin` page and `/v1/admin/*` APIs.
 - Successful support replies and status changes append metadata-only audit events in the same D1 batch as the underlying mutation.
@@ -24,10 +24,10 @@ Record event ID, timestamp, authenticated administrator identity, action, target
 ## Requirements checklist
 
 - [x] Cloudflare Access verification and Worker-side JWT validation are present in the existing console.
-- [x] Safe aggregate dashboard endpoint and responsive dashboard panel are added in this candidate branch.
+- [x] Safe aggregate dashboard endpoint and responsive dashboard panel are merged to `main`.
 - [x] Bounded, keyset-paginated audit feed and append-only D1 storage are added in this candidate branch.
 - [x] Support reply and status mutations record metadata-only audit events in the same D1 batch.
-- [ ] Execute Gateway tests and isolated D1 migration tests after all A1–A6 changes are complete.
+- [x] Execute Gateway tests and isolated D1 migration tests on the merged A4 source and current mainline.
 - [ ] Perform authenticated Preview acceptance, including the new 0007 migration, dashboard reads, pagination and audit-write rollback behavior.
 - [ ] Complete content/project/service/AI configuration, logs and error-management modules.
 - [ ] Review the complete authorization matrix, redaction, observability and CSRF/session boundaries.
