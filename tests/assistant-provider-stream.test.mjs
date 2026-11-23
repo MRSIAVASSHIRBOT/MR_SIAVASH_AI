@@ -61,16 +61,15 @@ test("stream adapter rejects invalid normalized message envelopes before provide
   assert.equal(called, false);
 });
 
-test("public stream capability remains distinct from the JSON Gateway contract", async () => {
+test("the Gateway exposes the bounded streaming route separately from JSON chat", async () => {
   const worker = await (await import("node:fs/promises")).readFile(
     new URL("../cloudflare/gateway/src/index.js", import.meta.url), "utf8"
   );
-  const contract = await (await import("node:fs/promises")).readFile(
-    new URL("../docs/backend/openapi.yaml", import.meta.url), "utf8"
+  const client = await (await import("node:fs/promises")).readFile(
+    new URL("../support.js", import.meta.url), "utf8"
   );
-  assert.match(worker, /provider\.generate\(\{messages\}\)/);
-  assert.doesNotMatch(worker, /provider\.stream\(/);
-  assert.match(contract, /POST \/v1\/assistant\/chat/);
-  assert.match(contract, /bounded JSON response/);
-  assert.doesNotMatch(contract, /text\/event-stream/);
+  assert.match(worker, /u\.pathname===["']\/v1\/assistant\/chat\/stream["']/);
+  assert.match(worker, /provider\.stream\(\{messages\}\)/);
+  assert.match(client, /ASSISTANT_STREAM_API/);
+  assert.match(client, /Accept:\s*["']text\/event-stream, application\/json["']/);
 });
