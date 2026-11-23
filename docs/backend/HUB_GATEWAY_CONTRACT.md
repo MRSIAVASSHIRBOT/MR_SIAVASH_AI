@@ -64,10 +64,11 @@ The first milestone should be read-only and narrow:
 
 Every request/response must include a correlation ID, bounded payload size, stable error code and schema version. Authentication and authorization failures must not reveal whether private resources exist. Secrets must remain in Worker secret bindings or Hub-side protected storage, never in browser code, localStorage, public JSON, logs or error text.
 
-## 6. Streaming decision
+## 6. Public assistant streaming candidate
 
-Streaming is not enabled by this phase. Add it only after the provider, Worker runtime, browser cancellation, partial-output validation, timeout behavior, rate accounting and privacy contract are tested. A streaming path must preserve request correlation and must not bypass the same content grounding and output validation rules as the JSON endpoint.
+The A3 working branch adds `POST /v1/assistant/chat/stream` as a separate SSE transport; the existing JSON route remains unchanged. The candidate path keeps the same body/message bounds, verified-site knowledge gate, D1-backed assistant rate limit, trusted user-only conversation context, request ID, exact-origin CORS and generic provider-error handling. It emits `meta`, `token`, `error` and `done` events, enforces a 12,000-character output ceiling and a bounded stream lifetime, and does not forward provider reasoning or upstream error details. When the question has no verified source or the provider cannot start a stream, it returns the established JSON knowledge fallback. The browser client retries the existing JSON route when the separate stream route is not yet available (404/405), preserving compatibility while the static site and Worker releases remain independently gated.
 
+This is a source-branch implementation, not evidence that the Production Worker has been deployed or accepted. Run provider, Worker-stream, browser-cancellation, timeout, partial-frame, privacy and exact-candidate Preview tests before a separately approved Gateway release. Private Hub streams and remote agent execution remain out of scope until the owner-initiated pairing contract is implemented in the Hub repository.
 ## 7. Acceptance gates
 
 Before any live pairing implementation:
