@@ -39,7 +39,8 @@ Migrations **0006, 0007 and 0008 are absent** from both live ledgers. Current so
 
 - PR #300 merged source commit `d0e33d046bd1f3ab90d4fba29fa084bda5443256` after exact-head checks passed.
 - Exact-head validation passed 432 repository tests, 78 Gateway tests, OpenAPI validation, eight isolated D1 migrations, Academy Chromium E2E, and the 18-route × 7-viewport responsive/accessibility matrix.
-- Post-merge GitHub Gateway CI, Preview Runtime Smoke, Production Runtime Smoke and OpenSSF Scorecard succeeded. Quality/Pages and Workflow Security were queued at this checkpoint.
+- All six post-merge GitHub workflows on exact main commit `d0e33d046bd1f3ab90d4fba29fa084bda5443256` succeeded: [Quality/Pages](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449272), [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449291), [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449488), [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448995), [Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449013) and [Production Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448854).
+- The exact-main Quality/Pages run recorded 432/432 repository tests, 8 isolated migrations / 15 tables / 33 indexes, Academy Chromium E2E, the 18-route × 7-viewport accessibility matrix, successful Pages deployment and exact published static asset verification. Gateway CI recorded 78/78 tests.
 - Runtime Smoke does not prove that current `main` is deployed. Active Production remains v14 on the older annotated source; Preview remains v10 without a source annotation.
 
 ## Outstanding release gates
