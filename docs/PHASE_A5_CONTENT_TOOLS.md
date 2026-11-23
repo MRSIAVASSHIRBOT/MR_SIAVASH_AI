@@ -31,7 +31,7 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Access-protected revision history and paginated metadata-only content audit endpoints are added.
 - [x] Each create/edit/status transition writes content, a snapshot revision and an audit event in one D1 batch.
 - [x] Readiness checks table existence via `sqlite_master`, so empty but correctly migrated tables do not cause false not-ready results.
-- [ ] Add an editorial UI to the Access-protected Admin panel; the APIs are available in source but no web form is claimed yet.
+- [x] Access-protected `/admin` includes the editorial form, queue search/filter/pagination, revision history, explicit review/approval/publication/archive workflow, publish confirmations and metadata-only content audit. Content is handled as plain text; no arbitrary HTML renderer is enabled.
 - [ ] Apply and verify migration 0008 in isolated Preview, then complete the manual Preview release/SSE acceptance.
 - [ ] Implement platform-specific social publishing adapters only after API scopes, OAuth, revocation and consent reviews.
 
@@ -60,7 +60,7 @@ The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Q
 ## Remaining acceptance checklist
 - [x] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions in the candidate API.
 - [x] Server-side content API with Access authorization, audit history and public-only read filtering.
-- [ ] Add the Access-protected editorial UI and a reviewed safe body renderer.
+- [x] Access-protected `/admin` editorial UI and safe text-only content handling are implemented; the public library renders bodies with `textContent` rather than interpreting untrusted HTML.
 - [ ] Search across published content, categories and a shared online index.
 - [ ] Tool registry integration and verified capability-state labels.
 - [ ] Platform adapters implemented with least-privilege scopes and server-side secret storage.
