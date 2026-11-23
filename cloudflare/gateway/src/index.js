@@ -767,8 +767,8 @@ $("#reply").addEventListener("submit",async e=>{e.preventDefault();if(!selected)
 let selectedContent=null;
 function setContentActions(){
  const status=selectedContent?.status;
- $("#contentReview").hidden=!["draft","approved"].includes(status);
- $("#contentReview").textContent=status==="approved"?"بازگشت به بازبینی":"ارسال برای بازبینی";
+ $("#contentReview").hidden=!["draft","review","approved"].includes(status);
+ $("#contentReview").textContent=status==="review"?"بازگشت به پیش‌نویس":status==="approved"?"بازگشت به بازبینی":"ارسال برای بازبینی";
  $("#contentApprove").hidden=status!=="review";
  $("#contentPublish").hidden=status!=="approved";
  $("#contentArchive").hidden=status!=="published";
@@ -859,9 +859,9 @@ async function changeContentStatus(target){
   await Promise.all([loadContentAdmin(),loadContentAudit()]);
  }catch(error){$("#contentAdminStatus").textContent=error.message;}
 }
-$("#contentReview").addEventListener("click",()=>changeContentStatus(selectedContent?.status==="approved"?"review":"review"));
+$("#contentReview").addEventListener("click",()=>changeContentStatus(selectedContent?.status==="review"?"draft":"review"));
 $("#contentApprove").addEventListener("click",()=>changeContentStatus("approved"));
-$("#contentPublish").addEventListener("click",()=>changeContentStatus("published"));
+$("#contentPublish").addEventListener("click",()=>{if(window.confirm("این محتوا پس از انتشار برای عموم قابل مشاهده خواهد بود. انتشار انجام شود؟"))changeContentStatus("published");});
 $("#contentArchive").addEventListener("click",()=>changeContentStatus("archived"));
 
 Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContentAdmin(),loadContentAudit()]).catch(e=>{$('#status').textContent='خطا در بارگذاری';$('#error').textContent=e.message});
