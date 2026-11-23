@@ -53,6 +53,20 @@ The edge Access application protects `/admin` and `/v1/admin/*`. The Worker inde
 
 Migration `0007_admin_audit_events.sql` creates the constrained audit table, ordering index and database triggers that reject UPDATE and DELETE. It is additive. Apply and verify it in an isolated Preview database before any Worker source that requires the table is deployed. The readiness check fails closed if the audit table is missing. This repository change does not itself apply the migration or deploy a Worker; Preview acceptance and all production release actions remain separately gated.
 
+## Server-side editorial publishing (Phase A5 candidate)
+
+The source branch for Phase A5 adds a server-backed editorial workflow; it is not live merely because these files exist in Git. Deployment remains gated until migration `0008_content_publishing.sql` is applied and verified in the isolated Preview database, then separately reviewed for Production.
+
+- Public `GET /v1/content` and `GET /v1/content/:slug` expose only rows whose status is `published`. List responses omit article bodies; detail responses return plain text. The public site renders body and metadata with DOM text nodes, never `innerHTML`.
+- Every write and editorial read is protected by Cloudflare Access at the edge and independent Worker-side JWT issuer, audience, signature, expiry and administrator-allowlist validation.
+- Editorial states are `draft → review → approved → published → archived`, with explicit allowed transitions. Publishing requires a separate administrator action and browser confirmation; drafts are never public.
+- Edits require an expected version number. Stale versions fail with HTTP 409. Published/archived entries cannot be edited in place.
+- Each create, edit and state transition adds an immutable D1 revision and a metadata-only append-only audit event in the same D1 batch as the mutation.
+- Slugs are stable, tags/references/body sizes are bounded, references accept HTTPS only, and the page treats all body content as text.
+- Telegram, Instagram and YouTube adapters remain unconnected. This work does not use scraping, client-held secrets, or automatic social publication.
+
+Migration `0008` creates `content_entries`, `content_revisions`, and `admin_content_audit_events`; it is additive. Gateway readiness now fails closed until all three tables are present. Do not manually apply this migration to Production or deploy the source without the separate A6 release gate and owner approval.
+
 ## Assistant provider adapter
 
 The Gateway source now contains a normalized Cloudflare Workers AI adapter at `src/assistant-provider.js`. It validates the message envelope, bounds output tokens, normalizes supported text/usage shapes, and converts provider failures into typed categories. The request path remains knowledge-grounded: model inference is attempted only when verified site context exists, and provider failure returns the existing knowledge fallback without exposing upstream error text.
@@ -66,6 +80,13 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/health/live` | GET | Process liveness |
 | `/v1/health/ready` | GET | D1 readiness |
 | `/v1/modules` | GET | Public module catalog with bounded filtering and pagination |
+| `/v1/content` | GET | Public, bounded list/search of published content only |
+| `/v1/content/:slug` | GET | Public published content detail; text body and validated HTTPS references |
+| `/v1/admin/content` | GET, POST | Access-protected editorial list and draft creation |
+| `/v1/admin/content/:id` | PATCH | Access-protected version-checked edits to unpublished content |
+| `/v1/admin/content/:id/status` | POST | Access-protected draft/review/approval/publication state transitions |
+| `/v1/admin/content/:id/revisions` | GET | Access-protected immutable version history |
+| `/v1/admin/content-audit-events` | GET | Access-protected metadata-only editorial audit feed |
 | `/v1/assistant/chat` | POST | Grounded assistant; Workers AI when configured, verified knowledge fallback when unavailable |
 | `/v1/assistant/chat/stream` | POST | Candidate-branch grounded SSE assistant; JSON fallback when source or stream is unavailable (not yet a Production release) |
 | `/v1/support/tickets` | POST | Create ticket and return one-time bearer token |
