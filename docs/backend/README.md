@@ -47,3 +47,11 @@ No consumer account login, authenticated cloud workspace or autonomous agent run
 - `../../.github/workflows/gateway-smoke.yml` — production health/CORS/support-route checks.
 
 Never reuse GShop's `gahop` Worker or `gshop-db` database.
+
+## D1 migration release gate
+
+- Migration `0006_support_message_idempotency.sql` creates the support idempotency table required by Gateway readiness.
+- Migration `0007_admin_audit_events.sql` creates the append-only administrator audit table required by the A4 audit feed.
+- Preview and Production preflight checks verify the migration ledger and required tables before release. The Production preflight is read-only and never applies migrations.
+- Production deployment remains opt-in, manual and owner-gated; the preflight does not change live D1 state.
+
