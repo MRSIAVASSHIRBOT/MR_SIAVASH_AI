@@ -9,7 +9,7 @@ This section is the current source/control-plane snapshot. Earlier deployment an
 - A1 responsive/accessibility matrix, A3 private Hub boundary contract, and A4 Access-protected read-only service status merged in [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300).
 - Exact-head PR #300 validation passed: 432/432 repository tests; 78/78 Gateway tests; OpenAPI validation; isolated D1 validation (8 migrations, 15 tables, 33 indexes); Academy Chromium E2E; WCAG/accessibility audit; and 18 routes × 7 viewport sizes with no reported horizontal overflow.
 - All six post-merge workflows succeeded on exact `main` SHA `d0e33d046bd1f3ab90d4fba29fa084bda5443256`: Quality/Pages, Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Preview Runtime Smoke and Production Runtime Smoke. The Quality/Pages run also verified published static assets against this commit.
-- [PR #303](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/303) is an open documentation-only reconciliation of live release evidence and manual runbooks; it does not change Worker code or live services.
+- [PR #303](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/303) carries the documentation-only reconciliation of live release evidence and manual runbooks; it does not change Worker code or live services.
 
 ## Live Cloudflare readback (read-only)
 
