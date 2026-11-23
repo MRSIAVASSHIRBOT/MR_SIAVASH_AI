@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
+function db(){return{prepare(sql){if(["SELECT 1 AS ok","SELECT 1 AS ok FROM support_message_idempotency LIMIT 1","SELECT 1 AS ok FROM admin_audit_events LIMIT 1","SELECT 1 AS ok FROM content_entries LIMIT 1","SELECT 1 AS ok FROM content_revisions LIMIT 1","SELECT 1 AS ok FROM admin_content_audit_events LIMIT 1"].includes(sql))return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
  const supplied="123e4567-e89b-42d3-a456-426614174000";
@@ -24,6 +24,8 @@ test("readiness requires the D1 binding, support idempotency and admin audit mig
  assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingSupportMigration})).status,503);
  const missingAuditMigration={prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("admin audit migration missing");}};
  assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingAuditMigration})).status,503);
+ const missingContentMigration={prepare(sql){if(["SELECT 1 AS ok","SELECT 1 AS ok FROM support_message_idempotency LIMIT 1","SELECT 1 AS ok FROM admin_audit_events LIMIT 1"].includes(sql))return{first:async()=>({ok:1})};throw new Error("content publishing migration missing");}};
+ assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingContentMigration})).status,503);
 });
 test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id,idempotency-key"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.match(r.headers.get("access-control-allow-headers"),/idempotency-key/i);assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
 test("unknown routes and unsupported methods fail closed",async()=>{assert.equal((await worker.fetch(req("/v1/nope"),{})).status,404);assert.equal((await worker.fetch(req("/v1/health/live",{method:"DELETE"}),{})).status,405);});
@@ -354,7 +356,7 @@ function supportDb() {
     get values() { return values; },
     bind(...args) { values = args; return this; },
     async first() {
-     if (sql === "SELECT 1 AS ok" || sql === "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1" || sql === "SELECT 1 AS ok FROM admin_audit_events LIMIT 1") return { ok: 1 };
+     if (["SELECT 1 AS ok", "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1", "SELECT 1 AS ok FROM admin_audit_events LIMIT 1", "SELECT 1 AS ok FROM content_entries LIMIT 1", "SELECT 1 AS ok FROM content_revisions LIMIT 1", "SELECT 1 AS ok FROM admin_content_audit_events LIMIT 1"].includes(sql)) return { ok: 1 };
      if (sql.startsWith("INSERT INTO api_rate_limits")) {
       const bucket = values[0];
       const count = (rates.get(bucket) || 0) + 1;
