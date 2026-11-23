@@ -8,7 +8,8 @@ export const REQUIRED_PRODUCTION_MIGRATIONS = Object.freeze([
   "0003_support_inbox.sql",
   "0004_support_retention_runs.sql",
   "0005_support_ticket_status_history.sql",
-  "0006_support_message_idempotency.sql"
+  "0006_support_message_idempotency.sql",
+  "0007_admin_audit_events.sql"
 ]);
 
 export function assertRequiredMigrations(rows, required = REQUIRED_PRODUCTION_MIGRATIONS) {
