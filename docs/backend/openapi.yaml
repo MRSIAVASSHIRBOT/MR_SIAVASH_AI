@@ -18,6 +18,7 @@ tags:
   - name: AI
   - name: Support
   - name: Admin
+  - name: Content
 paths:
   /health/live:
     get:
@@ -1275,24 +1276,35 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [revision, content_type, status, title, summary, body, tags_json, references_json, editor_email, action, created_at]
+            required: [revision, type, status, title, summary, body, tags, references, editor_email, action, created_at]
             properties:
               revision:
                 type: integer
-              content_type:
+              type:
                 $ref: "#/components/schemas/ContentType"
               status:
                 $ref: "#/components/schemas/ContentStatus"
               title:
                 type: string
+                maxLength: 120
               summary:
                 type: string
+                maxLength: 1000
               body:
                 type: string
-              tags_json:
-                type: string
-              references_json:
-                type: string
+                maxLength: 12000
+              tags:
+                type: array
+                maxItems: 10
+                items:
+                  type: string
+                  maxLength: 40
+              references:
+                type: array
+                maxItems: 5
+                items:
+                  type: string
+                  format: uri
               editor_email:
                 type: string
                 format: email
