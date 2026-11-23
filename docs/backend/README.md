@@ -25,7 +25,7 @@ The isolated Preview Worker `mr-siavash-ai-gateway-preview` uses the separate `m
 - `0006_support_message_idempotency.sql` creates the support idempotency table required by Gateway readiness.
 - `0007_admin_audit_events.sql` creates the append-only administrator audit table required by the Admin Panel.
 - Preview and Production preflight checks are read-only: they verify the applied migration ledger and required tables before release. They do not apply migrations or alter D1 data.
-- Production deployment remains opt-in and owner-gated; this PR does not apply migrations or change live settings.
+- Production deployment remains opt-in and owner-gated; no Production or Preview configuration, secrets, or database contents were changed by this PR.
 
 ## Current source routes
 
