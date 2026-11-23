@@ -99,6 +99,11 @@ test("admin routes accept only a valid signed Access JWT for the configured audi
   assert.match(pageHtml, /loadContentRevisions/);
   assert.match(pageHtml, /ticketSearch/);
   assert.match(pageHtml, /loadMore/);
+  assert.match(pageHtml, /contentAdminPanel/);
+  assert.match(pageHtml, /contentEditor/);
+  assert.match(pageHtml, /contentWorkflowStatus/);
+  assert.match(pageHtml, /contentAuditEvents/);
+  assert.match(pageHtml, /loadContentRevisions/);
 
   const api = await worker.fetch(req("/v1/admin/support/tickets", {
    headers: { "Cf-Access-Jwt-Assertion": valid }
