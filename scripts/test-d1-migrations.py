@@ -34,6 +34,7 @@ def main():
         require(match is not None, f"invalid migration filename: {path.name}")
         versions.append(int(match.group(1)))
     require(len(versions) == len(set(versions)), "duplicate migration version")
+    require(versions == list(range(1, len(versions) + 1)), "migration versions must be contiguous")
     require(versions == sorted(versions), "migrations are not in version order")
 
     now = "2026-11-06T10:00:00.000Z"
@@ -74,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -93,6 +94,7 @@ def main():
         "idx_support_retention_runs_completed",
         "idx_support_ticket_status_events_ticket_created",
         "idx_support_message_idempotency_expiry",
+        "idx_admin_audit_events_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -115,6 +117,48 @@ def main():
         ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
         ("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", now, now, 90, -1, 0, 0),
         "negative support cleanup count",
+    )
+
+    audit_event = (
+        "aaaaaaaa-0000-4000-8000-000000000001",
+        "admin@example.test",
+        "support.ticket.status_changed",
+        "support_ticket",
+        "bbbbbbbb-0000-4000-8000-000000000001",
+        "cccccccc-0000-4000-8000-000000000001",
+        "success",
+        "Administrator changed a support ticket status.",
+        now,
+    )
+    db.execute(
+        """INSERT INTO admin_audit_events
+        (event_id, actor_email, action, target_type, target_id, request_id,
+         outcome, summary, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        audit_event,
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE admin_audit_events SET summary = ? WHERE event_id = ?",
+        ("tampered", audit_event[0]),
+        "mutation of append-only administrator audit history",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM admin_audit_events WHERE event_id = ?",
+        (audit_event[0],),
+        "deletion of append-only administrator audit history",
+    )
+    require(
+        db.execute(
+            "SELECT actor_email, action, summary FROM admin_audit_events WHERE event_id = ?",
+            (audit_event[0],),
+        ).fetchone() == (
+            "admin@example.test",
+            "support.ticket.status_changed",
+            "Administrator changed a support ticket status.",
+        ),
+        "administrator audit event was not preserved",
     )
 
     legacy_user = db.execute(
@@ -415,7 +459,7 @@ def main():
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support reply deduplication, ticket constraints, message cascades, rate limits and query plan verified."
+        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only admin audit, rate limits and query plan verified."
     )
     db.close()
 
