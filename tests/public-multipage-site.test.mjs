@@ -66,7 +66,7 @@ test("fourteen public pages use Persian RTL semantics and shared assets", () => 
 
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
-    [index, 7],
+    [index, 8],
     [learn, 6],
     [projects, 6],
     [knowledge, 6],
