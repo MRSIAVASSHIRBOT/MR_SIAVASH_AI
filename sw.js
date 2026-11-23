@@ -98,6 +98,7 @@ self.addEventListener("fetch", event => {
       { requestUrl: new URL("./legacy-app.html", scopeUrl).href, cacheUrl: new URL("./legacy-app.html", scopeUrl).href },
       { requestUrl: new URL("./learn.html", scopeUrl).href, cacheUrl: new URL("./learn.html", scopeUrl).href },
       { requestUrl: new URL("./projects.html", scopeUrl).href, cacheUrl: new URL("./projects.html", scopeUrl).href },
+      { requestUrl: new URL("./tools.html", scopeUrl).href, cacheUrl: new URL("./tools.html", scopeUrl).href },
       { requestUrl: new URL("./knowledge.html", scopeUrl).href, cacheUrl: new URL("./knowledge.html", scopeUrl).href },
       { requestUrl: new URL("./contact.html", scopeUrl).href, cacheUrl: new URL("./contact.html", scopeUrl).href },
       { requestUrl: new URL("./privacy.html", scopeUrl).href, cacheUrl: new URL("./privacy.html", scopeUrl).href },
