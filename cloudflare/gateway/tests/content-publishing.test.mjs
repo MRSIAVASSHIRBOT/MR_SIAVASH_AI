@@ -209,7 +209,7 @@ test("admin content lifecycle requires Access and uses explicit review, approval
     for (const [status, version] of [["review", 2], ["approved", 3], ["published", 4]]) {
       const transition = await worker.fetch(request("/v1/admin/content/" + item.id + "/status", {
         method: "POST", headers, body: JSON.stringify({ status, version })
-      }), { DB });
+      }), env);
       assert.equal(transition.status, 200);
       item = (await transition.json()).item;
       assert.equal(item.status, status);
