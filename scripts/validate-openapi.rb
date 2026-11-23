@@ -69,7 +69,7 @@ paths.each do |path, path_item|
     if path.start_with?("/me/")
       fail_contract("#{method.upcase} #{path} must require bearerAuth") unless
         operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("bearerAuth") }
-    elsif path == "/health" || path == "/modules"
+    elsif path.start_with?("/health/") || path == "/modules" || path == "/assistant/chat" || path == "/support/tickets"
       fail_contract("#{method.upcase} #{path} must be explicitly public") unless operation_security == []
     end
 
@@ -93,6 +93,18 @@ fail_contract("TaskUpdate must reject empty patches") unless schemas.dig("TaskUp
 fail_contract("TaskCreate text must be bounded") unless schemas.dig("TaskCreate", "properties", "text", "maxLength").to_i == 120
 fail_contract("Task schema must not accept a client-supplied owner ID") if schemas.values.any? { |schema| schema.is_a?(Hash) && (schema["properties"] || {}).key?("userId") }
 fail_contract("ModuleCollection must cap pagination at 50 items") unless schemas.dig("ModuleCollection", "properties", "items", "maxItems").to_i == 50
+fail_contract("live and ready health routes must be documented") unless
+  paths.key?("/health/live") && paths.key?("/health/ready") && !paths.key?("/health")
+assistant_request = schemas["AssistantChatRequest"] || {}
+fail_contract("assistant message must be bounded to 1200 characters") unless
+  assistant_request.dig("properties", "message", "maxLength").to_i == 1200
+fail_contract("assistant response must expose the request correlation ID") unless
+  Array(schemas.dig("AssistantChatResponse", "required")).include?("request_id")
+fail_contract("assistant endpoint must remain public and body-required") unless
+  paths.dig("/assistant/chat", "post", "security") == [] && paths.dig("/assistant/chat", "post", "requestBody", "required") == true
+fail_contract("Problem must match the Worker error envelope") unless
+  Array(schemas.dig("Problem", "required")) == %w[error request_id] &&
+  schemas.dig("Problem", "properties", "error", "properties", "message", "type") == "string"
 fail_contract("TaskCollection must cap pagination at 100 items") unless schemas.dig("TaskCollection", "properties", "items", "maxItems").to_i == 100
 
 create_task = paths.dig("/me/tasks", "post")
