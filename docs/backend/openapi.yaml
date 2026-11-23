@@ -84,6 +84,46 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /assistant/chat/stream:
+    post:
+      tags: [AI]
+      operationId: createAssistantChatStream
+      summary: Stream a grounded assistant response as server-sent events
+      description: |
+        Uses the same bounded request envelope, source grounding, history filtering,
+        provider selection, and rate limit as JSON chat. A successful AI response is
+        emitted as server-sent events: meta, token, error, and done. The gateway caps
+        streamed text at 12,000 characters. If no verified source exists or streaming
+        is unavailable, it returns the bounded JSON fallback response. Provider-side
+        inference cannot be cancelled by the Workers AI binding; client disconnects
+        cancel the response reader where supported.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantChatRequest"
+      responses:
+        "200":
+          description: SSE stream for a grounded answer, or JSON fallback when streaming is unavailable.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: UTF-8 SSE frames containing meta, token, error and done events.
+                example: "event: meta\ndata: {\"mode\":\"ai_streaming\"}\n\nevent: token\ndata: {\"content\":\"Hello\"}\n\nevent: done\ndata: {\"request_id\":\"123e4567-e89b-42d3-a456-426614174000\"}\n\n"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /modules:
     get:
       tags: [Modules]
