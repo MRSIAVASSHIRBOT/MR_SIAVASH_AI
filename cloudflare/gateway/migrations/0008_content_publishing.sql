@@ -23,7 +23,8 @@ CREATE TABLE content_entries (
     updated_by TEXT NOT NULL CHECK(length(updated_by) BETWEEN 3 AND 254),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    published_at TEXT
+    published_at TEXT,
+    CHECK(status <> 'published' OR published_at IS NOT NULL)
 ) STRICT;
 
 CREATE INDEX idx_content_entries_publication
