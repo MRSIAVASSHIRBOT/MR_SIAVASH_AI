@@ -30,7 +30,7 @@ The active public shell is the Persian-first RTL site rooted at `index.html`, wi
 
 ## Verification status
 
-This is a source-level review, not a claim that a real-device browser audit has already run. Per the requested sequence, automated tests, Chromium checks, link crawling and CI are deferred until all phase PRs have been opened and their changes are in place.
+The merged A1 source was included in the mainline Quality/Pages run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354), which passed 419/419 repository tests, Academy Chromium E2E, and the accessibility/responsive browser smoke at 390×844 and 1440×900. The final Pages deployment then verified all 25 published assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db`. This is automated browser/Pages evidence, not a substitute for manual testing on a range of physical devices or assistive technologies.
 
 ## Remaining manual acceptance
 
