@@ -32,6 +32,19 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Bounded JSON v1/v2 import/export; malformed or over-capacity imports are rejected rather than silently truncated.
 - [x] Browser-local storage with a 100-draft cap and explicit status messaging when persistence fails.
 
+## Server-backed publishing in this candidate branch
+
+- [x] Additive D1 migration 0008 for editorial entries, versioned revisions and immutable metadata-only audit events.
+- [x] Public content listing and detail APIs expose published entries only; list responses omit body text.
+- [x] Access-protected admin APIs for listing, draft creation, version-checked editing, state changes, revisions and content audit.
+- [x] Explicit state machine with publish confirmation; published and archived content cannot be edited in place.
+- [x] Strict slug/type/size/tag/HTTPS-reference validation and a 64 KiB JSON envelope.
+- [x] Public Persian content-library page with search/type filters; body is inserted as plain text only.
+- [x] OpenAPI contract and validator cover public and Access-protected editorial routes.
+- [x] Regression tests cover publication visibility, Access control, state transitions, history, audit, validation and text-only rendering.
+
+**Release boundary:** These are source changes only. The Worker is not deployed by this PR and the D1 migration is not applied to a live database. A6's read-only preflight must require migration 0008 and its three tables before deployment. Preview migration/deploy and Production release remain separate gated actions.
+
 ## Tools directory in this candidate branch
 
 - [x] Public Persian-first Tools page with bounded search and category filters for learning, creation, AI and defensive-security learning.
@@ -41,10 +54,10 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Social destinations are shown as links only; no account connection or publishing API is claimed.
 
 ## Remaining acceptance checklist
-- [ ] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions.
-- [ ] Server-side content API with authorization, audit history and safe public rendering.
-- [ ] Search across published content, categories and a shared online index.
-- [ ] Tool registry integration and verified capability-state labels.
-- [ ] Platform adapters implemented with least-privilege scopes and server-side secret storage.
-- [ ] Explicit preview and confirmation before external publication.
-- [ ] No production publishing or account connection in this checklist PR.
+- [ ] Run exact-head Gateway, repository, OpenAPI, migration and browser/accessibility checks after all phase PRs are open.
+- [ ] Deploy the additive migration and Worker to isolated Preview, then verify Access, published-only listing, public rendering, revision history and audit events.
+- [ ] Obtain owner approval before applying migration 0008 or deploying the Worker to Production.
+- [ ] Add a shared search-index integration if the separate published library must feed the local site search without exposing drafts.
+- [ ] Integrate a curated Tool Registry and verify capability-state labels against actual implementation.
+- [ ] Keep Telegram, Instagram and YouTube adapters disabled until approved API scopes, server-side secret storage, consent and failure handling are separately reviewed.
+- [ ] Require explicit preview and confirmation before external publication.
