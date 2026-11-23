@@ -1,10 +1,36 @@
-## Live Cloudflare deployment audit — 2026-11-21 UTC
+# Current project and release checkpoint — 2026-11-23
 
-The current static site is published and verified on `main` commit `c05f6add5f67b3c99363a19e797c40a19ed7f130`. The Cloudflare control-plane audit found that Production Worker version 14 still points to source commit `1616545a2e204cb378e2c824299412ca20ef598b`, 104 repository commits behind current `main`. Production D1 migrations 0001–0005 are present and no migration is pending from the current ledger.
+This section is the current source/control-plane snapshot. Earlier deployment and test summaries below are historical and must not be used as a live release pointer.
 
-Preview Worker version 10 is active, but its exact Git source provenance is not recorded and query-string redaction is currently disabled. PR #248 has corrected the Preview release workflow and post-deployment verification, but the live Preview Worker still requires a manual redeployment for the setting to take effect.
+## Source mainline
 
-See [the dated Cloudflare live audit](RELEASE_STATUS.md#live-cloudflare-control-plane-audit--2026-11-21-utc-local-date-2026-11-22) for version, binding, migration, observability, and governance evidence. Production release, Preview redeployment, and GitHub branch-protection changes remain independently gated; no such Cloudflare changes were made in this audit.
+- Current GitHub `main`: `d0e33d046bd1f3ab90d4fba29fa084bda5443256`.
+- A5 server-backed content publishing and editorial CMS merged in [PR #296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/296).
+- A1 responsive/accessibility matrix, A3 private Hub boundary contract, and A4 Access-protected read-only service status merged in [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300).
+- Exact-head PR #300 validation passed: 432/432 repository tests; 78/78 Gateway tests; OpenAPI validation; isolated D1 validation (8 migrations, 15 tables, 33 indexes); Academy Chromium E2E; WCAG/accessibility audit; and 18 routes × 7 viewport sizes with no reported horizontal overflow.
+- All six post-merge workflows succeeded on exact `main` SHA `d0e33d046bd1f3ab90d4fba29fa084bda5443256`: Quality/Pages, Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Preview Runtime Smoke and Production Runtime Smoke. The Quality/Pages run also verified published static assets against this commit.
+- [PR #303](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/303) is an open documentation-only reconciliation of live release evidence and manual runbooks; it does not change Worker code or live services.
+
+## Live Cloudflare readback (read-only)
+
+- Production Worker `mr-siavash-ai-gateway`: active v14 at 100% traffic, source annotation `1616545a2e204cb378e2c824299412ca20ef598b`. Current main is 169 commits ahead / 0 behind that source commit.
+- Preview Worker `mr-siavash-ai-gateway-preview`: active v10 at 100% traffic, with no repository commit annotation; exact source provenance is unverified.
+- Production query-string redaction is enabled; Preview query-string redaction is disabled. Preview logs persist; Preview traces are disabled.
+- Both Production and Preview D1 ledgers contain only migrations 0001–0005. Migrations 0006–0008 are not recorded as applied in either live database. Isolated SQLite CI success is not evidence of remote D1 migration.
+- GitHub reports `main.protected=false` and no active repository rulesets. The detailed branch-protection API returned 403 to the connected integration, so reviewer and required-check settings could not be independently inspected.
+
+## Release gates still open
+
+1. Run the approved manual Preview release from reviewed main; apply and verify Preview D1 migrations 0006–0008 and their required tables; deploy the reviewed Worker; verify exact source annotation and 100% traffic.
+2. Confirm Preview query-string redaction becomes enabled through the release path; current live readback is false.
+3. Complete authenticated Preview acceptance for the new Admin service-status endpoint, A5 editorial workflow, published-content reads and grounded SSE.
+4. Complete and record a backup/restore rehearsal and rollback review before any Production mutation.
+5. Separately review and authorize additive Production migrations 0006–0008, run the SELECT-only preflight (which requires all 0001–0008 migrations and five feature tables), and require explicit owner authorization before any Production Worker release.
+6. Configure and verify repository branch protection/rulesets with required review and status checks.
+
+No Worker upload/deployment, traffic change, D1 write/migration, secret or Access-policy change, DNS edit, or production-data mutation is claimed by the source/CI integration or the read-only audit above.
+
+---
 
 # Product roadmap — parallel workstreams
 
@@ -170,5 +196,5 @@ The browser-local content studio now provides a live, text-only lesson preview w
 - **A1 — Responsive audit:** the consolidated follow-up expands browser acceptance to 18 public routes and seven viewport sizes from 320×640 through 1440×900.
 - **A3 — Hub boundary:** the connector boundary and acceptance plan explicitly keep private Hub pairing and remote agent execution unimplemented. The proposed first step is a Hub-initiated outbound connector; no public tunnel or private-context forwarding is introduced.
 - **A4 — Admin status:** the consolidated follow-up adds an Access-protected, read-only service-status endpoint and UI for D1, schema readiness, Workers AI binding presence and support-retention configuration. The response does not expose secret values. The dashboard and service-only refresh handlers are independently registered and covered by regression assertions.
-- The A1/A3/A4 changes are grouped in PR #300. Historical checks on their predecessor branches are not substitutes for exact-head validation; the consolidated PR remains Draft until its own CI and batch tests complete.
+- **A1/A3/A4 follow-up:** merged to `main` in [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300). Exact-head validation passed 432/432 repository tests, 78/78 Gateway tests, OpenAPI, isolated D1 migration checks (8 migrations / 15 tables / 33 indexes), Academy Chromium E2E, WCAG accessibility and the 18-route × 7-viewport responsive matrix. All six post-merge workflows also passed on the resulting `main` commit. Preview acceptance remains a separate release gate; no Worker/D1 deployment is inferred from source merge or Runtime Smoke.
 - Keep static Pages publication, Cloudflare Worker release, D1 migration, secrets/configuration changes, and live Hub/Telegram acceptance as separate gates. A source merge does not satisfy those operational gates.
