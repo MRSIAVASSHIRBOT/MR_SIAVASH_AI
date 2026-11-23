@@ -1248,7 +1248,11 @@ test("public content endpoints reveal only published entries and use bounded sea
     bind(...parameters){
      statements.push({sql,parameters});
      return {
-      first:async()=>sql.includes("FROM content_entries WHERE slug=? AND status='published'")&&parameters[0]==="python-basics"?published:null,
+      first:async()=>{
+       if(sql.startsWith("INSERT INTO api_rate_limits"))return {request_count:1};
+       if(sql.includes("FROM content_entries WHERE slug=? AND status='published'")&&parameters[0]==="python-basics")return published;
+       return null;
+      },
       all:async()=>({results:[published]})
      };
     },
