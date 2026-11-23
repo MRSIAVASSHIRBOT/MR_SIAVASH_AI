@@ -184,9 +184,15 @@ test("content studio exposes accessible draft search and type/status filters", a
   const js = await readFile(new URL("../academy-content-studio.js", import.meta.url), "utf8");
   for (const id of [
     "academyDraftSearch", "academyDraftFilterType", "academyDraftFilterStatus",
-    "academyDraftClearFilters", "academyDraftFilterStatus"
+    "academyDraftClearFilters", "academyDraftFilterStatus", "academyDraftFilterSummary"
   ]) assert.ok(html.includes('id="' + id + '"'), "missing filter control " + id);
   assert.match(js, /filterAcademyDrafts\(drafts/);
   assert.match(js, /parsed\.drafts\.length>100/);
   assert.match(js, /incoming\.some\(item=>!item\)/);
+});
+
+test("content studio controls use unique element IDs", async () => {
+  const source = await readFile(new URL("../academy-content-studio.html", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "content studio must not contain duplicate IDs");
 });
