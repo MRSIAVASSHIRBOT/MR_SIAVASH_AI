@@ -103,7 +103,7 @@ test("preview assistant acceptance uses one bounded inference attempt and a long
   );
   assert.ok(releaseSmoke.length > 0, "post-deploy Preview acceptance must exercise SSE");
   assert.match(releaseSmoke, /\/v1\/assistant\/chat\/stream/);
-  assert.match(releaseSmoke, /timeout: AbortSignal\.timeout\(75000\)/);
+  assert.match(releaseSmoke, /signal: AbortSignal\.timeout\(75000\)/);
   assert.match(releaseSmoke, /text\/event-stream/);
   assert.match(releaseSmoke, /eventName === "meta"/);
   assert.match(releaseSmoke, /eventName === "token"/);
