@@ -1770,10 +1770,10 @@ test("online support sends only the current question after per-question consent"
 });
 
 test("online assistant client timeout exceeds the manual Preview inference budget by five seconds", () => {
-  const releaseTimeout = previewReleaseWorkflowText.match(/timeoutMs:\s*(\d+)/);
+  const releaseTimeout = previewReleaseWorkflowText.match(/AbortSignal\.timeout\((\d+)\)/);
   const clientTimeout = support.match(/ASSISTANT_REQUEST_TIMEOUT_MS\s*=\s*([0-9_]+)/);
 
-  assert.ok(releaseTimeout, "manual Preview release must define an assistant timeout");
+  assert.ok(releaseTimeout, "manual Preview release must define a bounded SSE deadline");
   assert.ok(clientTimeout, "online assistant client must define a named timeout");
   assert.equal(Number(releaseTimeout[1]), 75000);
   assert.ok(
