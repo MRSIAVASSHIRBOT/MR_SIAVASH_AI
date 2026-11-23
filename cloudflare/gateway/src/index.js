@@ -530,6 +530,7 @@ async function adminContent(req,env,id,identity,path){
    return previous!==data[key];
   });
   const statusChanged=nextStatus!==current.status;
+  if(contentChanged&&current.status==="approved"&&nextStatus==="approved")return json(req,env,id,409,fail("content_reapproval_required","پس از ویرایش محتوای تأییدشده، باید دوباره وارد مرحلهٔ بازبینی شود.",id));
   if(!contentChanged&&!statusChanged)return json(req,env,id,200,{item:contentDto(current),changed:false,request_id:id});
   if((nextStatus==="published"&&current.status!=="published"||current.status==="published"&&contentChanged)&&p.value.confirm_publish!==true)
    return json(req,env,id,400,fail("publish_confirmation_required","برای انتشار یا به‌روزرسانی محتوای عمومی، تأیید صریح لازم است.",id));
