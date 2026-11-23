@@ -8,6 +8,8 @@ const css = await readFile(new URL("../assets/css/tools.css", import.meta.url), 
 const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const projects = await readFile(new URL("../projects.html", import.meta.url), "utf8");
+const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+const publication = await readFile(new URL("../scripts/verify-pages-publication.mjs", import.meta.url), "utf8");
 
 test("tools directory exposes a Persian RTL page with canonical and social metadata", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
@@ -63,4 +65,12 @@ test("tools directory is fully precached and served through offline navigation r
 test("home and projects pages link to the tools directory", () => {
   assert.match(home, /href="\.\/tools\.html"/);
   assert.match(projects, /href="\.\/tools\.html"/);
+});
+
+test("identity and tools public routes are listed in sitemap and publication manifest", () => {
+  assert.match(sitemap, /\/identity\.html/);
+  assert.match(sitemap, /\/tools\.html/);
+  for (const asset of ["identity.html", "tools.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js"]) {
+    assert.ok(publication.includes('"' + asset + '"'), asset);
+  }
 });
