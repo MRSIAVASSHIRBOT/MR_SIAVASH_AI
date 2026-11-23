@@ -8,7 +8,7 @@ The deployed Production Worker serves health/readiness, public module metadata, 
 
 ### Production
 
-The latest read-only Cloudflare settings and D1 migration audit is documented in [CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md](../audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md). Production and Preview both require migration 0006 before the current source can pass readiness.
+The latest read-only Cloudflare settings and D1 migration audit is documented in [CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md](../audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md). Production and Preview require migration 0006 before support idempotency is ready; the Admin Panel audit trail adds migration 0007, which must also be applied and verified before deploying the audit-enabled Worker.
 
 The production Worker is `mr-siavash-ai-gateway`; its dedicated D1 database is `mr-siavash-ai-prod`. The 2026-11-10 control-plane readback confirms version `146709f7-8158-40c8-aa80-b8b0772787f1` (version 12) at 100% traffic under deployment `cb861582-86ea-4899-8cff-273062d9b36c`, sourced from `main` commit `971a5e702876a0bc78b19c55b8b0daf358471c5b`.
 
