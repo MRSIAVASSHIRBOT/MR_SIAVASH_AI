@@ -136,7 +136,7 @@
   $("#contentType").addEventListener("change", () => load());
   loadMore.addEventListener("click", () => load({ append: true }));
   const slug = new URLSearchParams(location.search).get("slug");
-  if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80) {
+  if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 100) {
     loadDetail(slug);
   } else {
     load();
