@@ -197,7 +197,7 @@ test("stylesheet braces are balanced", () => {
 });
 
 test("support stylesheet has valid line endings and assistant source styles", () => {
-  assert.equal(supportCss.includes("\n"), false, "literal backslash-n sequences must not appear in CSS");
+  assert.equal(supportCss.includes("\\n"), false, "literal backslash-n sequences must not appear in CSS");
   assert.match(supportCss, /\.assistant-sources\s*\{/);
   assert.match(supportCss, /safe-area-inset-bottom/);
 });
@@ -1695,13 +1695,30 @@ test("online support sends only the current question after per-question consent"
         timeoutCallback();
         throw Object.assign(new Error("aborted"), { name: "AbortError" });
       }
+      const encoder = new TextEncoder();
+      const frames = [
+        `event: meta
+data: {"mode":"ai_streaming","sources":[{"title":"آموزش پایتون","href":"./python.html"}]}
+
+`,
+        `event: token
+data: {"content":"دوره پایتون در سایت موجود است."}
+
+`,
+        `event: done
+data: {"request_id":"123e4567-e89b-42d3-a456-426614174000"}
+
+`
+      ];
       return {
         ok: true,
         status: 200,
-        json: async () => ({
-          answer: "دوره پایتون در سایت موجود است.",
-          mode: "ai_grounded",
-          sources: [{ title: "آموزش پایتون", href: "./python.html" }]
+        headers: { get: name => name.toLowerCase() === "content-type" ? "text/event-stream; charset=utf-8" : null },
+        body: new ReadableStream({
+          start(controller) {
+            for (const frame of frames) controller.enqueue(encoder.encode(frame));
+            controller.close();
+          }
         })
       };
     },
@@ -1716,7 +1733,7 @@ test("online support sends only the current question after per-question consent"
     }
   };
   vm.runInNewContext(support, {
-    document, window, URL, TextEncoder, AbortController, location: { href: "https://example.test/" }
+    document, window, URL, TextEncoder, TextDecoder, AbortController, location: { href: "https://example.test/" }
   });
   ready();
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -1744,7 +1761,7 @@ test("online support sends only the current question after per-question consent"
   assert.equal(JSON.parse(requestOptions.body).message, "آموزش پایتون");
   assert.equal(consent.checked, false, "consent is reset after each online request");
   assert.equal(clearedTimeouts, 1, "the request timeout is cleared after a response");
-  assert.ok(messages.children.some(node => String(node.textContent).includes("دوره پایتون")));
+  assert.ok(messages.children.some(node => String(node.textContent).includes("دوره پایتون")), "assistant output missing: " + status.textContent);
   assert.equal(submitButton.disabled, false);
 
   input.value = "سؤال دوم";
@@ -1894,7 +1911,7 @@ test("public pages expose unique canonical URLs and social metadata", async () =
     assert.match(source, /<meta\s+name="robots"\s+content="index,follow/i, path + " must declare indexability");
     assert.match(source, /<meta\s+property="og:url"\s+content=/i, path + " must expose its Open Graph URL");
     assert.match(source, /<meta\s+name="twitter:card"\s+content="summary"/i, path + " must declare a social card type");
-    assert.doesNotMatch(source, /\n\s*<(?:meta|link)\b/i, path + " must not contain escaped newline text in the document head");
+    assert.doesNotMatch(source, /\\n\s*<(?:meta|link)\b/i, path + " must not contain escaped newline text in the document head");
     canonicalUrls.push(canonicals[0]);
   }
   assert.equal(new Set(canonicalUrls).size, pages.length, "canonical URLs must be unique");
