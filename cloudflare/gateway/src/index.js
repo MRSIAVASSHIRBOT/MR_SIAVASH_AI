@@ -213,13 +213,31 @@ function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
 
 async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));
 if(path==="/v1/admin/dashboard"&&req.method==="GET"){
- const query=await env.DB.prepare("SELECT status,COUNT(*) AS count FROM support_tickets GROUP BY status").all();
- const counts={open:0,in_progress:0,waiting_user:0,resolved:0};
- for(const row of Array.isArray(query.results)?query.results:[]){
-  if(STATUSES.has(row.status)&&Number.isSafeInteger(Number(row.count))&&Number(row.count)>=0)counts[row.status]=Number(row.count);
- }
- const total=Object.values(counts).reduce((sum,value)=>sum+value,0);
- return json(req,env,id,200,{tickets:{total,...counts},request_id:id});
+ const nowSeconds=Math.floor(Date.now()/1000);
+ const [ticketCounts,messageCounts,activeLimits,lastRetention,auditCounts]=await Promise.all([
+  env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN status='open' THEN 1 ELSE 0 END),0) AS open,COALESCE(SUM(CASE WHEN status='in_progress' THEN 1 ELSE 0 END),0) AS in_progress,COALESCE(SUM(CASE WHEN status='waiting_user' THEN 1 ELSE 0 END),0) AS waiting_user,COALESCE(SUM(CASE WHEN status='resolved' THEN 1 ELSE 0 END),0) AS resolved FROM support_tickets").first(),
+  env.DB.prepare("SELECT COUNT(*) AS total FROM support_messages").first(),
+  env.DB.prepare("SELECT COUNT(*) AS active FROM api_rate_limits WHERE expires_at>?").bind(nowSeconds).first(),
+  env.DB.prepare("SELECT completed_at FROM support_retention_runs ORDER BY completed_at DESC LIMIT 1").first(),
+  env.DB.prepare("SELECT COUNT(*) AS total FROM admin_audit_events").first()
+ ]);
+ return json(req,env,id,200,{
+  tickets:{
+   total:Number(ticketCounts?.total||0),
+   open:Number(ticketCounts?.open||0),
+   in_progress:Number(ticketCounts?.in_progress||0),
+   waiting_user:Number(ticketCounts?.waiting_user||0),
+   resolved:Number(ticketCounts?.resolved||0)
+  },
+  messages:{total:Number(messageCounts?.total||0)},
+  rateLimits:{active:Number(activeLimits?.active||0)},
+  audit:{total:Number(auditCounts?.total||0)},
+  retention:{
+   days:configuredSupportRetention(env),
+   lastCompletedAt:typeof lastRetention?.completed_at==="string"?lastRetention.completed_at:null
+  },
+  request_id:id
+ });
 }
 if(path==="/v1/admin/audit-events"&&req.method==="GET"){
  const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
@@ -314,10 +332,17 @@ async function loadDashboard(){
  const root=$("#dashboardStats");
  try{
   const data=await api("/v1/admin/dashboard");
-  const metrics=[["کل درخواست‌ها",data.tickets.total],["باز",data.tickets.open],["در حال بررسی",data.tickets.in_progress],["منتظر کاربر",data.tickets.waiting_user],["بسته‌شده",data.tickets.resolved]];
+  const metrics=[
+   ["کل درخواست‌ها",data.tickets.total],["باز",data.tickets.open],["در حال بررسی",data.tickets.in_progress],
+   ["منتظر کاربر",data.tickets.waiting_user],["بسته‌شده",data.tickets.resolved],
+   ["پیام‌ها",data.messages.total],["محدودیت‌های فعال",data.rateLimits.active],
+   ["رویدادهای Audit",data.audit.total],["دوره نگهداری (روز)",data.retention.days]
+  ];
   root.replaceChildren();
-  for(const [label,value] of metrics){const item=el("article","stat");item.append(el("span","muted",label),el("strong","",Number(value).toLocaleString("fa-IR")));root.append(item);}
-  $("#dashboardStatus").textContent="آمار تجمیعی به‌روزرسانی شد";
+  for(const [label,value] of metrics){const item=el("article","stat");const display=value===null||value===undefined?"—":Number(value).toLocaleString("fa-IR");item.append(el("span","muted",label),el("strong","",display));root.append(item);}
+  const lastRun=data.retention.lastCompletedAt&&Number.isFinite(Date.parse(data.retention.lastCompletedAt))
+   ?new Date(data.retention.lastCompletedAt).toLocaleString("fa-IR"):"ثبت نشده";
+  $("#dashboardStatus").textContent="آمار تجمیعی به‌روزرسانی شد · آخرین پاک‌سازی: "+lastRun;
  }catch(error){$("#dashboardStatus").textContent="آمار در دسترس نیست";}
 }
 let auditCursor=null,auditLoading=false,auditReloadRequested=false;
@@ -483,7 +508,7 @@ async function cleanupExpiredRecords(env,scheduledTime){
  ]);
 }
 function configuredSupportRetention(env){const days=Number(env.SUPPORT_RETENTION_DAYS??0);return Number.isInteger(days)&&days>=30&&days<=365?days:null;}
-async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();return true;}catch{return false;}}
+async function ready(env){try{if(!env.DB)return false;const result=await env.DB.prepare("SELECT 1 AS ok").first();if(result?.ok!==1)return false;await env.DB.prepare("SELECT 1 AS ok FROM support_message_idempotency LIMIT 1").first();await env.DB.prepare("SELECT 1 AS ok FROM admin_audit_events LIMIT 1").first();return true;}catch{return false;}}
 export default{async fetch(req,env){const id=requestIdFor(req),u=new URL(req.url);if(req.method==="OPTIONS")return preflight(req,env,id);if(!["GET","POST","PATCH"].includes(req.method))return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));if(u.pathname==="/admin"&&req.method==="GET"){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));return adminPage(identity,id);}if(u.pathname==="/v1/health/live"&&req.method==="GET")return json(req,env,id,200,{status:"ok",service:SERVICE,request_id:id});if(u.pathname==="/v1/health/ready"&&req.method==="GET"){const ok=await ready(env);const retentionDays=configuredSupportRetention(env);return json(req,env,id,ok?200:503,{status:ok?"ready":"not_ready",service:SERVICE,dependencies:{database:ok?"ready":"unavailable"},features:{publicSupport:ok&&retentionDays!==null,supportTracking:ok,supportConsentRequired:true,supportRetentionDays:retentionDays},request_id:id});}if(u.pathname==="/v1/modules"&&req.method==="GET")return listModules(req,env,id,u);if(u.pathname==="/v1/assistant/chat"&&req.method==="POST")return assistant(req,env,id);if(u.pathname==="/v1/support/tickets"&&req.method==="POST"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(p.value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));if(configuredSupportRetention(env)===null)return json(req,env,id,503,fail("support_retention_required","ثبت درخواست جدید تا زمان تعیین دوره نگهداری امن فعال نیست.",id));return createTicket(req,env,id,p.value);}const t=/^\/v1\/support\/tickets\/([A-Z0-9-]{8,20})(\/messages)?$/.exec(u.pathname);if(t)return publicTicket(req,env,id,t[1],Boolean(t[2]));if(u.pathname.startsWith("/v1/admin/"))return admin(req,env,id,u.pathname);return json(req,env,id,404,fail("not_found","مسیر API پیدا نشد.",id));},async scheduled(controller,env){
  const results=await cleanupExpiredRecords(env,controller?.scheduledTime);
  const changes=Array.isArray(results)?results.slice(1).map(result=>Number(result?.meta?.changes??0)):[];
