@@ -13,14 +13,14 @@ test("accepts a complete production migration ledger", () => {
   assert.deepEqual(assertRequiredMigrations(rows).applied, REQUIRED_PRODUCTION_MIGRATIONS);
 });
 
-test("fails closed when the newest admin audit migration is missing", () => {
+test("fails closed when the content publishing migration is missing", () => {
   const rows = REQUIRED_PRODUCTION_MIGRATIONS.slice(0, -1).map(name => ({ name }));
-  assert.throws(() => assertRequiredMigrations(rows), /0007_admin_audit_events\.sql/);
+  assert.throws(() => assertRequiredMigrations(rows), /0008_content_publishing\\.sql/);
 });
 
 test("requires the tables used by the deployed readiness contract", () => {
   assert.deepEqual(assertRequiredTables(REQUIRED_PRODUCTION_TABLES.map(name => ({ name }))).tables, REQUIRED_PRODUCTION_TABLES);
-  assert.throws(() => assertRequiredTables([{ name: "support_message_idempotency" }]), /admin_audit_events/);
+  assert.throws(() => assertRequiredTables(REQUIRED_PRODUCTION_TABLES.filter(name => name !== "content_revisions").map(name => ({ name }))), /content_revisions/);
 });
 
 test("queries only the production migration ledger and required table inventory", async () => {
@@ -55,7 +55,7 @@ test("queries only the production migration ledger and required table inventory"
   }
   assert.deepEqual(JSON.parse(requests[0].options.body), { sql: "SELECT name FROM d1_migrations ORDER BY name" });
   assert.deepEqual(JSON.parse(requests[1].options.body), {
-    sql: "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events') ORDER BY name"
+    sql: "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events','content_entries','content_revisions','admin_content_audit_events') ORDER BY name"
   });
 });
 
