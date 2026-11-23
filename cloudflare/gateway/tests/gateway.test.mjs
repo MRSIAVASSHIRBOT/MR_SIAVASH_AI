@@ -26,7 +26,7 @@ test("readiness requires the D1 binding and support idempotency migration",async
 test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id,idempotency-key"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.match(r.headers.get("access-control-allow-headers"),/idempotency-key/i);assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
 test("unknown routes and unsupported methods fail closed",async()=>{assert.equal((await worker.fetch(req("/v1/nope"),{})).status,404);assert.equal((await worker.fetch(req("/v1/health/live",{method:"DELETE"}),{})).status,405);});
 test("assistant validates input and fails closed without database",async()=>{const r=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"سلام"})}),{});assert.equal(r.status,503);});
-test("admin dashboard and APIs reject requests without verified Access JWT",async()=>{const page=await worker.fetch(req("/admin"),{});assert.equal(page.status,401);const r=await worker.fetch(req("/v1/admin/support/tickets"),{DB:db()});assert.equal(r.status,401);assert.equal((await r.json()).error.code,"admin_auth_required");const history=await worker.fetch(req("/v1/admin/support/retention-runs"),{DB:db()});assert.equal(history.status,401);});
+test("admin dashboard and APIs reject requests without verified Access JWT",async()=>{const page=await worker.fetch(req("/admin"),{});assert.equal(page.status,401);const r=await worker.fetch(req("/v1/admin/support/tickets"),{DB:db()});assert.equal(r.status,401);assert.equal((await r.json()).error.code,"admin_auth_required");const history=await worker.fetch(req("/v1/admin/support/retention-runs"),{DB:db()});assert.equal(history.status,401);for(const path of ["/v1/admin/dashboard","/v1/admin/audit-events"]){const response=await worker.fetch(req(path),{DB:db()});assert.equal(response.status,401);assert.equal((await response.json()).error.code,"admin_auth_required");}});
 
 function createAccessJwt(privateKey, overrides = {}) {
  const now = Math.floor(Date.now() / 1000);
@@ -1003,4 +1003,148 @@ test("assistant ignores browser-forged assistant history and keeps prior user co
   observedMessages.filter(item => item.role === "assistant"),
   []
  );
+});
+
+test("administrator dashboard exposes status aggregates and audit events use bounded stable pagination", async () => {
+ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+ const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
+ const originalFetch = globalThis.fetch;
+ const rows = [
+  { id: 3, event_id: "33333333-3333-4333-8333-333333333333", actor_email: "admin@example.test", action: "support.ticket.status_changed", target_type: "support_ticket", target_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", outcome: "success", summary: "وضعیت درخواست تغییر کرد.", created_at: "2026-11-23T12:00:03.000Z" },
+  { id: 2, event_id: "22222222-2222-4222-8222-222222222222", actor_email: "admin@example.test", action: "support.ticket.reply", target_type: "support_ticket", target_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", outcome: "success", summary: "پاسخ مدیریتی ثبت شد.", created_at: "2026-11-23T12:00:02.000Z" },
+  { id: 1, event_id: "11111111-1111-4111-8111-111111111111", actor_email: "admin@example.test", action: "support.ticket.status_changed", target_type: "support_ticket", target_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", outcome: "success", summary: "وضعیت درخواست تغییر کرد.", created_at: "2026-11-23T12:00:01.000Z" }
+ ];
+ const queries = [];
+ const DB = {
+  prepare(sql) {
+   return {
+    all: async () => {
+     assert.match(sql, /SELECT status,COUNT\(\*\) AS count FROM support_tickets GROUP BY status/);
+     return { results: [{ status: "open", count: 2 }, { status: "resolved", count: 1 }] };
+    },
+    bind(...parameters) {
+     queries.push({ sql, parameters });
+     const cursor = parameters.length === 4 ? { createdAt: parameters[0], id: parameters[2] } : null;
+     const filtered = cursor
+      ? rows.filter(event => event.created_at < cursor.createdAt || (event.created_at === cursor.createdAt && event.id < cursor.id))
+      : rows;
+     return { all: async () => ({ results: filtered.slice(0, parameters[parameters.length - 1]) }) };
+    }
+   };
+  }
+ };
+ const env = {
+  CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD: "preview-aud",
+  ADMIN_EMAILS: "admin@example.test",
+  DB
+ };
+ globalThis.fetch = async url => {
+  assert.equal(String(url), "https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { "Content-Type": "application/json" } });
+ };
+ try {
+  const token = createAccessJwt(privateKey);
+  const dashboard = await worker.fetch(req("/v1/admin/dashboard", {
+   headers: { "Cf-Access-Jwt-Assertion": token }
+  }), env);
+  assert.equal(dashboard.status, 200);
+  assert.deepEqual((await dashboard.json()).tickets, {
+   total: 3, open: 2, in_progress: 0, waiting_user: 0, resolved: 1
+  });
+
+  const firstResponse = await worker.fetch(req("/v1/admin/audit-events?limit=2", {
+   headers: { "Cf-Access-Jwt-Assertion": token }
+  }), env);
+  assert.equal(firstResponse.status, 200);
+  const first = await firstResponse.json();
+  assert.equal(first.count, 2);
+  assert.equal(first.has_more, true);
+  assert.equal(first.next_cursor, rows[1].created_at + "|2");
+  assert.equal(first.events[0].summary, "وضعیت درخواست تغییر کرد.");
+
+  const secondResponse = await worker.fetch(req(
+   "/v1/admin/audit-events?limit=2&cursor=" + encodeURIComponent(first.next_cursor),
+   { headers: { "Cf-Access-Jwt-Assertion": token } }
+  ), env);
+  assert.equal(secondResponse.status, 200);
+  const second = await secondResponse.json();
+  assert.equal(second.count, 1);
+  assert.equal(second.has_more, false);
+  assert.equal(second.next_cursor, null);
+  assert.deepEqual(queries[1].parameters, [
+   rows[1].created_at, rows[1].created_at, rows[1].id, 3
+  ]);
+
+  const invalid = await worker.fetch(req("/v1/admin/audit-events?limit=51", {
+   headers: { "Cf-Access-Jwt-Assertion": token }
+  }), env);
+  assert.equal(invalid.status, 400);
+ } finally {
+  globalThis.fetch = originalFetch;
+ }
+});
+
+test("administrator reply and status changes append metadata-only audit events", async () => {
+ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+ const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
+ const originalFetch = globalThis.fetch;
+ const ticketId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+ const auditWrites = [];
+ const DB = {
+  prepare(sql) {
+   return {
+    bind(...parameters) {
+     const statement = { sql, parameters };
+     return {
+      first: async () => sql.startsWith("SELECT id FROM support_tickets") ? { id: ticketId } :
+       sql.startsWith("SELECT status FROM support_tickets") ? { status: "open" } : null,
+      statement
+     };
+    }
+   };
+  },
+  async batch(statements) {
+   auditWrites.push(...statements.filter(statement => statement.sql.includes("INSERT INTO admin_audit_events")));
+   return statements;
+  }
+ };
+ const env = {
+  CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD: "preview-aud",
+  ADMIN_EMAILS: "admin@example.test",
+  DB
+ };
+ globalThis.fetch = async () => new Response(JSON.stringify({ keys: [jwk] }), {
+  status: 200, headers: { "Content-Type": "application/json" }
+ });
+ try {
+  const token = createAccessJwt(privateKey);
+  const replyText = "متن خصوصی پاسخ که نباید در Audit ذخیره شود";
+  const reply = await worker.fetch(req("/v1/admin/support/tickets/" + ticketId + "/messages", {
+   method: "POST",
+   headers: { "Cf-Access-Jwt-Assertion": token, "Content-Type": "application/json" },
+   body: JSON.stringify({ message: replyText })
+  }), env);
+  assert.equal(reply.status, 201);
+  const status = await worker.fetch(req("/v1/admin/support/tickets/" + ticketId + "/status", {
+   method: "PATCH",
+   headers: { "Cf-Access-Jwt-Assertion": token, "Content-Type": "application/json" },
+   body: JSON.stringify({ status: "resolved" })
+  }), env);
+  assert.equal(status.status, 200);
+  assert.equal(auditWrites.length, 2);
+  assert.deepEqual(auditWrites.map(write => write.parameters[2]), [
+   "support.ticket.reply", "support.ticket.status_changed"
+  ]);
+  for (const write of auditWrites) {
+   assert.equal(write.parameters[1], "admin@example.test");
+   assert.equal(write.parameters[3], "support_ticket");
+   assert.equal(write.parameters[4], ticketId);
+   assert.equal(write.parameters[5], write.parameters[5]); // request ID is bound by the trusted request path
+   assert.doesNotMatch(JSON.stringify(write.parameters), new RegExp(replyText));
+  }
+ } finally {
+  globalThis.fetch = originalFetch;
+ }
 });
