@@ -87,7 +87,7 @@ Ticket creation requires an explicit privacy acknowledgement and an active 30–
 
 ## Production release boundary
 
-`.github/workflows/gateway-production.yml` is manual-only. Its `deploy` input defaults to false; the default path performs read-only validation of the production D1 binding and Access configuration. A real deployment requires an explicit manual dispatch with `deploy=true`, a configured `cloudflare-production` GitHub environment, and its narrowly scoped `CLOUDFLARE_API_TOKEN` secret.
+`.github/workflows/gateway-production.yml` is manual-only. Its `deploy` input defaults to false; the default path performs read-only validation of the production D1 binding, migration ledger (0001–0007), required D1 tables and Access configuration before any optional deployment step. A real deployment requires an explicit manual dispatch with `deploy=true`, a configured `cloudflare-production` GitHub environment, and its narrowly scoped `CLOUDFLARE_API_TOKEN` secret.
 
 The release client uploads a version through the Cloudflare Workers Versions API, creates a separate 100% deployment, applies only explicitly selected retention/AI settings, runs readiness/module/privacy/CORS and grounded AI smoke checks, verifies observability privacy settings, and restores the previous traffic split and schedules if post-deploy verification fails. Workers AI and support retention remain explicit inputs because they affect account usage and data lifecycle. The production release remains manual-only and must use the exact reviewed `main` commit. The uploader must include both `index.js` and its imported `assistant-provider.js` module.
 
