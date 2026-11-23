@@ -19,6 +19,7 @@ const [
   cybersecurity,
   lab,
   tools,
+  content,
   css,
   js,
   sw,
@@ -40,6 +41,7 @@ const [
   "cybersecurity.html",
   "lab.html",
   "tools.html",
+  "content.html",
   "assets/css/style.css",
   "assets/js/main.js",
   "sw.js",
@@ -48,7 +50,7 @@ const [
   "manifest.webmanifest",
 ].map(read));
 
-test("fourteen public pages use Persian RTL semantics and shared assets", () => {
+test("fifteen public pages use Persian RTL semantics and shared assets", () => {
   for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
@@ -79,7 +81,8 @@ test("public routes expose the expected primary navigation destinations", () => 
     [softwareEngineering, 8],
     [cybersecurity, 8],
     [lab, 8],
-    [tools, 7]
+    [tools, 8],
+    [content, 9]
   ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
     assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
@@ -134,6 +137,9 @@ test("service worker v71 precaches all active public pages and privacy assets", 
     "cybersecurity.html",
     "lab.html",
     "tools.html",
+    "content.html",
+    "assets/css/content.css",
+    "assets/js/content.js",
     "assets/css/tools.css",
     "assets/js/tools.js",
     "privacy.html",
@@ -173,6 +179,9 @@ test("published-content verification covers every public route and shared asset"
     "assets/css/style.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
+    "content.html",
+    "assets/css/content.css",
+    "assets/js/content.js",
   ]) assert.ok(publication.includes('"' + path + '"'), path);
 });
 
