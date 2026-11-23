@@ -737,3 +737,55 @@ The public page is reachable; this is a publication lag, not evidence of an outa
 
 No Pages publication, Pages configuration, Worker deployment, D1 migration or data change, Secret change, Access policy change, DNS change, or traffic change occurred in this checkpoint.
 
+
+
+---
+
+## Mainline and Cloudflare release checkpoint — 2026-11-23 UTC
+
+This addendum supersedes the 2026-11-20 source/Pages checkpoint above for GitHub implementation status. Live Worker and D1 observations below are taken from the read-only Cloudflare audit `docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md`; they are not a new deployment or migration.
+
+### Mainline implementation and CI
+
+Current reviewed `main` checkpoint: `87dc6535c4f952d2fc09589cac3d7d074963d7b7` (merge of PR #291).
+
+The requested A1–A6 implementation is merged:
+
+- A1 Website Core: [#255](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/255)
+- A2 Digital Identity: [#256](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/256)
+- A6 Gateway request failure containment: [#257](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/257)
+- A3 AI Gateway contract: [#261](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/261)
+- A3 grounded assistant SSE: [#273](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/273)
+- A4 Access-protected Admin dashboard and append-only audit: [#283](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/283)
+- A5 Content Studio and searchable Tools directory: [#275](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/275)
+- A6 read-only Production D1 preflight and guarded Worker release: [#287](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/287), with validation-only enforcement in [#289](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/289).
+
+The merged feature PRs passed their exact-head Quality, Gateway CI and Workflow Security checks. PR [#290](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/290) reconciled phase audit documents with merged source evidence. PR [#291](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/291) adds a bounded SSE smoke check to the *manual post-deploy Preview acceptance* path; its CI passed repository tests, isolated D1 migration checks, Academy Chromium E2E, and WCAG/responsive browser checks. **PR #291 did not dispatch the manual Preview workflow or deploy a Worker.**
+
+### GitHub Pages
+
+The merged A5 source records 419/419 repository tests and 25 public Pages assets verified against source commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Comparing that Pages checkpoint with current `main` shows subsequent changes limited to workflow, documentation and test files; the public page assets were not changed after that verified source checkpoint.
+
+### Current live release state from the read-only audit
+
+| Resource | Recorded live state | Release implication |
+| --- | --- | --- |
+| Production Worker `mr-siavash-ai-gateway` | v14, 100% traffic; active version metadata points to `1616545a2e204cb378e2c824299412ca20ef598b` | Current `main` is 154 commits ahead / 0 behind that recorded source. Do not treat merged source as deployed traffic. |
+| Preview Worker `mr-siavash-ai-gateway-preview` | v10, 100% traffic; no repository commit annotation | Exact Preview source provenance still needs to be captured on the next reviewed Preview release. |
+| Preview observability | Query-string redaction recorded disabled; traces recorded disabled | Current Preview workflow expects query-string redaction enabled. Verify deployed settings after the manual Preview workflow. |
+| Production D1 | Migrations 0001–0005 recorded; 0006 and 0007 missing | Current A6 readiness requires the idempotency and admin-audit tables. Production must remain gated. |
+| Preview D1 | Migrations 0001–0005 recorded; 0006 and 0007 missing | The reviewed Preview workflow applies and verifies the additive migrations before deploying the current candidate. |
+
+Migration 0006 adds support-message idempotency. Migration 0007 adds metadata-only, database-enforced append-only administrator audit events. The Production preflight in `scripts/verify-production-migrations.mjs` uses SELECT-only Cloudflare D1 metadata queries; it does not apply either migration. PR [#289](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/289) ensures this preflight runs on every manual Production workflow invocation, including the default validation-only `deploy=false` path.
+
+No backup/restore rehearsal was recorded in the live audit. Time Travel bookmarks are not evidence of a tested restore.
+
+### Required release sequence
+
+1. The owner/release operator dispatches the manual Preview workflow from current `main`. It applies/verifies the additive Preview migrations, deploys the reviewed Preview source, verifies query-string redaction/settings and executes the post-deploy grounded SSE smoke.
+2. Record the exact Preview source commit, active version, 100% traffic split, D1 migration/table readback, observability configuration and route smoke results.
+3. Complete and record a backup/restore rehearsal and rollback review.
+4. Run the mandatory read-only Production preflight and review its result. It must report migrations 0001–0007 and both required tables.
+5. Review and explicitly authorize Production migrations 0006/0007 as a separate database operation. Only after that approval and successful preflight may the owner consider the main-only manual Production workflow with `deploy=true`, explicit feature inputs, environment/secret verification and post-deploy smoke.
+
+The Production workflow remains manual-only and defaults to `deploy=false`. No Production Worker deployment, D1 migration, traffic split, Secret, Access policy, DNS or destructive data operation is included in this checkpoint. Unrelated `gahop` and `gshop-db` resources remain out of scope.
