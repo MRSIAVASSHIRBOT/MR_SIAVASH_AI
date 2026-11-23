@@ -1080,6 +1080,17 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
  }
 });
 
+test("unexpected gateway failures return a correlated generic response without leaking internal error details",async()=>{
+ const response=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"آموزش پایتون"})}),{
+  DB:{prepare(){throw new Error("sensitive-database-connection-detail");}}
+ });
+ assert.equal(response.status,503);
+ const payload=await response.json();
+ assert.equal(payload.error.code,"service_unavailable");
+ assert.equal(payload.request_id,response.headers.get("x-request-id"));
+ assert.doesNotMatch(JSON.stringify(payload),/sensitive-database-connection-detail/);
+});
+
 test("admin audit log is Access-protected and admin status changes append safe immutable events", async () => {
  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
