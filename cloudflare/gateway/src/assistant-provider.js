@@ -115,9 +115,9 @@ export function createAssistantProvider(env) {
     provider: "cloudflare-workers-ai",
     model,
     capabilities: Object.freeze({
-      streaming: false,
+      streaming: true,
       requestTimeout: true,
-      cancellation: false
+      cancellation: true
     }),
     requestTimeoutMs,
     retryPolicy: Object.freeze({
@@ -184,6 +184,62 @@ export function createAssistantProvider(env) {
         text: truncateUtf16(text, 3000),
         usage: normalizeUsage(result)
       });
+    },
+    async stream({ messages, maxTokens = MAX_OUTPUT_TOKENS } = {}) {
+      if (
+        !Array.isArray(messages) ||
+        messages.length < 1 ||
+        messages.length > MAX_MESSAGES ||
+        !messages.every(item =>
+          item &&
+          ["system", "user", "assistant"].includes(item.role) &&
+          typeof item.content === "string" &&
+          item.content.length <= 8000
+        )
+      ) {
+        throw new AssistantProviderError("invalid_request", "The normalized AI request is invalid.");
+      }
+
+      const boundedTokens = Number.isInteger(maxTokens)
+        ? Math.min(MAX_OUTPUT_TOKENS, Math.max(1, maxTokens))
+        : MAX_OUTPUT_TOKENS;
+
+      let result;
+      let timeoutHandle;
+      try {
+        const inference = binding.run(model, {
+          messages,
+          max_completion_tokens: boundedTokens,
+          stream: true,
+          ...(model === DEFAULT_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {})
+        }, {
+          rejectIfBusy: true
+        });
+        const deadline = new Promise((_, reject) => {
+          timeoutHandle = setTimeout(() => {
+            reject(new AssistantProviderError(
+              "timeout",
+              "The AI provider stream exceeded its response deadline.",
+              { retryable: true }
+            ));
+          }, requestTimeoutMs);
+        });
+        result = await Promise.race([inference, deadline]);
+      } catch (error) {
+        if (error instanceof AssistantProviderError) throw error;
+        throw classifyAssistantProviderError(error);
+      } finally {
+        if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
+      }
+
+      if (!result || typeof result.getReader !== "function") {
+        throw new AssistantProviderError(
+          "stream_unavailable",
+          "The AI provider did not return a readable stream.",
+          { retryable: true }
+        );
+      }
+      return result;
     }
   });
 }
