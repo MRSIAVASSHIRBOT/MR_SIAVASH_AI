@@ -3,14 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [html, js, css, manifest, sitemap, openapi, validator] = await Promise.all([
+const [html, js, css, manifest, sitemap, openapi, validator, worker] = await Promise.all([
   "content.html",
   "assets/js/content.js",
   "assets/css/content.css",
   "scripts/verify-pages-publication.mjs",
   "sitemap.xml",
   "docs/backend/openapi.yaml",
-  "scripts/validate-openapi.rb"
+  "scripts/validate-openapi.rb",
+  "sw.js"
 ].map(read));
 
 test("public content library has Persian RTL, canonical metadata and accessible controls", () => {
@@ -52,6 +53,14 @@ test("content page and its assets are in the exact Pages publication manifest an
     assert.ok(manifest.includes('"' + asset + '"'), asset);
   }
   assert.match(sitemap, /\/content\.html/);
+});
+
+test("content library shell assets and direct route are available offline in cache v72", () => {
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \\+ "v72"/);
+  for (const asset of ["./content.html", "./assets/css/content.css", "./assets/js/content.js"]) {
+    assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
+  }
+  assert.match(worker, /requestUrl: new URL\\("\.\\/content\\.html", scopeUrl\\)\\.href, cacheUrl: new URL\\("\.\\/content\\.html", scopeUrl\\)\\.href/);
 });
 
 test("OpenAPI contract protects admin editorial routes and leaves only published reads public", () => {
