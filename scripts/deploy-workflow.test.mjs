@@ -81,7 +81,9 @@ test("Preview applies and verifies both additive D1 migrations before deploying 
 });
 
 test("Preview acceptance requires grounded AI output and has an automatic traffic rollback", () => {
-  assert.match(previewWorkflow, /assistant\.payload\?\.mode !== "ai_grounded"/);
+  assert.match(previewWorkflow, /payload\?\.mode !== "ai_streaming"/);
+  assert.match(previewWorkflow, /streamMeta\.sources\.length/);
+  assert.match(previewWorkflow, /streamTokenChars < 1/);
   assert.match(previewWorkflow, /steps\.deploy_preview\.outcome != 'skipped'/);
   assert.match(previewWorkflow, /gateway-preview-rollback\.json/);
   assert.match(previewWorkflow, /Automatic rollback after failed Preview acceptance/);
@@ -103,7 +105,7 @@ test("Preview release documentation matches the deployed AI-enabled release cont
 });
 
 test("recurring Preview assistant smoke matches the manual release inference timeout budget", () => {
-  assert.ok(previewWorkflow.includes("timeoutMs: 75000"), "manual Preview release must define a 75-second assistant timeout");
+  assert.ok(previewWorkflow.includes("AbortSignal.timeout(75000)"), "manual Preview release must define a 75-second SSE deadline");
   const recurringAssistantCurl = previewSmokeWorkflow
     .split(/\r?\n/)
     .find(line => line.includes('body="$(curl') && line.includes("/v1/assistant/chat"));
@@ -111,7 +113,7 @@ test("recurring Preview assistant smoke matches the manual release inference tim
   assert.ok(recurringAssistantCurl, "recurring Preview smoke must have an assistant request");
   assert.match(recurringAssistantCurl, /--connect-timeout 10 --max-time 75/);
   assert.doesNotMatch(previewWorkflow.slice(
-    previewWorkflow.indexOf("assistant.workers-ai"),
+    previewWorkflow.indexOf("assistant.sse"),
     previewWorkflow.indexOf("Roll back Preview traffic"),
   ), /retry/i);
   assert.doesNotMatch(recurringAssistantCurl, /--retry/);
@@ -154,7 +156,7 @@ test("Workers AI response deadline fits the Preview and browser request budgets 
   assert.equal(smokeMs, 75_000);
   assert.ok(maximumMs + 10_000 <= releaseMs);
   assert.ok(maximumMs + 15_000 <= browserMs);
-  assert.match(releaseLine, /timeoutMs: 75000/);
+  assert.match(releaseLine, /AbortSignal\\.timeout\\(75000\\)/);
   assert.match(smokeLine, /--connect-timeout 10/);
   assert.doesNotMatch(releaseLine, /retry/i);
   assert.doesNotMatch(smokeLine, /--retry/);
@@ -173,10 +175,10 @@ test("Preview release smoke checks report the exact failing contract without log
     "health.ready (D1 readiness)",
     "modules.catalog",
     "cors.preflight",
-    "assistant.workers-ai",
+    "assistant.sse",
     "HTTP ",
     "answerChars=",
-    "sourceCount",
+    "streamMeta.sources.length",
     "requestId",
     "AbortSignal.timeout",
   ]) assert.ok(smoke.includes(check), "diagnostic smoke must include " + check);
