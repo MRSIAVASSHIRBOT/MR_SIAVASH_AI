@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const api = await readFile(new URL("../docs/backend/openapi.yaml", import.meta.url), "utf8");
 const worker = await readFile(new URL("../cloudflare/gateway/src/index.js", import.meta.url), "utf8");
 const validator = await readFile(new URL("../scripts/validate-openapi.rb", import.meta.url), "utf8");
+const provider = await readFile(new URL("../cloudflare/gateway/src/assistant-provider.js", import.meta.url), "utf8");
 
 test("OpenAPI documents the real liveness and readiness endpoints, not a phantom health route", () => {
   assert.match(api, /^  \/health\/live:/m);
