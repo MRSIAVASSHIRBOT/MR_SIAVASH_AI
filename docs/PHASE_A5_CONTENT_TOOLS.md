@@ -37,7 +37,6 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [ ] Server-side content API with authorization, audit history and safe public rendering.
 - [ ] Search across published content, categories and a shared online index.
 - [ ] Tool registry integration and verified capability-state labels.
-- [ ] Platform adapters documented, least-privilege scopes and secret storage.
-- [ ] Platform adapters documented, least-privilege scopes and secret storage.
+- [ ] Platform adapters implemented with least-privilege scopes and server-side secret storage.
 - [ ] Explicit preview and confirmation before external publication.
 - [ ] No production publishing or account connection in this checklist PR.
