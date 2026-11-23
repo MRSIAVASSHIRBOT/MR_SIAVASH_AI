@@ -40,6 +40,18 @@ test("OpenAPI documents the bounded SSE streaming endpoint separately from JSON 
   assert.match(validator, /path == "\/assistant\/chat\/stream"/);
 });
 
+test("Admin service-status endpoint is Access-protected and documents no secret values", () => {
+  assert.match(api, /^  \/admin\/services:/m);
+  assert.match(api, /operationId: getAdminServiceStatus/);
+  assert.match(api, /Workers AI status means the binding exists/);
+  assert.match(api, /enum: \[ready, unavailable, migration_required, configured, not_configured\]/);
+  assert.match(api, /path\.start_with\?\("\/admin\/"\)/);
+  assert.match(worker, /path===\"\/v1\/admin\/services\"&&req\.method===\"GET\"/);
+  const servicesPath = api.slice(api.indexOf("  /admin/services:"), api.indexOf("  /admin/audit-events:"));
+  assert.match(servicesPath, /security:\n\s+- cloudflareAccess: \[\]/);
+  assert.match(servicesPath, /retention_days:/);
+});
+
 test("OpenAPI Problem schema describes the exact safe Worker error envelope", () => {
   assert.match(api, /required: \[error, request_id\]/);
   assert.match(api, /required: \[code, message\]/);
