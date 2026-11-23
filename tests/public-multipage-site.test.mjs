@@ -159,7 +159,7 @@ test("service worker v71 precaches all active public pages and privacy assets", 
 });
 
 test("public pages do not expose internal admin controls or placeholders", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools]) {
+  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
     assert.doesNotMatch(html, /admin-support|پنل مدیریت|نسخه توسعه|در حال بررسی اتصال|فهرست ماژول‌ها در دسترس نیست/);
   }
 });
