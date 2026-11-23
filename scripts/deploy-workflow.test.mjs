@@ -60,7 +60,7 @@ test("Preview keeps dashboard-managed admin variables while explicitly binding W
 test("Preview persists query-string redaction and verifies the live Cloudflare setting", () => {
   assert.match(previewWorkflow, /observability:\s*\{\s*enabled:\s*true,\s*redactQueryString:\s*true\s*\}/);
   const verifyStart = previewWorkflow.indexOf("Verify preview bindings and preserved admin access configuration");
-  const smokeStart = previewWorkflow.indexOf("Verify deployed preview routes and grounded AI");
+  const smokeStart = previewWorkflow.indexOf("assistant.sse");
   assert.ok(verifyStart >= 0 && smokeStart > verifyStart);
   const verifyStep = previewWorkflow.slice(verifyStart, smokeStart);
   assert.match(verifyStep, /settings\.observability\?\.redact_query_string !== true/);
@@ -91,7 +91,9 @@ test("Preview acceptance requires grounded AI output and has an automatic traffi
 
 
 test("Preview release documentation matches the deployed AI-enabled release contract", () => {
-  assert.match(previewWorkflow, /assistant\.payload\?\.mode !== "ai_grounded"/);
+  assert.match(previewWorkflow, /payload\?\.mode !== "ai_streaming"/);
+  assert.match(previewWorkflow, /streamMeta\.sources\.length/);
+  assert.match(previewWorkflow, /streamTokenChars < 1/);
   assert.match(
     previewSmokeWorkflow,
     /const supportedMode=x\.mode===\"ai_grounded\"\|\|x\.mode===\"knowledge_fallback\"/,
@@ -124,7 +126,7 @@ test("Workers AI response deadline fits the Preview and browser request budgets 
   const defaultLine = assistantProvider.split("\n").find(line => line.includes("DEFAULT_REQUEST_TIMEOUT_MS ="));
   const maximumLine = assistantProvider.split("\n").find(line => line.includes("MAX_REQUEST_TIMEOUT_MS ="));
   const browserLine = supportClient.split("\n").find(line => line.includes("ASSISTANT_REQUEST_TIMEOUT_MS ="));
-  const releaseLine = previewWorkflow.split("\n").find(line => line.includes("timeoutMs: 75000"));
+  const releaseLine = previewWorkflow.split("\n").find(line => line.includes("AbortSignal.timeout(75000)"));
   const smokeLine = previewSmokeWorkflow.split("\n").find(line => line.includes('$BASE_URL/v1/assistant/chat'));
 
   assert.ok(defaultLine);
@@ -135,7 +137,7 @@ test("Workers AI response deadline fits the Preview and browser request budgets 
 
   const numericValue = line => Number(line.slice(line.indexOf("=") + 1).trim().replaceAll("_", "").replace(";", ""));
   const requestBudget = line => {
-    const timeout = line.match(/timeoutMs:\s*(\d+)/);
+    const timeout = line.match(/timeoutMs:\s*(\d+)/) || line.match(/AbortSignal\.timeout\((\d+)\)/);
     if (timeout) return Number(timeout[1]);
     const marker = "--max-time ";
     const start = line.indexOf(marker);
