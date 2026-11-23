@@ -34,6 +34,7 @@ def main():
         require(match is not None, f"invalid migration filename: {path.name}")
         versions.append(int(match.group(1)))
     require(len(versions) == len(set(versions)), "duplicate migration version")
+    require(versions == list(range(1, len(versions) + 1)), "migration versions must be contiguous")
     require(versions == sorted(versions), "migrations are not in version order")
 
     now = "2026-11-06T10:00:00.000Z"
