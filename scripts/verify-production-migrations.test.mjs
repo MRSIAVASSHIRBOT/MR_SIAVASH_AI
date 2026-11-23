@@ -50,7 +50,7 @@ test("checks the production migration ledger and required table using read-only 
   assert.ok(captured.every(item => item.options.method === "POST"));
   assert.ok(captured.every(item => /^SELECT\\s/i.test(item.sql)));
   assert.ok(captured.some(item => item.sql === "SELECT name FROM d1_migrations ORDER BY name"));
-  assert.ok(captured.some(item => item.sql.includes("sqlite_master") && item.sql.includes("support_message_idempotency")));
+  assert.ok(captured.some(item => item.sql.includes("sqlite_master") && item.sql.includes("support_message_idempotency") && item.sql.includes("admin_audit_events")));
 });
 
 test("fails closed when the migration ledger is complete but the required table is missing", async () => {
