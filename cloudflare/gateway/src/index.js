@@ -695,7 +695,7 @@ function adminPage(identity,id){
 .content-secondary-item small{display:block;color:#9aa99e;margin-top:4px}
 #contentError{min-height:1.5em;color:#f0b2a7;font-size:12px;white-space:pre-wrap}
 #contentStatus{min-height:1.5em}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){.layout,.content-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
   </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="contentAdminPanel" aria-labelledby="contentHeading">
 <div class="head"><strong id="contentHeading">مدیریت و انتشار محتوا</strong><span class="muted" id="contentStatus" role="status" aria-live="polite">در حال دریافت...</span></div>
 <div class="content-layout">
@@ -818,7 +818,7 @@ function renderContentEntry(item,root){
  button.setAttribute("aria-pressed",String(item.id===currentContentId));
  button.append(
   el("strong","",item.title),
-  el("small","",contentStatusLabels[item.status]||item.status+" · "+(contentTypeLabels[item.content_type]||item.content_type)),
+  el("small","",(contentStatusLabels[item.status]||item.status)+" · "+(contentTypeLabels[item.content_type]||item.content_type)),
   el("small","",item.slug+" · نسخه "+Number(item.version||1).toLocaleString("fa-IR"))
  );
  button.addEventListener("click",()=>openContent(item.id).catch(error=>$("#contentError").textContent=error.message));
@@ -897,7 +897,7 @@ async function loadContentAudit({append=false}={}){
    const transition=event.from_status?(contentStatusLabels[event.from_status]||event.from_status)+" ← ":"";
    item.append(
     el("strong","",event.summary),
-    el("small","",event.actor_email+" · "+(contentStatusLabels[event.to_status]||event.to_status)+" · نسخه "+event.revision_no),
+    el("small","",event.actor_email+" · "+transition+(contentStatusLabels[event.to_status]||event.to_status)+" · نسخه "+event.revision_no),
     el("small","",new Date(event.created_at).toLocaleString("fa-IR"))
    );
    root.append(item);
