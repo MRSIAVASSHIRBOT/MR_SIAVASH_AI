@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { academyContentLimits, buildAcademyDraftPreview, normalizeAcademyDraft } from "../academy-content-studio-core.mjs";
+import { academyContentLimits, buildAcademyDraftPreview, filterAcademyDrafts, normalizeAcademyDraft } from "../academy-content-studio-core.mjs";
 
 const html = await readFile(new URL("../academy-content-studio.html", import.meta.url), "utf8");
 const js = await readFile(new URL("../academy-content-studio.js", import.meta.url), "utf8");
@@ -147,4 +147,44 @@ test("content studio provides explicit metadata inputs and separates approval fr
   assert.match(html, /به معنی انتشار عمومی نیست/);
   assert.match(js, /version:2/);
   assert.match(js, /\[1,2\]\.includes\(parsed\.version\)/);
+});
+
+test("local draft discovery normalizes Persian text and composes type and status filters", () => {
+  const drafts = [
+    {
+      id: "123e4567-e89b-42d3-a456-426614174001",
+      type: "article", status: "draft", title: "آموزش هوش مصنوعی",
+      objective: "آشنایی با داده", content: "پردازش داده در سامانه",
+      exercise: "", tags: ["یادگیری ماشین"]
+    },
+    {
+      id: "123e4567-e89b-42d3-a456-426614174002",
+      type: "research-note", status: "review", title: "یادداشت پژوهشی",
+      objective: "بررسی الگوریتم", content: "هوش مصنوعی در سامانه‌های محلی",
+      exercise: "", tags: ["پژوهش"]
+    },
+    {
+      id: "123e4567-e89b-42d3-a456-426614174003",
+      type: "tool-guide", status: "approved", title: "راهنمای ابزار",
+      objective: "مدیریت ابزار", content: "روش کار با ابزار",
+      exercise: "", tags: ["ابزار"]
+    }
+  ];
+  assert.equal(filterAcademyDrafts(drafts, { query: "هوش مصنوعی" }).length, 2);
+  assert.equal(filterAcademyDrafts(drafts, { query: "یادداشت پژوهشی", type: "research-note", status: "review" }).length, 1);
+  assert.equal(filterAcademyDrafts(drafts, { query: "هوش مصنوعی", type: "article" })[0].id, drafts[0].id);
+  assert.equal(filterAcademyDrafts(drafts, { status: "missing" }).length, 0);
+  assert.deepEqual(filterAcademyDrafts(null), []);
+});
+
+test("content studio exposes accessible draft search and type/status filters", async () => {
+  const html = await readFile(new URL("../academy-content-studio.html", import.meta.url), "utf8");
+  const js = await readFile(new URL("../academy-content-studio.js", import.meta.url), "utf8");
+  for (const id of [
+    "academyDraftSearch", "academyDraftFilterType", "academyDraftFilterStatus",
+    "academyDraftClearFilters", "academyDraftFilterStatus"
+  ]) assert.ok(html.includes('id="' + id + '"'), "missing filter control " + id);
+  assert.match(js, /filterAcademyDrafts\(drafts/);
+  assert.match(js, /parsed\.drafts\.length>100/);
+  assert.match(js, /incoming\.some\(item=>!item\)/);
 });
