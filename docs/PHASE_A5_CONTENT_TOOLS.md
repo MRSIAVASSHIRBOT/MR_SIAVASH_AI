@@ -22,7 +22,7 @@ Draft → Review → Approved → Published → Archived. Publishing and externa
 ## External integrations
 Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
 
-## Current candidate implementation
+## Merged Content Studio implementation
 
 - [x] Typed local draft records for lessons, articles, research notes, project showcases and tool guides.
 - [x] Runtime validation with bounded titles, summaries, content, rubrics, tags and HTTPS references.
@@ -32,13 +32,17 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Bounded JSON v1/v2 import/export; malformed or over-capacity imports are rejected rather than silently truncated.
 - [x] Browser-local storage with a 100-draft cap and explicit status messaging when persistence fails.
 
-## Tools directory in this candidate branch
+## Merged Tools directory
 
 - [x] Public Persian-first Tools page with bounded search and category filters for learning, creation, AI and defensive-security learning.
 - [x] Availability labels distinguish browser-local, public, consent-gated online and educational capabilities.
 - [x] Homepage and Projects links, sitemap entry, exact Pages asset manifest and Service Worker v71 shell integration.
 - [x] Dedicated HTML/CSS/JavaScript, directory regression tests and inclusion in the multi-route Accessibility/Responsive smoke audit.
 - [x] Social destinations are shown as links only; no account connection or publishing API is claimed.
+
+## Verification status
+
+The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E, and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Service Worker cache v71 includes the Tools route and assets.
 
 ## Remaining acceptance checklist
 - [ ] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions.
