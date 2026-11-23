@@ -53,7 +53,7 @@ The current repository contains migration 0006. The current Worker source's read
 
 ## 5. Pipeline hardening delivered in this phase
 
-- Added a read-only Production D1 migration preflight. A production release with `deploy=true` now stops before uploading a Worker version unless migrations 0001–0006 are recorded as applied.
+- Added a read-only Production D1 preflight. A production release with `deploy=true` now stops before uploading a Worker version unless migrations 0001–0006 are recorded as applied and the `support_message_idempotency` table exists. The script performs SELECT-only Cloudflare D1 API queries; it never applies a migration.
 - Added unit tests for the migration-ledger validator and its read-only Cloudflare API request.
 - Extended the isolated Preview workflow's migration verification to require migration 0006 and the `support_message_idempotency` table after its existing migration-apply step.
 - Preserved the manual-only Production release workflow and its default `deploy=false` behavior.
