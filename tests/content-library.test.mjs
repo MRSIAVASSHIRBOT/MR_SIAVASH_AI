@@ -32,6 +32,7 @@ test("public renderer uses text nodes for content and validates external referen
   assert.match(js, /credentials: "omit"/);
   assert.match(js, /cache: "no-store"/);
   assert.ok(js.includes('new URLSearchParams({ limit: "30" })'), "public library page size must stay within Gateway's 30-item API cap");
+  assert.ok(js.includes("slug.length <= 100"), "public detail route must accept the Gateway's 100-character slug limit");
   assert.match(js, /\.textContent = item\.body/);
   assert.match(js, /typeof item\?\.content_type === "string"/);
   assert.ok(js.includes("return TYPE_LABELS[contentType] ||"), "content labels must resolve through the API content_type helper");
