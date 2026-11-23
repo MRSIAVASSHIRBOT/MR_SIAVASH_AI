@@ -187,6 +187,56 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /admin/services:
+    get:
+      tags: [Admin]
+      operationId: getAdminServiceStatus
+      summary: Read Gateway dependency and configuration status
+      description: |
+        Access-protected, read-only status for D1, schema readiness, Workers AI binding
+        presence and support-retention configuration. This response never exposes
+        Cloudflare binding values, API keys, tokens, or other secret material. The
+        Workers AI status means the binding exists; it is not an inference health check.
+      security:
+        - cloudflareAccess: []
+      responses:
+        "200":
+          description: Bounded status summary for the four Gateway services.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [services, request_id]
+                properties:
+                  services:
+                    type: array
+                    minItems: 4
+                    maxItems: 4
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, label, status]
+                      properties:
+                        id:
+                          type: string
+                          enum: [database, schema, workers_ai, support_retention]
+                        label:
+                          type: string
+                        status:
+                          type: string
+                          enum: [ready, unavailable, migration_required, configured, not_configured]
+                        retention_days:
+                          type: [integer, "null"]
+                          minimum: 30
+                          maximum: 365
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /admin/audit-events:
     get:
       tags: [Admin]

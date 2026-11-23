@@ -1242,6 +1242,58 @@ test("admin dashboard requires Access and exposes aggregate-only service metrics
 });
 
 
+test("admin service status is Access-protected and never exposes secret values", async () => {
+ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+ const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
+ const originalFetch = globalThis.fetch;
+ globalThis.fetch = async url => {
+  assert.equal(String(url), "https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { "Content-Type": "application/json" } });
+ };
+ const DB = { prepare(sql) {
+  if (sql === "SELECT 1 AS ok") return { first: async () => ({ ok: 1 }) };
+  if (sql.startsWith("SELECT name FROM sqlite_master")) return { all: async () => ({ results: REQUIRED_READY_TABLES.map(name => ({ name })) }) };
+  throw new Error("unexpected service status query: " + sql);
+ }};
+ const env = {
+  CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD: "preview-aud",
+  ADMIN_EMAILS: "admin@example.test",
+  SUPPORT_RETENTION_DAYS: "90",
+  AI: { secret: "must-never-be-returned" },
+  API_SECRET: "must-never-be-returned",
+  DB
+ };
+ try {
+  const anonymous = await worker.fetch(req("/v1/admin/services"), env);
+  assert.equal(anonymous.status, 401);
+  const response = await worker.fetch(req("/v1/admin/services", {
+   headers: { "Cf-Access-Jwt-Assertion": createAccessJwt(privateKey) }
+  }), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.deepEqual(payload.services, [
+   { id: "database", label: "پایگاه داده D1", status: "ready" },
+   { id: "schema", label: "طرح پایگاه داده", status: "ready" },
+   { id: "workers_ai", label: "اتصال Workers AI", status: "configured" },
+   { id: "support_retention", label: "سیاست نگهداری پشتیبانی", status: "configured", retention_days: 90 }
+  ]);
+  assert.equal(payload.request_id, response.headers.get("x-request-id"));
+  assert.doesNotMatch(JSON.stringify(payload), /must-never-be-returned|API_SECRET|secret/i);
+  const page = await worker.fetch(req("/admin", {
+   headers: { "Cf-Access-Jwt-Assertion": createAccessJwt(privateKey) }
+  }), env);
+  const html = await page.text();
+  assert.match(html, /adminServicesPanel/);
+  assert.match(html, /loadServices/);
+  assert.match(html, /refreshServices/);
+  assert.ok(html.includes('$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()])'));
+  assert.ok(html.includes('$("#refreshServices").addEventListener("click",()=>loadServices().catch(()=>{}));'));
+ } finally {
+  globalThis.fetch = originalFetch;
+ }
+});
+
 test("public content endpoints reveal only published entries and use bounded search", async () => {
  const published = {
   id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", slug:"python-basics",

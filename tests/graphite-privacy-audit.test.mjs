@@ -94,7 +94,13 @@ test("responsive browser audit measures both required viewports and captures run
   assert.ok(audit.indexOf('await page.setViewportSize({ width: 390, height: 844 });') <
     audit.indexOf('await page.goto("http://127.0.0.1:4174/" + route'),
     "every route must reset to the 390px mobile viewport before navigation");
-  assert.match(audit, /setViewportSize\(\{ width: 1440, height: 900 \}\)/);
+  assert.match(audit, /const RESPONSIVE_VIEWPORTS = \[/);
+  for (const viewport of [
+    /width: 320, height: 640/, /width: 360, height: 800/, /width: 390, height: 844/,
+    /width: 768, height: 1024/, /width: 844, height: 390/, /width: 1024, height: 768/,
+    /width: 1440, height: 900/
+  ]) assert.match(audit, viewport);
+  assert.match(audit, /setViewportSize\(\{ width: viewport\.width, height: viewport\.height \}\)/);
   assert.match(audit, /document\.documentElement\.scrollWidth/);
   assert.match(audit, /window\.innerWidth/);
   assert.match(audit, /requestfailed/);
