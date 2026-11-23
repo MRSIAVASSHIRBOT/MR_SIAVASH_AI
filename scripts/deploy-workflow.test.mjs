@@ -158,7 +158,7 @@ test("Workers AI response deadline fits the Preview and browser request budgets 
   assert.equal(smokeMs, 75_000);
   assert.ok(maximumMs + 10_000 <= releaseMs);
   assert.ok(maximumMs + 15_000 <= browserMs);
-  assert.match(releaseLine, /AbortSignal\\.timeout\\(75000\\)/);
+  assert.match(releaseLine, /AbortSignal\.timeout\(75000\)/);
   assert.match(smokeLine, /--connect-timeout 10/);
   assert.doesNotMatch(releaseLine, /retry/i);
   assert.doesNotMatch(smokeLine, /--retry/);
