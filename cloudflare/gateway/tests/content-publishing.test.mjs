@@ -16,6 +16,7 @@ const database = () => {
       get values() { return values; },
       bind(...args) { values = args; return this; },
       async first() {
+        if (sql.startsWith("INSERT INTO api_rate_limits")) return { request_count: 1 };
         if (sql === "SELECT id FROM content_entries WHERE slug=?") {
           return [...entries.values()].find(row => row.slug === values[0]) || null;
         }
