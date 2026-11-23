@@ -92,6 +92,11 @@ test("admin routes accept only a valid signed Access JWT for the configured audi
   assert.match(pageHtml, /loadRetention/);
   assert.match(pageHtml, /loadMoreRetention/);
   assert.match(pageHtml, /loadOlderMessages/);
+  assert.match(pageHtml, /contentAdminPanel/);
+  assert.match(pageHtml, /contentEditor/);
+  assert.match(pageHtml, /contentWorkflowStatus/);
+  assert.match(pageHtml, /contentAuditEvents/);
+  assert.match(pageHtml, /loadContentRevisions/);
   assert.match(pageHtml, /ticketSearch/);
   assert.match(pageHtml, /loadMore/);
 
@@ -1460,6 +1465,12 @@ test("editorial workflow uses optimistic versions, requires approval and explici
   const staleApproval=await patch({expected_version:3,title:"نسخهٔ ویرایش‌شده"});
   assert.equal(staleApproval.status,409);
   assert.equal((await staleApproval.json()).error.code,"content_reapproval_required");
+  assert.equal(current.status,"approved");
+  assert.equal(current.version,3);
+
+  const directPublishAfterEdit=await patch({expected_version:3,status:"published",title:"نسخهٔ ویرایش‌شده",confirm_publish:true});
+  assert.equal(directPublishAfterEdit.status,409);
+  assert.equal((await directPublishAfterEdit.json()).error.code,"content_reapproval_required");
   assert.equal(current.status,"approved");
   assert.equal(current.version,3);
 
