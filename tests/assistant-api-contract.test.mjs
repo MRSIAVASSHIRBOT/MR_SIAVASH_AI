@@ -45,7 +45,7 @@ test("Admin service-status endpoint is Access-protected and documents no secret 
   assert.match(api, /operationId: getAdminServiceStatus/);
   assert.match(api, /Workers AI status means the binding exists/);
   assert.match(api, /enum: \[ready, unavailable, migration_required, configured, not_configured\]/);
-  assert.match(api, /path\.start_with\?\("\/admin\/"\)/);
+  assert.match(validator, /path\.start_with\?\("\/admin\/"\)/);
   assert.match(worker, /path===\"\/v1\/admin\/services\"&&req\.method===\"GET\"/);
   const servicesPath = api.slice(api.indexOf("  /admin/services:"), api.indexOf("  /admin/audit-events:"));
   assert.match(servicesPath, /security:\n\s+- cloudflareAccess: \[\]/);
