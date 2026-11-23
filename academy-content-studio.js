@@ -1,4 +1,4 @@
-import { buildAcademyDraftPreview, normalizeAcademyDraft } from "./academy-content-studio-core.mjs";
+import { buildAcademyDraftPreview, filterAcademyDrafts, normalizeAcademyDraft } from "./academy-content-studio-core.mjs";
 
 (() => {
   "use strict";
@@ -95,15 +95,33 @@ import { buildAcademyDraftPreview, normalizeAcademyDraft } from "./academy-conte
   function render() {
     list.replaceChildren();
     renderPreview();
-    if (!drafts.length) { list.append(el("p","academy-content-caption","هنوز پیش‌نویسی ثبت نشده است.")); return; }
-    for (const draft of drafts) {
+    const visibleDrafts = filterAcademyDrafts(drafts, {
+      query: $("#academyDraftSearch").value,
+      type: $("#academyDraftFilterType").value,
+      status: $("#academyDraftFilterStatus").value
+    });
+    const filterStatus = $("#academyDraftFilterStatus");
+    filterStatus.textContent = visibleDrafts.length.toLocaleString("fa-IR") + " از " +
+      drafts.length.toLocaleString("fa-IR") + " پیش‌نویس نمایش داده می‌شود.";
+    if (!drafts.length) {
+      list.append(el("p","academy-content-caption","هنوز پیش‌نویسی ثبت نشده است."));
+      return;
+    }
+    if (!visibleDrafts.length) {
+      list.append(el("p","academy-content-caption","پیش‌نویسی با این عبارت و فیلترها پیدا نشد."));
+      return;
+    }
+    for (const draft of visibleDrafts) {
       const row = el("div","academy-draft-row");
       const open = el("button","academy-draft-open",draft.title);
-      open.type = "button"; open.setAttribute("aria-pressed",String(draft.id===selectedId));
+      open.type = "button";
+      open.setAttribute("aria-pressed",String(draft.id===selectedId));
       open.addEventListener("click",()=>loadDraft(draft.id));
       const remove = el("button","academy-draft-remove","حذف");
-      remove.type = "button"; remove.addEventListener("click",()=>removeDraft(draft.id));
-      row.append(open, el("small", "academy-content-caption", STATUS_LABELS[draft.status] || STATUS_LABELS.draft), remove); list.append(row);
+      remove.type = "button";
+      remove.addEventListener("click",()=>removeDraft(draft.id));
+      row.append(open, el("small", "academy-content-caption", STATUS_LABELS[draft.status] || STATUS_LABELS.draft), remove);
+      list.append(row);
     }
   }
   function loadDraft(id) {
@@ -144,6 +162,16 @@ import { buildAcademyDraftPreview, normalizeAcademyDraft } from "./academy-conte
   form.addEventListener("change", renderPreview);
   $("#academyDraftType").addEventListener("change", () => { updateCourseField(); renderPreview(); });
   $("#academyDraftNew").addEventListener("click",clearForm);
+  $("#academyDraftSearch").addEventListener("input",render);
+  $("#academyDraftFilterType").addEventListener("change",render);
+  $("#academyDraftFilterStatus").addEventListener("change",render);
+  $("#academyDraftClearFilters").addEventListener("click",()=>{
+    $("#academyDraftSearch").value="";
+    $("#academyDraftFilterType").value="all";
+    $("#academyDraftFilterStatus").value="all";
+    render();
+    status.textContent="فیلترهای فهرست پاک شدند.";
+  });
   $("#academyDraftExport").addEventListener("click",()=>{
     const blob=new Blob([JSON.stringify({schema:"mr-siavash-ai-academy-drafts",version:2,exportedAt:new Date().toISOString(),drafts},null,2)],{type:"application/json;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="mr-siavash-ai-academy-drafts.json";a.click();URL.revokeObjectURL(url);
@@ -153,8 +181,10 @@ import { buildAcademyDraftPreview, normalizeAcademyDraft } from "./academy-conte
     if(file.size>1024*1024){status.textContent="حجم فایل باید کمتر از ۱ مگابایت باشد.";event.target.value="";return;}
     try{
       const parsed=JSON.parse(await file.text());
-      if(parsed?.schema!=="mr-siavash-ai-academy-drafts"||![1,2].includes(parsed.version)||!Array.isArray(parsed.drafts))throw new Error("ساختار فایل معتبر نیست.");
-      const incoming=parsed.drafts.slice(0,100).map(validate).filter(Boolean), merged=new Map(drafts.map(x=>[x.id,x]));
+      if(parsed?.schema!=="mr-siavash-ai-academy-drafts"||![1,2].includes(parsed.version)||!Array.isArray(parsed.drafts)||parsed.drafts.length>100)throw new Error("ساختار فایل معتبر نیست یا بیش از ۱۰۰ پیش‌نویس دارد.");
+      const incoming=parsed.drafts.map(validate);
+      if(incoming.some(item=>!item))throw new Error("فایل شامل پیش‌نویس نامعتبر است؛ هیچ تغییری اعمال نشد.");
+      const merged=new Map(drafts.map(x=>[x.id,x]));
       for(const item of incoming)merged.set(item.id,item);
       const nextDrafts = [...merged.values()].slice(0,100);
       if (!persist(nextDrafts)) return;
