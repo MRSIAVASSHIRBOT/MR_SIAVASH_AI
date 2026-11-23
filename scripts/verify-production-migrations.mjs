@@ -81,7 +81,7 @@ export async function verifyProductionMigrationLedger({
     required
   );
   const tables = assertRequiredTables(
-    await query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events') ORDER BY name"),
+    await query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events','content_entries','content_revisions','admin_content_audit_events') ORDER BY name"),
     requiredTables
   );
   return { verified: true, applied: migrations.applied, tables: tables.tables };
