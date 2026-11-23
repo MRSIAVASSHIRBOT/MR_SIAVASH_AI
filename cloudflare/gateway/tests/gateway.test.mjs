@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
+function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
  const supplied="123e4567-e89b-42d3-a456-426614174000";
@@ -17,7 +17,7 @@ test("request correlation echoes canonical UUIDs and replaces malformed values",
  const nil=await worker.fetch(req("/v1/health/live",{headers:{"X-Request-ID":"00000000-0000-0000-0000-000000000000"}}),{});
  assert.notEqual(nil.headers.get("x-request-id"),"00000000-0000-0000-0000-000000000000");
 });
-test("readiness requires the D1 binding and support idempotency migration",async()=>{
+test("readiness requires the D1 binding, support idempotency and admin audit migrations",async()=>{
  assert.equal((await worker.fetch(req("/v1/health/ready"),{})).status,503);
  assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:db()})).status,200);
  const missingMigration={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("migration missing");}};
@@ -1037,7 +1037,7 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
       };
       if (sql.includes("FROM support_messages")) return { total: 19 };
       if (sql.includes("FROM api_rate_limits")) return { active: 4 };
-      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };
+      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };\n      if (sql.includes("FROM admin_audit_events")) return { total: 5 };
       throw new Error("unexpected overview query");
      },
      bind: (...parameters) => ({
@@ -1073,7 +1073,83 @@ test("admin overview requires a signed Access identity and returns aggregate-onl
   assert.equal(Object.hasOwn(payload, "tickets"), false);
   assert.equal(Object.hasOwn(payload, "messages"), false);
   assert.doesNotMatch(JSON.stringify(payload), /contact_email|bearer|secret|message body/i);
-  assert.equal(sqlSeen.length, 4);
+  assert.equal(sqlSeen.length, 5);
+ } finally {
+  globalThis.fetch = originalFetch;
+ }
+});
+
+test("admin audit log is Access-protected and admin status changes append safe immutable events", async () => {
+ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+ const jwk = { ...publicKey.export({ format: "jwk" }), kid: "preview-test-key", alg: "RS256", use: "sig" };
+ const originalFetch = globalThis.fetch;
+ globalThis.fetch = async url => {
+  assert.equal(String(url), "https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { "Content-Type": "application/json" } });
+ };
+ const ticketId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+ const auditId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+ const auditRows = [{
+  id: auditId, actor_email: "admin@example.test", action: "support.ticket.status_changed",
+  target_type: "support_ticket", target_id: ticketId, request_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  metadata_json: JSON.stringify({ from_status: "open", to_status: "in_progress" }),
+  created_at: "2026-11-23T12:00:00.000Z"
+ }];
+ let batchStatements = [];
+ const env = {
+  CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD: "preview-aud",
+  ADMIN_EMAILS: "admin@example.test",
+  DB: {
+   prepare(sql) {
+    return {
+     sql,
+     bind(...parameters) {
+      return {
+       sql, parameters,
+       first: async () => sql.includes("FROM support_tickets") ? { id: ticketId, status: "open" } : null,
+       all: async () => ({ results: auditRows })
+      };
+     }
+    };
+   },
+   batch: async statements => { batchStatements = statements; return []; }
+  }
+ };
+ try {
+  const token = createAccessJwt(privateKey);
+  const anonymous = await worker.fetch(req("/v1/admin/audit-events"), env);
+  assert.equal(anonymous.status, 401);
+
+  const changed = await worker.fetch(req("/v1/admin/support/tickets/" + ticketId + "/status", {
+   method: "PATCH",
+   headers: { "Cf-Access-Jwt-Assertion": token, "Content-Type": "application/json" },
+   body: JSON.stringify({ status: "in_progress" })
+  }), env);
+  assert.equal(changed.status, 200);
+  const auditInsert = batchStatements.find(statement => statement.sql?.includes("INSERT INTO admin_audit_events"));
+  assert.ok(auditInsert, "status update and audit insert must share one D1 batch");
+  assert.equal(auditInsert.parameters[1], "admin@example.test");
+  assert.equal(auditInsert.parameters[2], "support.ticket.status_changed");
+  assert.equal(auditInsert.parameters[3], "support_ticket");
+  assert.equal(auditInsert.parameters[4], ticketId);
+  assert.deepEqual(JSON.parse(auditInsert.parameters[6]), { from_status: "open", to_status: "in_progress" });
+
+  const response = await worker.fetch(req("/v1/admin/audit-events?limit=20", {
+   headers: { "Cf-Access-Jwt-Assertion": token }
+  }), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.count, 1);
+  assert.equal(payload.events[0].action, "support.ticket.status_changed");
+  assert.deepEqual(payload.events[0].metadata, { from_status: "open", to_status: "in_progress" });
+  assert.equal(payload.request_id, response.headers.get("x-request-id"));
+  assert.doesNotMatch(JSON.stringify(payload), /bearer|secret|message body/i);
+
+  const invalid = await worker.fetch(req("/v1/admin/audit-events?limit=99", {
+   headers: { "Cf-Access-Jwt-Assertion": token }
+  }), env);
+  assert.equal(invalid.status, 400);
  } finally {
   globalThis.fetch = originalFetch;
  }
