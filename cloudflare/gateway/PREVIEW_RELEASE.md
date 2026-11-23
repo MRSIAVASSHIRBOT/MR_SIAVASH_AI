@@ -2,6 +2,14 @@
 
 This workflow deploys only the isolated Preview Worker. It never targets the Production Worker or Production D1 database.
 
+## Latest live Preview state — 2026-11-23
+
+- Active Preview Worker: `mr-siavash-ai-gateway-preview`, version **v10**, 100% traffic. The active version has no repository commit annotation, so exact deployed-source provenance is unverified.
+- Live Preview D1 ledger contains migrations **0001–0005** only; 0006–0008 are not recorded as applied.
+- Live Preview Worker settings currently report `redact_query_string=false`, even though the workflow below sets `observability.redactQueryString: true` and verifies the readback.
+- Therefore this document describes the intended release procedure, not evidence that the new Worker, migrations or privacy setting have already been deployed. Run the manual workflow from the reviewed `main` commit and complete every acceptance check before treating Preview as current.
+
+
 ## One-time Cloudflare preparation
 
 A dedicated D1 database named `mr-siavash-ai-preview` is provisioned in the WEUR region and isolated from Production and GShop.
@@ -18,7 +26,7 @@ The Worker also uses the isolated Preview D1 binding `DB`, a 90-day support-rete
 
 ## D1 migration contract
 
-The Preview D1 ledger was verified through migrations 0001–0005 in the 2026-11-20 live-state reconciliation. The release workflow applies the repository's pending migrations to the isolated Preview database only. It explicitly verifies the 0004 and 0005 ledger entries and the tables `support_retention_runs` and `support_ticket_status_events` before deploying the Worker.
+The earlier 2026-11-20 live-state reconciliation verified migrations 0001–0005. The current live read-only audit on 2026-11-23 still finds only 0001–0005 in the Preview ledger; migrations 0006–0008 remain pending. The release workflow applies the repository's pending migrations to the isolated Preview database only. It explicitly verifies the 0004 through 0008 ledger entries and the required tables `support_retention_runs`, `support_ticket_status_events`, `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions` and `admin_content_audit_events` before deploying the Worker.
 
 A green isolated SQLite migration test proves the repository migration chain, not the state of a remote D1 database. Read `docs/RELEASE_STATUS.md` and re-check the Cloudflare control plane before making a new release decision; do not infer remote migration state from GitHub CI alone.
 
