@@ -770,7 +770,7 @@ The merged A5 source records 419/419 repository tests and 25 public Pages assets
 
 | Resource | Recorded live state | Release implication |
 | --- | --- | --- |
-| Production Worker `mr-siavash-ai-gateway` | v14, 100% traffic; active version metadata points to `1616545a2e204cb378e2c824299412ca20ef598b` | Current `main` is 154 commits ahead / 0 behind that recorded source. Do not treat merged source as deployed traffic. |
+| Production Worker `mr-siavash-ai-gateway` | v14, 100% traffic; active version metadata points to `1616545a2e204cb378e2c824299412ca20ef598b` | At the 87dc653 checkpoint, `main` was 154 commits ahead / 0 behind that recorded source; the current `241a5bfe` main head is 155 ahead / 0 behind. Do not treat merged source as deployed traffic. |
 | Preview Worker `mr-siavash-ai-gateway-preview` | v10, 100% traffic; no repository commit annotation | Exact Preview source provenance still needs to be captured on the next reviewed Preview release. |
 | Preview observability | Query-string redaction recorded disabled; traces recorded disabled | Current Preview workflow expects query-string redaction enabled. Verify deployed settings after the manual Preview workflow. |
 | Production D1 | Migrations 0001–0005 recorded; 0006 and 0007 missing | Current A6 readiness requires the idempotency and admin-audit tables. Production must remain gated. |
