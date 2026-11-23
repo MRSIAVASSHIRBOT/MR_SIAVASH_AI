@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-function db(){return{prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1"||sql==="SELECT 1 AS ok FROM admin_audit_events LIMIT 1")return{first:async()=>({ok:1})};throw new Error("unexpected SQL in route test");}};}
+const REQUIRED_READY_TABLES=["support_message_idempotency","admin_audit_events","content_entries","content_revisions","admin_content_audit_events"];
+function db(available=REQUIRED_READY_TABLES){return{prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:available.map(name=>({name}))})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
  const supplied="123e4567-e89b-42d3-a456-426614174000";
@@ -17,13 +18,14 @@ test("request correlation echoes canonical UUIDs and replaces malformed values",
  const nil=await worker.fetch(req("/v1/health/live",{headers:{"X-Request-ID":"00000000-0000-0000-0000-000000000000"}}),{});
  assert.notEqual(nil.headers.get("x-request-id"),"00000000-0000-0000-0000-000000000000");
 });
-test("readiness requires the D1 binding, support idempotency and admin audit migrations",async()=>{
+test("readiness checks required D1 tables by schema even when tables contain no rows",async()=>{
  assert.equal((await worker.fetch(req("/v1/health/ready"),{})).status,503);
  assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:db()})).status,200);
- const missingSupportMigration={prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};throw new Error("support migration missing");}};
- assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingSupportMigration})).status,503);
- const missingAuditMigration={prepare(sql){if(sql==="SELECT 1 AS ok"||sql==="SELECT 1 AS ok FROM support_message_idempotency LIMIT 1")return{first:async()=>({ok:1})};throw new Error("admin audit migration missing");}};
- assert.equal((await worker.fetch(req("/v1/health/ready"),{DB:missingAuditMigration})).status,503);
+ for(const missing of REQUIRED_READY_TABLES){
+  const available=REQUIRED_READY_TABLES.filter(name=>name!==missing);
+  const response=await worker.fetch(req("/v1/health/ready"),{DB:db(available)});
+  assert.equal(response.status,503,"readiness must fail when "+missing+" is absent");
+ }
 });
 test("CORS allows only exact origin and approved methods and headers",async()=>{const r=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://app.example.test","Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,authorization,x-request-id,idempotency-key"}}),env);assert.equal(r.status,204);assert.equal(r.headers.get("access-control-allow-methods"),"GET, POST, PATCH");assert.match(r.headers.get("access-control-allow-headers"),/idempotency-key/i);assert.equal(r.headers.get("access-control-allow-credentials"),"true");assert.ok(r.headers.get("x-request-id"));const bad=await worker.fetch(req("/v1/health/live",{method:"OPTIONS",headers:{Origin:"https://evil.test","Access-Control-Request-Method":"DELETE"}}),env);assert.equal(bad.status,403);assert.equal(bad.headers.get("access-control-allow-origin"),null);});
 test("unknown routes and unsupported methods fail closed",async()=>{assert.equal((await worker.fetch(req("/v1/nope"),{})).status,404);assert.equal((await worker.fetch(req("/v1/health/live",{method:"DELETE"}),{})).status,405);});
