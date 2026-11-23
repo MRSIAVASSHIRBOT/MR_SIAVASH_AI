@@ -36,7 +36,7 @@ test("OpenAPI documents the bounded SSE streaming endpoint separately from JSON 
   assert.match(api, /operationId: createAssistantChatStream/);
   assert.match(api, /text\/event-stream:/);
   assert.match(api, /UTF-8 SSE frames containing meta, token, error and done events/);
-  assert.match(api, /Gateway caps streamed text at 12,000 characters/);
+  assert.match(api, /caps streamed text at 12,000 characters/);
   assert.match(validator, /path == "\/assistant\/chat\/stream"/);
 });
 
