@@ -201,6 +201,7 @@ async function auditPage(page, route) {
       " > innerWidth " + structural.viewportWidth);
   }
 
+  const responsiveMeasurements = [];
   const RESPONSIVE_VIEWPORTS = [
     { width: 320, height: 640, label: "small mobile" },
     { width: 360, height: 800, label: "mobile" },
@@ -243,11 +244,14 @@ async function auditPage(page, route) {
         contentOverflowElements
       };
     });
+    responsiveMeasurements.push({ ...measurement, label: viewport.label });
     if (measurement.document > measurement.viewport || measurement.contentOverflowElements.length) {
       findings.push("responsive overflow at " + viewport.width + "x" + viewport.height +
         " (" + viewport.label + "): " + JSON.stringify(measurement));
     }
   }
+  const mobileWidth = responsiveMeasurements.find(item => item.viewport === 390);
+  const desktopWidth = responsiveMeasurements.find(item => item.viewport === 1440);
 
   // Confirm the actual worker activation and Cache Storage contents, not only
   // the version string in the source file. This runs in an isolated local origin.
@@ -360,8 +364,9 @@ async function auditPage(page, route) {
     findings,
     title: structural.title,
     axeWarnings,
-    mobile: { viewport: structural.viewportWidth, document: structural.documentWidth },
+    mobile: { viewport: mobileWidth.viewport, document: mobileWidth.document },
     desktop: { viewport: desktopWidth.viewport, document: desktopWidth.document },
+    responsiveMeasurements,
     serviceWorkerState,
     stylesheetResponses,
     consoleErrors,
@@ -440,6 +445,7 @@ async function main() {
         ", innerWidth=" + result.mobile.viewport + "\\n");
       process.stdout.write("   Desktop 1440x900: scrollWidth=" + result.desktop.document +
         ", innerWidth=" + result.desktop.viewport + "\\n");
+      process.stdout.write("   Responsive matrix: " + result.responsiveMeasurements.map(item => item.label + " " + item.viewport + "x" + item.height + " (scrollWidth " + item.document + ")").join(" | ") + "\\n");
       process.stdout.write("   Service Worker runtime: " + JSON.stringify(result.serviceWorkerState) + "\\n");
       if (result.stylesheetResponses.length) {
         process.stdout.write("   Stylesheets: " + JSON.stringify(result.stylesheetResponses) + "\\n");
@@ -459,7 +465,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v72 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, shared CSS and privacy CSS HTTP 200, active Service Worker v72 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
