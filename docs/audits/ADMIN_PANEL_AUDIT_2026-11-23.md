@@ -10,7 +10,8 @@ The project currently has a single-administrator operating model. Multi-user adm
 
 Added an append-only audit event store and authenticated audit feed, plus a read-only authenticated overview endpoint:
 
-- `GET /v1/admin/overview`\n- `GET /v1/admin/audit-events`
+- `GET /v1/admin/overview`
+- `GET /v1/admin/audit-events`
 
 The overview response aggregates ticket counts by state, message count, active rate-limit bucket count, audit-event count, configured retention days and latest completed retention run. It returns only operational aggregates and a request correlation ID; it does not return ticket bodies, contact emails, bearer tokens, raw logs or secret values.
 
