@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
-const ROUTES = ["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "content.html"];
+const ROUTES = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "content.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -201,42 +201,57 @@ async function auditPage(page, route) {
       " > innerWidth " + structural.viewportWidth);
   }
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const desktopWidth = await page.evaluate(() => {
-    const contentOverflowElements = [...document.querySelectorAll("body *")]
-      .map(element => {
-        const rect = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        const decorative = element.closest('[aria-hidden="true"]') ||
-          (style.position === "fixed" && style.pointerEvents === "none");
-        return {
-          tag: element.tagName.toLowerCase(),
-          id: element.id || "",
-          className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
-          right: Math.round(rect.right),
-          width: Math.round(rect.width),
-          position: style.position,
-          decorative: Boolean(decorative),
-          html: element.outerHTML.slice(0, 140)
-        };
-      })
-      .filter(item => !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
-      .sort((a, b) => b.right - a.right)
-      .slice(0, 8);
-    return {
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-      contentOverflowElements
-    };
-  });
-  if (desktopWidth.contentOverflowElements.length) {
-    findings.push("desktop content overflow at " + desktopWidth.viewport + "px: " +
-      JSON.stringify(desktopWidth.contentOverflowElements));
+  const responsiveMeasurements = [];
+  const RESPONSIVE_VIEWPORTS = [
+    { width: 320, height: 640, label: "small mobile" },
+    { width: 360, height: 800, label: "mobile" },
+    { width: 390, height: 844, label: "mobile reference" },
+    { width: 768, height: 1024, label: "tablet portrait" },
+    { width: 844, height: 390, label: "mobile landscape" },
+    { width: 1024, height: 768, label: "tablet landscape" },
+    { width: 1440, height: 900, label: "desktop" }
+  ];
+  for (const viewport of RESPONSIVE_VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ));
+    const measurement = await page.evaluate(() => {
+      const contentOverflowElements = [...document.querySelectorAll("body *")]
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          const decorative = element.closest('[aria-hidden="true"]') ||
+            (style.position === "fixed" && style.pointerEvents === "none");
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            decorative: Boolean(decorative),
+            visible: element.getClientRects().length > 0,
+            html: element.outerHTML.slice(0, 140)
+          };
+        })
+        .filter(item => item.visible && !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 8);
+      return {
+        viewport: window.innerWidth,
+        height: window.innerHeight,
+        document: document.documentElement.scrollWidth,
+        contentOverflowElements
+      };
+    });
+    responsiveMeasurements.push({ ...measurement, label: viewport.label });
+    if (measurement.document > measurement.viewport || measurement.contentOverflowElements.length) {
+      findings.push("responsive overflow at " + viewport.width + "x" + viewport.height +
+        " (" + viewport.label + "): " + JSON.stringify(measurement));
+    }
   }
-  if (desktopWidth.document > desktopWidth.viewport) {
-    findings.push("desktop document overflow: scrollWidth " + desktopWidth.document +
-      " > innerWidth " + desktopWidth.viewport);
-  }
+  const mobileWidth = responsiveMeasurements.find(item => item.viewport === 390);
+  const desktopWidth = responsiveMeasurements.find(item => item.viewport === 1440);
 
   // Confirm the actual worker activation and Cache Storage contents, not only
   // the version string in the source file. This runs in an isolated local origin.
@@ -301,7 +316,7 @@ async function auditPage(page, route) {
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "content.html"].includes(route) &&
+  if (["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
     findings.push("shared assets/css/style.css did not load with HTTP 200: " +
       JSON.stringify(sharedStylesheet || null));
@@ -349,8 +364,9 @@ async function auditPage(page, route) {
     findings,
     title: structural.title,
     axeWarnings,
-    mobile: { viewport: structural.viewportWidth, document: structural.documentWidth },
+    mobile: { viewport: mobileWidth.viewport, document: mobileWidth.document },
     desktop: { viewport: desktopWidth.viewport, document: desktopWidth.document },
+    responsiveMeasurements,
     serviceWorkerState,
     stylesheetResponses,
     consoleErrors,
@@ -429,6 +445,7 @@ async function main() {
         ", innerWidth=" + result.mobile.viewport + "\\n");
       process.stdout.write("   Desktop 1440x900: scrollWidth=" + result.desktop.document +
         ", innerWidth=" + result.desktop.viewport + "\\n");
+      process.stdout.write("   Responsive matrix: " + result.responsiveMeasurements.map(item => item.label + " " + item.viewport + "x" + item.height + " (scrollWidth " + item.document + ")").join(" | ") + "\\n");
       process.stdout.write("   Service Worker runtime: " + JSON.stringify(result.serviceWorkerState) + "\\n");
       if (result.stylesheetResponses.length) {
         process.stdout.write("   Stylesheets: " + JSON.stringify(result.stylesheetResponses) + "\\n");
@@ -448,7 +465,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v72 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, shared CSS and privacy CSS HTTP 200, active Service Worker v72 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
