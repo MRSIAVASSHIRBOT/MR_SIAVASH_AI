@@ -74,7 +74,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -93,8 +93,18 @@ def main():
         "idx_support_retention_runs_completed",
         "idx_support_ticket_status_events_ticket_created",
         "idx_support_message_idempotency_expiry",
+        "idx_admin_audit_events_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
+
+    triggers = {
+        row[0]
+        for row in db.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'trigger'"
+        )
+    }
+    for trigger in ("admin_audit_events_no_update", "admin_audit_events_no_delete"):
+        require(trigger in triggers, f"required append-only audit trigger is missing: {trigger}")
 
     expect_integrity_error(
         db,
@@ -380,6 +390,31 @@ def main():
         ("dddddddd-4444-4444-8444-444444444444", "MS-BAD0000000", "c" * 64, "invalid", "Bad category", now, now),
         "invalid support category",
     )
+    audit_event = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+    db.execute(
+        """INSERT INTO admin_audit_events
+        (id, actor_email, action, target_type, target_id, request_id, metadata_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            audit_event, "admin@example.test", "support.ticket.status_changed",
+            "support_ticket", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "ffffffff-ffff-4fff-8fff-ffffffffffff",
+            '{"from_status":"open","to_status":"resolved"}', now,
+        ),
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE admin_audit_events SET action = ? WHERE id = ?",
+        ("tampered", audit_event),
+        "append-only admin audit update",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM admin_audit_events WHERE id = ?",
+        (audit_event,),
+        "append-only admin audit deletion",
+    )
+
     db.execute("INSERT INTO api_rate_limits VALUES (?, ?, ?, ?)", ("d" * 64, 100, 1, 200))
     require(
         db.execute("SELECT count(*) FROM support_messages WHERE ticket_id = ?", (support_ticket,)).fetchone()[0] == 1,
@@ -415,7 +450,7 @@ def main():
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support reply deduplication, ticket constraints, message cascades, rate limits and query plan verified."
+        "idempotency, support reply deduplication, ticket constraints, message cascades, rate limits, append-only admin audit and query plan verified."
     )
     db.close()
 
