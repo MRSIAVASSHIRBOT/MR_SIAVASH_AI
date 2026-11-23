@@ -354,7 +354,8 @@ function supportDb() {
     get values() { return values; },
     bind(...args) { values = args; return this; },
     async first() {
-     if (sql === "SELECT 1 AS ok" || sql === "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1" || sql === "SELECT 1 AS ok FROM admin_audit_events LIMIT 1") return { ok: 1 };\n     if (sql.startsWith("INSERT INTO api_rate_limits")) {
+     if (sql === "SELECT 1 AS ok" || sql === "SELECT 1 AS ok FROM support_message_idempotency LIMIT 1" || sql === "SELECT 1 AS ok FROM admin_audit_events LIMIT 1") return { ok: 1 };
+     if (sql.startsWith("INSERT INTO api_rate_limits")) {
       const bucket = values[0];
       const count = (rates.get(bucket) || 0) + 1;
       rates.set(bucket, count);
