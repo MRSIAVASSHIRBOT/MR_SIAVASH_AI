@@ -28,7 +28,7 @@ test("assistant API contract matches the grounded Worker request and response en
   assert.match(api, /required: \[answer, sources, handoff, mode, request_id\]/);
   assert.match(worker, /p\.value\.message/);
   assert.match(worker, /slice\(-6\)/);
-  assert.match(worker, /truncateUtf16\(text, 3000\)/);
+  assert.match(provider, /truncateUtf16\(text, 3000\)/);
 });
 
 test("OpenAPI documents the bounded SSE streaming endpoint separately from JSON chat", () => {
