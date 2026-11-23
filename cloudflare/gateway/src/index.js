@@ -785,6 +785,167 @@ async function loadAudit({append=false}={}){
   if(auditReloadRequested){auditReloadRequested=false;loadAudit().catch(()=>{});}
  }
 }
+const contentStatusLabels={draft:"پیش‌نویس",review:"در انتظار بازبینی",approved:"تأییدشده",published:"منتشرشده",archived:"بایگانی‌شده"};
+const contentTypeLabels={article:"مقاله",lesson:"درس", "research-note":"یادداشت پژوهشی","project-showcase":"معرفی پروژه","tool-guide":"راهنمای ابزار"};
+let contentCursor=null,contentLoading=false,contentSearchTimer=null,contentAuditCursor=null,currentContentId=null,currentContentStatus=null,contentSnapshot=null;
+function contentFormData(){
+ return {
+  slug:$("#contentSlug").value.trim(),
+  content_type:$("#contentType").value,
+  title:$("#contentTitle").value.trim(),
+  summary:$("#contentSummary").value.trim(),
+  body:$("#contentBody").value,
+  locale:$("#contentLocale").value,
+  category:$("#contentCategory").value.trim(),
+  tags:$("#contentTags").value.split(/[،,;؛]/).map(value=>value.trim()).filter(Boolean),
+  canonical_url:$("#contentCanonical").value.trim()||null
+ };
+}
+function resetContentEditor(){
+ currentContentId=null;currentContentStatus=null;contentSnapshot=null;
+ $("#contentEditor").reset();
+ $("#contentEntryId").value="";
+ $("#contentVersion").value="";
+ $("#contentVersionLabel").value="—";
+ $("#contentWorkflowStatus").value="draft";
+ $("#contentRevisions").replaceChildren(el("p","muted","برای مشاهده نسخه‌ها، یک محتوا را انتخاب کن."));
+ $("#contentError").textContent="";
+ $("#contentStatus").textContent="پیش‌نویس جدید";
+}
+function renderContentEntry(item,root){
+ const button=el("button","content-entry");
+ button.type="button";
+ button.setAttribute("aria-pressed",String(item.id===currentContentId));
+ button.append(
+  el("strong","",item.title),
+  el("small","",contentStatusLabels[item.status]||item.status+" · "+(contentTypeLabels[item.content_type]||item.content_type)),
+  el("small","",item.slug+" · نسخه "+Number(item.version||1).toLocaleString("fa-IR"))
+ );
+ button.addEventListener("click",()=>openContent(item.id).catch(error=>$("#contentError").textContent=error.message));
+ root.append(button);
+}
+async function loadContent({append=false}={}){
+ if(contentLoading)return;
+ contentLoading=true;
+ const root=$("#contentItems");
+ try{
+  if(!append){contentCursor=null;root.replaceChildren();$("#contentLoadMore").hidden=true;}
+  const params=new URLSearchParams({limit:"20"});
+  const q=$("#contentSearch").value.trim(),status=$("#contentFilterStatus").value,type=$("#contentFilterType").value;
+  if(q)params.set("q",q);
+  if(status)params.set("status",status);
+  if(type)params.set("type",type);
+  if(append&&contentCursor)params.set("cursor",contentCursor);
+  const data=await api("/v1/admin/content?"+params.toString());
+  for(const item of data.items)renderContentEntry(item,root);
+  contentCursor=data.next_cursor||null;
+  $("#contentLoadMore").hidden=!data.has_more;
+  $("#contentStatus").textContent=data.count+" محتوا در این صفحه"+(data.has_more?" · موارد بیشتری موجود است":"");
+  if(!data.items.length&&!append)root.append(el("p","empty","محتوایی با این فیلتر پیدا نشد."));
+ }catch(error){
+  $("#contentStatus").textContent="فهرست محتوا در دسترس نیست";
+  $("#contentError").textContent=error.message;
+ }finally{contentLoading=false;}
+}
+async function openContent(id){
+ const data=await api("/v1/admin/content/"+encodeURIComponent(id));
+ const item=data.item;
+ currentContentId=item.id;currentContentStatus=item.status;contentSnapshot={...item};
+ $("#contentEntryId").value=item.id;
+ $("#contentVersion").value=String(item.version);
+ $("#contentVersionLabel").value=String(item.version);
+ $("#contentSlug").value=item.slug;
+ $("#contentType").value=item.content_type;
+ $("#contentTitle").value=item.title;
+ $("#contentSummary").value=item.summary;
+ $("#contentBody").value=item.body;
+ $("#contentLocale").value=item.locale;
+ $("#contentCategory").value=item.category;
+ $("#contentTags").value=(item.tags||[]).join("، ");
+ $("#contentCanonical").value=item.canonical_url||"";
+ $("#contentWorkflowStatus").value=item.status;
+ $("#contentError").textContent="";
+ $("#contentStatus").textContent=(contentStatusLabels[item.status]||item.status)+" · "+item.slug;
+ await Promise.all([loadContentRevisions(item.id),loadContent()]);
+}
+async function loadContentRevisions(id){
+ const root=$("#contentRevisions");
+ root.replaceChildren();
+ try{
+  const data=await api("/v1/admin/content/"+encodeURIComponent(id)+"/revisions?limit=20");
+  for(const revision of data.revisions){
+   const item=el("article","content-secondary-item");
+   item.append(
+    el("strong","", "نسخه "+Number(revision.revision_no).toLocaleString("fa-IR")+" · "+(contentStatusLabels[revision.status]||revision.status)),
+    el("small","",revision.action+" · "+revision.actor_email+" · "+new Date(revision.created_at).toLocaleString("fa-IR")),
+    el("p","",revision.title+" — "+revision.summary)
+   );
+   root.append(item);
+  }
+  if(!data.revisions.length)root.append(el("p","muted","هنوز نسخه‌ای ثبت نشده است."));
+ }catch(error){root.append(el("p","error",error.message));}
+}
+async function loadContentAudit({append=false}={}){
+ const root=$("#contentAuditEvents");
+ try{
+  if(!append){contentAuditCursor=null;root.replaceChildren();}
+  const params=new URLSearchParams({limit:"20"});
+  if(append&&contentAuditCursor)params.set("cursor",contentAuditCursor);
+  const data=await api("/v1/admin/content-audit?"+params.toString());
+  for(const event of data.events){
+   const item=el("article","content-secondary-item");
+   const transition=event.from_status?(contentStatusLabels[event.from_status]||event.from_status)+" ← ":"";
+   item.append(
+    el("strong","",event.summary),
+    el("small","",event.actor_email+" · "+(contentStatusLabels[event.to_status]||event.to_status)+" · نسخه "+event.revision_no),
+    el("small","",new Date(event.created_at).toLocaleString("fa-IR"))
+   );
+   root.append(item);
+  }
+  contentAuditCursor=data.next_cursor||null;
+  $("#contentAuditStatus").textContent=data.count+" رویداد در این صفحه"+(data.has_more?" · موارد قدیمی‌تر موجود است":"");
+  if(!data.events.length&&!append)root.append(el("p","muted","هنوز رویداد انتشار ثبت نشده است."));
+ }catch(error){$("#contentAuditStatus").textContent="Audit محتوا در دسترس نیست";root.append(el("p","error",error.message));}
+}
+async function saveContent(event){
+ event.preventDefault();
+ if($("#contentSave").disabled)return;
+ $("#contentSave").disabled=true;$("#contentError").textContent="";
+ try{
+  const data=contentFormData(),entryId=currentContentId;
+  if(!entryId){
+   const result=await api("/v1/admin/content",{method:"POST",body:JSON.stringify(data)});
+   await openContent(result.item.id);
+   $("#contentStatus").textContent="پیش‌نویس با موفقیت ایجاد شد.";
+  }else{
+   data.expected_version=Number($("#contentVersion").value);
+   let nextStatus=$("#contentWorkflowStatus").value;
+   const changed=!!contentSnapshot&&["slug","content_type","title","summary","body","locale","category","canonical_url"].some(key=>(contentSnapshot[key]||"")!==(data[key]||""))||
+    !!contentSnapshot&&JSON.stringify(contentSnapshot.tags||[])!==JSON.stringify(data.tags);
+   if(currentContentStatus==="approved"&&changed&&nextStatus==="approved"){
+    if(!window.confirm("ویرایش، تأیید قبلی را باطل می‌کند. محتوا به مرحله بازبینی برگردد؟"))return;
+    nextStatus="review";$("#contentWorkflowStatus").value="review";
+   }
+   if(nextStatus==="published"&&currentContentStatus!=="approved"&&currentContentStatus!=="published"){
+    $("#contentError").textContent="محتوا باید ابتدا به مرحله تأیید برسد.";
+    return;
+   }
+   const needsPublishConfirmation=nextStatus==="published"&&currentContentStatus!=="published"||
+    currentContentStatus==="published"&&changed;
+   if(needsPublishConfirmation){
+    if(!window.confirm("این اقدام محتوای عمومی را منتشر یا به‌روزرسانی می‌کند. ادامه می‌دهی؟"))return;
+    data.confirm_publish=true;
+   }
+   if(nextStatus==="archived"&&currentContentStatus!=="archived"&&!window.confirm("محتوا از فهرست عمومی خارج و بایگانی شود؟"))return;
+   data.status=nextStatus;
+   const result=await api("/v1/admin/content/"+encodeURIComponent(entryId),{method:"PATCH",body:JSON.stringify(data)});
+   await openContent(result.item.id);
+   $("#contentStatus").textContent="محتوا و نسخه جدید ذخیره شد.";
+  }
+  await loadContentAudit();
+ }catch(error){$("#contentError").textContent=error.message;}
+ finally{$("#contentSave").disabled=false;}
+}
 function appendStatusHistory(events,prepend=false){
  const root=$("#statusHistory"),items=Array.isArray(events)?events:[];
  if(items.length){const empty=root.querySelector(".status-history-empty");if(empty)empty.remove();}
