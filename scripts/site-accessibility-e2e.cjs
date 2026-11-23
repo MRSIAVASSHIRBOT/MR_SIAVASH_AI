@@ -201,41 +201,52 @@ async function auditPage(page, route) {
       " > innerWidth " + structural.viewportWidth);
   }
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const desktopWidth = await page.evaluate(() => {
-    const contentOverflowElements = [...document.querySelectorAll("body *")]
-      .map(element => {
-        const rect = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        const decorative = element.closest('[aria-hidden="true"]') ||
-          (style.position === "fixed" && style.pointerEvents === "none");
-        return {
-          tag: element.tagName.toLowerCase(),
-          id: element.id || "",
-          className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
-          right: Math.round(rect.right),
-          width: Math.round(rect.width),
-          position: style.position,
-          decorative: Boolean(decorative),
-          html: element.outerHTML.slice(0, 140)
-        };
-      })
-      .filter(item => !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
-      .sort((a, b) => b.right - a.right)
-      .slice(0, 8);
-    return {
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-      contentOverflowElements
-    };
-  });
-  if (desktopWidth.contentOverflowElements.length) {
-    findings.push("desktop content overflow at " + desktopWidth.viewport + "px: " +
-      JSON.stringify(desktopWidth.contentOverflowElements));
-  }
-  if (desktopWidth.document > desktopWidth.viewport) {
-    findings.push("desktop document overflow: scrollWidth " + desktopWidth.document +
-      " > innerWidth " + desktopWidth.viewport);
+  const RESPONSIVE_VIEWPORTS = [
+    { width: 320, height: 640, label: "small mobile" },
+    { width: 360, height: 800, label: "mobile" },
+    { width: 390, height: 844, label: "mobile reference" },
+    { width: 768, height: 1024, label: "tablet portrait" },
+    { width: 844, height: 390, label: "mobile landscape" },
+    { width: 1024, height: 768, label: "tablet landscape" },
+    { width: 1440, height: 900, label: "desktop" }
+  ];
+  for (const viewport of RESPONSIVE_VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    ));
+    const measurement = await page.evaluate(() => {
+      const contentOverflowElements = [...document.querySelectorAll("body *")]
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          const decorative = element.closest('[aria-hidden="true"]') ||
+            (style.position === "fixed" && style.pointerEvents === "none");
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            decorative: Boolean(decorative),
+            visible: element.getClientRects().length > 0,
+            html: element.outerHTML.slice(0, 140)
+          };
+        })
+        .filter(item => item.visible && !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 8);
+      return {
+        viewport: window.innerWidth,
+        height: window.innerHeight,
+        document: document.documentElement.scrollWidth,
+        contentOverflowElements
+      };
+    });
+    if (measurement.document > measurement.viewport || measurement.contentOverflowElements.length) {
+      findings.push("responsive overflow at " + viewport.width + "x" + viewport.height +
+        " (" + viewport.label + "): " + JSON.stringify(measurement));
+    }
   }
 
   // Confirm the actual worker activation and Cache Storage contents, not only
