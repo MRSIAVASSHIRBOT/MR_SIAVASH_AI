@@ -87,7 +87,7 @@ async function main() {
     "untrusted draft markup must remain text in the live preview");
   await studio.locator("#academyDraftContent").fill("این متن فقط برای آزمون خودکار مرورگر است.");
   await studio.locator("#academyDraftObjective").fill("");
-  assert.match(await studio.locator("#academyDraftPreviewStatus").textContent(), /هدف یادگیری/);
+  assert.match(await studio.locator("#academyDraftPreviewStatus").textContent(), /هدف(?: یادگیری| یا چکیده)/);
   await studio.locator("#academyDraftObjective").fill("شناخت رفتار ذخیره‌سازی پیش‌نویس");
   await studio.locator("#academyDraftForm button[type=submit]").click();
   await studio.getByRole("button", { name: "درس آزمایشی E2E" }).waitFor();

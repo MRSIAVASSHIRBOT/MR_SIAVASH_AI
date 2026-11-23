@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
-const ROUTES = ["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html"];
+const ROUTES = ["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -273,7 +273,7 @@ async function auditPage(page, route) {
       sharedCssCached: await cached("assets/css/style.css")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v70") {
+  if (serviceWorkerState.declaredCacheVersion !== "v71") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -281,8 +281,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v70") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v70: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v71") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v71: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -295,7 +295,7 @@ async function auditPage(page, route) {
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html"].includes(route) &&
+  if (["index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "privacy.html", "tools.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
     findings.push("shared assets/css/style.css did not load with HTTP 200: " +
       JSON.stringify(sharedStylesheet || null));
@@ -408,7 +408,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v70 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 390x844 and 1440x900 scroll-width measurements, shared CSS and privacy CSS HTTP 200, active Service Worker v71 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
