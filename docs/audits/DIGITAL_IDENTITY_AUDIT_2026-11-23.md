@@ -10,7 +10,7 @@ Added five Persian-first public pages with page-specific titles, descriptions, c
 - `cybersecurity.html` — defensive security, privacy and authorized learning.
 - `lab.html` — technical lab areas and experiment-reporting expectations.
 
-The new pages share the existing RTL shell, Dark Emerald design tokens, responsive stylesheet, theme control, navigation behavior, skip link and footer. The Projects page links to all five pages. Service Worker shell cache was incremented from v69 to v70 and the five pages were added to its exact static allowlist.
+The new pages share the existing RTL shell, Dark Emerald design tokens, responsive stylesheet, theme control, navigation behavior, skip link and footer. The Projects page links to all five pages. Service Worker shell cache was incremented from v69 to v70; the five pages are in both the exact static allowlist and offline navigation fallback map. A dedicated test verifies the shell and navigation entries.
 
 ## Claims and evidence policy
 
