@@ -15,21 +15,71 @@ tags:
   - name: System
   - name: Modules
   - name: Workspace
+  - name: AI
   - name: Support
 paths:
-  /health:
+  /health/live:
     get:
       tags: [System]
-      operationId: getHealth
-      summary: Minimal service health check
+      operationId: getLiveness
+      summary: Check whether the Worker request process is responding
       security: []
       responses:
         "200":
-          description: Service is responding without infrastructure details.
+          description: The Worker is responding; this does not assert database readiness.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Health"
+                $ref: "#/components/schemas/Liveness"
+  /health/ready:
+    get:
+      tags: [System]
+      operationId: getReadiness
+      summary: Check database readiness and public support feature gates
+      security: []
+      responses:
+        "200":
+          description: Required D1 tables are ready. Public support may still be disabled if retention is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: D1 is unavailable or a required migration is missing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+  /assistant/chat:
+    post:
+      tags: [AI]
+      operationId: createAssistantChatResponse
+      summary: Generate a knowledge-grounded assistant answer
+      description: |
+        Accepts one current question and optional untrusted prior history. The Worker
+        retains only prior user-role turns, clips each to 800 characters, and uses at
+        most the latest six. The complete UTF-8 JSON body is limited to 12 KiB.
+        A configured Workers AI provider may generate the answer; otherwise the
+        service returns verified knowledge. No consumer account or durable session
+        is created. The endpoint does not execute tools or actions.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantChatRequest"
+      responses:
+        "200":
+          description: Grounded model output or verified knowledge fallback.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
   /modules:
@@ -423,6 +473,116 @@ components:
           maxItems: 50
           items:
             $ref: "#/components/schemas/SupportTicketStatusEvent"
+    Liveness:
+      type: object
+      additionalProperties: false
+      required: [status, service, request_id]
+      properties:
+        status:
+          type: string
+          const: ok
+        service:
+          type: string
+          const: mr-siavash-ai-gateway
+        request_id:
+          type: string
+          format: uuid
+    Readiness:
+      type: object
+      additionalProperties: false
+      required: [status, service, dependencies, features, request_id]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        service:
+          type: string
+          const: mr-siavash-ai-gateway
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [database]
+          properties:
+            database:
+              type: string
+              enum: [ready, unavailable]
+        features:
+          type: object
+          additionalProperties: false
+          required: [publicSupport, supportTracking, supportConsentRequired, supportRetentionDays]
+          properties:
+            publicSupport:
+              type: boolean
+            supportTracking:
+              type: boolean
+            supportConsentRequired:
+              type: boolean
+              const: true
+            supportRetentionDays:
+              type: [integer, "null"]
+              minimum: 30
+              maximum: 365
+        request_id:
+          type: string
+          format: uuid
+    AssistantChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        history:
+          type: array
+          description: Untrusted conversational context. Only user-role entries are retained; at most the latest six are used and each content value is clipped to 800 characters.
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant, system]
+              content:
+                type: string
+                minLength: 1
+                maxLength: 8000
+    AssistantSource:
+      type: object
+      additionalProperties: false
+      required: [title, href]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        href:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          description: Relative same-site path to a verified knowledge source.
+    AssistantChatResponse:
+      type: object
+      additionalProperties: false
+      required: [answer, sources, handoff, mode, request_id]
+      properties:
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        sources:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/AssistantSource"
+        handoff:
+          type: boolean
+        mode:
+          type: string
+          enum: [ai_grounded, knowledge_fallback]
+        request_id:
+          type: string
+          format: uuid
     Health:
       type: object
       additionalProperties: false
@@ -525,27 +685,23 @@ components:
     Problem:
       type: object
       additionalProperties: false
-      required: [type, title, status, code]
+      required: [error, request_id]
       properties:
-        type:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              pattern: "^[a-z0-9_]{2,64}$"
+            message:
+              type: string
+              minLength: 1
+              maxLength: 500
+        request_id:
           type: string
-          format: uri-reference
-        title:
-          type: string
-          maxLength: 120
-        status:
-          type: integer
-          minimum: 400
-          maximum: 599
-        detail:
-          type: string
-          maxLength: 500
-        code:
-          type: string
-          pattern: "^[a-z0-9_]{2,64}$"
-        requestId:
-          type: string
-          maxLength: 80
+          format: uuid
   responses:
     BadRequest:
       description: Request failed schema or semantic validation.
