@@ -36,31 +36,33 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 
 - [x] Public Persian-first Tools page with bounded search and category filters for learning, creation, AI and defensive-security learning.
 - [x] Availability labels distinguish browser-local, public, consent-gated online and educational capabilities.
-- [x] Homepage and Projects links, sitemap entry, exact Pages asset manifest and Service Worker v71 shell integration.
+- [x] Homepage and Projects links, sitemap entry, exact Pages asset manifest and Service Worker v72 shell integration, including the public Content Library page and its CSS/JavaScript assets.
 - [x] Dedicated HTML/CSS/JavaScript, directory regression tests and inclusion in the multi-route Accessibility/Responsive smoke audit.
 - [x] Social destinations are shown as links only; no account connection or publishing API is claimed.
 
-## Server-backed publishing implementation (this candidate PR)
+## Server-backed publishing implementation (PR #293)
 
 - [x] Additive D1 migration 0008 for content entries, immutable revision snapshots and append-only editorial audit events.
 - [x] Public APIs list and return only published entries; list responses omit article bodies and detail responses return plain text.
 - [x] Access-protected admin APIs for content listing, draft creation, version-checked edits, state transitions, revision history and metadata-only audit events.
 - [x] Enforced editorial state machine: draft → review → approved → published → archived, with explicit confirmation before publishing.
 - [x] Reject stale versions, invalid slugs, unsupported content types, unexpected fields, oversized content, excessive tags and non-HTTPS references.
-- [x] Admin UI exposes content editing and the immutable revision history; published/archived content is not editable in place.
+- [x] Admin UI exposes content editing and immutable revision history; published/archived content is not editable in place.
 - [x] Public Persian content library supports search/type filtering and renders all body content via text nodes, not executable HTML.
 - [x] OpenAPI and contract validator include public content and Access-protected editorial routes.
-- [x] Regression tests have been added for API visibility, Access, state transitions, validation, revisions and audit; execution is pending the requested full CI stage.
+- [x] Regression tests cover API visibility, Access, state transitions, validation, revisions and audit.
 
-**Release boundary:** These changes are source-only. Migration 0008 has not been applied to Preview or Production, and the Worker has not been deployed. PR #292 requires migration 0008 and its tables in the read-only Production preflight and in Preview schema verification. Preview acceptance and any Production release remain separately gated.
+**Release boundary:** These changes are source-only. Migration 0008 has not been applied to Preview or Production, and the Worker has not been deployed. PR #292 adds read-only Production preflight and isolated Preview schema verification for migration 0008 and its three tables. Preview acceptance and any Production release remain separately gated. No production publishing or external account connection is enabled by this PR.
 
 ## Verification status
 
-The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E, and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Service Worker cache v71 includes the Tools route and assets.
+The previously merged local Content Studio and Tools directory passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run for that earlier delivery verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)).
+
+This candidate adds the server-backed publishing workflow and advances the Service Worker shell to v72 for the Content Library page and assets. Exact-head Gateway CI, Quality/Pages and Workflow Security checks are being run for PR #293; no pass result is claimed here until all checks complete on the final commit. No D1 migration, Worker deployment or live account connection has been performed.
 
 ## Remaining acceptance checklist
-- [ ] Run exact-head Gateway CI, Quality/Pages, OpenAPI, D1 migration, browser/accessibility and workflow-security checks after the implementation PRs are open.
-- [ ] Apply migration 0008 only through the isolated Preview release workflow; verify the migration ledger and all three content tables before Worker deployment.
+- [ ] Complete exact-head Gateway CI, Quality/Pages, OpenAPI, D1 migration, browser/accessibility and workflow-security checks for PR #293.
+- [ ] Apply migration 0008 only through the isolated Preview release workflow after review; verify its ledger entry and all three content tables before deploying a Worker.
 - [ ] Complete authenticated Preview acceptance for draft creation, revision history, state transitions, published-only reads, audit events and safe public rendering.
 - [ ] Obtain explicit owner approval before applying migration 0008 to Production or deploying the Worker there.
 - [ ] Feed published content into the shared search index if cross-page indexing is required, without exposing unpublished drafts.
