@@ -52,7 +52,7 @@ test("assistant request size and rate-limit guidance are documented and implemen
   assert.match(api, /"413":\n\s+\$ref: "#\/components\/responses\/PayloadTooLarge"/);
   assert.match(api, /Retry-After:/);
   assert.match(api, /example: 60/);
-  assert.match(worker, /size>12288/);
+  assert.match(worker, /async function body\\(req,maxBytes=12288\\)/);\n  assert.match(worker, /size>maxBytes/);
   assert.match(worker, /status===429\)h\.set\("Retry-After","60"\)/);
 });
 
