@@ -56,11 +56,11 @@ test("content page and its assets are in the exact Pages publication manifest an
 });
 
 test("content library shell assets and direct route are available offline in cache v72", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \\+ "v72"/);
+  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v72";'));
   for (const asset of ["./content.html", "./assets/css/content.css", "./assets/js/content.js"]) {
     assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
   }
-  assert.match(worker, /requestUrl: new URL\\("\.\\/content\\.html", scopeUrl\\)\\.href, cacheUrl: new URL\\("\.\\/content\\.html", scopeUrl\\)\\.href/);
+  assert.ok(worker.includes('requestUrl: new URL("./content.html", scopeUrl).href, cacheUrl: new URL("./content.html", scopeUrl).href'));
 });
 
 test("OpenAPI contract protects admin editorial routes and leaves only published reads public", () => {
