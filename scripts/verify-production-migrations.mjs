@@ -31,24 +31,44 @@ export async function verifyProductionMigrationLedger({
   if (!token || !/^[0-9a-f]{32}$/i.test(accountId || "") || !/^[0-9a-f-]{36}$/i.test(databaseId || "")) {
     throw new Error("Cloudflare token, account ID and production D1 database ID are required.");
   }
-  const response = await fetchImpl(API + "/accounts/" + accountId + "/d1/database/" + databaseId + "/query", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + token,
-      Accept: "application/json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ sql: "SELECT name FROM d1_migrations ORDER BY name" })
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload.success !== true) {
-    throw new Error("Production D1 migration ledger query failed (HTTP " + response.status + ").");
+  const endpoint = API + "/accounts/" + accountId + "/d1/database/" + databaseId + "/query";
+  const headers = {
+    Authorization: "Bearer " + token,
+    Accept: "application/json",
+    "Content-Type": "application/json"
+  };
+
+  async function query(sql, label) {
+    const response = await fetchImpl(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ sql })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success !== true) {
+      throw new Error("Production D1 " + label + " query failed (HTTP " + response.status + ").");
+    }
+    const result = Array.isArray(payload.result) ? payload.result[0] : payload.result;
+    if (!result || result.success === false || !Array.isArray(result.results)) {
+      throw new Error("Production D1 " + label + " response is invalid.");
+    }
+    return result.results;
   }
-  const result = Array.isArray(payload.result) ? payload.result[0] : payload.result;
-  if (!result || result.success === false || !Array.isArray(result.results)) {
-    throw new Error("Production D1 migration ledger response is invalid.");
+
+  // Both statements are read-only. The ledger alone is insufficient if a
+  // required table was dropped or the migration record became inconsistent.
+  const [migrationRows, requiredTables] = await Promise.all([
+    query("SELECT name FROM d1_migrations ORDER BY name", "migration ledger"),
+    query("SELECT name FROM sqlite_master WHERE type='table' AND name='support_message_idempotency'", "required-table")
+  ]);
+  const verified = assertRequiredMigrations(migrationRows, required);
+  const presentTables = new Set(requiredTables.map(row => row && typeof row.name === "string" ? row.name : null).filter(Boolean));
+  const requiredTableNames = ["support_message_idempotency"];
+  const missingTables = requiredTableNames.filter(name => !presentTables.has(name));
+  if (missingTables.length) {
+    throw new Error("Production D1 is missing required tables: " + missingTables.join(", ") + ". Verify the reviewed additive migration before deploying this Worker version.");
   }
-  return assertRequiredMigrations(result.results, required);
+  return { ...verified, requiredTables: requiredTableNames };
 }
 
 async function main() {
