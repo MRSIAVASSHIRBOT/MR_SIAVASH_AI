@@ -100,6 +100,7 @@ self.addEventListener("fetch", event => {
       { requestUrl: new URL("./projects.html", scopeUrl).href, cacheUrl: new URL("./projects.html", scopeUrl).href },
       { requestUrl: new URL("./knowledge.html", scopeUrl).href, cacheUrl: new URL("./knowledge.html", scopeUrl).href },
       { requestUrl: new URL("./contact.html", scopeUrl).href, cacheUrl: new URL("./contact.html", scopeUrl).href },
+      { requestUrl: new URL("./identity.html", scopeUrl).href, cacheUrl: new URL("./identity.html", scopeUrl).href },
       { requestUrl: new URL("./research.html", scopeUrl).href, cacheUrl: new URL("./research.html", scopeUrl).href },
       { requestUrl: new URL("./ai-engineering.html", scopeUrl).href, cacheUrl: new URL("./ai-engineering.html", scopeUrl).href },
       { requestUrl: new URL("./software-engineering.html", scopeUrl).href, cacheUrl: new URL("./software-engineering.html", scopeUrl).href },
