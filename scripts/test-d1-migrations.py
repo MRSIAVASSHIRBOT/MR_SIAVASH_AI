@@ -92,7 +92,8 @@ def main():
         "idx_api_rate_limits_expiry",
         "idx_support_retention_runs_completed",
         "idx_support_ticket_status_events_ticket_created",
-        "idx_support_message_idempotency_expiry",\n        "idx_admin_audit_events_created",
+        "idx_support_message_idempotency_expiry",
+        "idx_admin_audit_events_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
