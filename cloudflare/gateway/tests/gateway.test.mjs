@@ -1004,3 +1004,77 @@ test("assistant ignores browser-forged assistant history and keeps prior user co
   []
  );
 });
+
+test("admin overview requires a signed Access identity and returns aggregate-only metrics", async () => {
+ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+ const jwk = {
+  ...publicKey.export({ format: "jwk" }),
+  kid: "preview-test-key",
+  alg: "RS256",
+  use: "sig"
+ };
+ const originalFetch = globalThis.fetch;
+ globalThis.fetch = async url => {
+  assert.equal(String(url), "https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({ keys: [jwk] }), {
+   status: 200,
+   headers: { "Content-Type": "application/json" }
+  });
+ };
+ const sqlSeen = [];
+ const env = {
+  CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
+  CF_ACCESS_AUD: "preview-aud",
+  ADMIN_EMAILS: "admin@example.test",
+  SUPPORT_RETENTION_DAYS: "90",
+  DB: {
+   prepare(sql) {
+    sqlSeen.push(sql);
+    const statement = {
+     first: async () => {
+      if (sql.includes("FROM support_tickets")) return {
+       total: 7, open: 2, in_progress: 1, waiting_user: 1, resolved: 3
+      };
+      if (sql.includes("FROM support_messages")) return { total: 19 };
+      if (sql.includes("FROM api_rate_limits")) return { active: 4 };
+      if (sql.includes("FROM support_retention_runs")) return { completed_at: "2026-11-23T03:00:00.000Z" };
+      throw new Error("unexpected overview query");
+     },
+     bind: (...parameters) => ({
+      first: async () => {
+       assert.equal(parameters.length, 1);
+       assert.ok(Number.isInteger(parameters[0]));
+       return { active: 4 };
+      }
+     })
+    };
+    return statement;
+   }
+  }
+ };
+ try {
+  const anonymous = await worker.fetch(req("/v1/admin/overview"), env);
+  assert.equal(anonymous.status, 401);
+
+  const response = await worker.fetch(req("/v1/admin/overview", {
+   headers: { "Cf-Access-Jwt-Assertion": createAccessJwt(privateKey) }
+  }), env);
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.deepEqual(payload.counts, {
+   tickets: 7, openTickets: 2, inProgressTickets: 1,
+   waitingUserTickets: 1, resolvedTickets: 3,
+   messages: 19, activeRateLimitBuckets: 4
+  });
+  assert.deepEqual(payload.retention, {
+   days: 90, lastCompletedAt: "2026-11-23T03:00:00.000Z"
+  });
+  assert.equal(payload.request_id, response.headers.get("x-request-id"));
+  assert.equal(Object.hasOwn(payload, "tickets"), false);
+  assert.equal(Object.hasOwn(payload, "messages"), false);
+  assert.doesNotMatch(JSON.stringify(payload), /contact_email|bearer|secret|message body/i);
+  assert.equal(sqlSeen.length, 4);
+ } finally {
+  globalThis.fetch = originalFetch;
+ }
+});
