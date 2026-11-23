@@ -4,6 +4,10 @@ The production Worker and isolated preview Worker are dedicated Cloudflare servi
 
 The active production deployment is tracked separately from source uploads; a successful version upload does not mean that version is receiving live traffic.
 
+## Latest live audit — 2026-11-23
+
+See [the read-only Cloudflare Gateway audit](../../docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md) for the current Production/Preview versions, settings, source drift and D1 migration ledger. Do not treat this audit as deployment approval.
+
 ## Cloudflare resources
 
 | Environment | Worker | D1 |
@@ -56,7 +60,7 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/support/tickets/:code` | GET | Read ticket with bearer token |
 | `/v1/support/tickets/:code/messages` | POST | Add user reply with bearer token |
 | `/admin` | GET | Access-protected administrator console |
-| `/v1/admin/support/tickets` | GET | Access-protected ticket inbox |
+| `/v1/admin/overview` | GET | Access-protected aggregate operational dashboard |\n| `/v1/admin/support/tickets` | GET | Access-protected ticket inbox |
 | `/v1/admin/support/tickets/:id` | GET | Access-protected ticket detail |
 | `/v1/admin/support/tickets/:id/messages` | POST | Access-protected administrator reply |
 | `/v1/admin/support/tickets/:id/status` | PATCH | Access-protected status update |
