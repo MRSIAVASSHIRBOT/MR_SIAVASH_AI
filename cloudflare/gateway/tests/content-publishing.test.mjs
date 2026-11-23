@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import worker from "../cloudflare/gateway/src/index.js";
+import worker from "../src/index.js";
 
 const request = (path, options = {}) => new Request("https://gateway.example.test" + path, options);
 const database = () => {
