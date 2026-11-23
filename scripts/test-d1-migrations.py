@@ -520,7 +520,7 @@ def main():
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only admin audit, rate limits and query plan verified."
+        idempotency, support reply deduplication, ticket constraints, message cascades, append-only admin/content audits, immutable content revisions, publication timestamps, rate limits and query plan verified."
     )
     db.close()
 
