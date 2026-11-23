@@ -216,7 +216,7 @@ test("provider streaming requests the bounded Workers AI stream and returns its 
   let call;
   const upstream = new ReadableStream({
     start(controller) {
-      controller.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"سلام"}}]}\\n\\n'));
+      controller.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"سلام"}}]}\n\n'));
       controller.close();
     }
   });
