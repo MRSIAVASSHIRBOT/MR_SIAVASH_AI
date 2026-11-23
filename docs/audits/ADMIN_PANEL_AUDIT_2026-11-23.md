@@ -8,19 +8,19 @@ The project currently has a single-administrator operating model. Multi-user adm
 
 ## Delivered in this phase
 
-Added a read-only authenticated overview endpoint:
+Added an append-only audit event store and authenticated audit feed, plus a read-only authenticated overview endpoint:
 
-- `GET /v1/admin/overview`
+- `GET /v1/admin/overview`\n- `GET /v1/admin/audit-events`
 
-The response aggregates ticket counts by state, message count, active rate-limit bucket count, configured retention days and latest completed retention run. It returns only operational aggregates and a request correlation ID; it does not return ticket bodies, contact emails, bearer tokens, raw logs or secret values.
+The overview response aggregates ticket counts by state, message count, active rate-limit bucket count, audit-event count, configured retention days and latest completed retention run. It returns only operational aggregates and a request correlation ID; it does not return ticket bodies, contact emails, bearer tokens, raw logs or secret values.
 
-The existing `/admin` console now renders a compact dashboard for total tickets, unresolved tickets, messages, active rate-limit buckets and retention status. Dashboard loading is independent of inbox loading so a dashboard read failure does not block ticket operations.
+Admin status changes and replies append actor, action, target, request ID, timestamp and minimal status metadata in the same D1 batch as the mutation. The new `admin_audit_events` table has append-only update/delete triggers. The protected audit endpoint returns the latest bounded event list. The existing `/admin` console now renders a compact dashboard and recent audit events. Dashboard loading is independent of inbox loading so a dashboard read failure does not block ticket operations.
 
 ## Security and data boundaries
 
 - The endpoint is protected by the same server-side Cloudflare Access validation as existing admin routes.
 - Counts are aggregate-only and read-only.
-- No new D1 tables, migrations, secrets, external service calls or user-management surface are introduced.
+- A single additive D1 migration (`0007_admin_audit_events.sql`) adds the append-only event store and triggers; it has not been applied to live Production or Preview databases by this PR.
 - No endpoint exposes raw request logs, private prompts, Hub memory, user files or agent task data.
 - The dashboard does not claim to represent full Worker analytics or provider billing/usage.
 
@@ -30,4 +30,4 @@ Content management, project editing, user administration, AI policy/configuratio
 
 ## Verification status
 
-Automated tests, isolated D1 query checks, browser rendering/accessibility and CI are deferred until all A1–A6 PRs have been opened, as requested. No production Worker deployment or D1 migration is included.
+Tests cover Access enforcement, atomic audit writes, bounded event retrieval, aggregate counts and append-only SQLite constraints. CI runs after the phase PR set is opened. No production Worker deployment or live D1 migration is included.
