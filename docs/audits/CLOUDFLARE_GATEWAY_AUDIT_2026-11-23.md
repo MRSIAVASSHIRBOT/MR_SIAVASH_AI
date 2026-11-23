@@ -43,6 +43,13 @@ Migrations **0006, 0007 and 0008 are absent** from both live ledgers. Current so
 - The exact-main Quality/Pages run recorded 432/432 repository tests, 8 isolated migrations / 15 tables / 33 indexes, Academy Chromium E2E, the 18-route × 7-viewport accessibility matrix, successful Pages deployment and exact published static asset verification. Gateway CI recorded 78/78 tests.
 - Runtime Smoke does not prove that current `main` is deployed. Active Production remains v14 on the older annotated source; Preview remains v10 without a source annotation.
 
+## GitHub branch governance readback
+
+- Current branch metadata reports `main.protected=false`.
+- Repository Rulesets currently return an empty list.
+- The detailed branch-protection endpoint returned HTTP 403 to the connected integration, so required-reviewer and per-check settings could not be inspected.
+- Owner/admin action is required to configure and verify mainline protection; do not infer protection from green CI alone.
+
 ## Outstanding release gates
 
 1. Review and run the approved Preview migration/release path for migrations 0006–0008; verify the ledger and schema afterwards.

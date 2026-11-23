@@ -23,6 +23,13 @@ This is the newest source and live-release checkpoint. It supersedes the pre-PR 
 
 Read-only SELECT queries against both dedicated databases confirmed that Production and Preview currently record only migrations **0001–0005**. The current source contains migrations 0006, 0007 and 0008; none is recorded as applied in either live D1 ledger. The isolated eight-migration CI run is not evidence of a live D1 migration.
 
+## GitHub repository governance
+
+- The live GitHub branch endpoint reports `main.protected=false`.
+- The repository rulesets endpoint returned an empty list.
+- The integration received HTTP 403 when reading the detailed branch-protection endpoint; required reviewers and individual protection settings therefore could not be inspected.
+- An authorized repository owner/admin should configure and independently verify appropriate required-review and status-check rules before relying on `main` as a protected release branch.
+
 ## Release gates — not completed
 
 1. Review and run the approved manual Preview workflow for migrations 0006–0008 and the reviewed source. Verify the migration ledger, required tables, active version/source annotation and 100% traffic.
