@@ -213,14 +213,6 @@ async function admin(req,env,id,path){const identity=await adminIdentity(req,env
 }
 if(path==="/v1/admin/support/retention-runs"&&req.method==="GET"){
  const nowSeconds=Math.floor(Date.now()/1000);
- const [ticketCounts,messageCounts,activeLimits,lastRetention]=await Promise.all([
-  env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN status='open' THEN 1 ELSE 0 END),0) AS open,COALESCE(SUM(CASE WHEN status='in_progress' THEN 1 ELSE 0 END),0) AS in_progress,COALESCE(SUM(CASE WHEN status='waiting_user' THEN 1 ELSE 0 END),0) AS waiting_user,COALESCE(SUM(CASE WHEN status='resolved' THEN 1 ELSE 0 END),0) AS resolved FROM support_tickets").first(),
-  env.DB.prepare("SELECT COUNT(*) AS total FROM support_messages").first(),
-  env.DB.prepare("SELECT COUNT(*) AS active FROM api_rate_limits WHERE expires_at>?").bind(nowSeconds).first(),
-  env.DB.prepare("SELECT completed_at FROM support_retention_runs ORDER BY completed_at DESC LIMIT 1").first()
- ]);
- return json(req,env,id,200,{status:"ok",dependencies:{database:"ready"},counts:{tickets:Number(ticketCounts?.total||0),openTickets:Number(ticketCounts?.open||0),inProgressTickets:Number(ticketCounts?.in_progress||0),waitingUserTickets:Number(ticketCounts?.waiting_user||0),resolvedTickets:Number(ticketCounts?.resolved||0),messages:Number(messageCounts?.total||0),activeRateLimitBuckets:Number(activeLimits?.active||0)},retention:{days:configuredSupportRetention(env),lastCompletedAt:typeof lastRetention?.completed_at==="string"?lastRetention.completed_at:null},request_id:id});
-}
 const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
  const limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
  const cursor=rawCursor===null?null:decodeAdminRetentionCursor(rawCursor);
