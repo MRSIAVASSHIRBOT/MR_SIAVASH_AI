@@ -172,6 +172,7 @@ test("public content API exposes published entries only and returns plain-text c
 test("admin content lifecycle requires Access and uses explicit review, approval and publication transitions", async () => {
   const DB = database();
   await withAdmin(null, async ({ jwt, environment }) => {
+    const env = { DB, ...environment };
     const unauthenticated = await worker.fetch(request("/v1/admin/content", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug: "safe-python-intro", type: "article", title: "Python", summary: "intro", body: "body" })
@@ -179,7 +180,6 @@ test("admin content lifecycle requires Access and uses explicit review, approval
     assert.equal(unauthenticated.status, 401);
 
     const headers = { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": jwt };
-    const env = { DB, ...environment };
     const created = await worker.fetch(request("/v1/admin/content", {
       method: "POST", headers,
       body: JSON.stringify({
@@ -188,7 +188,7 @@ test("admin content lifecycle requires Access and uses explicit review, approval
         tags: ["python", "آموزش"],
         references: ["https://docs.example.test/python"]
       })
-    }), { DB });
+    }), env);
     assert.equal(created.status, 201);
     let item = (await created.json()).item;
     assert.equal(item.status, "draft");
@@ -200,7 +200,7 @@ test("admin content lifecycle requires Access and uses explicit review, approval
     const changed = await worker.fetch(request("/v1/admin/content/" + item.id, {
       method: "PATCH", headers,
       body: JSON.stringify({ version: 1, summary: "چکیده اصلاح‌شده", body: "نسخه دوم" })
-    }), { DB });
+    }), env);
     assert.equal(changed.status, 200);
     item = (await changed.json()).item;
     assert.equal(item.version, 2);
@@ -221,7 +221,7 @@ test("admin content lifecycle requires Access and uses explicit review, approval
 
     const locked = await worker.fetch(request("/v1/admin/content/" + item.id, {
       method: "PATCH", headers, body: JSON.stringify({ version: 5, title: "متن ویرایش‌شده" })
-    }), { DB });
+    }), env);
     assert.equal(locked.status, 409);
     assert.ok(DB.revisions.length >= 5);
     assert.ok(DB.audit.length >= 5);
@@ -248,7 +248,8 @@ test("admin content lifecycle requires Access and uses explicit review, approval
 
 test("content validation rejects non-HTTPS references, malformed slugs and oversized fields", async () => {
   const DB = database();
-  await withAdmin(null, async ({ jwt }) => {
+  await withAdmin(null, async ({ jwt, environment }) => {
+    const env = { DB, ...environment };
     const headers = { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": jwt };
     for (const input of [
       { slug: "Bad Slug", type: "article", title: "Title", summary: "Summary", body: "Body" },
@@ -258,7 +259,7 @@ test("content validation rejects non-HTTPS references, malformed slugs and overs
     ]) {
       const response = await worker.fetch(request("/v1/admin/content", {
         method: "POST", headers, body: JSON.stringify(input)
-      }), { DB });
+      }), env);
       assert.equal(response.status, 400);
     }
     assert.equal(DB.entries.size, 0);
