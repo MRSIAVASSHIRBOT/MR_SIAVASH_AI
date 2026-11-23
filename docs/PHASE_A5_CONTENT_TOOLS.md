@@ -22,7 +22,7 @@ Draft → Review → Approved → Published → Archived. Publishing and externa
 ## External integrations
 Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
 
-## Current candidate implementation
+## Merged Content Studio implementation
 
 - [x] Typed local draft records for lessons, articles, research notes, project showcases and tool guides.
 - [x] Runtime validation with bounded titles, summaries, content, rubrics, tags and HTTPS references.
@@ -32,7 +32,7 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Bounded JSON v1/v2 import/export; malformed or over-capacity imports are rejected rather than silently truncated.
 - [x] Browser-local storage with a 100-draft cap and explicit status messaging when persistence fails.
 
-## Tools directory in this candidate branch
+## Merged Tools directory
 
 - [x] Public Persian-first Tools page with bounded search and category filters for learning, creation, AI and defensive-security learning.
 - [x] Availability labels distinguish browser-local, public, consent-gated online and educational capabilities.
@@ -40,11 +40,30 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Dedicated HTML/CSS/JavaScript, directory regression tests and inclusion in the multi-route Accessibility/Responsive smoke audit.
 - [x] Social destinations are shown as links only; no account connection or publishing API is claimed.
 
+## Server-backed publishing implementation (this candidate PR)
+
+- [x] Additive D1 migration 0008 for content entries, immutable revision snapshots and append-only editorial audit events.
+- [x] Public APIs list and return only published entries; list responses omit article bodies and detail responses return plain text.
+- [x] Access-protected admin APIs for content listing, draft creation, version-checked edits, state transitions, revision history and metadata-only audit events.
+- [x] Enforced editorial state machine: draft → review → approved → published → archived, with explicit confirmation before publishing.
+- [x] Reject stale versions, invalid slugs, unsupported content types, unexpected fields, oversized content, excessive tags and non-HTTPS references.
+- [x] Admin UI exposes content editing and the immutable revision history; published/archived content is not editable in place.
+- [x] Public Persian content library supports search/type filtering and renders all body content via text nodes, not executable HTML.
+- [x] OpenAPI and contract validator include public content and Access-protected editorial routes.
+- [x] Regression tests have been added for API visibility, Access, state transitions, validation, revisions and audit; execution is pending the requested full CI stage.
+
+**Release boundary:** These changes are source-only. Migration 0008 has not been applied to Preview or Production, and the Worker has not been deployed. PR #292 requires migration 0008 and its tables in the read-only Production preflight and in Preview schema verification. Preview acceptance and any Production release remain separately gated.
+
+## Verification status
+
+The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E, and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Service Worker cache v71 includes the Tools route and assets.
+
 ## Remaining acceptance checklist
-- [ ] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions.
-- [ ] Server-side content API with authorization, audit history and safe public rendering.
-- [ ] Search across published content, categories and a shared online index.
-- [ ] Tool registry integration and verified capability-state labels.
-- [ ] Platform adapters implemented with least-privilege scopes and server-side secret storage.
-- [ ] Explicit preview and confirmation before external publication.
-- [ ] No production publishing or account connection in this checklist PR.
+- [ ] Run exact-head Gateway CI, Quality/Pages, OpenAPI, D1 migration, browser/accessibility and workflow-security checks after the implementation PRs are open.
+- [ ] Apply migration 0008 only through the isolated Preview release workflow; verify the migration ledger and all three content tables before Worker deployment.
+- [ ] Complete authenticated Preview acceptance for draft creation, revision history, state transitions, published-only reads, audit events and safe public rendering.
+- [ ] Obtain explicit owner approval before applying migration 0008 to Production or deploying the Worker there.
+- [ ] Feed published content into the shared search index if cross-page indexing is required, without exposing unpublished drafts.
+- [ ] Integrate a curated Tool Registry and verify capability labels against actual functionality.
+- [ ] Keep Telegram, Instagram and YouTube adapters disabled until approved API scopes, server-side secrets, consent and error handling are reviewed.
+- [ ] Require preview and explicit confirmation before external publication.
