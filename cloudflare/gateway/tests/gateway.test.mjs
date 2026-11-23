@@ -1278,11 +1278,13 @@ test("public content endpoints reveal only published entries and use bounded sea
  assert.equal(payload.items[0].slug,"python-basics");
  assert.equal(payload.items[0].status,"published");
  assert.ok(!Object.hasOwn(payload.items[0],"body"),"collection items must not include full article bodies");
- assert.match(statements[0].sql,/status='published'/);
- assert.match(statements[0].sql,/content_type=\\?/);
- assert.match(statements[0].sql,/category=\\?/);
- assert.match(statements[0].sql,/instr\\(search_text,\\?\\)>0/);
- assert.ok(statements[0].parameters.includes("پایتون"));
+ const searchQuery=statements.find(statement=>statement.sql.includes("FROM content_entries"));
+  assert.ok(searchQuery,"public content query should execute after rate limiting");
+  assert.match(searchQuery.sql,/status='published'/);
+  assert.ok(searchQuery.sql.includes("content_type=?"));
+  assert.ok(searchQuery.sql.includes("category=?"));
+  assert.ok(searchQuery.sql.includes("instr(search_text,?)>0"));
+  assert.ok(searchQuery.parameters.includes("پایتون"));
 
  const detail=await worker.fetch(req("/v1/content/python-basics"),{DB});
  assert.equal(detail.status,200);
