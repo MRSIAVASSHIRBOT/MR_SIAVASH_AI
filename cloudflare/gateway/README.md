@@ -60,7 +60,8 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/support/tickets/:code` | GET | Read ticket with bearer token |
 | `/v1/support/tickets/:code/messages` | POST | Add user reply with bearer token |
 | `/admin` | GET | Access-protected administrator console |
-| `/v1/admin/overview` | GET | Access-protected aggregate operational dashboard |\n| `/v1/admin/support/tickets` | GET | Access-protected ticket inbox |
+| `/v1/admin/overview` | GET | Access-protected aggregate operational dashboard |
+| `/v1/admin/support/tickets` | GET | Access-protected ticket inbox |
 | `/v1/admin/support/tickets/:id` | GET | Access-protected ticket detail |
 | `/v1/admin/support/tickets/:id/messages` | POST | Access-protected administrator reply |
 | `/v1/admin/support/tickets/:id/status` | PATCH | Access-protected status update |
