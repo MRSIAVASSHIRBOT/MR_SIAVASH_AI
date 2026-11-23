@@ -12,8 +12,13 @@ test("accepts a complete production migration ledger", () => {
 });
 
 test("fails closed when the newest idempotency migration is missing", () => {
-  const rows = REQUIRED_PRODUCTION_MIGRATIONS.slice(0, -1).map(name => ({ name }));
+  const rows = REQUIRED_PRODUCTION_MIGRATIONS.filter(name => name !== "0006_support_message_idempotency.sql").map(name => ({ name }));
   assert.throws(() => assertRequiredMigrations(rows), /0006_support_message_idempotency\.sql/);
+});
+
+test("fails closed when the administrator audit migration is missing", () => {
+  const rows = REQUIRED_PRODUCTION_MIGRATIONS.filter(name => name !== "0007_admin_audit_events.sql").map(name => ({ name }));
+  assert.throws(() => assertRequiredMigrations(rows), /0007_admin_audit_events\\.sql/);
 });
 
 test("checks the production migration ledger and required table using read-only D1 queries", async () => {
@@ -27,7 +32,7 @@ test("checks the production migration ledger and required table using read-only 
       captured.push({ url, options, sql });
       const rows = sql.includes("d1_migrations")
         ? REQUIRED_PRODUCTION_MIGRATIONS.map(name => ({ name }))
-        : [{ name: "support_message_idempotency" }];
+        : [{ name: "support_message_idempotency" }, { name: "admin_audit_events" }];
       return {
         ok: true,
         status: 200,
@@ -39,7 +44,7 @@ test("checks the production migration ledger and required table using read-only 
     }
   });
   assert.equal(result.verified, true);
-  assert.deepEqual(result.requiredTables, ["support_message_idempotency"]);
+  assert.deepEqual(result.requiredTables, ["support_message_idempotency", "admin_audit_events"]);
   assert.equal(captured.length, 2);
   assert.ok(captured.every(item => item.url.endsWith("/d1/database/87c15170-7995-4929-b00c-20b5b491c05f/query")));
   assert.ok(captured.every(item => item.options.method === "POST"));
@@ -57,14 +62,14 @@ test("fails closed when the migration ledger is complete but the required table 
       const sql = JSON.parse(options.body).sql;
       const rows = sql.includes("d1_migrations")
         ? REQUIRED_PRODUCTION_MIGRATIONS.map(name => ({ name }))
-        : [];
+        : [{ name: "support_message_idempotency" }];
       return {
         ok: true,
         status: 200,
         json: async () => ({ success: true, result: [{ success: true, results: rows }] })
       };
     }
-  }), /missing required tables: support_message_idempotency/);
+  }), /missing required tables: admin_audit_events/);
 });
 
 test("does not accept a failed D1 query envelope", async () => {
