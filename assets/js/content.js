@@ -110,7 +110,9 @@
           link.href = url.href;
           link.target = "_blank";
           link.rel = "noopener noreferrer nofollow";
-          refs.append(element("li", "", "")).append(link);
+          const listItem = element("li", "", "");
+          listItem.append(link);
+          refs.append(listItem);
         } catch {}
       }
       $("#contentReferences").hidden = refs.children.length === 0;
