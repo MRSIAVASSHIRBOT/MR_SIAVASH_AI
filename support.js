@@ -145,13 +145,13 @@
     const consume = frame => {
       let event = "message";
       const dataLines = [];
-      for (const line of frame.split(/\\r?\\n/)) {
+      for (const line of frame.split(/\r?\n/)) {
         if (line.startsWith("event:")) event = line.slice(6).trim();
         else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
       }
       if (!dataLines.length) return;
       let payload;
-      try { payload = JSON.parse(dataLines.join("\\n")); } catch { return; }
+      try { payload = JSON.parse(dataLines.join("\n")); } catch { return; }
       if (event === "meta") {
         metadata = payload;
         if (!bubble) bubble = message("", "assistant");
@@ -172,7 +172,7 @@
         const part = await reader.read();
         if (part.done) break;
         buffer += decoder.decode(part.value, { stream: true });
-        const frames = buffer.split(/\\r?\\n\\r?\\n/);
+        const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || "";
         for (const frame of frames) consume(frame);
       }
@@ -184,8 +184,8 @@
     if (streamError) throw new Error(streamError);
     if (!answer.trim()) throw new Error("پاسخ متنی از مسیر جریانی دریافت نشد؛ دوباره تلاش کن.");
     const prefix = metadata?.mode === "ai_streaming"
-      ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\\n"
-      : "پاسخ از دانش تأییدشده سایت:\\n";
+      ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\n"
+      : "پاسخ از دانش تأییدشده سایت:\n";
     if (bubble) bubble.textContent = prefix + answer;
     appendSources(Array.isArray(metadata?.sources) ? metadata.sources : []);
   }
@@ -201,7 +201,17 @@
         body: JSON.stringify({ message: query }),
         ...(controller ? { signal: controller.signal } : {})
       });
-      if (response.ok && /text\\/event-stream/i.test(response.headers.get("content-type") || "")) {
+      if (response.status === 404 || response.status === 405) {
+        // The static site may be published before the separately gated Worker
+        // release. Keep the established JSON endpoint as a compatibility path.
+        response = await window.fetch(ASSISTANT_API, {
+          method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ message: query }),
+          ...(controller ? { signal: controller.signal } : {})
+        });
+      }
+      if (response.ok && /text\/event-stream/i.test(response.headers.get("content-type") || "")) {
         await readAssistantStream(response);
         return;
       }
@@ -222,8 +232,8 @@
       throw new Error("دریافت پاسخ آنلاین ناموفق بود. راهنمای محلی همچنان در دسترس است.");
     }
     if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("پاسخ معتبری از سرویس دریافت نشد.");
-    const prefix = data.mode === "ai_grounded" ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\\n" :
-      data.handoff ? "در محتوای تأییدشده سایت پاسخ کافی پیدا نشد:\\n" : "پاسخ از دانش تأییدشده سایت:\\n";
+    const prefix = data.mode === "ai_grounded" ? "پاسخ دستیار هوشمند بر پایه محتوای تأییدشده سایت:\n" :
+      data.handoff ? "در محتوای تأییدشده سایت پاسخ کافی پیدا نشد:\n" : "پاسخ از دانش تأییدشده سایت:\n";
     const sources = Array.isArray(data.sources) ? data.sources.filter(source =>
       source && typeof source.title === "string" && typeof source.href === "string") : [];
     message(prefix + data.answer, "assistant", sources);
