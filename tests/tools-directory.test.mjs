@@ -43,6 +43,8 @@ test("search and category filters use bounded, accessible native controls", () =
   assert.match(html, /id="toolsSearch" type="search" maxlength="100"/);
   assert.match(html, /id="toolsResultCount" aria-live="polite"/);
   assert.match(html, /id="toolsEmpty" hidden/);
+  assert.match(html, /<div class="tools-filters" role="group" aria-label="دسته‌بندی ابزارها">/);
+  assert.equal((html.match(/aria-controls="toolsGrid"/g) || []).length, 5);
   for (const category of ["all", "learning", "creation", "ai", "security"]) {
     assert.match(html, new RegExp('data-tool-filter="' + category + '"'));
   }
