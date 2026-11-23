@@ -66,7 +66,7 @@
       root.replaceChildren();
       loadMore.hidden = true;
     }
-    const params = new URLSearchParams({ limit: "50" });
+    const params = new URLSearchParams({ limit: "30" });
     const query = $("#contentSearch").value.trim().slice(0, 100);
     const type = $("#contentType").value;
     if (query) params.set("q", query);
