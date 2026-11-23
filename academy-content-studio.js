@@ -100,7 +100,7 @@ import { buildAcademyDraftPreview, filterAcademyDrafts, normalizeAcademyDraft } 
       type: $("#academyDraftFilterType").value,
       status: $("#academyDraftFilterStatus").value
     });
-    const filterStatus = $("#academyDraftFilterStatus");
+    const filterStatus = $("#academyDraftFilterSummary");
     filterStatus.textContent = visibleDrafts.length.toLocaleString("fa-IR") + " از " +
       drafts.length.toLocaleString("fa-IR") + " پیش‌نویس نمایش داده می‌شود.";
     if (!drafts.length) {
