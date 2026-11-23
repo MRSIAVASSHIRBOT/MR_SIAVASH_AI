@@ -4,6 +4,10 @@ The production Worker and isolated preview Worker are dedicated Cloudflare servi
 
 The active production deployment is tracked separately from source uploads; a successful version upload does not mean that version is receiving live traffic.
 
+## Latest live audit — 2026-11-23
+
+See [the read-only Cloudflare Gateway audit](../../docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md) for Production/Preview source, settings and migration evidence. This audit is not deployment approval.
+
 ## Cloudflare resources
 
 | Environment | Worker | D1 |
