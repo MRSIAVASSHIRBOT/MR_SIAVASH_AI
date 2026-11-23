@@ -38,6 +38,16 @@ Production has the `AI` Workers AI binding, `SUPPORT_RETENTION_DAYS=90`, and the
 
 The preview Worker uses only the dedicated preview D1 database; migrations 0001–0003 are recorded there. On 2026-11-09, Worker version 6 (`2b737abb-0303-41cc-b96d-2b02bdb1dea8`) was uploaded from `main` commit `92ef4c4fb646cd7c9045de5aacffa6d161f84a2d` and activated at 100% traffic under deployment `29a0269b-3fd8-4211-b1db-fd59e697db5d`. A fresh control-plane readback on 2026-11-10 confirms Preview Worker traffic is at 100% on version 6 under latest deployment `66ccb720-01cb-43e0-9b14-6d1500fa2581`. Its bindings include the isolated preview D1 database, the exact website origin, `AI` (Workers AI), `SUPPORT_RETENTION_DAYS=90`, and the dedicated Cloudflare Access team domain, application audience, and administrator allowlist. A separate Access application (`3c1f14e3-c6ac-4dc9-9575-859a71694a24`) protects both `/admin` and `/v1/admin/*` using the existing single-administrator reusable policy and an 8-hour session. The daily `0 3 * * *` UTC schedule remains configured. Preview AI binding presence is verified; successful model-inference behavior still requires an authenticated runtime smoke test. No service token was added. Version 5 (`2376809c-6fbb-46e2-8d27-a7df5f104926`) is the immediate rollback target. Runtime smoke verification against version 5 passed before the Access rollout. After version 6 was activated, anonymous admin requests were additionally checked at the Access edge and must remain blocked; the post-rollout smoke run is tracked in GitHub Actions. Cryptographic unit tests now cover signed JWT acceptance, issuer, audience, expiry, not-before, administrator allowlist, signature tampering, and fail-closed behavior when the signing-key endpoint is unavailable. The separate production read-only runtime smoke also passed without changing the production deployment. The earlier version 4 attempt was rolled back after failed verification.
 
+## Admin operations
+
+The Access-protected administrator console includes:
+- `GET /v1/admin/overview` — aggregate ticket, message, rate-limit and audit-event counts.
+- `GET /v1/admin/audit-events` — bounded recent append-only audit events.
+- `GET /v1/admin/support/tickets` and ticket detail, reply and status routes.
+- `GET /v1/admin/support/retention-runs` — retention-run history.
+
+Status changes and administrator replies append an audit event in the same D1 batch as the mutation. The event store is protected by append-only database triggers. Migration `0007_admin_audit_events.sql` must be applied before deploying the source version that requires it; the Worker readiness check fails closed without the audit table.
+
 ## Assistant provider adapter
 
 The Gateway source now contains a normalized Cloudflare Workers AI adapter at `src/assistant-provider.js`. It validates the message envelope, bounds output tokens, normalizes supported text/usage shapes, and converts provider failures into typed categories. The request path remains knowledge-grounded: model inference is attempted only when verified site context exists, and provider failure returns the existing knowledge fallback without exposing upstream error text.
