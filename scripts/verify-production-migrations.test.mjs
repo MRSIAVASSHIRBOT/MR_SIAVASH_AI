@@ -18,7 +18,7 @@ test("fails closed when the newest idempotency migration is missing", () => {
 
 test("fails closed when the administrator audit migration is missing", () => {
   const rows = REQUIRED_PRODUCTION_MIGRATIONS.filter(name => name !== "0007_admin_audit_events.sql").map(name => ({ name }));
-  assert.throws(() => assertRequiredMigrations(rows), /0007_admin_audit_events\\.sql/);
+  assert.throws(() => assertRequiredMigrations(rows), /0007_admin_audit_events\.sql/);
 });
 
 test("checks the production migration ledger and required table using read-only D1 queries", async () => {
@@ -48,7 +48,7 @@ test("checks the production migration ledger and required table using read-only 
   assert.equal(captured.length, 2);
   assert.ok(captured.every(item => item.url.endsWith("/d1/database/87c15170-7995-4929-b00c-20b5b491c05f/query")));
   assert.ok(captured.every(item => item.options.method === "POST"));
-  assert.ok(captured.every(item => /^SELECT\\s/i.test(item.sql)));
+  assert.ok(captured.every(item => /^SELECT\s/i.test(item.sql)));
   assert.ok(captured.some(item => item.sql === "SELECT name FROM d1_migrations ORDER BY name"));
   assert.ok(captured.some(item => item.sql.includes("sqlite_master") && item.sql.includes("support_message_idempotency") && item.sql.includes("admin_audit_events")));
 });
