@@ -98,10 +98,17 @@ test("preview assistant acceptance uses one bounded inference attempt and a long
   assert.doesNotMatch(smokeAssistantLine, /--retry/);
 
   const releaseSmoke = previewReleaseWorkflow.slice(
-    previewReleaseWorkflow.indexOf("assistant.workers-ai"),
+    previewReleaseWorkflow.indexOf("Verify deployed preview routes and grounded AI"),
     previewReleaseWorkflow.indexOf("Roll back Preview traffic"),
   );
-  assert.match(releaseSmoke, /timeoutMs: 75000/);
+  assert.ok(releaseSmoke.length > 0, "post-deploy Preview acceptance must exercise SSE");
+  assert.match(releaseSmoke, /\/v1\/assistant\/chat\/stream/);
+  assert.match(releaseSmoke, /signal: AbortSignal\.timeout\(75000\)/);
+  assert.match(releaseSmoke, /text\/event-stream/);
+  assert.match(releaseSmoke, /eventName === "meta"/);
+  assert.match(releaseSmoke, /eventName === "token"/);
+  assert.match(releaseSmoke, /eventName === "done"/);
+  assert.match(releaseSmoke, /payload\.request_id !== streamRequestId/);
   assert.match(previewReleaseWorkflow, /AbortSignal\.timeout/);
   assert.doesNotMatch(releaseSmoke, /retry/i);
 
