@@ -137,9 +137,9 @@ test("provider adapter makes retry and cancellation limits explicit", () => {
   const provider = createAssistantProvider({ AI: { run: async () => "ok" } });
   assert.deepEqual(provider.retryPolicy, { maxAttempts: 1, automatic: false });
   assert.deepEqual(provider.capabilities, {
-    streaming: false,
+    streaming: true,
     requestTimeout: true,
-    cancellation: false
+    cancellation: true
   });
 });
 
@@ -209,4 +209,54 @@ test("provider adapter clamps configured inference deadlines and defaults invali
   assert.equal(minimum.requestTimeoutMs, 1000);
   assert.equal(maximum.requestTimeoutMs, 60_000);
   assert.equal(defaulted.requestTimeoutMs, 60_000);
+});
+
+test("provider streaming requests the bounded Workers AI stream and returns its readable body", async () => {
+  let call;
+  const upstream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"سلام"}}]}\\n\\n'));
+      controller.close();
+    }
+  });
+  const provider = createAssistantProvider({
+    AI: {
+      run: async (model, input, options) => {
+        call = { model, input, options };
+        return upstream;
+      }
+    }
+  });
+  assert.equal(provider.capabilities.streaming, true);
+  assert.equal(provider.capabilities.cancellation, true);
+  const stream = await provider.stream({
+    messages: [{ role: "user", content: "سلام" }],
+    maxTokens: 900
+  });
+  assert.equal(stream, upstream);
+  assert.equal(call.model, assistantProviderDefaults.model);
+  assert.equal(call.input.stream, true);
+  assert.equal(call.input.max_completion_tokens, 512);
+  assert.deepEqual(call.input.chat_template_kwargs, { enable_thinking: false });
+  assert.deepEqual(call.options, { rejectIfBusy: true });
+});
+
+test("provider streaming rejects malformed message envelopes before the AI binding is called", async () => {
+  let called = false;
+  const provider = createAssistantProvider({
+    AI: { run: async () => { called = true; return new ReadableStream(); } }
+  });
+  await assert.rejects(
+    provider.stream({ messages: [{ role: "tool", content: "untrusted" }] }),
+    error => error instanceof AssistantProviderError && error.category === "invalid_request"
+  );
+  assert.equal(called, false);
+});
+
+test("provider streaming rejects a non-streaming provider response with a typed error", async () => {
+  const provider = createAssistantProvider({ AI: { run: async () => ({ response: "buffered" }) } });
+  await assert.rejects(
+    provider.stream({ messages: [{ role: "user", content: "hello" }] }),
+    error => error instanceof AssistantProviderError && error.category === "stream_unavailable"
+  );
 });
