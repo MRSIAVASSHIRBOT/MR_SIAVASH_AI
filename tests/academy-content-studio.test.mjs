@@ -35,7 +35,7 @@ test("preview model keeps untrusted markup as plain text and rejects incomplete 
   assert.equal(model.valid, true);
   const incomplete = buildAcademyDraftPreview({ course: "unknown", title: " ", objective: "", content: "" });
   assert.equal(incomplete.valid, false);
-  assert.deepEqual(incomplete.errors, ["مسیر آموزشی", "عنوان", "هدف یا چکیده", "محتوا"]);
+  assert.deepEqual(incomplete.errors, ["مسیر آموزشی", "عنوان", "هدف یادگیری یا چکیده", "محتوا"]);
 });
 
 test("content studio renders previews with text nodes and exposes accessible validation status", () => {
