@@ -437,7 +437,7 @@ async function adminContent(req,env,id,identity,path){
   const cursor=rawCursor===null?null:decodeAdminContentCursor(rawCursor);
   if(!Number.isInteger(limitValue)||limitValue<1||limitValue>50||
      (status!==null&&!CONTENT_STATUSES.has(status))||(type!==null&&!CONTENT_TYPES.has(type))||
-     (category!==null&&!CONTENT_CATEGORY_PATTERN.test(category))||query.length>100||
+     (category!==null&&!CONTENT_CATEGORY_PATTERN.test(category))||query.length>100||(query&&!norm(query))||
      (rawCursor!==null&&!cursor))
    return json(req,env,id,400,fail("invalid_admin_content_query","پارامترهای فهرست محتوای مدیریتی معتبر نیستند.",id));
   const clauses=[],parameters=[];
@@ -524,13 +524,14 @@ async function adminContent(req,env,id,identity,path){
   if(!await limit(env.DB,"admin-content-write",req,40))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
   const now=new Date().toISOString(),expected=p.value.expected_version,nextPublishedAt=nextStatus==="published"?(current.published_at||now):(current.status==="published"&&nextStatus!=="archived"?null:current.published_at);
   const action=statusChanged?(nextStatus==="published"?"content.published":"content.status_changed"):"content.updated";
+  const revisionAction=statusChanged?"status_changed":"updated";
   const summary=action==="content.published"?"محتوا منتشر شد.":statusChanged?"وضعیت محتوا تغییر کرد.":"نسخهٔ تازهٔ محتوا ثبت شد.";
   const revisionId=crypto.randomUUID(),eventId=crypto.randomUUID();
   const result=await env.DB.batch([
    env.DB.prepare("UPDATE content_entries SET slug=?,content_type=?,status=?,title=?,summary=?,body=?,locale=?,category=?,tags_json=?,search_text=?,canonical_url=?,updated_by=?,updated_at=?,published_at=?,version=version+1 WHERE id=? AND version=?")
     .bind(data.slug,data.content_type,nextStatus,data.title,data.summary,data.body,data.locale,data.category,data.tags_json,data.search_text,data.canonical_url,identity.email,now,nextPublishedAt,detail[1],expected),
    env.DB.prepare("INSERT INTO content_revisions (revision_id,entry_id,revision_no,action,content_type,status,slug,title,summary,body,locale,category,tags_json,canonical_url,published_at,actor_email,request_id,created_at) SELECT ?,id,version,?,content_type,status,slug,title,summary,body,locale,category,tags_json,canonical_url,published_at,?,?,? FROM content_entries WHERE id=? AND version=?+1 AND NOT EXISTS (SELECT 1 FROM content_revisions WHERE entry_id=? AND revision_no=version)")
-    .bind(revisionId,action,identity.email,id,now,detail[1],expected,detail[1]),
+    .bind(revisionId,revisionAction,identity.email,id,now,detail[1],expected,detail[1]),
    env.DB.prepare("INSERT INTO admin_content_audit_events (event_id,actor_email,action,target_type,target_id,from_status,to_status,revision_no,request_id,summary,created_at) SELECT ?,?,?, 'content_entry',id,?,?,version,?,?,? FROM content_entries WHERE id=? AND version=?+1 AND EXISTS (SELECT 1 FROM content_revisions WHERE entry_id=? AND revision_no=version AND request_id=?)")
     .bind(eventId,identity.email,action,current.status,nextStatus,id,summary,now,detail[1],expected,detail[1],id)
   ]);
