@@ -49,22 +49,22 @@ Read-only queries against `sqlite_master` confirmed the expected Gateway tables 
 | 0005 support ticket status history | Applied | Applied |
 | 0006 support message idempotency | **Missing** | **Missing** |
 
-The current repository contains migration 0006. The current Worker source's readiness check expects the `support_message_idempotency` table. Deploying that source before the additive migration is applied would fail readiness and could trigger rollback.
+The current repository contains migration 0006. A separate Admin Panel change adds migration 0007 for append-only administrator audit events. Neither change was present in the live D1 ledger at the time of this read-only audit. The current Gateway readiness check expects the `support_message_idempotency` table; the Admin Panel audit routes additionally require `admin_audit_events`. Deploying those Worker changes before their respective additive migrations are applied would fail their database contracts.
 
 ## 5. Pipeline hardening delivered in this phase
 
-- Added a read-only Production D1 preflight. A production release with `deploy=true` now stops before uploading a Worker version unless migrations 0001–0006 are recorded as applied and the `support_message_idempotency` table exists. The script performs SELECT-only Cloudflare D1 API queries; it never applies a migration.
+- Added a read-only Production D1 preflight. A production release with `deploy=true` now stops before uploading a Worker version unless migrations 0001–0007 are recorded as applied and both `support_message_idempotency` and `admin_audit_events` tables exist. The script performs SELECT-only Cloudflare D1 API queries; it never applies a migration.
 - Added unit tests for the migration-ledger validator and its read-only Cloudflare API request.
-- Extended the isolated Preview workflow's migration verification to require migration 0006 and the `support_message_idempotency` table after its existing migration-apply step.
+- Extended the isolated Preview workflow's migration verification to require migrations 0006 and 0007 plus the `support_message_idempotency` and `admin_audit_events` tables after its existing migration-apply step.
 - Preserved the manual-only Production release workflow and its default `deploy=false` behavior.
 
 The Production workflow does not automatically apply migrations. The owner must review and explicitly authorize the additive production D1 migration separately, then rerun the preflight. This avoids silently changing production data/schema as a side effect of a code deployment.
 
 ## 6. Release blockers and next actions
 
-1. Review migration 0006 and its rollback/compatibility implications.
-2. Obtain explicit authorization before applying migration 0006 to Production D1.
-3. Apply and verify migration 0006 in isolated Preview through the reviewed Preview workflow.
+1. Review migrations 0006 and 0007, including their ordering and compatibility implications.
+2. Obtain explicit authorization before applying either additive migration to Production D1.
+3. Apply and verify migrations 0006 and 0007 in isolated Preview through the reviewed Preview workflow.
 4. Verify Preview query-string redaction and trace configuration using the deployed settings readback.
 5. Reconcile the 110-commit Production source gap by reviewing the complete current source and CI, not by blindly deploying latest main.
 6. Run Production validation-only first. A real Production traffic change requires the explicit `deploy=true` workflow input and a reviewed release commit.
