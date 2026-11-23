@@ -537,7 +537,7 @@ async function adminContent(req,env,id,identity,path){
   if(nextStatus==="published"&&current.status!=="approved"&&current.status!=="published")
    return json(req,env,id,409,fail("content_not_approved","محتوا باید ابتدا تأیید شود و سپس منتشر شود.",id));
   if(!await limit(env.DB,"admin-content-write",req,40))return json(req,env,id,429,fail("rate_limited","تعداد تغییرات محتوا زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
-  const now=new Date().toISOString(),expected=p.value.expected_version,nextStatusPublished=nextStatus==="published"?(current.status==="published"?(current.published_at||now):now):(current.status==="published"&&nextStatus!=="archived"?null:current.published_at);
+  const now=new Date().toISOString(),expected=p.value.expected_version,nextPublishedAt=nextStatus==="published"?(current.status==="published"?(current.published_at||now):now):(current.status==="published"&&nextStatus!=="archived"?null:current.published_at);
   const action=statusChanged?(nextStatus==="published"?"content.published":"content.status_changed"):"content.updated";
   const revisionAction=statusChanged?"status_changed":"updated";
   const summary=action==="content.published"?"محتوا منتشر شد.":statusChanged?"وضعیت محتوا تغییر کرد.":"نسخهٔ تازهٔ محتوا ثبت شد.";
