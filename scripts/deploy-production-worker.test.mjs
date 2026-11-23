@@ -290,6 +290,19 @@ test("production release smoke follows the explicit support-retention selection"
   assert.match(source, /smokeProduction\(fetchImpl, \{ enableWorkersAI, enableSupportRetention, retentionDays \}\)/);
 });
 
+test("production validation-only runs still execute the read-only migration preflight", async () => {
+  const workflow = await (await import("node:fs/promises")).readFile(
+    new URL("../.github/workflows/gateway-production.yml", import.meta.url),
+    "utf8"
+  );
+  const start = workflow.indexOf("Verify production D1 migration ledger");
+  const end = workflow.indexOf("Validate production bindings and optionally release");
+  assert.ok(start >= 0 && end > start);
+  const preflightStep = workflow.slice(start, end);
+  assert.match(preflightStep, /node scripts\/verify-production-migrations\.mjs/);
+  assert.doesNotMatch(preflightStep, /^\s+if:/m);
+});
+
 test("production workflow gates deploy=true to main before Cloudflare release access", async () => {
   const workflow = await (await import("node:fs/promises")).readFile(
     new URL("../.github/workflows/gateway-production.yml", import.meta.url),
