@@ -201,7 +201,40 @@ async function readTicketStatusHistory(env,ticketId,url){
   status_history_next_cursor:hasMore&&oldest?encodeStatusHistoryCursor(oldest):null
  };
 }
-async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));if(path==="/v1/admin/support/retention-runs"&&req.method==="GET"){
+function decodeAdminAuditCursor(value){
+ if(typeof value!=="string"||value.length>128)return null;
+ const separator=value.lastIndexOf("|");
+ if(separator<1)return null;
+ const createdAt=value.slice(0,separator),rawId=value.slice(separator+1),id=Number(rawId);
+ if(createdAt.length>64||!Number.isFinite(Date.parse(createdAt))||!/^\\d{1,16}$/.test(rawId)||!Number.isSafeInteger(id)||id<1)return null;
+ return {createdAt,id};
+}
+function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
+
+async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));
+if(path==="/v1/admin/dashboard"&&req.method==="GET"){
+ const query=await env.DB.prepare("SELECT status,COUNT(*) AS count FROM support_tickets GROUP BY status").all();
+ const counts={open:0,in_progress:0,waiting_user:0,resolved:0};
+ for(const row of Array.isArray(query.results)?query.results:[]){
+  if(STATUSES.has(row.status)&&Number.isSafeInteger(Number(row.count))&&Number(row.count)>=0)counts[row.status]=Number(row.count);
+ }
+ const total=Object.values(counts).reduce((sum,value)=>sum+value,0);
+ return json(req,env,id,200,{tickets:{total,...counts},request_id:id});
+}
+if(path==="/v1/admin/audit-events"&&req.method==="GET"){
+ const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
+ const limit=rawLimit===null?30:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+ const cursor=rawCursor===null?null:decodeAdminAuditCursor(rawCursor);
+ if(!Number.isInteger(limit)||limit<1||limit>50||(rawCursor!==null&&!cursor))
+  return json(req,env,id,400,fail("invalid_audit_query","پارامترهای سابقه مدیریتی نامعتبر هستند.",id));
+ const parameters=cursor?[cursor.createdAt,cursor.createdAt,cursor.id,limit+1]:[limit+1];
+ const statement="SELECT id,event_id,actor_email,action,target_type,target_id,outcome,summary,created_at FROM admin_audit_events"+
+  (cursor?" WHERE created_at<? OR (created_at=? AND id<?)":"")+
+  " ORDER BY created_at DESC,id DESC LIMIT ?";
+ const query=await env.DB.prepare(statement).bind(...parameters).all();
+ const rows=Array.isArray(query.results)?query.results:[],hasMore=rows.length>limit,events=rows.slice(0,limit),last=events[events.length-1];
+ return json(req,env,id,200,{events,count:events.length,has_more:hasMore,next_cursor:hasMore&&last?encodeAdminAuditCursor(last):null,request_id:id});
+}if(path==="/v1/admin/support/retention-runs"&&req.method==="GET"){
  const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
  const limit=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
  const cursor=rawCursor===null?null:decodeAdminRetentionCursor(rawCursor);
@@ -237,7 +270,35 @@ async function admin(req,env,id,path){const identity=await adminIdentity(req,env
   const statusHistory=await readTicketStatusHistory(env,detail[1],new URL(req.url));
    if(!statusHistory)return json(req,env,id,400,fail("invalid_status_history_query","پارامترهای تاریخچه وضعیت نامعتبر هستند.",id));
    return json(req,env,id,200,{ticket,...page,...statusHistory,request_id:id});
-}if(reply&&req.method==="POST"){const exists=await env.DB.prepare("SELECT id FROM support_tickets WHERE id=?").bind(reply[1]).first();if(!exists)return json(req,env,id,404,fail("ticket_not_found","درخواست پیدا نشد.",id));const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));const message=typeof p.value.message==="string"?p.value.message.trim():"";if(!message||message.length>4000)return json(req,env,id,400,fail("invalid_message","متن پاسخ نامعتبر است.",id));const now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?, 'admin',?,?)").bind(crypto.randomUUID(),reply[1],message,now),env.DB.prepare("UPDATE support_tickets SET status='waiting_user',updated_at=? WHERE id=?").bind(now,reply[1])]);return json(req,env,id,201,{accepted:true,request_id:id});}if(change&&req.method==="PATCH"){const p=await body(req);if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));if(!STATUSES.has(p.value.status))return json(req,env,id,400,fail("invalid_status","وضعیت نامعتبر است.",id));const r=await env.DB.prepare("UPDATE support_tickets SET status=?,updated_at=? WHERE id=?").bind(p.value.status,new Date().toISOString(),change[1]).run();if(!r.meta?.changes)return json(req,env,id,404,fail("ticket_not_found","درخواست پیدا نشد.",id));return json(req,env,id,200,{accepted:true,request_id:id});}return json(req,env,id,404,fail("not_found","مسیر مدیریتی پیدا نشد.",id));}
+}if(reply&&req.method==="POST"){
+ const exists=await env.DB.prepare("SELECT id FROM support_tickets WHERE id=?").bind(reply[1]).first();
+ if(!exists)return json(req,env,id,404,fail("ticket_not_found","درخواست پیدا نشد.",id));
+ const p=await body(req);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));
+ const message=typeof p.value.message==="string"?p.value.message.trim():"";
+ if(!message||message.length>4000)return json(req,env,id,400,fail("invalid_message","متن پاسخ نامعتبر است.",id));
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?, 'admin',?,?)").bind(crypto.randomUUID(),reply[1],message,now),
+  env.DB.prepare("UPDATE support_tickets SET status='waiting_user',updated_at=? WHERE id=?").bind(now,reply[1]),
+  env.DB.prepare("INSERT INTO admin_audit_events(event_id,actor_email,action,target_type,target_id,request_id,outcome,summary,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),identity.email,"support.ticket.reply","support_ticket",reply[1],id,"success","پاسخ مدیریتی ثبت شد.",now)
+ ]);
+ return json(req,env,id,201,{accepted:true,request_id:id});
+}
+if(change&&req.method==="PATCH"){
+ const p=await body(req);
+ if(!p.ok)return json(req,env,id,p.status,fail("invalid_json","بدنه درخواست نامعتبر است.",id));
+ if(!STATUSES.has(p.value.status))return json(req,env,id,400,fail("invalid_status","وضعیت نامعتبر است.",id));
+ const current=await env.DB.prepare("SELECT status FROM support_tickets WHERE id=?").bind(change[1]).first();
+ if(!current)return json(req,env,id,404,fail("ticket_not_found","درخواست پیدا نشد.",id));
+ if(current.status===p.value.status)return json(req,env,id,200,{accepted:true,changed:false,request_id:id});
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("UPDATE support_tickets SET status=?,updated_at=? WHERE id=?").bind(p.value.status,now,change[1]),
+  env.DB.prepare("INSERT INTO admin_audit_events(event_id,actor_email,action,target_type,target_id,request_id,outcome,summary,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),identity.email,"support.ticket.status_changed","support_ticket",change[1],id,"success","وضعیت درخواست تغییر کرد.",now)
+ ]);
+ return json(req,env,id,200,{accepted:true,changed:true,request_id:id});
+}return json(req,env,id,404,fail("not_found","مسیر مدیریتی پیدا نشد.",id));}
 function adminPage(identity,id){
   const nonce=token();
   const page=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>مرکز پشتیبانی | MR_SIAVASH_AI</title><style nonce="${nonce}">
