@@ -85,7 +85,7 @@ async function assistant(req,env,id){
 }
 const MAX_ASSISTANT_STREAM_CHARS=12000;
 const SSE_ENCODER=new TextEncoder();
-function sseFrame(event,payload){return SSE_ENCODER.encode("event: "+event+"\\ndata: "+JSON.stringify(payload)+"\\n\\n");}
+function sseFrame(event,payload){return SSE_ENCODER.encode("event: "+event+"\ndata: "+JSON.stringify(payload)+"\n\n");}
 function assistantStreamResponse(req,env,id,source,sources,provider){
  const headers=new Headers({
   "Content-Type":"text/event-stream; charset=utf-8",
@@ -101,10 +101,11 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
   headers.set("Access-Control-Allow-Credentials","true");
  }
  const reader=source.getReader();
- let timeoutHandle=null;
+ let timeoutHandle=null,closed=false;
  const stream=new ReadableStream({
   start(controller){
-   let closed=false,totalChars=0,buffer="";
+   let totalChars=0,buffer="";
+   const decoder=new TextDecoder();
    const send=(event,payload)=>{if(!closed)controller.enqueue(sseFrame(event,payload));};
    const finish=(event,payload)=>{
     if(closed)return;
@@ -116,7 +117,7 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
     controller.close();
    };
    const parseFrame=frame=>{
-    const data=frame.split(/\\r?\\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trimStart()).join("\\n");
+    const data=frame.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trimStart()).join("\n");
     if(!data)return;
     if(data.trim()==="[DONE]"){finish();return;}
     let value;
@@ -134,17 +135,15 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
      while(!closed){
       const part=await reader.read();
       if(part.done){
-       buffer+=new TextDecoder().decode();
+       buffer+=decoder.decode();
        if(buffer.trim())parseFrame(buffer);
        finish();
        return;
       }
-      buffer+=new TextDecoder().decode(part.value,{stream:true});
-      if(buffer.length>32768&&!buffer.includes("\\n\\n")&&!buffer.includes("\\r\\n\\r\\n")){
-       finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});return;
-      }
-      const frames=buffer.split(/\\r?\\n\\r?\\n/);
+      buffer+=decoder.decode(part.value,{stream:true});
+      const frames=buffer.split(/\r?\n\r?\n/);
       buffer=frames.pop()||"";
+      if(buffer.length>32768){finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});return;}
       for(const frame of frames){parseFrame(frame);if(closed)return;}
      }
     }catch(error){
@@ -158,6 +157,7 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
    pump();
   },
   cancel(reason){
+   closed=true;
    if(timeoutHandle!==null)clearTimeout(timeoutHandle);
    return reader.cancel(reason).catch(()=>{});
   }
