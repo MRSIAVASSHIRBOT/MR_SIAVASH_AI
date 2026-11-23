@@ -110,7 +110,7 @@ export function buildAcademyDraftPreview(input) {
   const criteria = Array.isArray(source.criteria)
     ? source.criteria.slice(0, 20).map(value => cleanText(value, 200)).filter(Boolean)
     : [];
-  const tags = uniqueTags(Array.isArray(source.tags) ? source.tags : String(source.tags || "").split(","));
+  const tags = uniqueTags(Array.isArray(source.tags) ? source.tags : String(source.tags || "").split(/[,،;؛\r\n]+/));
   const references = safeReferences(Array.isArray(source.references) ? source.references : String(source.references || "").split("\n"));
   const errors = [];
   if (type === "lesson" && !Object.hasOwn(COURSE_LABELS, course)) errors.push("مسیر آموزشی");
