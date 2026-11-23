@@ -68,7 +68,7 @@ test("public routes expose the expected primary navigation destinations", () => 
   for (const [html, expectedLinks] of [
     [index, 8],
     [learn, 6],
-    [projects, 6],
+    [projects, 7],
     [knowledge, 6],
     [contact, 6],
     [privacy, 6],
