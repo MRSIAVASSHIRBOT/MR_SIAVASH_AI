@@ -20,6 +20,13 @@ The Cloudflare Access application protects `/admin` and `/v1/admin/*`; the Worke
 
 The isolated Preview Worker `mr-siavash-ai-gateway-preview` uses the separate `mr-siavash-ai-preview` D1 database. Migrations 0001–0003 are recorded in its migration ledger. Preview has its own `AI` binding, Cloudflare Access application, 90-day retention setting and daily schedule; these resources are separate from Production. Preview smoke checks passed for liveness, D1 readiness, module catalog, assistant fallback, support validation, administrator fail-closed behavior and CORS.
 
+## Editorial publishing schema (Phase A5 candidate)
+
+- `0008_content_publishing.sql` adds the server-side content entry table, immutable revision snapshots, and append-only editorial audit events.
+- The Gateway readiness contract now requires `content_entries`, `content_revisions`, and `admin_content_audit_events` in addition to support idempotency and administrator audit tables.
+- A5 public routes expose only `published` content. Admin create/edit/transition/revision/audit routes remain behind Cloudflare Access and Worker-side verification.
+- The A5 branch has not applied this migration to Preview or Production. The A6 preflight must verify migration 0008 and all required tables before any deploy-enabled release.
+
 ## D1 migration release gate
 
 - `0006_support_message_idempotency.sql` creates the support idempotency table required by Gateway readiness.
