@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -95,6 +95,10 @@ def main():
         "idx_support_ticket_status_events_ticket_created",
         "idx_support_message_idempotency_expiry",
         "idx_admin_audit_events_created",
+        "idx_content_entries_publication",
+        "idx_content_entries_admin",
+        "idx_content_revisions_content",
+        "idx_admin_content_audit_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -159,6 +163,63 @@ def main():
             "Administrator changed a support ticket status.",
         ),
         "administrator audit event was not preserved",
+    )
+
+    content_id = "dddddddd-0000-4000-8000-000000000001"
+    editor = "admin@example.test"
+    db.execute(
+        """INSERT INTO content_entries
+        (id, slug, content_type, status, title, summary, body, tags_json,
+         references_json, version, created_by, updated_by, created_at, updated_at, published_at)
+        VALUES (?, ?, ?, 'draft', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL)""",
+        (content_id, "safe-python-intro", "lesson", "Python مقدماتی",
+         "مروری بر مبانی پایتون", "متن آموزشی ساده", '["python"]',
+         '["https://docs.example.test/python"]', editor, editor, now, now),
+    )
+    db.execute(
+        """INSERT INTO content_revisions
+        (content_id, revision, content_type, status, title, summary, body,
+         tags_json, references_json, editor_email, action, created_at)
+        VALUES (?, 1, 'lesson', 'draft', ?, ?, ?, ?, ?, ?, 'created', ?)""",
+        (content_id, "Python مقدماتی", "مروری بر مبانی پایتون", "متن آموزشی ساده",
+         '["python"]', '["https://docs.example.test/python"]', editor, now),
+    )
+    db.execute(
+        """INSERT INTO admin_content_audit_events
+        (event_id, actor_email, action, content_id, request_id, summary, created_at)
+        VALUES (?, ?, 'content.created', ?, ?, ?, ?)""",
+        ("eeeeeeee-0000-4000-8000-000000000001", editor, content_id,
+         "ffffffff-0000-4000-8000-000000000001", "Content draft created.", now),
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE content_entries SET status='published', published_at=NULL WHERE id=?",
+        (content_id,),
+        "publication without a publication timestamp",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE content_revisions SET title=? WHERE content_id=?",
+        ("tampered", content_id),
+        "mutation of immutable content revision history",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM content_revisions WHERE content_id=?",
+        (content_id,),
+        "deletion of immutable content revision history",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE admin_content_audit_events SET summary=? WHERE content_id=?",
+        ("tampered", content_id),
+        "mutation of content audit history",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM admin_content_audit_events WHERE content_id=?",
+        (content_id,),
+        "deletion of content audit history",
     )
 
     legacy_user = db.execute(
