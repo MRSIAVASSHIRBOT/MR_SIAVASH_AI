@@ -78,6 +78,8 @@ paths:
                 $ref: "#/components/schemas/AssistantChatResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/RateLimited"
         "503":
@@ -721,12 +723,21 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Problem"
+    PayloadTooLarge:
+      description: The request body exceeds the 12 KiB gateway limit.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
     RateLimited:
       description: Request limit exceeded.
       headers:
         Retry-After:
+          description: Minimum delay before retrying.
           schema:
             type: integer
+            minimum: 1
+            example: 60
       content:
         application/json:
           schema:
