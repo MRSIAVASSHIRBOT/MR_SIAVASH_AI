@@ -14,12 +14,12 @@
 | Admin authentication | Cloudflare Access JWT independently verified by Worker | Implemented for administrators |
 | Consumer authentication | No public consumer account/session system | Not implemented |
 | Hub pairing | No live Gateway-to-Hub private connection | Not implemented |
-| Public AI streaming | Candidate `/v1/assistant/chat/stream` SSE route, bounded and knowledge-grounded; existing JSON route retained | Implemented in PR source; not yet a Production deployment |
+| Public AI streaming | `/v1/assistant/chat/stream` SSE route, bounded and knowledge-grounded; existing JSON route retained | Implemented and merged to `main`; Production activation not asserted |
 | Private Hub streaming | No paired Gateway-to-Hub stream or remote agent transport | Not implemented |
 
 ## Frontend behavior
 
-The public support assistant defaults to a browser-local guide. Online mode requires an explicit per-question consent and sends the current question without browser credentials. The Academy tutor also uses the public Gateway route. The browser must not store provider keys or claim a private Hub session.
+The public support assistant defaults to a browser-local guide. Online mode requires explicit per-question consent and sends only the current question without browser credentials. The Academy tutor also uses the public Gateway route. Both bounded JSON and SSE source routes are covered by CI; a merged Worker version is not proof of live Production activation. The browser must not store provider keys or claim a private Hub session.
 
 ## Key architectural distinction
 

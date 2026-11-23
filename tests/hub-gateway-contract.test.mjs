@@ -8,7 +8,9 @@ const audit = await readFile(new URL("../docs/audits/AI_PLATFORM_GAP_AUDIT_2026-
 test("Hub pairing contract distinguishes public Gateway from private Hub authority", () => {
   assert.match(contract, /design contract \/ gap assessment/i);
   assert.match(contract, /A live private Gateway-to-Hub connection/i);
-  assert.match(contract, /Hub connection remains intentionally unimplemented/i);
+  assert.match(contract, /private Gateway-to-Hub pairing remain unimplemented/i);
+  assert.match(contract, /POST \/v1\/assistant\/chat\/stream/);
+  assert.match(contract, /This public SSE route is not a Hub stream/i);
   assert.match(contract, /owner identity, private memory\/knowledge, files, tasks, agent planning, tool policy, approvals and execution audit/i);
   assert.match(contract, /browser-provided user ID.*never proof/i);
 });
