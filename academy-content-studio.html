@@ -43,7 +43,20 @@
 </section>
 </section>
 <aside class="academy-content-list">
-<h2>پیش‌نویس‌های محلی</h2><div id="academyDraftList" class="academy-draft-list"></div>
+<h2>پیش‌نویس‌های محلی</h2>
+<div class="academy-content-filters" role="group" aria-label="جست‌وجو و فیلتر پیش‌نویس‌ها">
+<label for="academyDraftSearch">جست‌وجو در عنوان، چکیده، محتوا و برچسب‌ها</label>
+<input id="academyDraftSearch" type="search" maxlength="120" autocomplete="off" placeholder="عبارت موردنظر را بنویس">
+<div class="academy-content-filter-row">
+<label for="academyDraftFilterType">نوع محتوا</label>
+<select id="academyDraftFilterType"><option value="all">همه انواع</option><option value="lesson">درس آموزشی</option><option value="article">مقاله</option><option value="research-note">یادداشت پژوهشی</option><option value="project-showcase">معرفی پروژه</option><option value="tool-guide">راهنمای ابزار</option></select>
+<label for="academyDraftFilterStatus">وضعیت</label>
+<select id="academyDraftFilterStatus"><option value="all">همه وضعیت‌ها</option><option value="draft">پیش‌نویس</option><option value="review">در انتظار بازبینی</option><option value="approved">تأییدشده برای انتشار</option></select>
+</div>
+<button class="button button-quiet" id="academyDraftClearFilters" type="button">پاک‌کردن فیلترها</button>
+<p id="academyDraftFilterStatus" class="academy-content-caption" role="status" aria-live="polite"></p>
+</div>
+<div id="academyDraftList" class="academy-draft-list"></div>
 <div class="academy-content-actions"><button class="button button-primary" id="academyDraftExport" type="button">خروجی JSON</button><label class="button button-quiet academy-import-label" for="academyDraftImport">واردکردن JSON</label><input id="academyDraftImport" type="file" accept="application/json,.json" hidden></div>
 <p class="academy-content-caption">حداکثر ۱۰۰ پیش‌نویس در این مرورگر نگهداری می‌شود. خروجی JSON را در محل امن نگه دار.</p>
 </aside>
