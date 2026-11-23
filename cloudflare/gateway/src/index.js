@@ -432,7 +432,7 @@ async function publicContent(req,env,id,url,slug=null){
 async function adminContent(req,env,id,identity,path){
  if(path==="/v1/admin/content-audit"&&req.method==="GET"){
   const url=new URL(req.url),rawLimit=url.searchParams.get("limit"),rawCursor=url.searchParams.get("cursor");
-  const limitValue=rawLimit===null?30:/^\\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
+  const limitValue=rawLimit===null?30:/^\d{1,2}$/.test(rawLimit)?Number(rawLimit):NaN;
   const cursor=rawCursor===null?null:decodeAdminAuditCursor(rawCursor);
   if(!Number.isInteger(limitValue)||limitValue<1||limitValue>50||(rawCursor!==null&&!cursor))
    return json(req,env,id,400,fail("invalid_content_audit_query","پارامترهای تاریخچه انتشار معتبر نیستند.",id));
