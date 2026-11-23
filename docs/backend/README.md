@@ -8,11 +8,9 @@ The deployed Production Worker serves health/readiness, public module metadata, 
 
 ### Production
 
-The latest read-only Cloudflare settings and D1 migration audit is documented in [CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md](../audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md). Production and Preview require migration 0006 before support idempotency is ready; the Admin Panel audit trail adds migration 0007, which must also be applied and verified before deploying the audit-enabled Worker.
-
 The production Worker is `mr-siavash-ai-gateway`; its dedicated D1 database is `mr-siavash-ai-prod`. The 2026-11-10 control-plane readback confirms version `146709f7-8158-40c8-aa80-b8b0772787f1` (version 12) at 100% traffic under deployment `cb861582-86ea-4899-8cff-273062d9b36c`, sourced from `main` commit `971a5e702876a0bc78b19c55b8b0daf358471c5b`.
 
-The deployed bundle serves health/readiness, public `/v1/modules` metadata, a grounded Workers AI assistant, public support-ticket create/read/reply endpoints, and the Access-protected administrator console and support APIs. The current source also adds an Access-protected aggregate `/v1/admin/overview` endpoint; its release status follows the Gateway release process. New ticket intake requires explicit privacy acknowledgement and a configured 30–365-day inactivity-retention period; existing ticket tracking is separate. Production Workers AI inference and the scheduled retention handler are enabled. The production release smoke verified a grounded assistant response with non-empty sources.
+The deployed bundle serves health/readiness, public `/v1/modules` metadata, a grounded Workers AI assistant, public support-ticket create/read/reply endpoints, and the Access-protected administrator console and support APIs. New ticket intake requires explicit privacy acknowledgement and a configured 30–365-day inactivity-retention period; existing ticket tracking is separate. Production Workers AI inference and the scheduled retention handler are enabled. The production release smoke verified a grounded assistant response with non-empty sources.
 
 Production D1 already contains the workspace, identity and support schema. Support records are present; their contents were not inspected. Migrations 0001–0003 are already applied. Do not reapply them or clear production data.
 
@@ -21,6 +19,13 @@ The Cloudflare Access application protects `/admin` and `/v1/admin/*`; the Worke
 ### Preview
 
 The isolated Preview Worker `mr-siavash-ai-gateway-preview` uses the separate `mr-siavash-ai-preview` D1 database. Migrations 0001–0003 are recorded in its migration ledger. Preview has its own `AI` binding, Cloudflare Access application, 90-day retention setting and daily schedule; these resources are separate from Production. Preview smoke checks passed for liveness, D1 readiness, module catalog, assistant fallback, support validation, administrator fail-closed behavior and CORS.
+
+## D1 migration release gate
+
+- `0006_support_message_idempotency.sql` creates the support idempotency table required by Gateway readiness.
+- `0007_admin_audit_events.sql` creates the append-only administrator audit table required by the Admin Panel.
+- Preview and Production preflight checks are read-only: they verify the applied migration ledger and required tables before release. They do not apply migrations or alter D1 data.
+- Production deployment remains opt-in and owner-gated; no Production or Preview configuration, secrets, or database contents were changed by this PR.
 
 ## Current source routes
 

@@ -6,7 +6,7 @@ The active production deployment is tracked separately from source uploads; a su
 
 ## Latest live audit â€” 2026-11-23
 
-See [the read-only Cloudflare Gateway audit](../../docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md) for the current Production/Preview versions, settings, source drift and D1 migration ledger. Do not treat this audit as deployment approval.
+See [the read-only Cloudflare Gateway audit](../../docs/audits/CLOUDFLARE_GATEWAY_AUDIT_2026-11-23.md) for Production/Preview source, settings and migration evidence. This audit is not deployment approval.
 
 ## Cloudflare resources
 
@@ -46,7 +46,7 @@ The preview Worker uses only the dedicated preview D1 database; migrations 0001â
 
 The Gateway source now contains a normalized Cloudflare Workers AI adapter at `src/assistant-provider.js`. It validates the message envelope, bounds output tokens, normalizes supported text/usage shapes, and converts provider failures into typed categories. The request path remains knowledge-grounded: model inference is attempted only when verified site context exists, and provider failure returns the existing knowledge fallback without exposing upstream error text.
 
-The adapter performs one attempt with no automatic retry. It caps output at 512 completion tokens, uses the current `max_completion_tokens` input, and disables GLM-4.7-Flash reasoning for short support answers. It passes `rejectIfBusy: true` in the third `AI.run()` argument so capacity pressure is rejected instead of waiting in a provider queue; the Gateway classifies the capacity error and returns the verified knowledge fallback. Streaming, request timeout and cancellation are explicitly unavailable in this initial binding adapter. Production inference is enabled through the `AI` binding; the production release smoke verified a grounded response with non-empty sources. Workers AI usage can consume account quota or incur usage charges, so keep model usage bounded and observable.
+The adapter performs one attempt with no automatic retry. It caps output at 512 completion tokens, uses the current `max_completion_tokens` input, and disables GLM-4.7-Flash reasoning for short support answers. It passes `rejectIfBusy: true` in the third `AI.run()` argument so capacity pressure is rejected instead of waiting in a provider queue; the Gateway classifies the capacity error and returns the verified knowledge fallback. The Phase A3 candidate branch adds a separate `stream()` adapter method and SSE route while retaining the JSON endpoint. The Worker route enforces a bounded stream lifetime and output size, forwards cancellation to the readable stream, and keeps the same verified-knowledge and rate-limit gates. This branch addition is not evidence of a Production deployment; verify the active Worker version and run Preview acceptance before any release. Workers AI usage can consume account quota or incur usage charges, so keep model usage bounded and observable.
 
 ## Current source API
 
@@ -56,11 +56,11 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/health/ready` | GET | D1 readiness |
 | `/v1/modules` | GET | Public module catalog with bounded filtering and pagination |
 | `/v1/assistant/chat` | POST | Grounded assistant; Workers AI when configured, verified knowledge fallback when unavailable |
+| `/v1/assistant/chat/stream` | POST | Candidate-branch grounded SSE assistant; JSON fallback when source or stream is unavailable (not yet a Production release) |
 | `/v1/support/tickets` | POST | Create ticket and return one-time bearer token |
 | `/v1/support/tickets/:code` | GET | Read ticket with bearer token |
 | `/v1/support/tickets/:code/messages` | POST | Add user reply with bearer token |
 | `/admin` | GET | Access-protected administrator console |
-| `/v1/admin/overview` | GET | Access-protected aggregate operational dashboard |
 | `/v1/admin/support/tickets` | GET | Access-protected ticket inbox |
 | `/v1/admin/support/tickets/:id` | GET | Access-protected ticket detail |
 | `/v1/admin/support/tickets/:id/messages` | POST | Access-protected administrator reply |
