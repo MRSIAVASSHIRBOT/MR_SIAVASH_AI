@@ -251,6 +251,277 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /content:
+    get:
+      tags: [Content]
+      operationId: listPublishedContent
+      summary: Search publicly published content
+      security: []
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/ContentType"
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 128
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Published content metadata only; draft and review records are never listed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /content/{slug}:
+    get:
+      tags: [Content]
+      operationId: getPublishedContent
+      summary: Read one published content entry
+      security: []
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            minLength: 3
+            maxLength: 80
+      responses:
+        "200":
+          description: Published plain-text content and validated HTTPS references.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDocument"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/content:
+    get:
+      tags: [Admin]
+      operationId: listAdminContent
+      summary: List and filter content across editorial states
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/ContentStatus"
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/ContentType"
+        - in: query
+          name: q
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+      responses:
+        "200":
+          description: Authenticated editorial records, including their current version.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminContentCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Admin]
+      operationId: createAdminContent
+      summary: Create a local-independent server-side draft
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentWrite"
+      responses:
+        "201":
+          description: Draft created with revision 1 and an audit event.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDocument"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The slug is already assigned to another entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /admin/content/{contentId}:
+    parameters:
+      - in: path
+        name: contentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Admin]
+      operationId: updateAdminContent
+      summary: Update an unpublished content entry with optimistic concurrency
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentUpdate"
+      responses:
+        "200":
+          description: Updated content with the next revision number.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDocument"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Version conflict or editing is blocked for published/archived content.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/content/{contentId}/status:
+    parameters:
+      - in: path
+        name: contentId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Admin]
+      operationId: transitionAdminContent
+      summary: Move content through an explicit editorial state machine
+      security:
+        - cloudflareAccess: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentStatusChange"
+      responses:
+        "200":
+          description: State transition applied and recorded as a revision and audit event.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentDocument"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Transition is not permitted or the expected version is stale.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /admin/content/{contentId}/revisions:
+    get:
+      tags: [Admin]
+      operationId: listAdminContentRevisions
+      summary: Read immutable content revision history
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: path
+          name: contentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+      responses:
+        "200":
+          description: Immutable, newest-first revision snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentRevisionCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /admin/content-audit-events:
+    get:
+      tags: [Admin]
+      operationId: listAdminContentAuditEvents
+      summary: Read recent metadata-only content audit events
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Recent administrator content events without content bodies or credentials.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentAuditCollection"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /modules:
     get:
       tags: [Modules]
@@ -805,6 +1076,271 @@ components:
         nextCursor:
           type: [string, "null"]
           maxLength: 512
+    ContentType:
+      type: string
+      enum: [lesson, article, research-note, project-showcase, tool-guide]
+    ContentStatus:
+      type: string
+      enum: [draft, review, approved, published, archived]
+    ContentWrite:
+      type: object
+      additionalProperties: false
+      required: [slug, type, title, summary, body]
+      properties:
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          minLength: 3
+          maxLength: 80
+        type:
+          $ref: "#/components/schemas/ContentType"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        body:
+          type: string
+          minLength: 1
+          maxLength: 12000
+          description: Plain text. Clients must render it as text, never as executable HTML.
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        references:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uri
+            pattern: "^https://"
+    ContentUpdate:
+      type: object
+      additionalProperties: false
+      required: [version]
+      minProperties: 2
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        type:
+          $ref: "#/components/schemas/ContentType"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        body:
+          type: string
+          minLength: 1
+          maxLength: 12000
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        references:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uri
+            pattern: "^https://"
+    ContentStatusChange:
+      type: object
+      additionalProperties: false
+      required: [status, version]
+      properties:
+        status:
+          $ref: "#/components/schemas/ContentStatus"
+        version:
+          type: integer
+          minimum: 1
+    ContentEntry:
+      type: object
+      additionalProperties: false
+      required: [id, slug, type, status, title, summary, tags, references, version, created_at, updated_at, published_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          maxLength: 80
+        type:
+          $ref: "#/components/schemas/ContentType"
+        status:
+          $ref: "#/components/schemas/ContentStatus"
+        title:
+          type: string
+          maxLength: 120
+        summary:
+          type: string
+          maxLength: 1000
+        body:
+          type: string
+          maxLength: 12000
+          description: Only present in detail and administrator responses.
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 40
+        references:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uri
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        published_at:
+          type: [string, "null"]
+          format: date-time
+    ContentDocument:
+      type: object
+      additionalProperties: false
+      required: [item, request_id]
+      properties:
+        item:
+          $ref: "#/components/schemas/ContentEntry"
+        request_id:
+          type: string
+          format: uuid
+    ContentCollection:
+      type: object
+      additionalProperties: false
+      required: [items, count, has_more, next_cursor, request_id]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentEntry"
+        count:
+          type: integer
+        has_more:
+          type: boolean
+        next_cursor:
+          type: [string, "null"]
+        request_id:
+          type: string
+          format: uuid
+    AdminContentCollection:
+      type: object
+      additionalProperties: false
+      required: [items, count, admin, request_id]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ContentEntry"
+        count:
+          type: integer
+        admin:
+          type: string
+          format: email
+        request_id:
+          type: string
+          format: uuid
+    ContentRevisionCollection:
+      type: object
+      additionalProperties: false
+      required: [items, request_id]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [revision, content_type, status, title, summary, body, tags_json, references_json, editor_email, action, created_at]
+            properties:
+              revision:
+                type: integer
+              content_type:
+                $ref: "#/components/schemas/ContentType"
+              status:
+                $ref: "#/components/schemas/ContentStatus"
+              title:
+                type: string
+              summary:
+                type: string
+              body:
+                type: string
+              tags_json:
+                type: string
+              references_json:
+                type: string
+              editor_email:
+                type: string
+                format: email
+              action:
+                type: string
+                enum: [created, updated, status_changed]
+              created_at:
+                type: string
+                format: date-time
+        request_id:
+          type: string
+          format: uuid
+    ContentAuditCollection:
+      type: object
+      additionalProperties: false
+      required: [events, request_id]
+      properties:
+        events:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [event_id, actor_email, action, content_id, request_id, summary, created_at]
+            properties:
+              event_id:
+                type: string
+                format: uuid
+              actor_email:
+                type: string
+                format: email
+              action:
+                type: string
+                enum: [content.created, content.updated, content.status_changed]
+              content_id:
+                type: string
+                format: uuid
+              request_id:
+                type: string
+                format: uuid
+              summary:
+                type: string
+                maxLength: 160
+              created_at:
+                type: string
+                format: date-time
+        request_id:
+          type: string
+          format: uuid
     Task:
       type: object
       additionalProperties: false
