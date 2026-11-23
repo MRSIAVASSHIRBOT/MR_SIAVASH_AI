@@ -48,6 +48,7 @@ test("search and category filters use bounded, accessible native controls", () =
   assert.match(js, /setAttribute\("aria-pressed"/);
   assert.match(js, /card\.hidden=/);
   assert.match(js, /toLocaleLowerCase\("fa"\)/);
+  assert.match(js, /slice\(0,100\)/);
   assert.match(js, /replace\(\/\[يى\]\//);
   assert.match(css, /@media\(max-width:520px\)/);
   assert.match(css, /min-height:48px/);
