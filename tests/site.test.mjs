@@ -1734,7 +1734,7 @@ test("online support sends only the current question after per-question consent"
   await submit({ preventDefault() {}, currentTarget: form });
   assert.equal(fetchCalls, 1);
   assert.equal(timeoutMs, 80000, "online request timeout must exceed the 75-second Gateway budget");
-  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat");
+  assert.equal(requestUrl, "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat/stream");
   assert.equal(requestOptions.method, "POST");
   assert.equal(requestOptions.credentials, "omit");
   assert.equal(requestOptions.referrerPolicy, "no-referrer");
