@@ -133,13 +133,14 @@ test("provider errors are normalized without exposing upstream details", () => {
   }
 });
 
-test("provider adapter makes retry and cancellation limits explicit", () => {
+test("provider adapter makes retry, timeout and cancellation limits explicit", () => {
   const provider = createAssistantProvider({ AI: { run: async () => "ok" } });
   assert.deepEqual(provider.retryPolicy, { maxAttempts: 1, automatic: false });
   assert.deepEqual(provider.capabilities, {
     streaming: true,
     requestTimeout: true,
-    cancellation: true
+    streamTimeout: false,
+    cancellation: false
   });
 });
 
@@ -228,7 +229,7 @@ test("provider streaming requests the bounded Workers AI stream and returns its 
     }
   });
   assert.equal(provider.capabilities.streaming, true);
-  assert.equal(provider.capabilities.cancellation, true);
+  assert.equal(provider.capabilities.cancellation, false);
   const stream = await provider.stream({
     messages: [{ role: "user", content: "سلام" }],
     maxTokens: 900
