@@ -29,6 +29,15 @@ Cloudflare Access protects the administrator console; it is not a consumer ident
 
 The secure Hub pairing contract is recorded in `docs/backend/HUB_GATEWAY_CONTRACT.md`. The next coding phase must begin in the Hub repository by implementing an owner-initiated, short-lived pairing client and a narrowly scoped status/capability API. The Gateway must fail closed when pairing is absent or revoked. No public tunnel to the local API is acceptable.
 
-## Validation deferred
+## Validation status — updated 2026-11-23
 
-API contract validation, automated tests, browser checks and CI are deferred until all A1–A6 phase PRs are open, per the requested workflow. This report is a source review and does not claim runtime pairing or streaming acceptance.
+The A1–A6 implementation PRs are merged to `main`. The public AI Gateway and SSE source passed exact-head Gateway CI, Workflow Security and Quality checks.
+
+- PR #273's final SSE source commit `d2f7d3aeda25b59feb1521f6b485c0306b2c0574` passed Quality, Gateway CI and Workflow Security.
+- PR #291 added the bounded SSE assertion to the manual post-deploy Preview acceptance path. Its CI passed repository tests, isolated D1 migration checks, Academy Chromium E2E and the accessibility/responsive browser audit.
+- PR #291 did not dispatch the manual Preview release, deploy a Worker or prove that the active Preview/Production version is serving SSE.
+- The latest read-only Cloudflare audit records Preview v10 and Production v14; source provenance, migration state and configuration readback remain separate release gates.
+
+API contract, provider, browser-client, OpenAPI and repository checks are therefore no longer deferred. Live Preview SSE acceptance and Production activation remain pending until the approved release workflow is actually dispatched and its active version and smoke evidence are read back.
+
+Private Hub pairing, consumer cloud identity and remote agent execution remain unimplemented; no public Gateway claim implies access to private Hub state.

@@ -24,7 +24,7 @@ Both Gateway Workers use dedicated D1 databases and have a daily `0 3 * * *` UTC
 - The active version metadata points to repository commit `1616545a2e204cb378e2c824299412ca20ef598b`.
 - The production deployment was last changed on 2026-11-11.
 
-The current repository main at the start of this audit was 110 commits ahead of the commit recorded in the active Production version. The deployed Worker is therefore materially behind the current source. A successful source change or version upload must not be mistaken for live traffic.
+The initial read-only comparison during this audit measured 110 commits ahead of the active Production source. A later comparison against main at `87dc6535c4f952d2fc09589cac3d7d074963d7b7` measured 154 ahead / 0 behind; after the documentation-only #294 merge, the current `241a5bfe986e10552508da7b3d133763820c7323` main head is 155 ahead / 0 behind. This is Git-history distance, not a recommendation to deploy all commits. The deployed Worker is therefore materially behind the current source. A successful source change or version upload must not be mistaken for live traffic.
 
 ## 3. Preview settings observed
 
@@ -67,10 +67,24 @@ The Production workflow does not automatically apply migrations. The owner must 
 2. Obtain explicit authorization before applying either additive migration to Production D1.
 3. Apply and verify migrations 0006 and 0007 in isolated Preview through the reviewed Preview workflow.
 4. Verify Preview query-string redaction and trace configuration using the deployed settings readback.
-5. Reconcile the 110-commit Production source gap by reviewing the complete current source and CI, not by blindly deploying latest main.
+5. Reconcile the 155-commit Production source gap by reviewing the complete current source and CI, not by blindly deploying latest main.
 6. Run Production validation-only first. A real Production traffic change requires the explicit `deploy=true` workflow input and a reviewed release commit.
 7. Confirm live health/readiness, route smoke checks, deployment metadata and rollback readiness after any approved release.
 
 ## 7. Explicit non-actions
 
 No production or preview migration, Worker deployment, traffic split, secret, Access policy, account setting, database content, GShop resource or social account was changed during this audit.
+
+
+## Current mainline comparison — 2026-11-23 12:54 UTC
+
+A subsequent exact commit comparison was run after the documentation-only #294 merge.
+
+- Current main: `241a5bfe986e10552508da7b3d133763820c7323`.
+- Production Worker active-version source annotation: `1616545a2e204cb378e2c824299412ca20ef598b`.
+- Git comparison: **155 commits ahead / 0 behind**.
+- The extra commit since the prior 154-ahead checkpoint is the documentation-only Release Status update; no Gateway runtime file was changed by that commit.
+- Preview remains at the last read-only observed v10 state until a manual Preview release and control-plane readback prove otherwise.
+- Production and Preview D1 migration 0006/0007 state remains the last read-only observed state; no migration is claimed by this comparison.
+
+No Cloudflare configuration or runtime resource was queried or modified as part of this Git-only comparison. Repeat the live control-plane and D1 readback immediately before a release decision.
