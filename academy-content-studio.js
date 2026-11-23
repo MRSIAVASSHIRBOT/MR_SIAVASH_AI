@@ -1,22 +1,26 @@
-import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
+import { buildAcademyDraftPreview, normalizeAcademyDraft } from "./academy-content-studio-core.mjs";
 
 (() => {
   "use strict";
   const KEY = "mr-siavash-ai.academy.content-drafts.v1";
   const COURSES = new Set(["html","css","javascript","git","linux","web-security"]);
+  const STATUS_LABELS = { draft: "پیش‌نویس", review: "در انتظار بازبینی", approved: "تأییدشده برای انتشار" };
   const $ = selector => document.querySelector(selector);
   const form = $("#academyDraftForm"), list = $("#academyDraftList"), status = $("#academyDraftStatus");
   const preview = $("#academyDraftPreview"), previewStatus = $("#academyDraftPreviewStatus");
   let drafts = readDrafts(), selectedId = null;
   function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
   function validate(item) {
-    if (!item || typeof item !== "object" || !COURSES.has(item.course)) return null;
-    const title = cleanText(item.title, 120), objective = cleanText(item.objective, 1000), content = cleanText(item.content, 8000);
-    if (!title || !objective || !content) return null;
-    return { id: typeof item.id === "string" && /^[a-f0-9-]{16,64}$/i.test(item.id) ? item.id : crypto.randomUUID(),
-      course: item.course, title, objective, content, exercise: cleanText(item.exercise, 2000),
-      criteria: Array.isArray(item.criteria) ? item.criteria.slice(0, 20).map(x => cleanText(x, 200)).filter(Boolean) : [],
-      updatedAt: typeof item.updatedAt === "string" && !Number.isNaN(Date.parse(item.updatedAt)) ? item.updatedAt : new Date().toISOString() };
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const candidate = { ...item, id: typeof item.id === "string" ? item.id : crypto.randomUUID() };
+    const normalized = normalizeAcademyDraft(candidate);
+    if (!normalized || (normalized.type === "lesson" && !COURSES.has(normalized.course))) return null;
+    return normalized;
+  }
+  function updateCourseField() {
+    const lesson = $("#academyDraftType").value === "lesson";
+    $("#academyDraftCourse").disabled = !lesson;
+    $("#academyDraftCourse").required = lesson;
   }
   function readDrafts() {
     try {
@@ -34,15 +38,20 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
   function renderPreview() {
     if (!preview || !previewStatus) return;
     const model = buildAcademyDraftPreview({
+      type: $("#academyDraftType").value,
       course: $("#academyDraftCourse").value,
+      status: $("#academyDraftStatusField").value,
       title: $("#academyDraftTitle").value,
       objective: $("#academyDraftObjective").value,
       content: $("#academyDraftContent").value,
       exercise: $("#academyDraftExercise").value,
-      criteria: $("#academyDraftCriteria").value.split("\n")
+      criteria: $("#academyDraftCriteria").value.split("\n"),
+      tags: $("#academyDraftTags").value,
+      references: $("#academyDraftReferences").value
     });
     preview.replaceChildren();
-    preview.append(el("p", "academy-draft-preview-course", model.courseLabel));
+    preview.append(el("p", "academy-draft-preview-course", model.typeLabel + " · " + model.courseLabel));
+    preview.append(el("p", "academy-content-caption", "وضعیت: " + model.statusLabel));
     if (model.title) preview.append(el("h4", "academy-draft-preview-title", model.title));
     const sections = [
       ["هدف یادگیری", model.objective],
@@ -63,6 +72,19 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
       section.append(list);
       preview.append(section);
     }
+    if (model.tags.length) preview.append(el("p", "academy-content-caption", "برچسب‌ها: " + model.tags.join("، ")));
+    if (model.references.length) {
+      const section = el("section", "academy-draft-preview-section");
+      section.append(el("h5", "", "منابع و شواهد"));
+      for (const reference of model.references) {
+        const link = el("a", "", reference);
+        link.href = reference;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer nofollow";
+        section.append(link);
+      }
+      preview.append(section);
+    }
     if (!model.title && !model.objective && !model.content && !model.exercise && !model.criteria.length) {
       preview.append(el("p", "academy-content-caption", "هنوز محتوایی برای پیش‌نمایش وارد نشده است."));
     }
@@ -81,17 +103,20 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
       open.addEventListener("click",()=>loadDraft(draft.id));
       const remove = el("button","academy-draft-remove","حذف");
       remove.type = "button"; remove.addEventListener("click",()=>removeDraft(draft.id));
-      row.append(open,remove); list.append(row);
+      row.append(open, el("small", "academy-content-caption", STATUS_LABELS[draft.status] || STATUS_LABELS.draft), remove); list.append(row);
     }
   }
   function loadDraft(id) {
     const draft = drafts.find(x=>x.id===id); if (!draft) return;
-    selectedId=id; $("#academyDraftCourse").value=draft.course; $("#academyDraftTitle").value=draft.title;
+    selectedId=id; $("#academyDraftType").value=draft.type || "lesson"; $("#academyDraftCourse").value=draft.course || "";
+    $("#academyDraftStatusField").value=draft.status || "draft"; $("#academyDraftTitle").value=draft.title;
     $("#academyDraftObjective").value=draft.objective; $("#academyDraftContent").value=draft.content;
     $("#academyDraftExercise").value=draft.exercise; $("#academyDraftCriteria").value=draft.criteria.join("\n");
+    $("#academyDraftTags").value=(draft.tags || []).join(", "); $("#academyDraftReferences").value=(draft.references || []).join("\n");
+    updateCourseField();
     status.textContent="پیش‌نویس برای ویرایش بارگذاری شد."; render();
   }
-  function clearForm() { selectedId=null; form.reset(); status.textContent="فرم برای پیش‌نویس جدید آماده است."; render(); }
+  function clearForm() { selectedId=null; form.reset(); updateCourseField(); status.textContent="فرم برای پیش‌نویس جدید آماده است."; render(); }
   function removeDraft(id) {
     const nextDrafts = drafts.filter(x=>x.id!==id);
     if (!persist(nextDrafts)) return;
@@ -101,9 +126,11 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
   }
   form.addEventListener("submit",event=>{
     event.preventDefault();
-    const item=validate({id:selectedId||crypto.randomUUID(),course:$("#academyDraftCourse").value,title:$("#academyDraftTitle").value,
-      objective:$("#academyDraftObjective").value,content:$("#academyDraftContent").value,exercise:$("#academyDraftExercise").value,
-      criteria:$("#academyDraftCriteria").value.split("\n"),updatedAt:new Date().toISOString()});
+    const item=validate({id:selectedId||crypto.randomUUID(),type:$("#academyDraftType").value,course:$("#academyDraftCourse").value,
+      status:$("#academyDraftStatusField").value,title:$("#academyDraftTitle").value,objective:$("#academyDraftObjective").value,
+      content:$("#academyDraftContent").value,exercise:$("#academyDraftExercise").value,
+      criteria:$("#academyDraftCriteria").value.split("\n"),tags:$("#academyDraftTags").value.split(","),
+      references:$("#academyDraftReferences").value.split("\n"),updatedAt:new Date().toISOString()});
     if(!item){status.textContent="مسیر، عنوان، هدف و محتوای آموزشی معتبر لازم است.";return;}
     const index=drafts.findIndex(x=>x.id===item.id);
     const nextDrafts = drafts.slice();
@@ -115,9 +142,10 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
   });
   form.addEventListener("input", renderPreview);
   form.addEventListener("change", renderPreview);
+  $("#academyDraftType").addEventListener("change", () => { updateCourseField(); renderPreview(); });
   $("#academyDraftNew").addEventListener("click",clearForm);
   $("#academyDraftExport").addEventListener("click",()=>{
-    const blob=new Blob([JSON.stringify({schema:"mr-siavash-ai-academy-drafts",version:1,exportedAt:new Date().toISOString(),drafts},null,2)],{type:"application/json;charset=utf-8"});
+    const blob=new Blob([JSON.stringify({schema:"mr-siavash-ai-academy-drafts",version:2,exportedAt:new Date().toISOString(),drafts},null,2)],{type:"application/json;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="mr-siavash-ai-academy-drafts.json";a.click();URL.revokeObjectURL(url);
   });
   $("#academyDraftImport").addEventListener("change",async event=>{
@@ -125,7 +153,7 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
     if(file.size>1024*1024){status.textContent="حجم فایل باید کمتر از ۱ مگابایت باشد.";event.target.value="";return;}
     try{
       const parsed=JSON.parse(await file.text());
-      if(parsed?.schema!=="mr-siavash-ai-academy-drafts"||parsed.version!==1||!Array.isArray(parsed.drafts))throw new Error("ساختار فایل معتبر نیست.");
+      if(parsed?.schema!=="mr-siavash-ai-academy-drafts"||![1,2].includes(parsed.version)||!Array.isArray(parsed.drafts))throw new Error("ساختار فایل معتبر نیست.");
       const incoming=parsed.drafts.slice(0,100).map(validate).filter(Boolean), merged=new Map(drafts.map(x=>[x.id,x]));
       for(const item of incoming)merged.set(item.id,item);
       const nextDrafts = [...merged.values()].slice(0,100);
@@ -135,5 +163,6 @@ import { buildAcademyDraftPreview } from "./academy-content-studio-core.mjs";
     }catch{status.textContent="فایل JSON قابل‌خواندن یا مطابق قالب آکادمی نیست.";}
     finally{event.target.value="";}
   });
+  updateCourseField();
   render();
 })();
