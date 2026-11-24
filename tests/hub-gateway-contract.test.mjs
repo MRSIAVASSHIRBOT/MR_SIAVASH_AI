@@ -40,7 +40,7 @@ test("A7 Website Hub relay remains proposed, outbound-only and public-query-only
   assert.match(contract, /must not send owner IDs, Telegram IDs, private conversation history, memory/i);
   assert.match(contract, /A7 remains \*\*not implemented\*\*/i);
 
-  assert.match(gatewayBoundary, /proposed, outbound-only relay/i);
+  assert.match(gatewayBoundary, /proposed contract.*Hub-initiated, outbound-only relay/i);
   assert.match(gatewayBoundary, /does \*\*not\*\* change the public Gateway authority boundary/i);
   assert.match(gatewayBoundary, /private memory, tasks, files, tool execution, device actions and approval bypass remain forbidden/i);
   assert.match(gatewayBoundary, /no browser-held Hub credential, shared database, tunnel, migration, secret, or deployment/i);
