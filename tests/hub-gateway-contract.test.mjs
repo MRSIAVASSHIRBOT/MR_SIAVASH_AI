@@ -34,7 +34,7 @@ test("private agent execution remains disabled until the required security gates
 test("A7 Website Hub relay remains proposed, outbound-only and public-query-only", () => {
   assert.match(contract, /Proposed Website Gateway relay v1 \(not implemented\)/i);
   assert.match(contract, /contracts\/hybrid\/website-gateway\/v1\/manifest\.json/);
-  assert.match(contract, /the sole initial scope is `public_assistant:process`/);
+  assert.match(contract, /the sole initial scope is `public_assistant:process`/i);
   assert.match(contract, /private key remains in Hub's protected local key store/i);
   assert.match(contract, /Gateway never connects to loopback, port 8000, or any private address/i);
   assert.match(contract, /must not send owner IDs, Telegram IDs, private conversation history, memory/i);
