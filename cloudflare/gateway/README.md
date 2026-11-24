@@ -70,6 +70,7 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/content/:slug` | GET | Public read of one published content item |
 | `/v1/assistant/chat` | POST | Grounded assistant; Workers AI when configured, verified knowledge fallback when unavailable |
 | `/v1/assistant/chat/stream` | POST | Bounded grounded SSE assistant in current `main` source; JSON compatibility route retained. Production activation requires separate release verification |
+| `/v1/analytics/events` | POST | Consent-gated fixed-dimension anonymous daily aggregate; stores no identity or free-text fields |
 | `/v1/support/tickets` | POST | Create ticket and return one-time bearer token |
 | `/v1/support/tickets/:code` | GET | Read ticket with bearer token |
 | `/v1/support/tickets/:code/messages` | POST | Add user reply with bearer token |
@@ -82,7 +83,20 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/admin/content/:id` | GET, PATCH | Access-protected revisioned edits and explicit review/publish transitions |
 | `/v1/admin/content/:id/revisions` | GET | Access-protected immutable content snapshots |
 | `/v1/admin/content-audit` | GET | Access-protected metadata-only editorial audit history |
+| `/v1/admin/analytics/daily` | GET | Access-protected daily aggregate report, bounded to 1–90 days; no user/device identity dimensions |
 
+## Privacy-safe aggregate analytics (A12 candidate)
+
+The A12 source candidate adds explicit opt-in, identifier-free page-view aggregation:
+
+- Analytics consent is off by default. The privacy page stores only the user's granted/denied choice in that browser.
+- After opt-in, the shared site script sends only a fixed `page_view` event and a route key from a compile-time allowlist. The request omits credentials and has no query string, referrer, user-agent, free text, user ID, device ID, or session ID.
+- Gateway validates the consent flag, exact payload keys, event/route enums and 2 KiB body limit. The existing short-lived rate limiter uses a separate hashed IP-derived bucket; raw IP is not stored in the analytics aggregate table.
+- D1 stores one row per date/event/route and increments a bounded counter. No per-event row, user profile, or CRM identity record is created.
+- The scheduled cleanup removes daily aggregates older than 90 days.
+- `/v1/admin/analytics/daily` is Access-protected and returns only aggregate counts over a 1–90 day window.
+
+Only `page_view` is currently emitted by the browser integration. Other event enum values are reserved in the API contract but are not claimed as instrumented yet. This is aggregate product analytics, not an identifiable CRM. The source branch adds migration 0009; it does not apply the migration to Preview or Production D1 or deploy the Worker. A12 remains a candidate until the exact PR CI and separate Preview acceptance pass.
 ## Editorial content publishing
 
 The candidate A5 server-side editorial API is defined by migration `0008_content_publishing.sql`.
