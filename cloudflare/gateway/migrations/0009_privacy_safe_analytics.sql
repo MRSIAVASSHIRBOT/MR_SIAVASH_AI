@@ -3,11 +3,8 @@
 
 CREATE TABLE privacy_safe_analytics_daily (
   event_date TEXT NOT NULL CHECK (
-    length(event_date) = 10
-    AND event_date GLOB '????-??-??'
-    AND event_date NOT GLOB '*[^0-9-]*'
-    AND substr(event_date, 5, 1) = '-'
-    AND substr(event_date, 8, 1) = '-'
+    event_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+    AND date(event_date) = event_date
   ),
   event_type TEXT NOT NULL CHECK (
     event_type IN ('page_view', 'tool_open', 'content_open', 'assistant_open', 'support_open')
@@ -15,7 +12,7 @@ CREATE TABLE privacy_safe_analytics_daily (
   route_key TEXT NOT NULL CHECK (
     route_key IN ('home', 'identity', 'learn', 'projects', 'knowledge', 'research', 'academy', 'python', 'tools', 'json_workbench', 'content', 'studio', 'subtitle_studio', 'contact', 'privacy')
   ),
-  event_count INTEGER NOT NULL DEFAULT 0 CHECK (
+  event_count INTEGER NOT NULL CHECK (
     event_count BETWEEN 1 AND 10000000
   ),
   updated_at TEXT NOT NULL CHECK (length(updated_at) = 24),
