@@ -19,6 +19,7 @@ tags:
   - name: Support
   - name: Admin
   - name: Content
+  - name: Analytics
 paths:
   /health/live:
     get:
@@ -52,6 +53,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Readiness"
+  /analytics/events:
+    post:
+      tags: [Analytics]
+      operationId: recordPrivacySafeAnalyticsAggregate
+      summary: Record one consented anonymous analytics event
+      description: |
+        Requires explicit opt-in consent on each event. The request accepts only
+        a fixed event enum and fixed route enum with no additional properties.
+        The payload is capped at 2 KiB. The Worker stores only a daily aggregate
+        counter keyed by date, event type, and route. It does not store user,
+        device, session, referrer, user-agent, raw IP, or free-text fields in the
+        analytics table. IP-derived rate-limit buckets are stored separately
+        using the existing short-lived hashed limiter.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivacySafeAnalyticsEvent"
+      responses:
+        "202":
+          description: The aggregate counter was incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySafeAnalyticsAccepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /admin/analytics/daily:
+    get:
+      tags: [Analytics, Admin]
+      operationId: getPrivacySafeDailyAnalytics
+      summary: Read aggregated consented analytics
+      description: |
+        Access-protected read-only aggregate report. Supports a bounded 1–90 day
+        range and returns at most 6,750 fixed dimension rows. No identity or raw
+        event payload can be returned by this endpoint.
+      security:
+        - cloudflareAccess: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 90, default: 30 }
+      responses:
+        "200":
+          description: Bounded daily aggregate records.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySafeAnalyticsDaily"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /assistant/chat:
     post:
       tags: [AI]
@@ -1363,6 +1428,53 @@ components:
         count: { type: integer, minimum: 0, maximum: 50 }
         has_more: { type: boolean }
         next_cursor: { type: [string, "null"], maxLength: 128 }
+        request_id: { type: string, format: uuid }
+    PrivacySafeAnalyticsEvent:
+      type: object
+      additionalProperties: false
+      required: [consent, event, route]
+      properties:
+        consent:
+          type: boolean
+          const: true
+        event:
+          type: string
+          enum: [page_view, tool_open, content_open, assistant_open, support_open]
+        route:
+          type: string
+          enum: [home, identity, learn, projects, knowledge, research, academy, python, tools, json_workbench, content, studio, subtitle_studio, contact, privacy]
+    PrivacySafeAnalyticsAccepted:
+      type: object
+      additionalProperties: false
+      required: [accepted, request_id]
+      properties:
+        accepted: { type: boolean, const: true }
+        request_id: { type: string, format: uuid }
+    PrivacySafeAnalyticsItem:
+      type: object
+      additionalProperties: false
+      required: [event_date, event_type, route, event_count]
+      properties:
+        event_date: { type: string, format: date }
+        event_type:
+          type: string
+          enum: [page_view, tool_open, content_open, assistant_open, support_open]
+        route:
+          type: string
+          enum: [home, identity, learn, projects, knowledge, research, academy, python, tools, json_workbench, content, studio, subtitle_studio, contact, privacy]
+        event_count: { type: integer, minimum: 0, maximum: 10000000 }
+    PrivacySafeAnalyticsDaily:
+      type: object
+      additionalProperties: false
+      required: [days, items, count, total_events, request_id]
+      properties:
+        days: { type: integer, minimum: 1, maximum: 90 }
+        items:
+          type: array
+          maxItems: 6750
+          items: { $ref: "#/components/schemas/PrivacySafeAnalyticsItem" }
+        count: { type: integer, minimum: 0, maximum: 6750 }
+        total_events: { type: integer, minimum: 0 }
         request_id: { type: string, format: uuid }
     Task:
       type: object
