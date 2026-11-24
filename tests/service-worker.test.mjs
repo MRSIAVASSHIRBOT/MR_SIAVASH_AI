@@ -7,13 +7,13 @@ const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const validRegistry = JSON.stringify({ schema: "mr-siavash-ai-module-registry", version: 1, modules: [{}] });
 
 test("offline shell includes the local JSON workbench page and modules", () => {
-  assert.match(source, /"\\.\\/json-workbench\\.html"/);
-  assert.match(source, /"\\.\\/assets\\/css\\/json-workbench\\.css"/);
-  assert.match(source, /"\\.\\/assets\\/js\\/json-workbench\\.js"/);
-  assert.match(source, /"\\.\\/assets\\/js\\/json-workbench-core\\.mjs"/);
+  assert.match(source, /"\.\/json-workbench\.html"/);
+  assert.match(source, /"\.\/assets\/css\/json-workbench\.css"/);
+  assert.match(source, /"\.\/assets\/js\/json-workbench\.js"/);
+  assert.match(source, /"\.\/assets\/js\/json-workbench-core\.mjs"/);
 });
 
-test("service worker cache version advances when subtitle modules change", () => {
+test("service worker cache version advances when offline shell assets change", () => {
   assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v74"/);
 });
 
