@@ -91,3 +91,14 @@ test("browser workbench renders user-controlled values as text and performs no n
   assert.doesNotMatch(source, /innerHTML|outerHTML/);
   assert.doesNotMatch(source, /fetch\s*\(|localStorage|sessionStorage|indexedDB/);
 });
+
+
+test("JSON privacy note scopes local processing to user data and discloses static asset requests", async () => {
+  const html = await (await import("node:fs/promises")).readFile(
+    new URL("../json-workbench.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(html, /متن JSON فقط در حافظهٔ همین صفحه پردازش می‌شود/);
+  assert.match(html, /ورودی و خروجی به Gateway، API یا سرور ارسال نمی‌شوند/);
+  assert.match(html, /درخواست‌ها شامل متن JSON نیستند/);
+});
