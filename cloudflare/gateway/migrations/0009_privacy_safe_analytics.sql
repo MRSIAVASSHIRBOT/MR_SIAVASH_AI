@@ -5,6 +5,9 @@ CREATE TABLE privacy_safe_analytics_daily (
   event_date TEXT NOT NULL CHECK (
     length(event_date) = 10
     AND event_date GLOB '????-??-??'
+    AND event_date NOT GLOB '*[^0-9-]*'
+    AND substr(event_date, 5, 1) = '-'
+    AND substr(event_date, 8, 1) = '-'
   ),
   event_type TEXT NOT NULL CHECK (
     event_type IN ('page_view', 'tool_open', 'content_open', 'assistant_open', 'support_open')
