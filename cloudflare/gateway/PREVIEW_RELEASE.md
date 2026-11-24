@@ -26,7 +26,7 @@ The Worker also uses the isolated Preview D1 binding `DB`, a 90-day support-rete
 
 ## D1 migration contract
 
-The earlier 2026-11-20 live-state reconciliation verified migrations 0001–0005. The current live read-only audit on 2026-11-23 still finds only 0001–0005 in the Preview ledger; migrations 0006–0008 remain pending. The release workflow applies the repository's pending migrations to the isolated Preview database only. It explicitly verifies the 0004 through 0008 ledger entries and the required tables `support_retention_runs`, `support_ticket_status_events`, `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions` and `admin_content_audit_events` before deploying the Worker.
+The earlier 2026-11-20 live-state reconciliation verified migrations 0001–0005. The current live read-only audit on 2026-11-23 still finds only 0001–0005 in the Preview ledger; migrations 0006–0008 remain pending. The release workflow applies the repository's pending migrations to the isolated Preview database only. The A12 source candidate adds migration 0009 and requires the workflow to verify the 0004 through 0009 ledger entries and the required table `privacy_safe_analytics_daily` alongside the existing support, audit and content tables before deploying the Worker. The dated 2026-11-23 live readback predates migration 0009; the candidate source and isolated CI do not prove that any remote Preview migration has been applied.
 
 A green isolated SQLite migration test proves the repository migration chain, not the state of a remote D1 database. Read `docs/RELEASE_STATUS.md` and re-check the Cloudflare control plane before making a new release decision; do not infer remote migration state from GitHub CI alone.
 
