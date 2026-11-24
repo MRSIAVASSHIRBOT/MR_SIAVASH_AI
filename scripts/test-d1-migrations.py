@@ -612,6 +612,12 @@ def main():
     expect_integrity_error(
         db,
         "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
+        ("2026-ab-06", "page_view", "home", 1, now),
+        "malformed analytics date",
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
         (analytics_date, "page_view", "arbitrary-user-route", 1, now),
         "unapproved analytics route",
     )
