@@ -23,7 +23,7 @@ An owner console or private cross-service workflow requires a separately designe
 
 ## Proposed owner-paired public-query relay
 
-A separate proposed, outbound-only relay contract now describes a Hub-initiated path for explicitly consented public assistant questions. Its canonical manifest is maintained in the Hub repository at `contracts/hybrid/website-gateway/v1/manifest.json`.
+A separate proposed contract describes a Hub-initiated, outbound-only relay for explicitly consented public assistant questions. Its canonical manifest is maintained in the Hub repository at `contracts/hybrid/website-gateway/v1/manifest.json`.
 
 This does **not** change the public Gateway authority boundary:
 - the public Worker does not call private Hub endpoints or open connections into a local network;
