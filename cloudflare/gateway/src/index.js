@@ -844,7 +844,7 @@ async function loadAnalytics(){
    root.append(row);
   }
   if(!items.length)root.append(el("p","muted","در این بازه هنوز رویداد رضایت‌محور ثبت نشده است."));
-  $("#analyticsStatus").textContent=Number(data.count||0)+" گروه تجمیعی در بازهٔ "+days+" روزه · بدون شناسه کاربر یا دستگاه";
+  $("#analyticsStatus").textContent=(items.length>100?"نمایش ۱۰۰ گروه اول از ":"")+Number(data.count||0)+" گروه تجمیعی در بازهٔ "+days+" روزه · بدون شناسه کاربر یا دستگاه";
  }catch(error){
   root.replaceChildren(el("p","error","گزارش آمار در دسترس نیست."));
   $("#analyticsStatus").textContent="آمار ناشناس در دسترس نیست.";
@@ -1128,7 +1128,7 @@ async function open(id,{append=false,cursor=null}={}){
  messageCursor=d.next_cursor||null;
  $("#loadOlderMessages").hidden=!d.has_more;
 }
-$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()]).catch(e=>$("#error").textContent=e.message));
+$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices(),loadAnalytics()]).catch(e=>$("#error").textContent=e.message));
 $("#refreshServices").addEventListener("click",()=>loadServices().catch(()=>{}));
 Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()]).catch(e=>$("#error").textContent=e.message));
 $("#filter").addEventListener("change",()=>load().catch(e=>$("#error").textContent=e.message));
