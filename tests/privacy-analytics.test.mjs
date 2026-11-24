@@ -24,6 +24,7 @@ test("analytics remains off by default and requires an explicit browser opt-in",
 test("the browser sends only a consented fixed route and event without credentials", () => {
   assert.match(main, /event:"page_view",route/);
   assert.match(main, /credentials:"omit"/);
+  assert.match(main, /referrerPolicy:"no-referrer"/);
   assert.match(main, /cache:"no-store"/);
   assert.match(main, /\/v1\/analytics\/events/);
   assert.doesNotMatch(main, /navigator\.userAgent|document\.referrer|location\.href|client_id|device_id|session_id/i);
@@ -40,6 +41,7 @@ test("Gateway analytics accepts only fixed aggregate dimensions and consent", ()
 
 test("analytics migration has only daily aggregate keys and forbids identity columns", () => {
   assert.match(migration, /PRIMARY KEY \(event_date, event_type, route_key\)/);
+  assert.match(migration, /event_date NOT GLOB/);
   assert.match(migration, /event_count INTEGER NOT NULL DEFAULT 0 CHECK/);
   assert.match(migration, /privacy_safe_analytics_no_update_identity/);
   assert.doesNotMatch(migration, /user_id|device_id|session_id|referrer|user_agent|ip_address|email|prompt|message_body/i);
