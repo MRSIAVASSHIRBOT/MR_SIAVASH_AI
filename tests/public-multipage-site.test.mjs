@@ -26,6 +26,10 @@ const [
   publication,
   favicon,
   manifestSource,
+  ecosystemStatusJs,
+  ecosystemGenerator,
+  ecosystemSchema,
+  ecosystemFallback,
 ] = await Promise.all([
   "index.html",
   "learn.html",
@@ -48,6 +52,10 @@ const [
   "scripts/verify-pages-publication.mjs",
   "favicon.svg",
   "manifest.webmanifest",
+  "assets/js/ecosystem-status.js",
+  "scripts/generate-hub-public-status.mjs",
+  "schemas/ecosystem-public-status.schema.json",
+  "ecosystem-status.json",
 ].map(read));
 
 test("fifteen public pages use Persian RTL semantics and shared assets", () => {
@@ -124,8 +132,8 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v72 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v72"/);
+test("service worker v73 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v73"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -199,4 +207,24 @@ test("learning paths link to practical courses and use inline SVG icons", () => 
   assert.match(index, /<svg width="24" height="24"/);
   assert.match(contact, /<svg width="24" height="24"/);
   assert.match(favicon, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+});
+
+
+test("projects page exposes a bounded three-repository GitHub status dashboard without runtime claims", () => {
+  assert.match(projects, /data-ecosystem-status/);
+  assert.match(projects, /id="ecosystemStatusGrid"/);
+  assert.match(projects, /assets\/js\/ecosystem-status\.js/);
+  assert.match(projects, /وضعیت سه مخزن/);
+  assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
+  assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
+  assert.match(ecosystemStatusJs, /not_connected/);
+  assert.match(ecosystemStatusJs, /credentials:\s*"same-origin"/);
+  assert.doesNotMatch(ecosystemStatusJs, /innerHTML|insertAdjacentHTML/);
+  assert.match(ecosystemGenerator, /buildEcosystemPublicStatus/);
+  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AI/);
+  assert.match(ecosystemSchema, /mr-siavash-ecosystem-public-status/);
+  const fallback = JSON.parse(ecosystemFallback);
+  assert.equal(fallback.schema, "mr-siavash-ecosystem-public-status");
+  assert.equal(fallback.projects.length, 3);
+  assert.ok(fallback.projects.every(item => item.runtime.state === "not_connected"));
 });

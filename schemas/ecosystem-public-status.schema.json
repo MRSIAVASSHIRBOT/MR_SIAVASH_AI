@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/main/schemas/ecosystem-public-status.schema.json",
+  "title": "MR_SIAVASH ecosystem public status",
+  "description": "Allowlisted public GitHub commit and CI metadata for the three active repositories. Runtime and production health are intentionally not represented.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "generated_at",
+    "source",
+    "projects"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mr-siavash-ecosystem-public-status"
+    },
+    "version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source": {
+      "enum": [
+        "github-public-api",
+        "repository-fallback"
+      ]
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "repository_url",
+          "default_branch",
+          "repository",
+          "quality",
+          "runtime"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "site",
+              "hub",
+              "telegram"
+            ]
+          },
+          "name": {
+            "enum": [
+              "MR_SIAVASH_AI",
+              "MR_SIAVASH_HUB_AI",
+              "MR_SIAVASH_EL_AI"
+            ]
+          },
+          "repository_url": {
+            "enum": [
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI"
+            ]
+          },
+          "default_branch": {
+            "const": "main"
+          },
+          "repository": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "latest_commit"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "available",
+                  "unavailable"
+                ]
+              },
+              "latest_commit": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "short_sha",
+                  "committed_at",
+                  "url"
+                ],
+                "properties": {
+                  "short_sha": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{7}$"
+                  },
+                  "committed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https://github[.]com/MRSIAVASSHIRBOT/MR_SIAVASH_(?:AI|HUB_AI|EL_AI)/commit/[a-f0-9]{40}$"
+                  }
+                }
+              }
+            }
+          },
+          "quality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "latest_ci"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "available",
+                  "unavailable"
+                ]
+              },
+              "latest_ci": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "status",
+                  "conclusion",
+                  "updated_at",
+                  "url",
+                  "short_sha",
+                  "matches_latest_commit"
+                ],
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "CI",
+                      "Quality checks and GitHub Pages deployment"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "queued",
+                      "in_progress",
+                      "completed",
+                      "unknown"
+                    ]
+                  },
+                  "conclusion": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "success",
+                      "failure",
+                      "cancelled",
+                      "skipped",
+                      "timed_out",
+                      "action_required",
+                      "neutral",
+                      "stale",
+                      null
+                    ]
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https://github[.]com/MRSIAVASSHIRBOT/MR_SIAVASH_(?:AI|HUB_AI|EL_AI)/actions/runs/[0-9]+$"
+                  },
+                  "short_sha": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{7}$"
+                  },
+                  "matches_latest_commit": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "detail"
+            ],
+            "properties": {
+              "state": {
+                "const": "not_connected"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

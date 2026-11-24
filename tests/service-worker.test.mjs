@@ -7,7 +7,7 @@ const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const validRegistry = JSON.stringify({ schema: "mr-siavash-ai-module-registry", version: 1, modules: [{}] });
 
 test("service worker cache version advances when subtitle modules change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v72"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v73"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -155,8 +155,9 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/studio-portfolio.css"));
   assert.ok(precache.precache.includes("https://example.test/app/studio-portfolio.css"));
   assert.ok(precache.precache.includes("https://example.test/app/studio-portfolio.js"));
+  assert.ok(precache.precache.includes("https://example.test/app/assets/js/ecosystem-status.js"));
   assert.ok(precache.precache.includes("https://example.test/app/editorial-rebuild.css"));
-  assert.equal(precache.precache.length, 74);
+  assert.equal(precache.precache.length, 75);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/content.js"));
