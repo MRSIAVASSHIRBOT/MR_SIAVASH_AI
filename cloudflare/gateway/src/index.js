@@ -732,6 +732,15 @@ function adminPage(identity,id){
  <div class="stats" id="serviceStatusList"><article class="stat"><span class="muted">پایگاه داده D1</span><strong>—</strong></article><article class="stat"><span class="muted">طرح پایگاه داده</span><strong>—</strong></article><article class="stat"><span class="muted">اتصال Workers AI</span><strong>—</strong></article><article class="stat"><span class="muted">نگهداری پشتیبانی</span><strong>—</strong></article></div>
  <p class="muted">این نما فقط وضعیت اتصال و پیکربندی را گزارش می‌کند؛ هیچ مقدار Secret یا کلید دسترسی نمایش داده نمی‌شود.</p>
 </section>
+<section class="panel" id="analyticsPanel" aria-labelledby="analyticsHeading">
+ <div class="head">
+  <strong id="analyticsHeading">آمار ناشناس و تجمیعی سایت</strong>
+  <div><label class="muted" for="analyticsDays">بازه</label> <select id="analyticsDays" aria-label="بازه آمار"><option value="7">۷ روز</option><option value="30" selected>۳۰ روز</option><option value="90">۹۰ روز</option></select> <button class="button" id="refreshAnalytics" type="button">بروزرسانی</button></div>
+ </div>
+ <div class="stats" id="analyticsStats"><article class="stat"><span class="muted">رویدادها</span><strong>—</strong></article><article class="stat"><span class="muted">روزهای فعال</span><strong>—</strong></article><article class="stat"><span class="muted">مسیرهای فعال</span><strong>—</strong></article></div>
+ <div class="items" id="analyticsEvents" aria-live="polite"></div>
+ <p class="muted" id="analyticsStatus" role="status">فقط داده‌های تجمیعیِ ارسال‌شده با رضایت اختیاری نمایش داده می‌شوند. شناسه کاربر یا دستگاه در این گزارش وجود ندارد.</p>
+</section>
 <section class="panel" id="contentAdminPanel" aria-labelledby="contentHeading">
 <div class="head"><strong id="contentHeading">مدیریت و انتشار محتوا</strong><span class="muted" id="contentStatus" role="status" aria-live="polite">در حال دریافت...</span></div>
 <div class="content-layout">
@@ -811,6 +820,35 @@ async function loadDashboard(){
    ?new Date(data.retention.lastCompletedAt).toLocaleString("fa-IR"):"ثبت نشده";
   $("#dashboardStatus").textContent="آمار تجمیعی به‌روزرسانی شد · آخرین پاک‌سازی: "+lastRun;
  }catch(error){$("#dashboardStatus").textContent="آمار در دسترس نیست";}
+}
+async function loadAnalytics(){
+ const days=Number($("#analyticsDays").value||30);
+ const root=$("#analyticsEvents"),stats=$("#analyticsStats");
+ try{
+  const data=await api("/v1/admin/analytics/daily?days="+encodeURIComponent(String(days)));
+  const items=Array.isArray(data.items)?data.items:[];
+  const activeDays=new Set(items.map(item=>item.event_date)).size;
+  const activeRoutes=new Set(items.map(item=>item.route)).size;
+  stats.replaceChildren();
+  for(const [label,value] of [["رویدادهای ثبت‌شده",data.total_events],["روزهای دارای رویداد",activeDays],["مسیرهای فعال",activeRoutes]]){
+   const card=el("article","stat");
+   card.append(el("span","muted",label),el("strong","",Number(value||0).toLocaleString("fa-IR")));
+   stats.append(card);
+  }
+  root.replaceChildren();
+  const eventLabels={page_view:"بازدید صفحه",tool_open:"بازکردن ابزار",content_open:"مشاهده محتوا",assistant_open:"بازکردن دستیار",support_open:"بازکردن پشتیبانی"};
+  const routeLabels={home:"خانه",identity:"هویت دیجیتال",learn:"آموزش",projects:"پروژه‌ها",knowledge:"دانش‌نامه",research:"پژوهش",academy:"آکادمی",python:"پایتون",tools:"ابزارها",json_workbench:"ابزار JSON",content:"محتوا",studio:"استودیو",subtitle_studio:"زیرنویس",contact:"ارتباط",privacy:"حریم خصوصی"};
+  for(const item of items.slice(0,100)){
+   const row=el("article","content-secondary-item");
+   row.append(el("strong","",(eventLabels[item.event_type]||"رویداد")+" · "+(routeLabels[item.route]||"مسیر عمومی")),el("small","",Number(item.event_count||0).toLocaleString("fa-IR")+" رویداد · "+item.event_date));
+   root.append(row);
+  }
+  if(!items.length)root.append(el("p","muted","در این بازه هنوز رویداد رضایت‌محور ثبت نشده است."));
+  $("#analyticsStatus").textContent=Number(data.count||0)+" گروه تجمیعی در بازهٔ "+days+" روزه · بدون شناسه کاربر یا دستگاه";
+ }catch(error){
+  root.replaceChildren(el("p","error","گزارش آمار در دسترس نیست."));
+  $("#analyticsStatus").textContent="آمار ناشناس در دسترس نیست.";
+ }
 }
 let auditCursor=null,auditLoading=false,auditReloadRequested=false;
 async function loadAudit({append=false}={}){
@@ -1098,6 +1136,8 @@ $("#ticketSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searc
 $("#loadMore").addEventListener("click",()=>load({append:true}).catch(e=>$("#error").textContent=e.message));
 $("#loadMoreRetention").addEventListener("click",()=>loadRetention({append:true}).catch(e=>$("#error").textContent=e.message));
 $("#loadMoreAudit").addEventListener("click",()=>loadAudit({append:true}));
+$("#refreshAnalytics").addEventListener("click",()=>loadAnalytics());
+$("#analyticsDays").addEventListener("change",()=>loadAnalytics());
 $("#contentEditor").addEventListener("submit",saveContent);
 $("#contentNew").addEventListener("click",resetContentEditor);
 $("#contentSearch").addEventListener("input",()=>{clearTimeout(contentSearchTimer);contentSearchTimer=setTimeout(()=>loadContent().catch(e=>$("#contentError").textContent=e.message),250)});
@@ -1110,7 +1150,7 @@ $("#loadOlderMessages").addEventListener("click",async()=>{if(!selected||!messag
 $("#loadOlderStatusHistory").addEventListener("click",async()=>{if(!selected||!statusCursor||statusLoading)return;statusLoading=true;const button=$("#loadOlderStatusHistory"),id=selected,cursor=statusCursor;button.disabled=true;try{const params=new URLSearchParams({status_limit:"50",status_cursor:cursor});const page=await api("/v1/admin/support/tickets/"+id+"?"+params.toString());if(selected!==id)return;appendStatusHistory(page.status_history,true);statusCursor=page.status_history_next_cursor||null;button.hidden=!page.status_history_has_more;}catch(e){$("#error").textContent=e.message}finally{statusLoading=false;button.disabled=false}});
 $("#ticketStatus").addEventListener("change",async e=>{if(!selected)return;try{await api("/v1/admin/support/tickets/"+selected+"/status",{method:"PATCH",body:JSON.stringify({status:e.target.value})});await load();await open(selected)}catch(x){$("#error").textContent=x.message}});
 $("#reply").addEventListener("submit",async e=>{e.preventDefault();if(!selected)return;const input=$("#replyText"),message=input.value.trim();if(!message)return;try{await api("/v1/admin/support/tickets/"+selected+"/messages",{method:"POST",body:JSON.stringify({message})});input.value="";await open(selected);await load()}catch(x){$("#error").textContent=x.message}});
-Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
+Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadAnalytics()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
   </script></body></html>`;
   return new Response(page,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'","X-Request-ID":id}});
 }
