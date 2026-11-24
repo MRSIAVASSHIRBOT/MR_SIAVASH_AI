@@ -43,6 +43,10 @@ The public Gateway and the private EL_AI ↔ Hub integration use separate correl
 
 A public Gateway request ID is **not** forwarded to the private Hub and is not proof of cross-service correlation. The public Gateway remains a public-only service with no private Hub credentials, routes, or data access. Request IDs are diagnostic metadata only; they do not grant permissions or act as idempotency keys.
 
+## Proposed public-query relay credential and lease boundary
+
+The browser poll credential is request-scoped and is sent only in the `X-Relay-Poll-Credential` header; it must never be placed in a URL, query string or cookie. The Gateway generates request IDs and expiry values. Connector pull cursors are scoped to the paired connector. Connector lease tokens are random, bound to connector/request/deadline, stored only as hashes, and rejected after lease reclamation. Neither credential type may enter logs or analytics.
+
 ## Compatibility
 
 The canonical Hub manifest is merged and available on the Hub `main` branch. This document records the public Gateway's consumer-side obligations; the manifest remains the source of truth for cross-project trust boundaries.
