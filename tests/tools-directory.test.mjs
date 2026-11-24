@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../tools.html", import.meta.url), "utf8");
+const workbenchHtml = await readFile(new URL("../json-workbench.html", import.meta.url), "utf8");
 const js = await readFile(new URL("../assets/js/tools.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/tools.css", import.meta.url), "utf8");
 const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
@@ -29,13 +30,18 @@ test("tool cards distinguish existing tools and their actual availability bounda
     "./academy-content-studio.html",
     "./index.html",
     "./studio.html",
-    "./learn.html#security-ai"
+    "./learn.html#security-ai",
+    "./json-workbench.html"
   ]) assert.ok(html.includes('href="' + route + '"'), "missing tool link " + route);
-  assert.equal((html.match(/data-tool-card/g) || []).length, 7);
+  assert.equal((html.match(/data-tool-card/g) || []).length, 8);
   assert.match(html, /فایل‌های انتخابی به سرور ارسال نمی‌شوند/);
   assert.match(html, /ارسال پرسش به Gateway فقط پس از انتخاب حالت آنلاین و تأیید همان پرسش/);
   assert.match(html, /انتشار عمومی خودکار انجام نمی‌شود/);
   assert.match(html, /اتصال API انتشار.*پیاده‌سازی نشده است/);
+  assert.match(html, /اعتبارسنجی، قالب‌بندی و فشرده‌سازی JSON در مرورگر/);
+  assert.match(workbenchHtml, /پردازش محلی/);
+  assert.match(workbenchHtml, /از مرورگر خارج نمی‌شوند/);
+  assert.match(workbenchHtml, /۶۴ کیبی‌بایت/);
 });
 
 test("search and category filters use bounded, accessible native controls", () => {
@@ -59,7 +65,7 @@ test("search and category filters use bounded, accessible native controls", () =
 });
 
 test("tools directory is fully precached and served through offline navigation routing", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v73"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v74"/);
   assert.match(worker, /"\.\/tools\.html"/);
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
@@ -75,14 +81,14 @@ test("home and projects pages link to the tools directory", () => {
 test("identity and tools public routes are listed in sitemap and publication manifest", () => {
   assert.match(sitemap, /\/identity\.html/);
   assert.match(sitemap, /\/tools\.html/);
-  for (const asset of ["identity.html", "tools.html", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
+  for (const asset of ["identity.html", "tools.html", "json-workbench.html", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
 });
 
 test("tools page is included in the full accessibility and responsive route audit", () => {
-  assert.match(accessibility, /const ROUTES = \[.*?tools\.html/s);
-  assert.match(accessibility, /"privacy\.html", "tools\.html", "content\.html"\]\.includes\(route\)/);
+  assert.match(accessibility, /const ROUTES = \[.*?tools\.html.*?json-workbench\.html/s);
+  assert.match(accessibility, /"privacy\.html", "tools\.html", "json-workbench\.html", "content\.html"\]\.includes\(route\)/);
   assert.match(accessibility, /contentHtmlCached: await cached\("content\.html"\)/);
   assert.match(accessibility, /contentCssCached: await cached\("assets\/css\/content\.css"\)/);
   assert.match(accessibility, /contentJsCached: await cached\("assets\/js\/content\.js"\)/);

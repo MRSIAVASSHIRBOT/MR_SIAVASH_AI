@@ -1,9 +1,9 @@
 "use strict";
 
 const CACHE_PREFIX = "mr-siavash-ai-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v73";
+const CACHE_NAME = CACHE_PREFIX + "v74";
 const MAX_MODULE_REGISTRY_BYTES = 64 * 1024;
-const SHELL_FILES = ["./legacy-app.html","./learn.html","./projects.html","./knowledge.html","./contact.html","./404.html","./research.html","./ai-engineering.html","./software-engineering.html","./cybersecurity.html","./lab.html","./identity.html","./tools.html","./content.html","./assets/css/content.css","./assets/js/content.js","./assets/css/tools.css","./assets/js/tools.js","./assets/css/style.css","./assets/css/privacy.css","./assets/js/main.js","./assets/js/ecosystem-status.js","./", "./index.html", "./styles.css", "./experience.css", "./studio.css", "./foundation.css", "./experience-next.css", "./atelier.css", "./field-notes.css", "./brand-refresh.css", "./editorial-rebuild.css", "./ui-sounds.js", "./app-router.js",
+const SHELL_FILES = ["./legacy-app.html","./learn.html","./projects.html","./knowledge.html","./contact.html","./404.html","./research.html","./ai-engineering.html","./software-engineering.html","./cybersecurity.html","./lab.html","./identity.html","./tools.html","./json-workbench.html","./assets/css/json-workbench.css","./assets/js/json-workbench.js","./assets/js/json-workbench-core.mjs","./content.html","./assets/css/content.css","./assets/js/content.js","./assets/css/tools.css","./assets/js/tools.js","./assets/css/style.css","./assets/css/privacy.css","./assets/js/main.js","./assets/js/ecosystem-status.js","./", "./index.html", "./styles.css", "./experience.css", "./studio.css", "./foundation.css", "./experience-next.css", "./atelier.css", "./field-notes.css", "./brand-refresh.css", "./editorial-rebuild.css", "./ui-sounds.js", "./app-router.js",
   "./app-storage.js", "./app.js", "./site-search.js", "./search-index.json", "./python.html", "./python-course.css", "./python-course.js", "./academy.html", "./academy.css", "./academy.js", "./academy-progress.mjs", "./academy-backup.mjs", "./academy-guides.mjs", "./academy-assessments.mjs", "./academy-report.mjs", "./academy-assessment-export.mjs", "./academy-portfolio.mjs", "./academy-achievements.mjs", "./academy-tutor.js", "./academy-practice.mjs", "./academy-practice.js", "./academy-runner.html", "./academy-content-studio.html", "./academy-content-studio.js", "./academy-content-studio-core.mjs", "./bounded-json.js", "./support.js", "./support-tickets.mjs", "./support.css", "./privacy.html", "./favicon.svg", "./manifest.webmanifest", "./modules.json", "./studio.html", "./studio-portfolio.css", "./studio-portfolio.js", "./subtitle-studio.html", "./subtitle-studio.css", "./subtitle-studio.js", "./subtitle-studio-core.mjs"];
 
 self.addEventListener("install", event => {
@@ -107,6 +107,7 @@ self.addEventListener("fetch", event => {
       { requestUrl: new URL("./cybersecurity.html", scopeUrl).href, cacheUrl: new URL("./cybersecurity.html", scopeUrl).href },
       { requestUrl: new URL("./lab.html", scopeUrl).href, cacheUrl: new URL("./lab.html", scopeUrl).href },
       { requestUrl: new URL("./tools.html", scopeUrl).href, cacheUrl: new URL("./tools.html", scopeUrl).href },
+      { requestUrl: new URL("./json-workbench.html", scopeUrl).href, cacheUrl: new URL("./json-workbench.html", scopeUrl).href },
       { requestUrl: new URL("./content.html", scopeUrl).href, cacheUrl: new URL("./content.html", scopeUrl).href },
       { requestUrl: new URL("./privacy.html", scopeUrl).href, cacheUrl: new URL("./privacy.html", scopeUrl).href },
       { requestUrl: new URL("./404.html", scopeUrl).href, cacheUrl: new URL("./404.html", scopeUrl).href },
