@@ -78,7 +78,11 @@ The cross-repository machine-readable proposal is maintained in the Hub contract
 - Connector requests sign timestamp, single-use nonce, method, exact path, and body digest. Pairing can be revoked from either side.
 
 ### First-version data contract
-The sole initial scope is `public_assistant:process`. The relay accepts an explicitly consented public question, bounded public context, and a short expiry. A short-lived poll credential is returned only to the browser for that one request and must remain in memory only; it must not appear in URLs, browser persistence, analytics or logs.
+The sole initial scope is `public_assistant:process`. The browser submits only the public message, explicit consent and bounded public context. The Gateway generates `request_id` and `expires_at`; client-supplied request IDs or expiry overrides are rejected.
+
+A short-lived poll credential is returned only to the browser for that one request. The browser sends it in the `X-Relay-Poll-Credential` header; it is never placed in a URL, query string or cookie and remains in memory only. It is scoped to one opaque request ID, expires after 120 seconds, and must not appear in referrers, analytics or logs.
+
+The Hub connector pulls with an opaque cursor bound to its paired connector ID. Repeating the same cursor before lease expiry returns the same batch and lease tokens. Each leased item has a random `lease_token` with at least 32 bytes of entropy, bound to connector ID, request ID and lease deadline. Gateway stores only its hash. Completion requires the current lease token and a valid connector signature. Reclaimed requests receive a new token; stale completion returns `409 lease_not_valid` and cannot overwrite a newer result. Lease tokens are never logged.
 
 The Hub connector receives public untrusted input only. The Website must not send owner IDs, Telegram IDs, private conversation history, memory, private knowledge, tasks, file paths, tool names/arguments, device actions or credentials. Hub-side processing must not read private memory, create/read tasks, inspect local files, discover/execute tools, control devices or bypass approvals. The Gateway returns only bounded plain text and allowlisted public citations.
 
