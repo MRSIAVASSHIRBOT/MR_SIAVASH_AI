@@ -102,3 +102,14 @@ test("JSON privacy note scopes local processing to user data and discloses stati
   assert.match(html, /ورودی و خروجی به Gateway، API یا سرور ارسال نمی‌شوند/);
   assert.match(html, /درخواست‌ها شامل متن JSON نیستند/);
 });
+
+test("JSON output has a valid accessible name on a region landmark", async () => {
+  const html = await (await import("node:fs/promises")).readFile(
+    new URL("../json-workbench.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    html,
+    /<pre id="jsonOutput" class="json-output" role="region" tabindex="0" aria-label="خروجی JSON"/,
+  );
+});
