@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events, "privacy_safe_analytics_daily"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -101,6 +101,7 @@ def main():
         "idx_content_revisions_entry",
         "idx_admin_content_audit_events_created",
         "idx_admin_content_audit_events_target",
+        "idx_privacy_safe_analytics_date",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -581,13 +582,63 @@ def main():
             "foreign key integrity check failed")
     require(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok",
             "SQLite integrity check failed")
+    
+    # Analytics stores only fixed daily aggregate dimensions; no identity or free text.
+    analytics_date = now[:10]
+    db.execute(
+        "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
+        (analytics_date, "page_view", "home", 1, now),
+    )
+    db.execute(
+        """INSERT INTO privacy_safe_analytics_daily
+        (event_date,event_type,route_key,event_count,updated_at)
+        VALUES (?,?,?,?,?) ON CONFLICT(event_date,event_type,route_key)
+        DO UPDATE SET event_count=MIN(event_count+1,10000000),updated_at=excluded.updated_at""",
+        (analytics_date, "page_view", "home", 1, later),
+    )
+    require(
+        db.execute(
+            "SELECT event_count FROM privacy_safe_analytics_daily WHERE event_date=? AND event_type='page_view' AND route_key='home'",
+            (analytics_date,),
+        ).fetchone()[0] == 2,
+        "daily analytics upsert did not aggregate the event count",
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
+        (analytics_date, "unknown_event", "home", 1, now),
+        "unknown analytics event type",
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
+        (analytics_date, "page_view", "arbitrary-user-route", 1, now),
+        "unapproved analytics route",
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO privacy_safe_analytics_daily VALUES (?, ?, ?, ?, ?)",
+        (analytics_date, "page_view", "home", 10000001, now),
+        "unbounded analytics aggregate count",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE privacy_safe_analytics_daily SET route_key='projects' WHERE event_date=? AND event_type='page_view' AND route_key='home'",
+        (analytics_date,),
+        "mutable analytics aggregate dimensions",
+    )
+    db.execute("DELETE FROM privacy_safe_analytics_daily WHERE event_date < date('now','-90 days')")
+    require(
+        db.execute("SELECT count(*) FROM privacy_safe_analytics_daily WHERE event_date=?", (analytics_date,)).fetchone()[0] == 1,
+        "analytics retention cleanup removed a current aggregate",
+    )
 
     print(
         "D1 migration tests passed: "
         f"{len(files)} migration(s), {len(tables)} tables, "
         f"{len(indexes)} indexes; backfill, identity uniqueness, "
         "tenant filtering, foreign keys, cascades, constraints, "
-        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only support/admin audit, versioned content publishing, immutable revisions, rate limits and query plan verified."
+        "idempotency, support reply deduplication, ticket constraints, message cascades, append-only support/admin audit, versioned content publishing, immutable revisions, privacy-safe analytics aggregation, fixed dimensions, retention, rate limits and query plan verified."
     )
     db.close()
 
