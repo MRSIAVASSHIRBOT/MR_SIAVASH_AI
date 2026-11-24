@@ -6,5 +6,21 @@ function reveal(){const els=$$("[data-reveal]");if(!("IntersectionObserver"in wi
 function progress(){const checks=$$("[data-track][data-lesson]");const update=track=>{const group=checks.filter(c=>c.dataset.track===track),done=group.filter(c=>c.checked).length,total=group.length,pct=total?Math.round(done/total*100):0,card=$('[data-progress-group="'+CSS.escape(track)+'"]');if(!card)return;const fill=$("[data-progress-fill]",card),value=$("[data-progress-value]",card),count=$("[data-progress-count]",card),bar=$('[role="progressbar"]',card);if(fill)fill.style.width=pct+"%";if(value)value.textContent=done===0?"شروع نشده":pct.toLocaleString("fa-IR")+"٪";if(count)count.textContent=done===0?"هنوز مرحله‌ای ثبت نشده":done.toLocaleString("fa-IR")+" از "+total.toLocaleString("fa-IR")+" مرحله";if(bar)bar.setAttribute("aria-valuenow",String(pct))};checks.forEach(c=>{const key="mrsiavash-progress-"+c.dataset.track;try{const saved=JSON.parse(store.get(key,"[]"));c.checked=Array.isArray(saved)&&saved.includes(c.dataset.lesson)}catch{c.checked=false}c.addEventListener("change",()=>{const track=c.dataset.track,key="mrsiavash-progress-"+track,done=checks.filter(x=>x.dataset.track===track&&x.checked).map(x=>x.dataset.lesson);const ok=store.set(key,JSON.stringify(done)),s=$("[data-progress-status]");if(s)s.textContent=ok?"پیشرفت در این مرورگر ذخیره شد.":"ذخیره‌سازی مرورگر در دسترس نیست.";update(track)})});[...new Set(checks.map(c=>c.dataset.track))].forEach(update)}
 function normalize(v){return v.toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\u200c/g," ").replace(/\s+/g," ").trim()}
 function knowledge(){const input=$("#knowledgeSearch"),filters=$$("[data-category-filter]"),articles=$$(".article[data-category]");if(!input||!articles.length)return;let category="all";const apply=()=>{const q=normalize(input.value);let visible=0;articles.forEach(a=>{const show=(category==="all"||a.dataset.category===category)&&(!q||normalize(a.textContent).includes(q));a.hidden=!show;if(show)visible++});const empty=$("#knowledgeEmpty"),count=$("#knowledgeResultCount");if(empty)empty.hidden=visible!==0;if(count)count.textContent=visible.toLocaleString("fa-IR")+" مطلب"};input.addEventListener("input",apply);filters.forEach(b=>b.addEventListener("click",()=>{category=b.dataset.categoryFilter;filters.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));apply()}));apply()}
+function privacyAnalytics(){
+ const consentKey="mrsiavash-privacy-analytics-v1";
+ const endpoint="https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/analytics/events";
+ const routes={home:"home",identity:"identity",learn:"learn",projects:"projects",knowledge:"knowledge",research:"research","ai-engineering":"research","software-engineering":"research",cybersecurity:"research",lab:"research",academy:"academy",python:"python",tools:"tools","json-workbench":"json_workbench",content:"content",studio:"studio","subtitle-studio":"subtitle_studio",contact:"contact",privacy:"privacy"};
+ const route=routes[document.body?.dataset.page||""];
+ const checkbox=$("#privacyAnalyticsConsent"),save=$("#saveAnalyticsConsent"),status=$("#privacyAnalyticsStatus");
+ const read=()=>{try{return localStorage.getItem(consentKey)==="granted"}catch{return false}};
+ const write=granted=>{try{localStorage.setItem(consentKey,granted?"granted":"denied");return true}catch{return false}};
+ const setStatus=granted=>{if(status)status.textContent=granted?"رضایت فعال است؛ آمار فقط به‌صورت تجمیعی ارسال می‌شود.":"رضایت غیرفعال است؛ هیچ رویدادی ارسال نمی‌شود."};
+ const send=()=>{if(!route||!read())return;try{void fetch(endpoint,{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({consent:true,event:"page_view",route})}).catch(()=>{})}catch{}};
+ const granted=read();
+ if(checkbox)checkbox.checked=granted;
+ setStatus(granted);
+ save?.addEventListener("click",()=>{const next=Boolean(checkbox?.checked);if(!write(next)){if(checkbox)checkbox.checked=false;setStatus(false);if(status)status.textContent="ذخیره انتخاب در این مرورگر ممکن نشد؛ آمار ارسال نمی‌شود.";return}setStatus(next);if(next)send()});
+ if(granted)send();
+}
 function serviceWorker(){if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{})}}
-serviceWorker();theme();navigation();year();reveal();progress();knowledge()})();
+serviceWorker();theme();navigation();year();reveal();progress();knowledge();privacyAnalytics()})();
