@@ -6,7 +6,7 @@ This release path is deliberately separate from GitHub Pages and the isolated pr
 
 - Active Production Worker `mr-siavash-ai-gateway`: version **v14**, 100% traffic, with source annotation `1616545a2e204cb378e2c824299412ca20ef598b`. Reviewed GitHub `main` is 169 commits ahead / 0 behind this source.
 - The live Production D1 ledger contains only migrations **0001–0005**. Migrations **0006–0008** are not applied.
-- The current read-only preflight in `scripts/verify-production-migrations.mjs` requires migrations **0001–0008** and all five feature tables: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, and `admin_content_audit_events`. It runs before the optional deployment and fails closed when any requirement is missing.
+- The current source-branch read-only preflight in `scripts/verify-production-migrations.mjs` requires migrations **0001–0009** and all six feature tables: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`, and `privacy_safe_analytics_daily`. It runs before the optional deployment and fails closed when any requirement is missing.
 - Consequently, the current Production release is blocked at the D1 preflight. The isolated eight-migration CI test is not proof of the remote Production ledger. Do not bypass the preflight or set `deploy=true` before the additive migrations, backup/restore rehearsal, independent preflight and explicit owner approval are complete.
 
 
@@ -17,7 +17,7 @@ This release path is deliberately separate from GitHub Pages and the isolated pr
 - A production deployment requires a manual dispatch with `deploy=true` from the repository's `main` branch. The workflow rejects deployment dispatches from any other ref, and the release script requires the exact 40-character `GITHUB_SHA` before making any Cloudflare API request.
 - Configure the GitHub environment `cloudflare-production` with a required reviewer before using the deployment option.
 - The workflow pins the target Worker name and validates the existing `DB` binding against the dedicated production D1 ID. It refuses a GShop or unknown database.
-- The read-only D1 preflight requires every migration from 0001 through 0008 and the five tables used by support idempotency, administrator audit and content publishing. It must pass before any Worker upload, even when deployment is requested.
+- The read-only D1 preflight in this source candidate requires every migration from 0001 through 0009 and the six tables used by support idempotency, administrator audit, content publishing and privacy-safe aggregate analytics. It must pass before any Worker upload, even when deployment is requested.
 - Existing Access bindings, allowlisted origin, compatibility settings, and hidden secret binding types are preserved. It refuses to release if the Access audience, team domain, or administrator allowlist is missing.
 - The Worker release workflow never applies D1 migrations automatically. Production schema migration remains a separate, reviewed operation.
 - Production D1's existing schema was reconciled against migrations 0001–0003 on 2026-11-20. Because no migration ledger existed, a standard `d1_migrations` ledger was created from the verified existing schema. The timestamps for entries 1–3 are reconciliation timestamps, not original migration dates.
@@ -42,7 +42,7 @@ The `enable_support_retention` dispatch input defaults to false for safety. The 
 
 ## Manual release procedure
 
-1. Confirm the Production D1 ledger records migrations 0001–0008 and all five required feature tables are present. The current live audit finds only 0001–0005, so this gate is presently blocked. Review and separately authorize the additive migrations; this Worker workflow does not apply them. See [docs/RELEASE_STATUS.md](../../docs/RELEASE_STATUS.md).
+1. Confirm the Production D1 ledger records migrations 0001–0009 and all six required feature tables are present. The current live audit finds only 0001–0005, so this gate is presently blocked. Review and separately authorize the additive migrations; this Worker workflow does not apply them. See [docs/RELEASE_STATUS.md](../../docs/RELEASE_STATUS.md).
 2. Complete and record a backup/restore rehearsal and rollback review before any Production D1 migration or Worker deployment.
 3. Confirm the production environment secret is configured and required reviewers are enabled.
 4. After the D1 prerequisites and backup/restore gate have been completed, run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. This repeats the read-only migration/table preflight and validates the current Worker bindings; it must pass before a deployment is considered.
