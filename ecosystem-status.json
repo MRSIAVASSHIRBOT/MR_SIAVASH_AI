@@ -1,0 +1,62 @@
+{
+  "schema": "mr-siavash-ecosystem-public-status",
+  "version": 1,
+  "generated_at": null,
+  "source": "repository-fallback",
+  "projects": [
+    {
+      "id": "site",
+      "name": "MR_SIAVASH_AI",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+      "default_branch": "main",
+      "repository": {
+        "state": "unavailable",
+        "latest_commit": null
+      },
+      "quality": {
+        "state": "unavailable",
+        "latest_ci": null
+      },
+      "runtime": {
+        "state": "not_connected",
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+      }
+    },
+    {
+      "id": "hub",
+      "name": "MR_SIAVASH_HUB_AI",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+      "default_branch": "main",
+      "repository": {
+        "state": "unavailable",
+        "latest_commit": null
+      },
+      "quality": {
+        "state": "unavailable",
+        "latest_ci": null
+      },
+      "runtime": {
+        "state": "not_connected",
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+      }
+    },
+    {
+      "id": "telegram",
+      "name": "MR_SIAVASH_EL_AI",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+      "default_branch": "main",
+      "repository": {
+        "state": "unavailable",
+        "latest_commit": null
+      },
+      "quality": {
+        "state": "unavailable",
+        "latest_ci": null
+      },
+      "runtime": {
+        "state": "not_connected",
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+      }
+    }
+  ]
+}

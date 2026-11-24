@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildHubPublicStatus,
+  buildEcosystemPublicStatus,
+  ECOSYSTEM_PROJECTS,
   HUB_REPOSITORY_URL,
   MAX_RESPONSE_BYTES,
 } from "./generate-hub-public-status.mjs";
@@ -183,4 +185,97 @@ test("accepts GitHub vendor JSON and rejects non-GitHub metadata URLs", async ()
   assert.equal(rejected.source, "repository-fallback");
   assert.equal(rejected.repository.latest_commit, null);
   assert.equal(rejected.quality.latest_ci, null);
+});
+
+
+test("ecosystem snapshot exposes allowlisted commit and CI metadata for all three repositories", async () => {
+  const calls = [];
+  const shas = {
+    site: "a".repeat(40),
+    hub: "b".repeat(40),
+    telegram: "c".repeat(40),
+  };
+  const fetchImpl = async (url, options) => {
+    const target = String(url);
+    calls.push({ url: target, options });
+    assert.equal(options.headers.Authorization, undefined);
+    assert.equal(options.headers["User-Agent"], "MR_SIAVASH_AI-public-status");
+    const project = ECOSYSTEM_PROJECTS.find(item => target.includes("/" + item.repository + "/"));
+    assert.ok(project, target);
+    const sha = shas[project.id];
+    if (target.endsWith("/commits/main")) {
+      return jsonResponse({
+        sha,
+        html_url: project.repository_url + "/commit/" + sha,
+        commit: { author: { date: "2026-11-24T10:00:00Z", name: "private author" }, message: "private commit message" },
+        author: { login: "private-login" },
+      });
+    }
+    return jsonResponse({
+      workflow_runs: [{
+        name: project.ci_workflow,
+        head_branch: "main",
+        head_sha: sha,
+        status: "completed",
+        conclusion: "success",
+        updated_at: "2026-11-24T10:01:00Z",
+        html_url: project.repository_url + "/actions/runs/123",
+        actor: { login: "private-login" },
+      }],
+    });
+  };
+
+  const result = await buildEcosystemPublicStatus({
+    fetchImpl,
+    now: () => new Date("2026-11-24T10:02:00Z"),
+  });
+
+  assert.equal(result.schema, "mr-siavash-ecosystem-public-status");
+  assert.equal(result.version, 1);
+  assert.equal(result.generated_at, "2026-11-24T10:02:00.000Z");
+  assert.equal(result.source, "github-public-api");
+  assert.equal(result.projects.length, 3);
+  assert.equal(calls.length, 6);
+  for (const project of ECOSYSTEM_PROJECTS) {
+    const record = result.projects.find(item => item.id === project.id);
+    assert.ok(record);
+    assert.equal(record.name, project.name);
+    assert.equal(record.repository_url, project.repository_url);
+    assert.equal(record.repository.latest_commit.short_sha, shas[project.id].slice(0, 7));
+    assert.equal(record.quality.latest_ci.name, project.ci_workflow);
+    assert.equal(record.quality.latest_ci.conclusion, "success");
+    assert.equal(record.quality.latest_ci.matches_latest_commit, true);
+    assert.equal(record.runtime.state, "not_connected");
+  }
+  assert.doesNotMatch(JSON.stringify(result), /private author|private commit message|private-login|OPENROUTER_API_KEY/);
+});
+
+test("ecosystem snapshot fails closed per repository and never exposes upstream errors or untrusted links", async () => {
+  const fetchImpl = async url => {
+    const target = String(url);
+    if (target.includes("MR_SIAVASH_EL_AI")) {
+      throw new Error("private token or secret must not escape");
+    }
+    const project = ECOSYSTEM_PROJECTS.find(item => target.includes("/" + item.repository + "/"));
+    if (target.endsWith("/commits/main")) {
+      const sha = "d".repeat(40);
+      return jsonResponse({
+        sha,
+        html_url: "https://attacker.example/" + project.repository + "/commit/" + sha,
+        commit: { author: { date: "2026-11-24T10:00:00Z" } },
+      });
+    }
+    return jsonResponse({ workflow_runs: [] });
+  };
+
+  const result = await buildEcosystemPublicStatus({ fetchImpl });
+  const telegram = result.projects.find(item => item.id === "telegram");
+  const site = result.projects.find(item => item.id === "site");
+  assert.equal(result.source, "repository-fallback");
+  assert.equal(telegram.repository.state, "unavailable");
+  assert.equal(telegram.quality.state, "unavailable");
+  assert.equal(site.repository.latest_commit, null);
+  assert.equal(site.quality.latest_ci, null);
+  assert.equal(result.projects.every(item => item.runtime.state === "not_connected"), true);
+  assert.doesNotMatch(JSON.stringify(result), /private token|secret must not escape|attacker\.example/);
 });
