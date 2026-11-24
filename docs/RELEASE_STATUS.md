@@ -12,6 +12,13 @@ This checkpoint refreshes GitHub source and CI evidence on 2026-11-24. Cloudflar
 - The 2026-11-24 check-run readback confirms completion and success for the repository test, Gateway CI, syntax/structure, Pages artifact/deployment, Production/Preview runtime smoke, Workflow Security Audit and Scorecard. Test counts are not repeated here because this run verified check conclusions rather than parsing each job summary.
 - Runtime Smoke exercises configured endpoints; it does not prove that the newly merged Worker source is live. The last recorded Cloudflare inventory below showed Production v14 and Preview v10 on 2026-11-23; those versions were not re-read on 2026-11-24.
 
+## A12 source candidate — 2026-11-24 (not merged or deployed)
+
+- Feature branch `feat/a12-privacy-safe-aggregate-analytics-20261124` adds opt-in, identifier-free daily page-view aggregates, admin-only aggregate reporting, and additive migration `0009_privacy_safe_analytics.sql`.
+- The candidate changes the Preview migration verification to require 0009 and its `privacy_safe_analytics_daily` table; the Production preflight similarly requires migrations 0001–0009 and six feature tables.
+- The privacy page is default-deny. Only a fixed `page_view` event and fixed route key are emitted after opt-in. The event envelope rejects extra fields. The existing short-lived hashed IP-derived rate-limit bucket remains separate from the aggregate table.
+- This is a source/CI candidate only. Migration 0009 has not been applied to Preview or Production D1. No Cloudflare Worker upload/deployment, D1 query/write, secret, Access policy, traffic split, Cron change, or Production data change was performed.
+- The feature is not release-ready until exact-head repository, Gateway, isolated D1 migration, OpenAPI, accessibility, security, and Preview acceptance checks pass. Production still requires a separate reviewed manual release.
 ## Last recorded Cloudflare state — read-only inspection (2026-11-23 15:48 UTC)
 
 - Last observed Production Worker `mr-siavash-ai-gateway`: active version **v14**, **100%** traffic, created 2026-11-11 12:31 UTC. Its version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`. GitHub now compares current `main` as **172 commits ahead / 0 behind** that annotation. This is source drift, not deployment evidence.
