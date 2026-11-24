@@ -38,9 +38,16 @@ test("A7 Website Hub relay remains proposed, outbound-only and public-query-only
   assert.match(contract, /private key remains in Hub's protected local key store/i);
   assert.match(contract, /Gateway never connects to loopback, port 8000, or any private address/i);
   assert.match(contract, /must not send owner IDs, Telegram IDs, private conversation history, memory/i);
+  assert.match(contract, /Gateway generates `request_id` and `expires_at`/i);
+  assert.match(contract, /X-Relay-Poll-Credential.*header/i);
+  assert.match(contract, /never placed in a URL, query string or cookie/i);
+  assert.match(contract, /Gateway stores only its hash/i);
+  assert.match(contract, /409 lease_not_valid/i);
   assert.match(contract, /A7 remains \*\*not implemented\*\*/i);
 
   assert.match(gatewayBoundary, /proposed contract.*Hub-initiated, outbound-only relay/i);
+  assert.match(gatewayBoundary, /X-Relay-Poll-Credential.*header/i);
+  assert.match(gatewayBoundary, /stored only as hashes/i);
   assert.match(gatewayBoundary, /does \*\*not\*\* change the public Gateway authority boundary/i);
   assert.match(gatewayBoundary, /private memory, tasks, files, tool execution, device actions and approval bypass remain forbidden/i);
   assert.match(gatewayBoundary, /no browser-held Hub credential, shared database, tunnel, migration, secret, or deployment/i);
