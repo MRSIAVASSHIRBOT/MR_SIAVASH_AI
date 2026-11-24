@@ -15,7 +15,7 @@ test("accepts a complete production migration ledger", () => {
 
 test("fails closed when the privacy-safe analytics migration is missing", () => {
   const rows = REQUIRED_PRODUCTION_MIGRATIONS.slice(0, -1).map(name => ({ name }));
-  assert.throws(() => assertRequiredMigrations(rows), /0008_content_publishing\.sql/);
+  assert.throws(() => assertRequiredMigrations(rows), /0009_privacy_safe_analytics\.sql/);
 });
 
 test("requires the tables used by the deployed readiness contract", () => {
