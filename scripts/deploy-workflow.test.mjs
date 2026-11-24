@@ -75,6 +75,7 @@ test("Preview applies and verifies both additive D1 migrations before deploying 
   assert.ok(migrationStep >= 0 && verificationStep > migrationStep && deploymentStep > verificationStep);
   assert.match(previewWorkflow, /0004_support_retention_runs\.sql/);
   assert.match(previewWorkflow, /0005_support_ticket_status_history\.sql/);
+  assert.match(previewWorkflow, /0009_privacy_safe_analytics\.sql/);
   assert.match(previewWorkflow, /PREVIEW_D1_DATABASE_ID/);
   assert.doesNotMatch(previewWorkflow, /87c15170-7995-4929-b00c-20b5b491c05f/);
   assert.match(previewWorkflow, /mr-siavash-ai-preview --remote/);
