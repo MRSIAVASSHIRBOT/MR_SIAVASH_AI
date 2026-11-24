@@ -1,31 +1,31 @@
-# Current source and release checkpoint — 2026-11-23 15:48 UTC
+# Current source checkpoint — 2026-11-24 UTC
 
-This is the newest source and live-release checkpoint. It supersedes the pre-PR #300 values retained in the historical section below. It combines GitHub evidence with a fresh read-only Cloudflare/D1 inspection; the two sources of evidence are deliberately distinguished.
+This checkpoint refreshes GitHub source and CI evidence on 2026-11-24. Cloudflare Worker and D1 observations below are the last read-only inventory from 2026-11-23 15:48 UTC; they were not re-read during this source refresh and must not be treated as current live-state confirmation.
 
 ## GitHub source integration
 
-- Current `main`: `d0e33d046bd1f3ab90d4fba29fa084bda5443256`.
+- Current `main`: `9ab2a33d5022188e7f635a7f796177717e6b774f` (verified 2026-11-24).
 - [PR #296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/296) merged A5 server-backed editorial publishing and migration 0008.
 - [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300) merged the A1 responsive/accessibility matrix, A3 private Hub connector boundary, and A4 Access-protected read-only service status plus OpenAPI contract coverage.
 - PR #300 exact-head CI passed before merge: Gateway CI **78/78**, repository suite **432/432**, OpenAPI validation, isolated D1 migration validation (**8 migrations, 15 tables, 33 indexes**), Academy Chromium E2E, WCAG/accessibility and responsive audit (**18 routes × 7 viewports**), and Workflow Security Audit.
-- Post-merge checks on exact main commit `d0e33d046bd1f3ab90d4fba29fa084bda5443256` all succeeded: [Quality/Pages](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449272), [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449291), [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449488), [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448995), [Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208449013) and [Production Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45208448854).
-- The post-merge Quality/Pages run verified **432/432 repository tests**, eight isolated migrations, 15 tables and 33 indexes, Academy Chromium E2E, the accessibility/viewport matrix, successful Pages deployment, and exact published static assets for this commit. Gateway CI reported **78/78** tests; the Workflow Security Audit and Scorecard also passed.
-- Runtime Smoke exercises the currently deployed endpoints; it does not prove that the newly merged Worker source is live. The Cloudflare read-only inventory above still shows Production v14 and Preview v10.
+- All eight check-runs on exact main commit `9ab2a33d5022188e7f635a7f796177717e6b774f` completed successfully: [Quality/Pages and static deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216790277), [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216790582), [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216791432), [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216790709), [Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216790869), and [Production Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45216790365).
+- The 2026-11-24 check-run readback confirms completion and success for the repository test, Gateway CI, syntax/structure, Pages artifact/deployment, Production/Preview runtime smoke, Workflow Security Audit and Scorecard. Test counts are not repeated here because this run verified check conclusions rather than parsing each job summary.
+- Runtime Smoke exercises configured endpoints; it does not prove that the newly merged Worker source is live. The last recorded Cloudflare inventory below showed Production v14 and Preview v10 on 2026-11-23; those versions were not re-read on 2026-11-24.
 
-## Fresh Cloudflare state — read-only inspection
+## Last recorded Cloudflare state — read-only inspection (2026-11-23 15:48 UTC)
 
-- Production Worker `mr-siavash-ai-gateway`: active version **v14**, **100%** traffic, created 2026-11-11 12:31 UTC. Its version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`. Current `main` is **169 commits ahead / 0 behind** that source commit.
-- Preview Worker `mr-siavash-ai-gateway-preview`: active version **v10**, **100%** traffic, created 2026-11-20 18:24 UTC. The active version has no repository commit annotation; exact source provenance is unverified.
+- Last observed Production Worker `mr-siavash-ai-gateway`: active version **v14**, **100%** traffic, created 2026-11-11 12:31 UTC. Its version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`. GitHub now compares current `main` as **172 commits ahead / 0 behind** that annotation. This is source drift, not deployment evidence.
+- Last observed Preview Worker `mr-siavash-ai-gateway-preview`: active version **v10**, **100%** traffic, created 2026-11-20 18:24 UTC. The active version had no repository commit annotation; exact source provenance remains unverified until a fresh read.
 - Production observability: query-string redaction enabled; traces enabled at 10% head sampling; persistent invocation logs enabled.
-- Preview observability: query-string redaction **disabled**; traces disabled; persistent invocation logs enabled. This is an active Preview privacy/configuration blocker.
+- Last observed Preview observability: query-string redaction **disabled**; traces disabled; persistent invocation logs enabled. Treat this as an unresolved release blocker until a fresh control-plane readback confirms the setting.
 
-## Live D1 migration ledger
+## Last recorded live D1 migration ledger — read-only (2026-11-23 15:48 UTC)
 
-Read-only SELECT queries against both dedicated databases confirmed that Production and Preview currently record only migrations **0001–0005**. The current source contains migrations 0006, 0007 and 0008; none is recorded as applied in either live D1 ledger. The isolated eight-migration CI run is not evidence of a live D1 migration.
+The last read-only SELECT queries recorded only migrations **0001–0005** in Production and Preview. The current source contains migrations 0006, 0007 and 0008. No D1 ledger query was performed during the 2026-11-24 source refresh, so this remains historical evidence rather than a current-state assertion. The isolated migration CI run is not evidence of a live D1 migration.
 
 ## GitHub repository governance
 
-- The live GitHub branch endpoint reports `main.protected=false`.
+- The GitHub branch endpoint was freshly checked on 2026-11-24 and reports `main.protected=false`.
 - The repository rulesets endpoint returned an empty list.
 - The integration received HTTP 403 when reading the detailed branch-protection endpoint; required reviewers and individual protection settings therefore could not be inspected.
 - An authorized repository owner/admin should configure and independently verify appropriate required-review and status-check rules before relying on `main` as a protected release branch.
@@ -39,7 +39,7 @@ Read-only SELECT queries against both dedicated databases confirmed that Product
 5. Review additive Production migrations 0006–0008, obtain separate owner authorization, run the SELECT-only Production preflight, and only then consider the manual Production release with explicit `deploy=true` approval.
 6. After any approved release, verify the exact active Worker source annotation, version, traffic assignment, readiness, route smoke and D1 ledger again.
 
-No Cloudflare Worker version was uploaded or deployed, no traffic split was changed, no D1 migration or write was executed, and no secrets, Access policies, DNS records or production data were modified during the source integration or read-only audit above.
+No Cloudflare control-plane or D1 action was performed during this 2026-11-24 source/CI refresh. The last read-only Cloudflare/D1 evidence remains dated 2026-11-23; no Worker version was uploaded, traffic split changed, D1 migration/write executed, or secret, Access policy, DNS record or production data modified by this refresh.
 
 ---
 
