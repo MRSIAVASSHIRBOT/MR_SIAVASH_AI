@@ -617,7 +617,7 @@ if(path==="/v1/admin/analytics/daily"&&req.method==="GET"){
  const days=rawDays===null?30:/^\d{1,2}$/.test(rawDays)?Number(rawDays):NaN;
  if(!Number.isInteger(days)||days<1||days>90)
   return json(req,env,id,400,fail("invalid_analytics_query","بازهٔ آمار باید بین ۱ تا ۹۰ روز باشد.",id));
- const result=await env.DB.prepare("SELECT event_date,event_type,route_key,event_count FROM privacy_safe_analytics_daily WHERE event_date>=date('now',?) ORDER BY event_date DESC,event_type ASC,route_key ASC LIMIT 1500")
+ const result=await env.DB.prepare("SELECT event_date,event_type,route_key,event_count FROM privacy_safe_analytics_daily WHERE event_date>=date('now',?) ORDER BY event_date DESC,event_type ASC,route_key ASC LIMIT 6750")
   .bind("-"+String(days-1)+" days").all();
  const items=Array.isArray(result.results)?result.results.map(row=>({
   event_date:row.event_date,event_type:row.event_type,route:row.route_key,event_count:Number(row.event_count||0)
