@@ -16,11 +16,11 @@ function privacyAnalytics(){
  const write=granted=>{try{localStorage.setItem(consentKey,granted?"granted":"denied");return true}catch{return false}};
  const setStatus=granted=>{if(status)status.textContent=granted?"رضایت فعال است؛ آمار فقط به‌صورت تجمیعی ارسال می‌شود.":"رضایت غیرفعال است؛ هیچ رویدادی ارسال نمی‌شود."};
  const send=()=>{if(!route||!read())return;try{void fetch(endpoint,{method:"POST",mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({consent:true,event:"page_view",route})}).catch(()=>{})}catch{}};
- const granted=read();
- if(checkbox)checkbox.checked=granted;
+ let consented=read();
+ if(checkbox)checkbox.checked=consented;
  setStatus(granted);
- save?.addEventListener("click",()=>{const next=Boolean(checkbox?.checked);if(!write(next)){if(checkbox)checkbox.checked=false;setStatus(false);if(status)status.textContent="ذخیره انتخاب در این مرورگر ممکن نشد؛ آمار ارسال نمی‌شود.";return}setStatus(next);if(next)send()});
- if(granted)send();
+ save?.addEventListener("click",()=>{const previous=consented;const next=Boolean(checkbox?.checked);if(!write(next)){if(checkbox)checkbox.checked=false;setStatus(false);if(status)status.textContent="ذخیره انتخاب در این مرورگر ممکن نشد؛ آمار ارسال نمی‌شود.";return}consented=next;setStatus(next);if(next&&!previous)send()});
+ if(consented)send();
 }
 function serviceWorker(){if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{})}}
 serviceWorker();theme();navigation();year();reveal();progress();knowledge();privacyAnalytics()})();
