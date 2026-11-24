@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.js";
 const req=(path,options={})=>new Request("https://gateway.example.test"+path,options);
 const env={ALLOWED_ORIGINS:"https://app.example.test"};
-const REQUIRED_READY_TABLES=["support_message_idempotency","admin_audit_events","content_entries","content_revisions","admin_content_audit_events"];
+const REQUIRED_READY_TABLES=["support_message_idempotency","admin_audit_events","content_entries","content_revisions","admin_content_audit_events","privacy_safe_analytics_daily"];
 function db(available=REQUIRED_READY_TABLES){return{prepare(sql){if(sql==="SELECT 1 AS ok")return{first:async()=>({ok:1})};if(sql.startsWith("SELECT name FROM sqlite_master"))return{all:async()=>({results:available.map(name=>({name}))})};throw new Error("unexpected SQL in route test");}};}
 test("liveness is independent of D1",async()=>{const r=await worker.fetch(req("/v1/health/live"),{});assert.equal(r.status,200);assert.equal((await r.json()).status,"ok");assert.ok(r.headers.get("x-request-id"));});
 test("request correlation echoes canonical UUIDs and replaces malformed values",async()=>{
@@ -246,6 +246,99 @@ test("unexpected gateway failures return a correlated generic response without l
 });
 
 function rateDb(){return{prepare(){return{bind(){return this;},first:async()=>({request_count:1})};}};}
+
+
+test("anonymous analytics rejects missing consent, unknown fields, free text and unapproved dimensions", async () => {
+ const statements=[];
+ const DB={prepare(sql){return{bind(...parameters){statements.push({sql,parameters});return{first:async()=>({request_count:1}),run:async()=>({meta:{changes:1}}),all:async()=>({results:[]})};}};}};
+ const cases=[
+  [{event:"page_view",route:"home"}, "consent_required"],
+  [{consent:true,event:"page_view",route:"home",user_id:"private-user"}, "invalid_analytics_event"],
+  [{consent:true,event:"page_view",route:"home",message:"free text"}, "invalid_analytics_event"],
+  [{consent:true,event:"unknown",route:"home"}, "invalid_analytics_event"],
+  [{consent:true,event:"page_view",route:"/private/123"}, "invalid_analytics_event"],
+  [{consent:true,event:"page_view",route:"home?email=private@example.test"}, "invalid_analytics_event"]
+ ];
+ for(const [payload,code] of cases){
+  const response=await worker.fetch(req("/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),{DB});
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error.code,code);
+ }
+ assert.equal(statements.length,0,"invalid events must not write to D1");
+});
+
+test("consented analytics stores only an allowlisted daily aggregate and rate limits the sender", async () => {
+ const writes=[],rateParameters=[];
+ const DB={prepare(sql){return{bind(...parameters){
+  if(sql.startsWith("INSERT INTO api_rate_limits")){
+   rateParameters.push(parameters);
+   return{first:async()=>({request_count:1})};
+  }
+  if(sql.startsWith("INSERT INTO privacy_safe_analytics_daily")){
+   writes.push({sql,parameters});
+   return{run:async()=>({meta:{changes:1}})};
+  }
+  throw new Error("unexpected analytics SQL: "+sql);
+ }};}};
+ const response=await worker.fetch(req("/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"203.0.113.77"},body:JSON.stringify({consent:true,event:"page_view",route:"home"})}),{DB});
+ assert.equal(response.status,202);
+ assert.equal((await response.json()).accepted,true);
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].parameters[1],"page_view");
+ assert.equal(writes[0].parameters[2],"home");
+ assert.match(writes[0].parameters[0],/^\d{4}-\d{2}-\d{2}$/);
+ assert.equal(writes[0].parameters.length,4);
+ assert.equal(rateParameters.length,1);
+ assert.doesNotMatch(JSON.stringify(rateParameters),/203\.0\.113\.77/);
+ assert.doesNotMatch(JSON.stringify(writes),/203\.0\.113\.77|private-user|private@example/);
+});
+
+test("anonymous analytics fails closed when its D1 write or rate limit fails", async () => {
+ const payload=JSON.stringify({consent:true,event:"page_view",route:"home"});
+ const rateLimitedDb={prepare(sql){return{bind(){return{first:async()=>({request_count:61})};}};}};
+ const limited=await worker.fetch(req("/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:payload}),{DB:rateLimitedDb});
+ assert.equal(limited.status,429);
+ const unavailableDb={prepare(sql){return{bind(){return{first:async()=>({request_count:1}),run:async()=>{throw new Error("D1 unavailable");}};}};}};
+ const unavailable=await worker.fetch(req("/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:payload}),{DB:unavailableDb});
+ assert.equal(unavailable.status,503);
+ assert.equal((await unavailable.json()).error.code,"service_unavailable");
+});
+
+test("aggregate analytics admin endpoint is Access-protected and returns no identity dimensions", async () => {
+ const {publicKey,privateKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+ const jwk={...publicKey.export({format:"jwk"}),kid:"preview-test-key",alg:"RS256",use:"sig"};
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  assert.equal(String(url),"https://preview-team.cloudflareaccess.com/cdn-cgi/access/certs");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:200,headers:{"Content-Type":"application/json"}});
+ };
+ const rows=[{event_date:"2026-11-24",event_type:"page_view",route_key:"home",event_count:12}];
+ const DB={prepare(sql){return{bind(...parameters){return{all:async()=>({results:rows})};}};}};
+ const anonymous=await worker.fetch(req("/v1/admin/analytics/daily"),{DB});
+ assert.equal(anonymous.status,401);
+ try{
+  const valid=createAccessJwt(privateKey);
+  const response=await worker.fetch(req("/v1/admin/analytics/daily?days=30",{headers:{"Cf-Access-Jwt-Assertion":valid}}),{
+   DB,CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test"
+  });
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.equal(payload.total_events,12);
+  assert.deepEqual(payload.items,[{event_date:"2026-11-24",event_type:"page_view",route:"home",event_count:12}]);
+  assert.doesNotMatch(JSON.stringify(payload),/user_id|email|ip|session|device|referrer|message|prompt/i);
+  for(const days of ["0","91","abc"]){
+   const invalid=await worker.fetch(req("/v1/admin/analytics/daily?days="+days,{headers:{"Cf-Access-Jwt-Assertion":valid}}),{
+    DB,CF_ACCESS_TEAM_DOMAIN:"preview-team.cloudflareaccess.com",CF_ACCESS_AUD:"preview-aud",ADMIN_EMAILS:"admin@example.test"
+   });
+   assert.equal(invalid.status,400);
+   assert.equal((await invalid.json()).error.code,"invalid_analytics_query");
+  }
+ }finally{
+  globalThis.fetch=originalFetch;
+ }
+});
+
+
 test("assistant defaults to the multilingual free-tier model and returns grounded sources",async()=>{
  let selectedModel=null;
  const response=await worker.fetch(req("/v1/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"آموزش پایتون"})}),{
