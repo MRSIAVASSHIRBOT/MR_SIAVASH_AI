@@ -63,6 +63,33 @@ The first milestone should be read-only and narrow:
 
 Every request/response must include a correlation ID, bounded payload size, stable error code and schema version. Authentication and authorization failures must not reveal whether private resources exist. Secrets must remain in Worker secret bindings or Hub-side protected storage, never in browser code, localStorage, public JSON, logs or error text.
 
+## 5.1 Proposed Website Gateway relay v1 (not implemented)
+
+The cross-repository machine-readable proposal is maintained in the Hub contract repository:
+[Website Gateway relay v1 manifest](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/contracts/hybrid/website-gateway/v1/manifest.json).
+
+**Status remains proposed.** The manifest marks every endpoint `not_implemented`; it is a contract proposal, not a deployed or merged runtime route. This section records the Website consumer obligations so the public/private boundary is testable before implementation.
+
+### Pairing and connector authentication
+- A Cloudflare Access administrator creates a short-lived, single-use challenge bound to Preview or Production, the exact site origin, and the requested scope.
+- The owner confirms the challenge inside the authenticated local Hub operator surface.
+- The local Hub connector creates an Ed25519 key pair; the private key remains in Hub's protected local key store. Gateway stores the public key and pairing metadata only.
+- The Hub initiates all HTTPS polling. Gateway never connects to loopback, port 8000, or any private address.
+- Connector requests sign timestamp, single-use nonce, method, exact path, and body digest. Pairing can be revoked from either side.
+
+### First-version data contract
+The sole initial scope is `public_assistant:process`. The relay accepts an explicitly consented public question, bounded public context, and a short expiry. A short-lived poll credential is returned only to the browser for that one request and must remain in memory only; it must not appear in URLs, browser persistence, analytics or logs.
+
+The Hub connector receives public untrusted input only. The Website must not send owner IDs, Telegram IDs, private conversation history, memory, private knowledge, tasks, file paths, tool names/arguments, device actions or credentials. Hub-side processing must not read private memory, create/read tasks, inspect local files, discover/execute tools, control devices or bypass approvals. The Gateway returns only bounded plain text and allowlisted public citations.
+
+If the connector is offline, revoked, expired or cannot complete within the bounded request window, the public assistant uses its existing verified-public-knowledge fallback. It must not silently switch to private context or unbounded provider retries.
+
+### Disabled runtime state
+- No Hub connector routes or Gateway relay routes are implemented by this Website change.
+- No D1 schema, binding, secret, Cloudflare resource or deployment is added.
+- No private Hub data is accessible from the public Gateway.
+- A7 remains **not implemented** until both repositories implement the contract, isolated security tests pass, and a dedicated local Hub ↔ Preview end-to-end test succeeds.
+
 ## 6. Public assistant streaming
 
 The current `main` source includes `POST /v1/assistant/chat/stream` and a Workers AI streaming adapter. The public support client can consume SSE and retains the bounded JSON endpoint as a compatibility fallback. Source-level tests cover event framing, bounded output, cancellation propagation, consent and the public/private boundary. Both paths preserve verified-knowledge grounding, request correlation and D1-backed rate limits.
