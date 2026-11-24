@@ -41,7 +41,7 @@ test("Gateway analytics accepts only fixed aggregate dimensions and consent", ()
 
 test("analytics migration has only daily aggregate keys and forbids identity columns", () => {
   assert.match(migration, /PRIMARY KEY \(event_date, event_type, route_key\)/);
-  assert.match(migration, /event_date NOT GLOB/);
+  assert.match(migration, /date(event_date) = event_date/);
   assert.match(migration, /event_count INTEGER NOT NULL DEFAULT 0 CHECK/);
   assert.match(migration, /privacy_safe_analytics_no_update_identity/);
   assert.doesNotMatch(migration, /user_id|device_id|session_id|referrer|user_agent|ip_address|email|prompt|message_body/i);
