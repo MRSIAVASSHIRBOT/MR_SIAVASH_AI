@@ -1,0 +1,164 @@
+import { readFile } from "node:fs/promises";
+import { extname, isAbsolute, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const STATIC_PAGE_BUDGETS = Object.freeze([
+  { page: "index.html", maxBytes: 42_000 },
+  { page: "tools.html", maxBytes: 41_000 },
+  { page: "content.html", maxBytes: 43_000 },
+  { page: "json-workbench.html", maxBytes: 44_000 },
+  { page: "academy.html", maxBytes: 450_000 },
+  { page: "python.html", maxBytes: 330_000 },
+]);
+
+const SITE_ORIGIN = "https://static-budget.invalid";
+
+function resolveLocalReference(root, sourcePath, reference) {
+  if (typeof reference !== "string" || !reference.trim()) return null;
+  const value = reference.trim();
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return null;
+
+  let url;
+  try {
+    const sourceUrl = new URL(sourcePath.replace(/^\//, ""), SITE_ORIGIN + "/");
+    url = new URL(value, sourceUrl);
+  } catch {
+    return null;
+  }
+  if (url.origin !== SITE_ORIGIN) return null;
+
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(url.pathname);
+  } catch {
+    return null;
+  }
+  const fullPath = resolve(root, "." + decodedPath);
+  const relativePath = relative(root, fullPath);
+  if (relativePath === "" || relativePath.startsWith("..") || isAbsolute(relativePath)) {
+    throw new Error(`Local asset reference escapes the repository: ${reference}`);
+  }
+  return relativePath.replaceAll("\\", "/");
+}
+
+function collectReferences(source, extension) {
+  const references = [];
+  if (extension === ".html") {
+    for (const match of source.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*(["'])(.*?)\\1[^>]*>/gi)) {
+      references.push(match[2]);
+    }
+    for (const match of source.matchAll(/<link\\b[^>]*\\bhref\\s*=\\s*(["'])([^"']+\\.css(?:[?#][^"']*)?)\\1[^>]*>/gi)) {
+      references.push(match[2]);
+    }
+  } else if (extension === ".js" || extension === ".mjs") {
+    const patterns = [
+      /\\bimport\\s+(?:[^;"']*?\\s+from\\s+)?["']([^"']+)["']/g,
+      /\\bexport\\s+[^;"']*?\\s+from\\s+["']([^"']+)["']/g,
+      /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g,
+    ];
+    for (const pattern of patterns) {
+      for (const match of source.matchAll(pattern)) references.push(match[1]);
+    }
+  } else if (extension === ".css") {
+    const patterns = [
+      /@import\\s+(?:url\\(\\s*)?["']?([^"')\\s;]+)["']?\\s*\\)?[^;]*;/gi,
+      /url\\(\\s*["']?([^"')\\s]+)["']?\\s*\\)/gi,
+    ];
+    for (const pattern of patterns) {
+      for (const match of source.matchAll(pattern)) references.push(match[1]);
+    }
+  }
+  return references;
+}
+
+export async function measureStaticPagePayload(root, page) {
+  const repositoryRoot = resolve(root);
+  const pagePath = resolveLocalReference(repositoryRoot, "index.html", page);
+  if (!pagePath || !pagePath.endsWith(".html")) {
+    throw new Error(`Invalid page entry: ${page}`);
+  }
+
+  const visited = new Map();
+
+  async function visit(relativePath) {
+    if (visited.has(relativePath)) return;
+    const absolutePath = resolve(repositoryRoot, relativePath);
+    const rel = relative(repositoryRoot, absolutePath);
+    if (rel.startsWith("..") || isAbsolute(rel)) {
+      throw new Error(`Asset path escapes repository root: ${relativePath}`);
+    }
+    const bytes = await readFile(absolutePath);
+    visited.set(relativePath, bytes.byteLength);
+
+    const extension = extname(relativePath).toLowerCase();
+    if (![".html", ".js", ".mjs", ".css"].includes(extension)) return;
+
+    const content = bytes.toString("utf8");
+    for (const reference of collectReferences(content, extension)) {
+      const dependency = resolveLocalReference(repositoryRoot, relativePath, reference);
+      if (dependency) await visit(dependency);
+    }
+  }
+
+  await visit(pagePath);
+  const assets = [...visited.entries()]
+    .map(([path, bytes]) => ({ path, bytes }))
+    .sort((left, right) => right.bytes - left.bytes || left.path.localeCompare(right.path));
+  const totalBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
+  return {
+    page,
+    totalBytes,
+    assetBytes: totalBytes - (visited.get(pagePath) || 0),
+    assetCount: assets.length - 1,
+    assets,
+  };
+}
+
+export async function checkStaticPagePayloadBudgets(
+  root,
+  budgets = STATIC_PAGE_BUDGETS,
+) {
+  const results = [];
+  for (const budget of budgets) {
+    try {
+      const measured = await measureStaticPagePayload(root, budget.page);
+      results.push({
+        ...measured,
+        budgetBytes: budget.maxBytes,
+        passed: measured.totalBytes <= budget.maxBytes,
+      });
+    } catch (error) {
+      results.push({
+        page: budget.page,
+        totalBytes: null,
+        assetBytes: null,
+        assetCount: null,
+        assets: [],
+        budgetBytes: budget.maxBytes,
+        passed: false,
+        error: error instanceof Error ? error.message : "Static page measurement failed",
+      });
+    }
+  }
+  return results;
+}
+
+async function run() {
+  const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+  const results = await checkStaticPagePayloadBudgets(root);
+  for (const result of results) {
+    if (!result.passed) {
+      const detail = result.error || `${result.totalBytes} > ${result.budgetBytes} bytes`;
+      process.stderr.write(`FAIL ${result.page}: ${detail}\\n`);
+      continue;
+    }
+    process.stdout.write(
+      `PASS ${result.page}: ${result.totalBytes}/${result.budgetBytes} bytes across ${result.assetCount} linked assets\\n`,
+    );
+  }
+  if (results.some((result) => !result.passed)) process.exitCode = 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await run();
+}
