@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07110c">
   <meta name="color-scheme" content="dark light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; manifest-src 'self'; worker-src 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="اطلاعیهٔ حریم خصوصی MR_SIAVASH_AI؛ شفافیت دربارهٔ داده‌های مرورگر، دستیار آنلاین و پشتیبانی.">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -87,6 +87,7 @@
         <h2 id="privacy-index-title">در این صفحه</h2>
         <nav aria-label="بخش‌های اطلاعیه حریم خصوصی">
           <a href="#support-status">وضعیت فعلی پشتیبانی</a>
+          <a href="#analytics-consent">آمار ناشناس اختیاری</a>
           <a href="#ticket-data">اطلاعات تیکت</a>
           <a href="#retention">مدت نگهداری</a>
           <a href="#sensitive-data">اطلاعات حساس</a>
@@ -98,9 +99,19 @@
       <div class="privacy-sections">
         <section class="privacy-section" id="support-status" aria-labelledby="support-status-title">
           <h2 id="support-status-title">وضعیت فعلی پشتیبانی</h2>
-          <p>راهنمای محلی پشتیبانی، پرسش را در مرورگر با فهرست عمومی سایت تطبیق می‌دهد و متن آن را ارسال نمی‌کند. حالت «دستیار هوشمند آنلاین» جداگانه و به‌صورت اختیاری فعال می‌شود؛ برای هر سؤال، تأیید صریح لازم است. در این حالت فقط متن سؤال جاری به Gateway ارسال می‌شود و برای تولید پاسخِ محدود به دانش تأییدشدهٔ سایت، در صورت فعال‌بودن سرویس، به Workers AI می‌رسد. تاریخچهٔ گفتگو همراه درخواست ارسال نمی‌شود و متن سؤال در جدول تیکت‌ها ذخیره نمی‌شود. برای کنترل نرخ درخواست، شمارنده‌ای با شناسهٔ مشتق‌شده از IP و به‌صورت هش در پایگاه داده نگهداری می‌شود. ثبت تیکت نیز پس از آماده‌بودن D1 و سیاست نگهداری فعال است؛ پیام و ایمیل اختیاری تیکت در D1 ذخیره می‌شوند.</p>
+          <p>راهنمای محلی پشتیبانی، پرسش را در مرورگر با فهرست عمومی سایت تطبیق می‌دهد و متن آن را ارسال نمی‌کند. حالت «دستیار هوشمند آنلاین» جداگانه و به‌صورت اختیاری فعال می‌شود؛ برای هر سؤال، تأیید صریح لازم است. در این حالت فقط متن سؤال جاری به Gateway ارسال می‌شود و برای تولید پاسخِ محدود به دانش تأییدشدهٔ سایت، در صورت فعال‌بودن سرویس، به Workers AI می‌رسد. تاریخچهٔ گفتگو همراه درخواست ارسال نمی‌شود و متن سؤال در جدول تیکت‌ها ذخیره نمی‌شود. برای کنترل نرخ درخواست، سازوکار جداگانه‌ای با شناسهٔ مشتق‌شده از IP و به‌صورت هش‌شده و انقضای کوتاه‌مدت استفاده می‌شود؛ IP خام در جدول آمار نگهداری نمی‌شود. ثبت تیکت نیز پس از آماده‌بودن D1 و سیاست نگهداری فعال است؛ پیام و ایمیل اختیاری تیکت در D1 ذخیره می‌شوند.</p>
         </section>
 
+        <section class="privacy-section" id="analytics-consent" aria-labelledby="analytics-consent-title">
+          <h2 id="analytics-consent-title">آمار ناشناس و اختیاری</h2>
+          <p>گزارش‌گیری آماری به‌صورت پیش‌فرض خاموش است. فقط اگر خودت آن را روشن کنی، نام یکی از مسیرهای ثابت سایت و نوع رویداد (مانند بازدید صفحه) برای شمارش روزانه ارسال می‌شود. متن، جست‌وجو، نشانی کامل، query string، referrer، نام دستگاه، حساب کاربری یا شناسه نشست در جدول آمار ذخیره نمی‌شود. داده‌ها فقط به‌صورت شمارنده‌های تجمیعی نگهداری می‌شوند و پس از ۹۰ روز پاک می‌شوند.</p>
+          <p>برای جلوگیری از سوءاستفاده، محدودیت نرخ درخواست از سازوکار موجود استفاده می‌کند که یک شناسهٔ مشتق‌شده از IP و به‌صورت هش‌شده را جداگانه و کوتاه‌مدت نگه می‌دارد؛ IP خام در جدول آمار ذخیره نمی‌شود. رویدادهای تجمیع‌شده به شخصی قابل انتساب نیستند و پس از ثبت، امکان حذف رویداد یک فرد مشخص وجود ندارد.</p>
+          <div class="privacy-consent-control">
+            <label for="privacyAnalyticsConsent"><input id="privacyAnalyticsConsent" type="checkbox"> با ارسال آمار ناشناس و تجمیعی موافقم.</label>
+            <button id="saveAnalyticsConsent" type="button">ذخیره انتخاب</button>
+            <p id="privacyAnalyticsStatus" role="status" aria-live="polite">وضعیت فعلی: خاموش</p>
+          </div>
+        </section>
         <section class="privacy-section" id="ticket-data" aria-labelledby="ticket-data-title">
           <h2 id="ticket-data-title">اطلاعاتی که هنگام فعال‌سازی تیکت دریافت می‌شود</h2>
           <ul>
