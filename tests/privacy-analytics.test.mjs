@@ -13,7 +13,7 @@ const [main, privacy, gateway, migration, openapi] = await Promise.all([
 
 test("analytics remains off by default and requires an explicit browser opt-in", () => {
   assert.match(main, /localStorage\.getItem\(consentKey\)==="granted"/);
-  assert.match(main, /if\(granted\)send\(\)/);
+  assert.match(main, /if\(consented\)send\(\)/);
   assert.match(main, /save\?\.addEventListener\("click"/);
   assert.match(main, /granted\?"granted":"denied"/);
   assert.match(privacy, /id="privacyAnalyticsConsent" type="checkbox"/);
@@ -41,8 +41,8 @@ test("Gateway analytics accepts only fixed aggregate dimensions and consent", ()
 
 test("analytics migration has only daily aggregate keys and forbids identity columns", () => {
   assert.match(migration, /PRIMARY KEY \(event_date, event_type, route_key\)/);
-  assert.match(migration, /date(event_date) = event_date/);
-  assert.match(migration, /event_count INTEGER NOT NULL DEFAULT 0 CHECK/);
+  assert.match(migration, /date\(event_date\) = event_date/);
+  assert.match(migration, /event_count INTEGER NOT NULL CHECK/);
   assert.match(migration, /privacy_safe_analytics_no_update_identity/);
   assert.doesNotMatch(migration, /user_id|device_id|session_id|referrer|user_agent|ip_address|email|prompt|message_body/i);
 });
