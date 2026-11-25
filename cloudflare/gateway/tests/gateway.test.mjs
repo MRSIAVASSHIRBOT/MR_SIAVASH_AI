@@ -179,7 +179,7 @@ test("scheduled cleanup fails closed when no retention period is configured",asy
 test("scheduled cleanup records aggregate counts and deletes within one D1 batch",async()=>{
  const statements=[];
  const DB={
-  prepare(sql){return{bind(...values){const statement={sql,values};statements.push(statement);return statement;}};},
+  prepare(sql){const statement={sql,values:[],bind(...values){this.values=values;return this;}};statements.push(statement);return statement;},
   async batch(items){assert.equal(items.length,6);return items;}
  };
  const scheduledTime=Date.UTC(2026,10,13,3,0,0);
