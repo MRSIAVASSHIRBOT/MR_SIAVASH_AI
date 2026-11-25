@@ -146,7 +146,14 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
       const frames=buffer.split(/\r?\n\r?\n/);
       buffer=frames.pop()||"";
       if(buffer.length>32768){finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});return;}
-      for(const frame of frames){parseFrame(frame);if(closed)return;}
+      for(const frame of frames){
+       if(frame.length>32768){
+        finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});
+        return;
+       }
+       parseFrame(frame);
+       if(closed)return;
+      }
      }
     }catch(error){
      console.error(JSON.stringify({event:"assistant_stream_failed",request_id:id,provider:provider.provider,category:error?.category||"stream_error"}));
