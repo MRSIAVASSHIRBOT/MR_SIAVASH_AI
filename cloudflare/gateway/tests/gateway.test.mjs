@@ -1214,7 +1214,7 @@ test("assistant streaming rejects an oversized complete SSE frame before parsing
  const upstream=new ReadableStream({
   start(controller){
    controller.enqueue(encoder.encode(
-    "data: "+JSON.stringify({choices:[{delta:{content:oversizedContent}}]})+"\\n\\n"
+    "data: "+JSON.stringify({choices:[{delta:{content:oversizedContent}}]})+"\n\n"
    ));
    controller.close();
   }
