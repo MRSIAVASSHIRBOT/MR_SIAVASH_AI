@@ -4,7 +4,8 @@ This section supersedes the 2026-11-24 source-candidate status below where it de
 
 ## GitHub source state
 
-- Current `main`: `0a7e607a1ead1154bd3187042a392860bfc7c17c` (verified 2026-11-25).
+- GitHub `main` at this checkpoint: `b0f878ff52d9bae4c59f2a862bacbb5642598e80` (verified 2026-11-25; this documentation-only commit contains the checkpoint itself).
+- Source baseline immediately before that documentation-only checkpoint: `0a7e607a1ead1154bd3187042a392860bfc7c17c` (A13 implementation and deterministic payload-budget guard).
 - A12 privacy-safe aggregate analytics is present on `main`:
   - `c059a01bf0fcfeb622dc3b12efa6b6625879248a` adds consented, identifier-free aggregate analytics.
   - `a8dfe53069044d7d48bebf0b1d764352b0299c4a` adds consented tool/content open events.
@@ -14,14 +15,15 @@ This section supersedes the 2026-11-24 source-candidate status below where it de
 
 ## Exact-main GitHub Actions evidence
 
-All six observed checks for the current `main` SHA completed successfully:
+All eight observed check-runs for the exact `b0f878ff52d9bae4c59f2a862bacbb5642598e80` main SHA completed successfully:
 
-- [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384270) — success.
-- [Cloudflare Gateway Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384325) — success.
-- [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384355) — success.
-- [Cloudflare Gateway Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384422) — success.
-- [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384296) — success.
-- [Quality checks and GitHub Pages deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384409) — success.
+- [Gateway CI tests](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962858) — success.
+- [Syntax and structure checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962735) — success.
+- [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962913) — success.
+- [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962910) — success.
+- [Production Gateway runtime smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962748) — success.
+- [Preview Gateway runtime smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962737) — success.
+- [GitHub Pages artifact and deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45581962735) — success.
 
 The runtime-smoke workflows verify their configured endpoints; they do not prove that the current source SHA is the active Cloudflare Worker version.
 
