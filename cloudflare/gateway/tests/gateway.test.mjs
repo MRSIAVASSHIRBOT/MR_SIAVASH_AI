@@ -1210,7 +1210,7 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
 
 test("assistant streaming rejects an oversized complete SSE frame before parsing its content", async () => {
  const encoder=new TextEncoder();
- const oversizedContent="x".repeat(33_000);
+ const oversizedContent="é".repeat(17_000); // >32 KiB UTF-8, but <32 KiB UTF-16 code units
  const upstream=new ReadableStream({
   start(controller){
    controller.enqueue(encoder.encode(
