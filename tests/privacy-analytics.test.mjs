@@ -44,7 +44,8 @@ test("analytics migration has only daily aggregate keys and forbids identity col
   assert.match(migration, /date\(event_date\) = event_date/);
   assert.match(migration, /event_count INTEGER NOT NULL CHECK/);
   assert.match(migration, /privacy_safe_analytics_no_update_identity/);
-  assert.doesNotMatch(migration, /user_id|device_id|session_id|referrer|user_agent|ip_address|email|prompt|message_body/i);
+  const migrationSql = migration.replace(/--.*$/gm, "");
+  assert.doesNotMatch(migrationSql, /user_id|device_id|session_id|referrer|user_agent|ip_address|email|prompt|message_body/i);
 });
 
 test("OpenAPI documents the consent gate and bounded aggregate reporting routes", () => {
