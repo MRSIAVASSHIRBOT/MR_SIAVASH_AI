@@ -123,7 +123,10 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
     if(!data)return;
     if(data.trim()==="[DONE]"){finish();return;}
     let value;
-    try{value=JSON.parse(data);}catch{return;}
+    try{value=JSON.parse(data);}catch{
+     finish("error",{code:"assistant_stream_invalid_frame",message:"قالب پاسخ سرویس معتبر نیست."});
+     return;
+    }
     if(value?.error){finish("error",{code:"assistant_stream_failed",message:"پاسخ دستیار کامل نشد؛ دوباره تلاش کن."});return;}
     const delta=value?.choices?.[0]?.delta?.content??value?.response??value?.result?.response;
     if(typeof delta!=="string"||!delta)return;
