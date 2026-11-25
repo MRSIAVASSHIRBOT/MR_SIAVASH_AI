@@ -44,25 +44,25 @@ function resolveLocalReference(root, sourcePath, reference) {
 function collectReferences(source, extension) {
   const references = [];
   if (extension === ".html") {
-    for (const match of source.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*(["'])(.*?)\\1[^>]*>/gi)) {
+    for (const match of source.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi)) {
       references.push(match[2]);
     }
-    for (const match of source.matchAll(/<link\\b[^>]*\\bhref\\s*=\\s*(["'])([^"']+\\.css(?:[?#][^"']*)?)\\1[^>]*>/gi)) {
+    for (const match of source.matchAll(/<link\b[^>]*\bhref\s*=\s*(["'])([^"']+\.css(?:[?#][^"']*)?)\1[^>]*>/gi)) {
       references.push(match[2]);
     }
   } else if (extension === ".js" || extension === ".mjs") {
     const patterns = [
-      /\\bimport\\s+(?:[^;"']*?\\s+from\\s+)?["']([^"']+)["']/g,
-      /\\bexport\\s+[^;"']*?\\s+from\\s+["']([^"']+)["']/g,
-      /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g,
+      /\bimport\s+(?:[^;"']*?\s+from\s+)?["']([^"']+)["']/g,
+      /\bexport\s+[^;"']*?\s+from\s+["']([^"']+)["']/g,
+      /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
     ];
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) references.push(match[1]);
     }
   } else if (extension === ".css") {
     const patterns = [
-      /@import\\s+(?:url\\(\\s*)?["']?([^"')\\s;]+)["']?\\s*\\)?[^;]*;/gi,
-      /url\\(\\s*["']?([^"')\\s]+)["']?\\s*\\)/gi,
+      /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/gi,
+      /url\(\s*["']?([^"')\s]+)["']?\s*\)/gi,
     ];
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) references.push(match[1]);
@@ -149,11 +149,11 @@ async function run() {
   for (const result of results) {
     if (!result.passed) {
       const detail = result.error || `${result.totalBytes} > ${result.budgetBytes} bytes`;
-      process.stderr.write(`FAIL ${result.page}: ${detail}\\n`);
+      process.stderr.write(`FAIL ${result.page}: ${detail}\n`);
       continue;
     }
     process.stdout.write(
-      `PASS ${result.page}: ${result.totalBytes}/${result.budgetBytes} bytes across ${result.assetCount} linked assets\\n`,
+      `PASS ${result.page}: ${result.totalBytes}/${result.budgetBytes} bytes across ${result.assetCount} linked assets\n`,
     );
   }
   if (results.some((result) => !result.passed)) process.exitCode = 1;
