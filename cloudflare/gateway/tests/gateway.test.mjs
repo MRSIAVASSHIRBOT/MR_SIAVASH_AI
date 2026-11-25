@@ -1208,6 +1208,32 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
  assert.ok(!body.includes("reasoning"));
 });
 
+test("assistant streaming rejects an oversized complete SSE frame before parsing its content", async () => {
+ const encoder=new TextEncoder();
+ const oversizedContent="x".repeat(33_000);
+ const upstream=new ReadableStream({
+  start(controller){
+   controller.enqueue(encoder.encode(
+    "data: "+JSON.stringify({choices:[{delta:{content:oversizedContent}}]})+"\\n\\n"
+   ));
+   controller.close();
+  }
+ });
+ const response=await worker.fetch(req("/v1/assistant/chat/stream",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:"آموزش پایتون"})
+ }),{
+  DB:rateDb(),
+  AI:{run:async()=>upstream}
+ });
+ assert.equal(response.status,200);
+ const body=await response.text();
+ assert.match(body,/event: error/);
+ assert.match(body,/assistant_stream_frame_limit/);
+ assert.doesNotMatch(body,/event: token/);
+});
+
 test("assistant streaming falls back to verified JSON when the query has no grounded source", async () => {
  const response=await worker.fetch(req("/v1/assistant/chat/stream",{
   method:"POST",
