@@ -180,11 +180,11 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
  const statements=[];
  const DB={
   prepare(sql){return{bind(...values){const statement={sql,values};statements.push(statement);return statement;}};},
-  async batch(items){assert.equal(items.length,5);return items;}
+  async batch(items){assert.equal(items.length,6);return items;}
  };
  const scheduledTime=Date.UTC(2026,10,13,3,0,0);
  await worker.scheduled({scheduledTime},{DB,SUPPORT_RETENTION_DAYS:"30"});
- assert.equal(statements.length,5);
+ assert.equal(statements.length,6);
  assert.match(statements[0].sql,/INSERT INTO support_retention_runs/);
  assert.match(statements[0].sql,/SELECT COUNT\(\*\) FROM support_tickets/);
  assert.equal(statements[0].values[1],new Date(scheduledTime).toISOString());
@@ -193,6 +193,7 @@ test("scheduled cleanup records aggregate counts and deletes within one D1 batch
  assert.match(statements[2].sql,/DELETE FROM workspace_idempotency WHERE expires_at <= \?/);
  assert.match(statements[3].sql,/DELETE FROM support_message_idempotency WHERE expires_at <= \?/);
  assert.match(statements[4].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
+ assert.ok(statements[5].sql.includes("DELETE FROM privacy_safe_analytics_daily"));
  const cutoff=Date.parse(statements[0].values[4]);
  assert.ok(Number.isFinite(cutoff));
  assert.ok(Math.abs((Date.now()-cutoff)-30*86400000)<5000);
@@ -739,12 +740,13 @@ function retentionDb(){
 test("scheduled cleanup expires inactive support tickets, both idempotency stores and rate-limit buckets",async()=>{
  const store=retentionDb();
  await worker.scheduled({scheduledTime:Date.now()},{DB:store.db,SUPPORT_RETENTION_DAYS:"90"});
- assert.equal(store.statements.length,5);
+ assert.equal(store.statements.length,6);
  assert.match(store.statements[0].sql,/INSERT INTO support_retention_runs/);
  assert.match(store.statements[1].sql,/DELETE FROM support_tickets WHERE updated_at < \?/);
  assert.match(store.statements[2].sql,/DELETE FROM workspace_idempotency WHERE expires_at <= \?/);
  assert.match(store.statements[3].sql,/DELETE FROM support_message_idempotency WHERE expires_at <= \?/);
  assert.match(store.statements[4].sql,/DELETE FROM api_rate_limits WHERE expires_at <= \?/);
+  assert.ok(store.statements[5].sql.includes("DELETE FROM privacy_safe_analytics_daily"));
  const cutoff=Date.parse(store.statements[0].values[4]);
  assert.ok(Number.isFinite(cutoff));
  assert.ok(Math.abs((Date.now()-cutoff)-90*86400000)<5000);
@@ -756,7 +758,7 @@ test("scheduled cleanup emits aggregate telemetry without ticket or user data",a
  const events=[],originalInfo=console.info;
  const DB={
   prepare(sql){return{sql,bind(){return this;}};},
-  async batch(){return[{meta:{changes:1}},{meta:{changes:2}},{meta:{changes:3}},{meta:{changes:4}},{meta:{changes:5}}];}
+  async batch(){return[{meta:{changes:1}},{meta:{changes:2}},{meta:{changes:3}},{meta:{changes:4}},{meta:{changes:5}},{meta:{changes:6}}];}
  };
  const scheduledTime=Date.UTC(2026,10,11,3,0,0);
  console.info=(message)=>events.push(message);
@@ -771,7 +773,7 @@ test("scheduled cleanup emits aggregate telemetry without ticket or user data",a
   event:"support_retention_cleanup_completed",
   scheduled_time:new Date(scheduledTime).toISOString(),
   retention_days:90,
-  deleted:{support_tickets:2,idempotency_records:7,rate_limit_buckets:5}
+  deleted:{support_tickets:2,idempotency_records:7,rate_limit_buckets:5,analytics_daily_aggregates:6}
  });
  assert.doesNotMatch(events[0],/ticket_id|access_token|contact_email|message_body/i);
 });
@@ -1380,7 +1382,7 @@ test("admin service status is Access-protected and never exposes secret values",
   assert.match(html, /adminServicesPanel/);
   assert.match(html, /loadServices/);
   assert.match(html, /refreshServices/);
-  assert.ok(html.includes('$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices()])'));
+  assert.ok(html.includes('$("#refresh").addEventListener("click",()=>Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadServices(),loadAnalytics()])'));
   assert.ok(html.includes('$("#refreshServices").addEventListener("click",()=>loadServices().catch(()=>{}));'));
  } finally {
   globalThis.fetch = originalFetch;
