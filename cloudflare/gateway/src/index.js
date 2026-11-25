@@ -92,6 +92,8 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
   "Cache-Control":"no-store, no-transform",
   "X-Content-Type-Options":"nosniff",
   "Referrer-Policy":"no-referrer",
+  "X-Frame-Options":"DENY",
+  "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'",
   "X-Request-ID":id,
   "Vary":"Origin"
  });
