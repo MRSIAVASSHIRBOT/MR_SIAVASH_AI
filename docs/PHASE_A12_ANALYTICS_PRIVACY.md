@@ -1,6 +1,6 @@
 # Phase A12 — Privacy-safe aggregate analytics
 
-Status: partial implementation candidate. This is anonymous aggregate product analytics, not an identifiable CRM.
+Status: partial implementation. This is anonymous aggregate product analytics, not an identifiable CRM.
 
 ## Consent and browser behavior
 
@@ -13,7 +13,7 @@ Status: partial implementation candidate. This is anonymous aggregate product an
 
 `POST /v1/analytics/events` accepts an exact three-field envelope: `{ consent: true, event, route }`. The event and route values must match source-controlled allowlists, and the JSON body is capped at 2 KiB. Unknown fields, free text, identity dimensions, unapproved routes, and missing consent are rejected.
 
-The current browser integration emits only `page_view`. The API enum reserves `tool_open`, `content_open`, `assistant_open`, and `support_open`; these event kinds are not claimed as instrumented until corresponding explicit UI hooks are added and tested.
+The browser integration emits `page_view` on page entry and emits `tool_open` / `content_open` only when a visitor with granted analytics consent follows a tool-card or content-card link. These events use only the fixed `tools` or `content` route key; tool names, content titles, slugs, search text and other input are not sent. The API also reserves `assistant_open` and `support_open`; those remain uninstrumented until their UI hooks have a documented purpose and tests.
 
 ## Storage and retention
 
@@ -38,7 +38,7 @@ Because records are aggregated, individual event attribution and individual dele
 
 ## Remaining A12 work
 
-- Add explicit, consented `tool_open` and `content_open` hooks only where they add actionable aggregate insight; do not instrument text input or search queries.
+- Add explicit, consented `assistant_open` and `support_open` hooks only where they add actionable aggregate insight; do not instrument text input or search queries.
 - Define aggregate funnel/conversion events only after the relevant flow semantics and privacy review are documented.
 - Add user-facing analytics export only if it can remain aggregate-only and Access-protected.
 - No contact identity, lead scoring, cross-device tracking, session replay, advertising pixels, fingerprinting or user profiling is in scope.
