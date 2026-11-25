@@ -1,3 +1,48 @@
+# Current source and release checkpoint — 2026-11-25 UTC
+
+This section supersedes the 2026-11-24 source-candidate status below where it describes whether A12 has reached the default branch. It does not supersede the older live Cloudflare/D1 observations: those remain historical until a fresh control-plane and database readback is recorded.
+
+## GitHub source state
+
+- Current `main`: `0a7e607a1ead1154bd3187042a392860bfc7c17c` (verified 2026-11-25).
+- A12 privacy-safe aggregate analytics is present on `main`:
+  - `c059a01bf0fcfeb622dc3b12efa6b6625879248a` adds consented, identifier-free aggregate analytics.
+  - `a8dfe53069044d7d48bebf0b1d764352b0299c4a` adds consented tool/content open events.
+- A13 first-party static page payload budgets are present on `main`:
+  - `0a7e607a1ead1154bd3187042a392860bfc7c17c` adds deterministic payload-budget regression checks.
+- These are merged source slices, not proof that A12 or A13 is fully complete. See their phase documents for remaining work and measurement boundaries.
+
+## Exact-main GitHub Actions evidence
+
+All six observed checks for the current `main` SHA completed successfully:
+
+- [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384270) — success.
+- [Cloudflare Gateway Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384325) — success.
+- [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384355) — success.
+- [Cloudflare Gateway Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384422) — success.
+- [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384296) — success.
+- [Quality checks and GitHub Pages deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45575384409) — success.
+
+The runtime-smoke workflows verify their configured endpoints; they do not prove that the current source SHA is the active Cloudflare Worker version.
+
+## Phase status and open release gates
+
+- **A12:** source implementation is on `main`; the phase remains partial. The event contract is opt-in, fixed-dimension and identifier-free. Consent revocation and restricted aggregate reporting are in source. Additional event hooks and any aggregate export remain unimplemented until separately justified and privacy-reviewed.
+- **A13:** deterministic static-payload budgets are on `main`. They are source-level regression ceilings, not Lighthouse, Core Web Vitals, compressed-transfer, or real-device performance results.
+- **A14:** not complete. Source CI is green, but Preview acceptance, live D1 migration-ledger verification, source-to-runtime provenance, backup/restore rehearsal, and reviewed Production release gates remain outstanding.
+
+## Live infrastructure evidence — unchanged and historical
+
+The last recorded Cloudflare Worker and D1 read-only inspection remains dated **2026-11-23 15:48 UTC**. It reported Production Worker v14 and Preview Worker v10, and the D1 ledgers then showed only migrations 0001–0005. Those observations are not a fresh 2026-11-25 readback and must not be treated as current live state.
+
+No Worker deployment, traffic change, D1 migration, secret update, Access-policy mutation, DNS change, or production-data operation was performed by this source checkpoint.
+
+## Governance
+
+The GitHub branch endpoint reports `main.protected=false` on 2026-11-25. Required review/status-check rules therefore remain an owner/admin governance action; successful CI does not replace branch protection.
+
+---
+
 # Current source checkpoint — 2026-11-24 UTC
 
 This checkpoint refreshes GitHub source and CI evidence on 2026-11-24. Cloudflare Worker and D1 observations below are the last read-only inventory from 2026-11-23 15:48 UTC; they were not re-read during this source refresh and must not be treated as current live-state confirmation.
