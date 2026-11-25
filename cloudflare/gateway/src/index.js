@@ -141,6 +141,10 @@ function assistantStreamResponse(req,env,id,source,sources,provider){
       const part=await reader.read();
       if(part.done){
        buffer+=decoder.decode();
+       if(new TextEncoder().encode(buffer).byteLength>32768){
+        finish("error",{code:"assistant_stream_frame_limit",message:"قالب پاسخ سرویس معتبر نیست."});
+        return;
+       }
        if(buffer.trim())parseFrame(buffer);
        finish();
        return;
