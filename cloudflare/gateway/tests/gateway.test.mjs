@@ -1185,6 +1185,14 @@ test("assistant streaming returns grounded SSE metadata and incremental text wit
  });
  assert.equal(response.status,200);
  assert.match(response.headers.get("content-type"),/text\/event-stream/i);
+ assert.equal(response.headers.get("cache-control"),"no-store, no-transform");
+ assert.equal(response.headers.get("x-content-type-options"),"nosniff");
+ assert.equal(response.headers.get("referrer-policy"),"no-referrer");
+ assert.equal(response.headers.get("x-frame-options"),"DENY");
+ assert.equal(
+  response.headers.get("content-security-policy"),
+  "default-src 'none'; frame-ancestors 'none'"
+ );
  assert.equal(response.headers.get("access-control-allow-origin"),"https://app.example.test");
  assert.equal(observedInput.stream,true);
  assert.equal(observedInput.max_completion_tokens,512);
