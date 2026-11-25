@@ -18,7 +18,7 @@ function privacyAnalytics(){
  const send=()=>{if(!route||!read())return;try{void fetch(endpoint,{method:"POST",mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({consent:true,event:"page_view",route})}).catch(()=>{})}catch{}};
  let consented=read();
  if(checkbox)checkbox.checked=consented;
- setStatus(granted);
+ setStatus(consented);
  save?.addEventListener("click",()=>{const previous=consented;const next=Boolean(checkbox?.checked);if(!write(next)){if(checkbox)checkbox.checked=false;setStatus(false);if(status)status.textContent="ذخیره انتخاب در این مرورگر ممکن نشد؛ آمار ارسال نمی‌شود.";return}consented=next;setStatus(next);if(next&&!previous)send()});
  if(consented)send();
 }
