@@ -22,13 +22,23 @@ test("analytics remains off by default and requires an explicit browser opt-in",
 });
 
 test("the browser sends only a consented fixed route and event without credentials", () => {
-  assert.match(main, /event:"page_view",route/);
+  assert.match(main, /const send=\(event="page_view",eventRoute=route\)=>/);
+  assert.match(main, /JSON\.stringify\(\{consent:true,event,route:eventRoute\}\)/);
   assert.match(main, /credentials:"omit"/);
   assert.match(main, /referrerPolicy:"no-referrer"/);
   assert.match(main, /cache:"no-store"/);
   assert.match(main, /\/v1\/analytics\/events/);
   assert.doesNotMatch(main, /navigator\.userAgent|document\.referrer|location\.href|client_id|device_id|session_id/i);
 });
+
+test("tool and content opens emit only fixed event and route dimensions", () => {
+  assert.match(main, /send\("tool_open","tools"\)/);
+  assert.match(main, /send\("content_open","content"\)/);
+  assert.match(main, /event\.target\?\.closest\?\.\("\[data-tool-card\] a"\)/);
+  assert.match(main, /event\.target\?\.closest\?\.\("\.content-card-link"\)/);
+  assert.doesNotMatch(main, /send\([^)]*(?:slug|title|query|value)/i);
+});
+
 
 test("Gateway analytics accepts only fixed aggregate dimensions and consent", () => {
   assert.match(gateway, /const ANALYTICS_EVENTS=new Set\(\["page_view","tool_open","content_open","assistant_open","support_open"\]\)/);
