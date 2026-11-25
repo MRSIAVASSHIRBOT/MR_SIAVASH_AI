@@ -1238,7 +1238,7 @@ test("assistant streaming fails closed on a malformed complete upstream data fra
  const encoder=new TextEncoder();
  const upstream=new ReadableStream({
   start(controller){
-   controller.enqueue(encoder.encode("data: {not-json}\\n\\n"));
+   controller.enqueue(encoder.encode("data: {not-json}\n\n"));
    controller.close();
   }
  });
@@ -1256,6 +1256,38 @@ test("assistant streaming fails closed on a malformed complete upstream data fra
  assert.match(body,/assistant_stream_invalid_frame/);
  assert.doesNotMatch(body,/event: token/);
  assert.match(body,/event: done/);
+});
+
+test("assistant streaming checks UTF-8 size again after flushing a trailing decoder sequence", async () => {
+ const encoder=new TextEncoder();
+ const emptyData=encoder.encode(
+  "data: "+JSON.stringify({choices:[{delta:{content:""}}]})
+ );
+ const contentSize=32762-emptyData.byteLength;
+ assert.ok(contentSize>0);
+ const fullFrame=encoder.encode(
+  "data: "+JSON.stringify({choices:[{delta:{content:"x".repeat(contentSize)+"😀"}}]})
+ );
+ const partialFrame=fullFrame.slice(0,fullFrame.length-2);
+ assert.equal(partialFrame.byteLength,32768);
+ const upstream=new ReadableStream({
+  start(controller){
+   controller.enqueue(partialFrame);
+   controller.close();
+  }
+ });
+ const response=await worker.fetch(req("/v1/assistant/chat/stream",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:"آموزش پایتون"})
+ }),{
+  DB:rateDb(),
+  AI:{run:async()=>upstream}
+ });
+ const body=await response.text();
+ assert.match(body,/event: error/);
+ assert.match(body,/assistant_stream_frame_limit/);
+ assert.doesNotMatch(body,/event: token/);
 });
 
 test("assistant streaming falls back to verified JSON when the query has no grounded source", async () => {
