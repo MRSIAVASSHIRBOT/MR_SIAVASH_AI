@@ -1,5 +1,8 @@
 # Current project and release checkpoint — 2026-11-23
 
+> **Portfolio alignment — 2026-11-27:** MR_SIAVASH_AI is the public-facing product (A0–A14). Public Gateway and static-site evidence must remain distinct from private HUB runtime and EL_AGENT device health. The canonical four-product phase gates are maintained in the [HUB portfolio inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md); portfolio authority is [ADR-0051](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md).
+
+
 This section is the current source/control-plane snapshot. Earlier deployment and test summaries below are historical and must not be used as a live release pointer.
 
 ## Source mainline
