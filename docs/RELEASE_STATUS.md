@@ -1,3 +1,40 @@
+# Current source and release checkpoint — 2026-11-28 UTC
+
+This section supersedes older source/CI snapshots below where they describe GitHub main, code/phase status or current check results. It does **not** supersede the older Cloudflare Worker/D1 observations: those remain historical until a fresh control-plane and database readback is recorded.
+
+## GitHub source state
+
+- Current GitHub main: `a7779be28e01a711fb82c66c496b02772087dd37`.
+- Recursive tree: complete (`truncated=false`), 193 file blobs, 96 source/config paths.
+- No open PRs were observed in MR_SIAVASH_AI at this checkpoint.
+- Mainline includes A5 server-backed editorial content API/schema (migration 0008), A12 opt-in privacy-safe aggregate analytics (migration 0009), A13 static asset budgets, Access-protected admin routes and public published-only content reads.
+
+## Exact-main GitHub Actions evidence
+
+All 9 check-runs observed for exact main SHA `a7779be28e01a711fb82c66c496b02772087dd37` completed successfully. The check set included Gateway CI, static-site/Pages Quality and deployment, Preview API smoke, Gateway health/admin/CORS smoke, Workflow Security Audit and Scorecard. This is source/CI evidence only; it does not establish which Worker revision is live or whether a D1 migration has been applied to a Cloudflare database.
+
+## A5/A6/A12/A13 phase status and release gates
+
+- **A5:** server-side editorial API, content entries/revisions, metadata-only admin audit, published-only public reads and explicit draft/review/approve/publish/archive transitions are merged to main. The website CMS does not implement direct Instagram/Telegram/YouTube publishing; HUB owns the social publishing adapters.
+- **A6:** migration 0008 is in source for content publishing. Migration 0009 is also in source for A12 privacy-safe analytics and is required by current Gateway readiness/preflight. Preview acceptance still requires applying/verifying migrations 0008 and 0009 on the dedicated Preview D1.
+- **A12:** opt-in, fixed-dimension, identifier-free aggregate analytics is in source; it remains partial pending any justified additional hooks and privacy-reviewed aggregate export.
+- **A13:** deterministic static-asset budgets are in source; they are not Lighthouse, Core Web Vitals, compressed-transfer or real-device performance evidence.
+- **A14:** remains partial. Preview SSE/browser acceptance, current D1 ledger/table readback, source-to-runtime provenance, observability redaction, backup/restore rehearsal and reviewed Production release gates remain.
+
+## Live Cloudflare and D1 evidence — unchanged and historical
+
+The last recorded Cloudflare Worker/D1 read-only inspection remains dated **2026-11-23 15:48 UTC**. It reported Production Worker v14 and Preview Worker v10, and D1 migration ledgers then showed migrations 0001–0005. These observations are historical and are not a fresh 2026-11-28 readback. The current source contains migrations 0006–0009. GitHub Actions migration validation does not prove that any migration was applied to live Preview or Production D1.
+
+The Production release workflow is manual-only. Its migration preflight is SELECT-only and requires the complete migration set 0001–0009 plus required tables; it does not apply migrations. The Preview workflow has a separate explicit workflow-dispatch path that applies additive migrations to the dedicated Preview D1. Neither path was run in this checkpoint.
+
+## Governance and safety boundary
+
+The owner previously reported `main.protected=false` and empty rulesets for MR_SIAVASSHIRBOT/MR_SIAVASH_AI. A fresh branch-protection/ruleset API read returned 403 in this review, so this remains owner-reported rather than independently re-verified. Configure and verify required reviews/status checks through an authorized repository-admin session before release.
+
+No Cloudflare Worker deployment, D1 migration, traffic split, secret or Access-policy mutation, DNS change, Cron change, support-record read, or Production data operation was performed in this source/CI checkpoint.
+
+---
+
 # Current source and release checkpoint — 2026-11-25 UTC
 
 This section supersedes the 2026-11-24 source-candidate status below where it describes whether A12 has reached the default branch. It does not supersede the older live Cloudflare/D1 observations: those remain historical until a fresh control-plane and database readback is recorded.

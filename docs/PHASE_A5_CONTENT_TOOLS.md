@@ -20,9 +20,12 @@ Draft → Review → Approved → Published → Archived. Publishing and externa
 - Search must be bounded, accessible, and resilient to malformed data.
 
 ## External integrations
-Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
+Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. In this ecosystem, HUB owns the social publishing adapters; Website A5 owns editorial content and public reads only. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
 
-## Server-backed editorial API — candidate A5 implementation
+## Server-backed editorial API — merged main implementation
+
+The A5 content API and schema are merged on main. This website CMS owns editorial records and public published-content reads; the HUB owns actual social publishing adapters. This site does not claim direct Instagram, Telegram or YouTube account connection or publishing.
+
 
 - [x] Migration 0008 defines validated content entries, append-only revision snapshots and metadata-only admin content audit.
 - [x] Public `GET /v1/content` and `GET /v1/content/:slug` expose only rows whose status is `published`; list results omit the body.
@@ -32,7 +35,7 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 - [x] Each create/edit/status transition writes content, a snapshot revision and an audit event in one D1 batch.
 - [x] Readiness checks table existence via `sqlite_master`, so empty but correctly migrated tables do not cause false not-ready results.
 - [x] Access-protected `/admin` includes the editorial form, queue search/filter/pagination, revision history, explicit review/approval/publication/archive workflow, publish confirmations and metadata-only content audit. Content is handled as plain text; no arbitrary HTML renderer is enabled.
-- [ ] Apply and verify migration 0008 in isolated Preview, then complete the manual Preview release/SSE acceptance.
+- [ ] Apply and verify migrations 0008 (content publishing) and 0009 (privacy-safe analytics required by current Gateway readiness) in isolated Preview, then complete the manual Preview release/SSE acceptance.
 - [ ] Implement platform-specific social publishing adapters only after API scopes, OAuth, revocation and consent reviews.
 
 ## Merged Content Studio implementation
@@ -55,7 +58,7 @@ Telegram, Instagram and YouTube must be separate adapters with documented scopes
 
 ## Verification status
 
-The merged A5 source passed exact-head Gateway CI, Workflow Security Audit and Quality/Pages checks. The mainline Quality run verified 419/419 repository tests, isolated D1 migration validation, Academy Chromium E2E, and the WCAG/responsive browser audit. GitHub Pages deployment verified 25 public assets against main commit `e9127c341cca1d05add53e0d88a9fb6fab6a46db` (Quality run [45171666354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/45171666354)). Service Worker cache v71 includes the Tools route and assets.
+The current main source checkpoint is `a7779be28e01a711fb82c66c496b02772087dd37` (2026-11-28). All 9 exact-head Actions check-runs completed successfully, including Gateway CI, static-site/Pages deployment, Preview API smoke, Gateway health/admin/CORS smoke, Workflow Security Audit and Scorecard. The earlier 419/419 test count and 25-asset Pages verification belong to the historical `e9127c3` checkpoint; they are not presented as current-run test counts. A5 source is merged, but Preview D1 migration and manual Preview/SSE acceptance remain outstanding.
 
 ## Remaining acceptance checklist
 - [x] Published-content storage, stable public slugs, revisions and explicit draft → review → approved → published transitions in the candidate API.
