@@ -1,4 +1,6 @@
-# Phase A6 — Content schema release gate
+# Content Publishing Schema and Release Gate — legacy local phase label
+
+> **Phase taxonomy clarification (2026-11-28):** This filename/title preserves an earlier Website-local A6 label; it is not the canonical compact A6 phase (Secure public Gateway). The content-publishing and release work described here spans compact A9 (content authoring/publishing) and A14 (production readiness), and expanded A13 (content/publishing engine) and A21 (production/operations). Keep this path for link compatibility; use canonical IDs in portfolio reporting.
 
 ## Scope
 The A5 server-side content API and schema are merged on main. This document retains the strict release gate: source implementation does not apply a migration or deploy a Worker.

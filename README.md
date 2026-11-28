@@ -6,6 +6,8 @@ A Persian-first, modular digital workspace for AI, software development, network
 
 **Current source/CI checkpoint:** [2026-11-28 release and migration status](docs/RELEASE_STATUS.md). This is GitHub source/CI evidence; Cloudflare Worker and D1 live state remain unverified since the last historical readback.
 
+**Content workstreams:** [Content tools and editorial CMS](docs/PHASE_A5_CONTENT_TOOLS.md) · [Content publishing release gate](docs/PHASE_A6_CONTENT_PUBLISHING_RELEASE_GATE.md). These filenames retain legacy local A5/A6 labels; use the [canonical compact phase inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) and [expanded crosswalk](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/EXTENDED_PHASE_CROSSWALK.md) for portfolio phase IDs.
+
 ## Product model
 
 **Four-product governance:** MR_SIAVASH_AI owns the public digital identity, website, learning/development workspace, public content and public Gateway. It does not own private HUB memory, credentials, durable tasks or EL_AGENT device execution. The current phase stream is A0–A14 in the [canonical four-product technical inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md). See also [ADR-0051](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md), [G0–G12 governance](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md), and [cross-product requirements](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/requirements/ECOSYSTEM_REQUIREMENTS.md).
