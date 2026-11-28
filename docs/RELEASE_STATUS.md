@@ -8,7 +8,7 @@ This section supersedes older source/CI snapshots below where they describe GitH
 - Application-source baseline immediately before that documentation-only commit: `a7779be28e01a711fb82c66c496b02772087dd37`; PR #320 changed documentation only.
 - Recursive tree: complete (`truncated=false`), 193 file blobs, 96 source/config paths.
 - No open PRs were observed in MR_SIAVASH_AI at this checkpoint.
-- Mainline includes A5 server-backed editorial content API/schema (migration 0008), A12 opt-in privacy-safe aggregate analytics (migration 0009), A13 static asset budgets, Access-protected admin routes and public published-only content reads.
+- Mainline includes the server-backed editorial content API/schema (migration 0008), compact A12 opt-in privacy-safe aggregate analytics (migration 0009), compact A13 static asset budgets, Access-protected admin routes and public published-only content reads.
 
 ## Exact-main GitHub Actions evidence
 
