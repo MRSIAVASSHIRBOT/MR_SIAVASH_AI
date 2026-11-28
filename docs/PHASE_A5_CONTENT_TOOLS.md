@@ -20,9 +20,12 @@ Draft → Review → Approved → Published → Archived. Publishing and externa
 - Search must be bounded, accessible, and resilient to malformed data.
 
 ## External integrations
-Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
+Telegram, Instagram and YouTube must be separate adapters with documented scopes, quotas, consent and failure handling. In this ecosystem, HUB owns the social publishing adapters; Website A5 owns editorial content and public reads only. No scraping, credential sharing, or automated publishing without an explicit review/confirmation flow. Never put API tokens in static frontend files or localStorage.
 
-## Server-backed editorial API — candidate A5 implementation
+## Server-backed editorial API — merged main implementation
+
+The A5 content API and schema are merged on main. This website CMS owns editorial records and public published-content reads; the HUB owns actual social publishing adapters. This site does not claim direct Instagram, Telegram or YouTube account connection or publishing.
+
 
 - [x] Migration 0008 defines validated content entries, append-only revision snapshots and metadata-only admin content audit.
 - [x] Public `GET /v1/content` and `GET /v1/content/:slug` expose only rows whose status is `published`; list results omit the body.
