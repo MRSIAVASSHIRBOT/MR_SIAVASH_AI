@@ -13,8 +13,8 @@ test("every workflow checkout is immutable and does not persist credentials", ()
 
   for (const file of files) {
     const source = readFileSync(path.join(workflowDirectory, file), "utf8");
-    const checkouts = source.match(/^\s*uses:\s*actions\/checkout@[0-9a-f]{40}\b/gm) ?? [];
-    const allCheckoutRefs = source.match(/^\s*uses:\s*actions\/checkout@[^\s#]+/gm) ?? [];
+    const checkouts = source.match(/^\s*-\s*uses:\s*actions\/checkout@[0-9a-f]{40}\b/gm) ?? [];
+    const allCheckoutRefs = source.match(/^\s*-\s*uses:\s*actions\/checkout@[^\s#]+/gm) ?? [];
     const safeCredentialSettings = source.match(/^\s*persist-credentials:\s*false\s*$/gm) ?? [];
 
     assert.equal(
