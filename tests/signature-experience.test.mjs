@@ -54,7 +54,7 @@ test("atelier respects mobile, touch, keyboard, reduced motion and forced colors
 });
 
 test("offline shell retains subpage atelier styles with cache version 67", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v75"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v76"/);
   assert.match(sw, /"\.\/atelier\.css"/);
   assert.doesNotMatch(sw, /"\.\/experience-signature\.css"/);
 });
