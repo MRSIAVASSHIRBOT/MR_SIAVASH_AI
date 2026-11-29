@@ -17,7 +17,7 @@ test("semantic design tokens define the agreed color, type, spacing, shape, focu
     "--ds-focus-width", "--ds-focus-offset", "--ds-motion-duration-standard",
     "--ds-motion-easing-standard"
   ];
-  for (const token of tokens) assert.match(css, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  for (const token of tokens) assert.ok(css.includes(token), `missing token: ${token}`);
 });
 
 test("semantic public-shell colors remain aliases of the existing theme variables", async () => {
