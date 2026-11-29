@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const workflowDirectory = path.join(root, ".github", "workflows");
+
+test("every workflow checkout is immutable and does not persist credentials", () => {
+  const files = readdirSync(workflowDirectory).filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"));
+  assert.ok(files.length > 0, "workflow inventory must not be empty");
+
+  for (const file of files) {
+    const source = readFileSync(path.join(workflowDirectory, file), "utf8");
+    const checkouts = source.match(/^\s*uses:\s*actions\/checkout@[0-9a-f]{40}\b/gm) ?? [];
+    const allCheckoutRefs = source.match(/^\s*uses:\s*actions\/checkout@[^\s#]+/gm) ?? [];
+    const safeCredentialSettings = source.match(/^\s*persist-credentials:\s*false\s*$/gm) ?? [];
+
+    assert.equal(
+      checkouts.length,
+      allCheckoutRefs.length,
+      `${file} must pin every actions/checkout reference to a full commit SHA`,
+    );
+    assert.equal(
+      safeCredentialSettings.length,
+      checkouts.length,
+      `${file} must disable persisted checkout credentials for every checkout step`,
+    );
+  }
+});
