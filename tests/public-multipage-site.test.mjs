@@ -217,10 +217,10 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(projects, /وضعیت چهار مخزن/);
   assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
-  assert.match(ecosystemStatusJs, /data\\.version !== 2/);
+  assert.ok(ecosystemStatusJs.includes("data.version !== 2"));
   assert.match(ecosystemStatusJs, /id: "agent"/);
-  assert.match(ecosystemStatusJs, /MRSIAVASSHIRBOT\\/MR_SIAVASH_EL_AGENT/);
-  assert.match(ecosystemStatusJs, /new Intl\\.NumberFormat\\("fa-IR"\\)\\.format\\(PROJECTS\\.length\\)/);
+  assert.ok(ecosystemStatusJs.includes("MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT"));
+  assert.ok(ecosystemStatusJs.includes('new Intl.NumberFormat("fa-IR").format(PROJECTS.length)'));
   assert.match(ecosystemStatusJs, /not_connected/);
   assert.match(ecosystemStatusJs, /credentials:\s*"same-origin"/);
   assert.doesNotMatch(ecosystemStatusJs, /innerHTML|insertAdjacentHTML/);
