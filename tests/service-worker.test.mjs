@@ -14,7 +14,7 @@ test("offline shell includes the local JSON workbench page and modules", () => {
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v75"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v76"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -168,7 +168,7 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/json-workbench.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench.js"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench-core.mjs"));
-  assert.equal(precache.precache.length, 79);
+  assert.equal(precache.precache.length, 80);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/content.js"));
