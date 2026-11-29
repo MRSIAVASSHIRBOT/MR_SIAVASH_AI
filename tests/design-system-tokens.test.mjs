@@ -11,8 +11,8 @@ test("semantic design tokens define the agreed color, type, spacing, shape, focu
     "--ds-color-canvas", "--ds-color-surface", "--ds-color-surface-raised",
     "--ds-color-border", "--ds-color-text-primary", "--ds-color-text-muted",
     "--ds-color-accent", "--ds-color-accent-strong", "--ds-color-warning",
-    "--ds-color-focus-ring", "--ds-font-family-body", "--ds-font-size-body",
-    "--ds-line-height-body", "--ds-space-1", "--ds-space-12",
+    "--ds-color-focus-ring", "--ds-color-text-on-accent", "--ds-font-family-body",
+    "--ds-font-size-body", "--ds-line-height-body", "--ds-space-1", "--ds-space-12",
     "--ds-radius-control", "--ds-radius-card", "--ds-shadow-overlay",
     "--ds-focus-width", "--ds-focus-offset", "--ds-motion-duration-standard",
     "--ds-motion-easing-standard"
@@ -20,25 +20,60 @@ test("semantic design tokens define the agreed color, type, spacing, shape, focu
   for (const token of tokens) assert.ok(css.includes(token), `missing token: ${token}`);
 });
 
-test("semantic public-shell colors remain aliases of the existing theme variables", async () => {
+test("semantic color tokens adapt to the public-shell and legacy route variable contracts", async () => {
   const css = await read("assets/css/design-tokens.css");
   const shell = await read("assets/css/style.css");
+  const legacy = await read("styles.css");
+  const studio = await read("studio.css");
   assert.match(css, /--ds-color-canvas:\s*var\(--bg,/);
   assert.match(css, /--ds-color-surface:\s*var\(--surface,/);
-  assert.match(css, /--ds-color-text-primary:\s*var\(--text,/);
-  assert.match(css, /--ds-color-accent:\s*var\(--accent,/);
+  assert.match(css, /--ds-color-border:\s*var\(--experience-border,\s*var\(--border,\s*var\(--line,/);
+  assert.match(css, /--ds-color-accent:\s*var\(--experience-accent,\s*var\(--accent,\s*var\(--green,/);
+  assert.match(css, /--ds-color-warning:\s*var\(--warning,\s*var\(--amber,/);
   assert.match(shell, /color:\s*var\(--ds-color-text-primary/);
   assert.match(shell, /outline:\s*var\(--ds-focus-width/);
   assert.match(shell, /border-radius:\s*var\(--ds-radius-card/);
+  assert.match(legacy, /color:\s*var\(--ds-color-text-primary/);
+  assert.match(legacy, /outline:\s*var\(--ds-focus-width/);
+  assert.match(studio, /var\(--ds-color-text-primary/);
+  assert.match(studio, /var\(--ds-color-focus-ring/);
 });
 
-test("public-shell entry pages load semantic tokens after the base stylesheet", async () => {
+test("public-shell pages load semantic tokens after the shared base palette", async () => {
   for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
     const html = await read(page);
     const baseIndex = html.indexOf("./assets/css/style.css");
     const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
     assert.ok(baseIndex >= 0, page + " must load the public-shell stylesheet");
     assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+  }
+});
+
+test("legacy route families load semantic tokens after their complete stylesheet stack", async () => {
+  const pages = [
+    "studio.html",
+    "academy.html",
+    "legacy-app.html",
+    "academy-content-studio.html"
+  ];
+  for (const page of pages) {
+    const html = await read(page);
+    const stylesheets = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
+    assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
+    assert.ok(stylesheets.at(-1).includes("design-tokens.css"), page + " must load semantic tokens last");
+  }
+});
+
+test("legacy route family identity is explicit and does not infer account or runtime capabilities", async () => {
+  const expected = new Map([
+    ["studio.html", "studio"],
+    ["academy.html", "academy"],
+    ["legacy-app.html", "legacy-app"],
+    ["academy-content-studio.html", "academy-content-studio"]
+  ]);
+  for (const [page, family] of expected) {
+    const html = await read(page);
+    assert.ok(html.includes(`data-route-family="${family}"`), page + " must declare its route family");
   }
 });
 
