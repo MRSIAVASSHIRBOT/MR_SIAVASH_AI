@@ -14,7 +14,7 @@ test("offline shell includes the local JSON workbench page and modules", () => {
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v77"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v78"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
