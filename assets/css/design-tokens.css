@@ -1,0 +1,66 @@
+/* Shared semantic design tokens for the newer public-site shell.
+   Values intentionally alias the existing theme variables to preserve rendering.
+   Route-family migration is incremental; this file does not flatten legacy themes. */
+:root {
+  /* Color roles */
+  --ds-color-canvas: var(--bg, #07110c);
+  --ds-color-surface: var(--surface, #0e1b14);
+  --ds-color-surface-raised: var(--surface-2, #13261b);
+  --ds-color-border: var(--border, #1f3a2b);
+  --ds-color-text-primary: var(--text, #e8f1ec);
+  --ds-color-text-muted: var(--muted, #9db3a6);
+  --ds-color-accent: var(--accent, #34d399);
+  --ds-color-accent-strong: var(--accent-strong, #10b981);
+  --ds-color-warning: var(--warning, #fbbf24);
+  --ds-color-focus-ring: var(--accent, #34d399);
+  --ds-color-text-on-accent: #041109;
+
+  /* Typography */
+  --ds-font-family-body: "Vazirmatn", Tahoma, sans-serif;
+  --ds-font-size-xs: 0.75rem;
+  --ds-font-size-sm: 0.875rem;
+  --ds-font-size-body: 1rem;
+  --ds-font-size-lg: 1.125rem;
+  --ds-font-size-xl: 1.25rem;
+  --ds-font-size-2xl: 1.5rem;
+  --ds-font-size-display: clamp(2rem, 5vw, 3.625rem);
+  --ds-line-height-body: 1.9;
+  --ds-line-height-heading: 1.5;
+
+  /* Spacing: 4px base scale */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-12: 48px;
+
+  /* Shape and elevation */
+  --ds-radius-sm: 8px;
+  --ds-radius-control: 12px;
+  --ds-radius-card: var(--radius, 20px);
+  --ds-radius-feature: 28px;
+  --ds-shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.28);
+
+  /* Focus and motion */
+  --ds-focus-width: 3px;
+  --ds-focus-offset: 4px;
+  --ds-motion-duration-fast: 120ms;
+  --ds-motion-duration-standard: 180ms;
+  --ds-motion-duration-emphasis: 200ms;
+  --ds-motion-duration-reveal: 550ms;
+  --ds-motion-easing-standard: ease;
+}
+
+/* Breakpoint contract (custom properties cannot be substituted in @media):
+   compact <= 380px; mobile <= 700px; tablet <= 900px. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-motion-duration-fast: 0.01ms;
+    --ds-motion-duration-standard: 0.01ms;
+    --ds-motion-duration-emphasis: 0.01ms;
+    --ds-motion-duration-reveal: 0.01ms;
+  }
+}
