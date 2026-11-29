@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../", import.meta.url);
+const read = path => readFile(new URL(path, root), "utf8");
+
+test("semantic design tokens define the agreed color, type, spacing, shape, focus and motion roles", async () => {
+  const css = await read("assets/css/design-tokens.css");
+  const tokens = [
+    "--ds-color-canvas", "--ds-color-surface", "--ds-color-surface-raised",
+    "--ds-color-border", "--ds-color-text-primary", "--ds-color-text-muted",
+    "--ds-color-accent", "--ds-color-accent-strong", "--ds-color-warning",
+    "--ds-color-focus-ring", "--ds-font-family-body", "--ds-font-size-body",
+    "--ds-line-height-body", "--ds-space-1", "--ds-space-12",
+    "--ds-radius-control", "--ds-radius-card", "--ds-shadow-overlay",
+    "--ds-focus-width", "--ds-focus-offset", "--ds-motion-duration-standard",
+    "--ds-motion-easing-standard"
+  ];
+  for (const token of tokens) assert.match(css, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+});
+
+test("semantic public-shell colors remain aliases of the existing theme variables", async () => {
+  const css = await read("assets/css/design-tokens.css");
+  const shell = await read("assets/css/style.css");
+  assert.match(css, /--ds-color-canvas:\s*var\(--bg,/);
+  assert.match(css, /--ds-color-surface:\s*var\(--surface,/);
+  assert.match(css, /--ds-color-text-primary:\s*var\(--text,/);
+  assert.match(css, /--ds-color-accent:\s*var\(--accent,/);
+  assert.match(shell, /color:\s*var\(--ds-color-text-primary/);
+  assert.match(shell, /outline:\s*var\(--ds-focus-width/);
+  assert.match(shell, /border-radius:\s*var\(--ds-radius-card/);
+});
+
+test("public-shell entry pages load semantic tokens after the base stylesheet", async () => {
+  for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
+    const html = await read(page);
+    const baseIndex = html.indexOf("./assets/css/style.css");
+    const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
+    assert.ok(baseIndex >= 0, page + " must load the public-shell stylesheet");
+    assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+  }
+});
+
+test("the offline shell precaches the token file and increments its cache version", async () => {
+  const sw = await read("sw.js");
+  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v76"/);
+  assert.match(sw, /"\.\/assets\/css\/design-tokens\.css"/);
+});
+
+test("reduced-motion settings collapse semantic motion tokens", async () => {
+  const css = await read("assets/css/design-tokens.css");
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /--ds-motion-duration-standard:\s*0\.01ms/);
+  assert.match(css, /--ds-motion-duration-reveal:\s*0\.01ms/);
+});
