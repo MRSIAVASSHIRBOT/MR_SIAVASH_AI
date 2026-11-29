@@ -25,6 +25,8 @@ test("semantic color tokens adapt to the public-shell and legacy route variable 
   const shell = await read("assets/css/style.css");
   const legacy = await read("styles.css");
   const studio = await read("studio.css");
+  const foundation = await read("foundation.css");
+  const editorial = await read("editorial-rebuild.css");
   assert.match(css, /--ds-color-canvas:\s*var\(--bg,/);
   assert.match(css, /--ds-color-surface:\s*var\(--surface,/);
   assert.match(css, /--ds-color-border:\s*var\(--experience-border,\s*var\(--border,\s*var\(--line,/);
