@@ -221,7 +221,8 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(ecosystemStatusJs, /credentials:\s*"same-origin"/);
   assert.doesNotMatch(ecosystemStatusJs, /innerHTML|insertAdjacentHTML/);
   assert.match(ecosystemGenerator, /buildEcosystemPublicStatus/);
-  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AI/);\n  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AGENT/);
+  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AI/);
+  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AGENT/);
   assert.match(ecosystemSchema, /mr-siavash-ecosystem-public-status/);
   const fallback = JSON.parse(ecosystemFallback);
   assert.equal(fallback.schema, "mr-siavash-ecosystem-public-status");
