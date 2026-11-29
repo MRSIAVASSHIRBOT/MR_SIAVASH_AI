@@ -132,8 +132,8 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v77 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v77"/);
+test("service worker v78 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v78"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -217,6 +217,10 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(projects, /وضعیت چهار مخزن/);
   assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
+  assert.ok(ecosystemStatusJs.includes("data.version !== 2"));
+  assert.match(ecosystemStatusJs, /id: "agent"/);
+  assert.ok(ecosystemStatusJs.includes("MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT"));
+  assert.ok(ecosystemStatusJs.includes('new Intl.NumberFormat("fa-IR").format(PROJECTS.length)'));
   assert.match(ecosystemStatusJs, /not_connected/);
   assert.match(ecosystemStatusJs, /credentials:\s*"same-origin"/);
   assert.doesNotMatch(ecosystemStatusJs, /innerHTML|insertAdjacentHTML/);
@@ -226,6 +230,11 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(ecosystemSchema, /mr-siavash-ecosystem-public-status/);
   const fallback = JSON.parse(ecosystemFallback);
   assert.equal(fallback.schema, "mr-siavash-ecosystem-public-status");
+  assert.equal(fallback.version, 2);
   assert.equal(fallback.projects.length, 4);
+  assert.deepEqual(new Set(fallback.projects.map(item => item.id)), new Set(["site", "agent", "hub", "telegram"]));
+  assert.deepEqual(new Set(fallback.projects.map(item => item.name)), new Set([
+    "MR_SIAVASH_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI",
+  ]));
   assert.ok(fallback.projects.every(item => item.runtime.state === "not_connected"));
 });

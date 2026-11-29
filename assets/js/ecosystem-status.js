@@ -10,6 +10,13 @@
       workflow: "Quality checks and GitHub Pages deployment",
     },
     {
+      id: "agent",
+      name: "MR_SIAVASH_EL_AGENT",
+      repository: "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      repositoryUrl: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      workflow: "CI",
+    },
+    {
       id: "hub",
       name: "MR_SIAVASH_HUB_AI",
       repository: "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
@@ -100,7 +107,7 @@
     if (
       !data ||
       data.schema !== "mr-siavash-ecosystem-public-status" ||
-      data.version !== 1 ||
+      data.version !== 2 ||
       !["github-public-api", "repository-fallback"].includes(data.source) ||
       !(data.generated_at === null || validDate(data.generated_at)) ||
       !Array.isArray(data.projects) ||
@@ -220,8 +227,9 @@
 
     const commitCount = data.projects.filter(item => item.repository.latest_commit).length;
     const ciCount = data.projects.filter(item => item.quality.latest_ci).length;
-    summary.textContent = "آخرین commit برای " + commitCount + " از ۳ مخزن و اجرای CI برای " +
-      ciCount + " از ۳ مخزن دریافت شد.";
+    const projectCount = new Intl.NumberFormat("fa-IR").format(PROJECTS.length);
+    summary.textContent = "آخرین commit برای " + commitCount + " از " + projectCount +
+      " مخزن و اجرای CI برای " + ciCount + " از " + projectCount + " مخزن دریافت شد.";
     source.textContent = (data.source === "github-public-api" ? "منبع: GitHub Public API" : "منبع: فایل جایگزین") +
       " · زمان تولید: " + formatDate(data.generated_at);
     boundary.textContent = "این پنل وضعیت اجرای زندهٔ وب‌سایت، Hub، ربات تلگرام، وب‌هوک یا پایگاه داده را بررسی نمی‌کند.";
