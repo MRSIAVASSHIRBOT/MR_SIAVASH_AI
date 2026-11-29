@@ -74,3 +74,18 @@ Public social links and repository links require periodic link validation and ow
 **A3 is substantially implemented.** The remaining work is primarily evidence governance, freshness and structured case-study consistency, not a new profile-page rewrite.
 
 This audit was read-only. No public copy, repository status, social link, user data, deployment or runtime configuration was changed.
+
+
+## 7. Implementation update — public ecosystem client contract — 2026-11-29
+
+A regression was found while starting the central-evidence work: the generator, JSON Schema and fallback snapshot already emitted `mr-siavash-ecosystem-public-status` version 2 for four canonical products, but the browser client still required version 1 and listed only three products. As a result, valid v2 data could be rejected by the Projects dashboard.
+
+The correction on branch `fix/a3-ecosystem-status-v2-client-contract-2026-11-29`:
+
+- Aligns the browser validator with schema version 2.
+- Adds the missing `MR_SIAVASH_EL_AGENT` consumer record and its `CI` workflow.
+- Derives the displayed project count from the canonical client project list rather than a hard-coded value.
+- Adds regression assertions for version 2, the exact four IDs/names, and the Persian-localized count.
+- Advances Service Worker shell cache from v77 to v78 because the changed client JavaScript is cached, and updates the active offline/browser test expectations.
+
+This closes a client/schema compatibility defect. It does **not** close A3-G2: the Studio case-study cards and evidence copy are still manually authored and are not yet generated from one reviewed portfolio-evidence manifest. The separate manifest, claim scopes, last-reviewed timestamps, case-study migration and link-freshness checks remain open. The A3 phase remains substantially implemented / PARTIAL.
