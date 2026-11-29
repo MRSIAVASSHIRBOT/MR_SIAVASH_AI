@@ -116,3 +116,17 @@ The semantic token layer should not dictate one palette for every page. For exam
 The website already has a substantial responsive and accessibility foundation, plus several mature visual treatments. It does not yet have one enforceable design-system contract across all route families. The next safe step is to document tokens, theme ownership and CSS boundaries first, then consolidate incrementally with visual regression evidence.
 
 This audit is read-only. It did not modify stylesheets, alter the public theme, change route presentation, deploy the site or change user data.
+
+
+## 8. Implementation update — 2026-11-29
+
+A first, appearance-preserving consolidation slice has been added on branch `feat/a2-semantic-design-token-contract-2026-11-29`:
+
+- `assets/css/design-tokens.css` defines semantic color, typography, spacing, radius, elevation, focus and motion roles by aliasing the existing public-shell theme variables.
+- `index.html`, `identity.html`, `projects.html` and `privacy.html` load the token layer after the public-shell stylesheet. The current Dark Emerald and light-theme values are not changed.
+- `assets/css/style.css` now consumes semantic aliases for the shell canvas/text, focus outline, card radius and selected motion timings.
+- The new file is part of the exact Service Worker shell allowlist; the shell cache increments from v75 to v76.
+- `docs/DESIGN_SYSTEM.md` records route-family ownership and the incremental migration policy.
+- `tests/design-system-tokens.test.mjs` checks token presence, theme aliasing, stylesheet order, offline precache/version and reduced-motion tokens.
+
+**Scope limitation:** this first slice covers the four newer public-shell pages. Studio, Academy, legacy and standalone tool styles remain independently owned; no stylesheet reordering or blanket CSS replacement was performed. A2 remains PARTIAL until these route families receive mapped tokens and visual/interaction acceptance evidence.
