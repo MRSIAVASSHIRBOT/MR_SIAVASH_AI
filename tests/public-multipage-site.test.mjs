@@ -210,21 +210,21 @@ test("learning paths link to practical courses and use inline SVG icons", () => 
 });
 
 
-test("projects page exposes a bounded three-repository GitHub status dashboard without runtime claims", () => {
+test("projects page exposes a bounded four-product GitHub status dashboard without runtime claims", () => {
   assert.match(projects, /data-ecosystem-status/);
   assert.match(projects, /id="ecosystemStatusGrid"/);
   assert.match(projects, /assets\/js\/ecosystem-status\.js/);
-  assert.match(projects, /وضعیت سه مخزن/);
+  assert.match(projects, /وضعیت چهار مخزن/);
   assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
   assert.match(ecosystemStatusJs, /not_connected/);
   assert.match(ecosystemStatusJs, /credentials:\s*"same-origin"/);
   assert.doesNotMatch(ecosystemStatusJs, /innerHTML|insertAdjacentHTML/);
   assert.match(ecosystemGenerator, /buildEcosystemPublicStatus/);
-  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AI/);
+  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AI/);\n  assert.match(ecosystemGenerator, /MRSIAVASSHIRBOT\/MR_SIAVASH_EL_AGENT/);
   assert.match(ecosystemSchema, /mr-siavash-ecosystem-public-status/);
   const fallback = JSON.parse(ecosystemFallback);
   assert.equal(fallback.schema, "mr-siavash-ecosystem-public-status");
-  assert.equal(fallback.projects.length, 3);
+  assert.equal(fallback.projects.length, 4);
   assert.ok(fallback.projects.every(item => item.runtime.state === "not_connected"));
 });
