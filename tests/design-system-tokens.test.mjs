@@ -44,7 +44,7 @@ test("public-shell entry pages load semantic tokens after the base stylesheet", 
 
 test("the offline shell precaches the token file and increments its cache version", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v76"/);
+  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v77"/);
   assert.match(sw, /"\.\/assets\/css\/design-tokens\.css"/);
 });
 
