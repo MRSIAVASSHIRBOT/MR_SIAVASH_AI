@@ -13,19 +13,21 @@ test("every workflow checkout is immutable and does not persist credentials", ()
 
   for (const file of files) {
     const source = readFileSync(path.join(workflowDirectory, file), "utf8");
-    const checkouts = source.match(/^\s*-\s*uses:\s*actions\/checkout@[0-9a-f]{40}\b/gm) ?? [];
-    const allCheckoutRefs = source.match(/^\s*-\s*uses:\s*actions\/checkout@[^\s#]+/gm) ?? [];
+    const checkoutPattern = /^\s*(?:-\s*)?uses:\s*actions\/checkout@[0-9a-f]{40}\b/gm;
+    const allCheckoutPattern = /^\s*(?:-\s*)?uses:\s*actions\/checkout@[^\s#]+/gm;
+    const checkouts = source.match(checkoutPattern) ?? [];
+    const allCheckoutRefs = source.match(allCheckoutPattern) ?? [];
     const safeCredentialSettings = source.match(/^\s*persist-credentials:\s*false\s*$/gm) ?? [];
 
     assert.equal(
       checkouts.length,
       allCheckoutRefs.length,
-      `${file} must pin every actions/checkout reference to a full commit SHA`,
+      "Every actions/checkout reference must use a full immutable commit SHA",
     );
     assert.equal(
       safeCredentialSettings.length,
       checkouts.length,
-      `${file} must disable persisted checkout credentials for every checkout step`,
+      "Every checkout must explicitly disable persisted credentials",
     );
   }
 });
