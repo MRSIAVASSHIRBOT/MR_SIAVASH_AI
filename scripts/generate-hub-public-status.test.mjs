@@ -188,11 +188,12 @@ test("accepts GitHub vendor JSON and rejects non-GitHub metadata URLs", async ()
 });
 
 
-test("ecosystem snapshot exposes allowlisted commit and CI metadata for all three repositories", async () => {
+test("ecosystem snapshot exposes allowlisted commit and CI metadata for all four repositories", async () => {
   const calls = [];
   const shas = {
     site: "a".repeat(40),
     hub: "b".repeat(40),
+    agent: "d".repeat(40),
     telegram: "c".repeat(40),
   };
   const fetchImpl = async (url, options) => {
@@ -231,11 +232,11 @@ test("ecosystem snapshot exposes allowlisted commit and CI metadata for all thre
   });
 
   assert.equal(result.schema, "mr-siavash-ecosystem-public-status");
-  assert.equal(result.version, 1);
+  assert.equal(result.version, 2);
   assert.equal(result.generated_at, "2026-11-24T10:02:00.000Z");
   assert.equal(result.source, "github-public-api");
-  assert.equal(result.projects.length, 3);
-  assert.equal(calls.length, 6);
+  assert.equal(result.projects.length, 4);
+  assert.equal(calls.length, 8);
   for (const project of ECOSYSTEM_PROJECTS) {
     const record = result.projects.find(item => item.id === project.id);
     assert.ok(record);
