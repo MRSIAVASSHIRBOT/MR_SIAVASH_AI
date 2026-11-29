@@ -19,13 +19,18 @@ test("shared stylesheet is linked after page-specific CSS on all primary surface
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
     if (file === "legacy-app.html") {
       assert.match(html, /<link rel="stylesheet" href="\.\/foundation\.css">/);
-      assert.ok(stylesheets.at(-1)?.includes("foundation.css"), "legacy-app.html: foundation layer must be last");
+      assert.ok(stylesheets.at(-2)?.includes("foundation.css"), "legacy-app.html: foundation must precede the semantic token adapter");
+      assert.ok(stylesheets.at(-1)?.includes("design-tokens.css"), "legacy-app.html: semantic token adapter must follow the final theme layer");
       assert.doesNotMatch(html, /brand-refresh\.css|editorial-rebuild\.css/);
     } else if (file === "privacy.html") {
       assert.match(html, /<link rel="stylesheet" href="\.\/assets\/css\/style\.css">/);
       assert.match(html, /<link rel="stylesheet" href="\.\/assets\/css\/privacy\.css">/);
       assert.ok(stylesheets.at(-1)?.includes("privacy.css"), "privacy.html: page layer must follow the shared system");
       assert.doesNotMatch(html, /brand-refresh\.css|editorial-rebuild\.css/);
+    } else if (["studio.html", "academy.html", "academy-content-studio.html"].includes(file)) {
+      assert.match(html, /<link rel="stylesheet" href="\.\/brand-refresh\.css">/);
+      assert.ok(stylesheets.at(-2)?.includes("editorial-rebuild.css"), `${file}: editorial stylesheet must precede semantic tokens`);
+      assert.ok(stylesheets.at(-1)?.includes("design-tokens.css"), `${file}: semantic token adapter must load after the full route theme`);
     } else {
       assert.match(html, /<link rel="stylesheet" href="\.\/brand-refresh\.css">/);
       assert.ok(stylesheets.at(-1)?.includes("editorial-rebuild.css"), `${file}: editorial stylesheet must be last`);
@@ -40,8 +45,8 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v76", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v76"/);
+test("offline shell precaches the shared stylesheet and advances to cache v77", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v77"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });

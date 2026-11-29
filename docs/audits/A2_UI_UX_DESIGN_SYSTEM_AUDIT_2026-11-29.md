@@ -130,3 +130,17 @@ A first, appearance-preserving consolidation slice has been added on branch `fea
 - `tests/design-system-tokens.test.mjs` checks token presence, theme aliasing, stylesheet order, offline precache/version and reduced-motion tokens.
 
 **Scope limitation:** this first slice covers the four newer public-shell pages. Studio, Academy, legacy and standalone tool styles remain independently owned; no stylesheet reordering or blanket CSS replacement was performed. A2 remains PARTIAL until these route families receive mapped tokens and visual/interaction acceptance evidence.
+
+
+## 8. Implementation update — route-family token adapters — 2026-11-29
+
+A second appearance-preserving A2 slice extends the semantic alias layer:
+
+- The shared token contract now resolves both public-shell variable names (`--accent`, `--border`) and legacy/editorial names (`--experience-accent`, `--experience-border`, `--green`, `--line`, `--amber`, `--focus-ring`, `--ink`).
+- `studio.html`, `academy.html`, `legacy-app.html` and `academy-content-studio.html` load `assets/css/design-tokens.css` after their complete stylesheet stacks. Each page now declares an explicit `data-route-family` marker for route-level testing and future mapping.
+- Shared body text/canvas, focus outline and skip-link surfaces in `styles.css` consume semantic aliases with fallbacks to the existing values. `studio.css` uses the semantic text and focus aliases with its original fallback values.
+- The new shell's four public pages continue to load the alias layer after their base palette. Route-specific privacy CSS remains after it.
+- Service Worker shell cache advanced from v76 to v77. The token CSS was already in the exact precache allowlist, so the shell asset count remains unchanged.
+- Regression tests now verify legacy variable fallback chains, route-family identity markers, import order, the v77 offline cache and reduced-motion tokens.
+
+**Scope limitation:** this is an adapter and shared-shell adoption slice. Academy content components and Studio editorial components retain their own styling until visual baselines support component-by-component migration. A2 remains PARTIAL.
