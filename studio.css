@@ -22,7 +22,7 @@
 }
 html{background:#080b14;scroll-padding-top:104px;scrollbar-color:rgba(156,140,255,.38) #080b14}
 body{
- color:var(--text);
+ color:var(--ds-color-text-primary,var(--text));
  background:
   radial-gradient(ellipse at 76% -12%,rgba(93,77,184,.22),transparent 38%),
   radial-gradient(ellipse at 4% 42%,rgba(35,137,160,.13),transparent 34%),
@@ -335,7 +335,7 @@ body{
 .exercise{border-color:var(--line);border-radius:17px;background:rgba(255,255,255,.025)}
 .exercise-options button:hover:not(:disabled){border-color:rgba(156,140,255,.4);background:rgba(156,140,255,.1)}
 .release-chip{white-space:nowrap}
-:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #b7a2ff;outline-offset:4px;box-shadow:0 0 0 6px rgba(156,140,255,.18)}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:var(--ds-focus-width,2px) solid var(--ds-color-focus-ring,#b7a2ff);outline-offset:var(--ds-focus-offset,4px);box-shadow:0 0 0 6px rgba(156,140,255,.18)}
 :where(button:disabled,input:disabled,select:disabled,textarea:disabled){cursor:not-allowed;opacity:.58}
 :where(input,textarea,select){color-scheme:dark}
 @media(max-width:1120px){
