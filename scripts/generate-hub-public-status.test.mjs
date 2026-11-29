@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   buildHubPublicStatus,
   buildEcosystemPublicStatus,
@@ -188,11 +189,12 @@ test("accepts GitHub vendor JSON and rejects non-GitHub metadata URLs", async ()
 });
 
 
-test("ecosystem snapshot exposes allowlisted commit and CI metadata for all three repositories", async () => {
+test("ecosystem snapshot exposes allowlisted commit and CI metadata for all four repositories", async () => {
   const calls = [];
   const shas = {
     site: "a".repeat(40),
     hub: "b".repeat(40),
+    agent: "d".repeat(40),
     telegram: "c".repeat(40),
   };
   const fetchImpl = async (url, options) => {
@@ -231,11 +233,11 @@ test("ecosystem snapshot exposes allowlisted commit and CI metadata for all thre
   });
 
   assert.equal(result.schema, "mr-siavash-ecosystem-public-status");
-  assert.equal(result.version, 1);
+  assert.equal(result.version, 2);
   assert.equal(result.generated_at, "2026-11-24T10:02:00.000Z");
   assert.equal(result.source, "github-public-api");
-  assert.equal(result.projects.length, 3);
-  assert.equal(calls.length, 6);
+  assert.equal(result.projects.length, 4);
+  assert.equal(calls.length, 8);
   for (const project of ECOSYSTEM_PROJECTS) {
     const record = result.projects.find(item => item.id === project.id);
     assert.ok(record);
@@ -278,4 +280,28 @@ test("ecosystem snapshot fails closed per repository and never exposes upstream 
   assert.equal(site.quality.latest_ci, null);
   assert.equal(result.projects.every(item => item.runtime.state === "not_connected"), true);
   assert.doesNotMatch(JSON.stringify(result), /private token|secret must not escape|attacker\.example/);
+});
+
+test("ecosystem public status v2 schema and fallback enumerate exactly the four canonical products", async () => {
+  const schema = JSON.parse(
+    await readFile(new URL("../schemas/ecosystem-public-status.schema.json", import.meta.url), "utf8"),
+  );
+  const fallback = JSON.parse(
+    await readFile(new URL("../ecosystem-status.json", import.meta.url), "utf8"),
+  );
+  const expected = new Set([
+    "MR_SIAVASH_AI",
+    "MR_SIAVASH_EL_AGENT",
+    "MR_SIAVASH_EL_AI",
+    "MR_SIAVASH_HUB_AI",
+  ]);
+
+  assert.equal(schema.properties.version.const, 2);
+  assert.equal(schema.properties.projects.minItems, 4);
+  assert.equal(schema.properties.projects.maxItems, 4);
+  assert.deepEqual(new Set(schema.properties.projects.items.properties.name.enum), expected);
+  assert.equal(fallback.version, 2);
+  assert.equal(fallback.projects.length, 4);
+  assert.deepEqual(new Set(fallback.projects.map(project => project.name)), expected);
+  assert.ok(fallback.projects.every(project => project.runtime.state === "not_connected"));
 });

@@ -35,6 +35,7 @@ test("Digital Identity profile links to source-backed work and public technical 
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+    "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commits/main",
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pulls",
     "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions"

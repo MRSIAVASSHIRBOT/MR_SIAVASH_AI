@@ -1,6 +1,6 @@
 {
   "schema": "mr-siavash-ecosystem-public-status",
-  "version": 1,
+  "version": 2,
   "generated_at": null,
   "source": "repository-fallback",
   "projects": [
@@ -19,7 +19,25 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
+      }
+    },
+    {
+      "id": "agent",
+      "name": "MR_SIAVASH_EL_AGENT",
+      "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      "default_branch": "main",
+      "repository": {
+        "state": "unavailable",
+        "latest_commit": null
+      },
+      "quality": {
+        "state": "unavailable",
+        "latest_ci": null
+      },
+      "runtime": {
+        "state": "not_connected",
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
       }
     },
     {
@@ -37,7 +55,7 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
       }
     },
     {
@@ -55,7 +73,7 @@
       },
       "runtime": {
         "state": "not_connected",
-        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند."
+        "detail": "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند."
       }
     }
   ]

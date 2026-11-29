@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/main/schemas/ecosystem-public-status.schema.json",
   "title": "MR_SIAVASH ecosystem public status",
-  "description": "Allowlisted public GitHub commit and CI metadata for the three active repositories. Runtime and production health are intentionally not represented.",
+  "description": "Allowlisted public GitHub commit and CI metadata for the four canonical repositories. Runtime and production health are intentionally not represented.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
       "const": "mr-siavash-ecosystem-public-status"
     },
     "version": {
-      "const": 1
+      "const": 2
     },
     "generated_at": {
       "type": [
@@ -34,8 +34,8 @@
     },
     "projects": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 4,
+      "maxItems": 4,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -52,22 +52,25 @@
           "id": {
             "enum": [
               "site",
-              "hub",
-              "telegram"
+              "agent",
+              "telegram",
+              "hub"
             ]
           },
           "name": {
             "enum": [
               "MR_SIAVASH_AI",
-              "MR_SIAVASH_HUB_AI",
-              "MR_SIAVASH_EL_AI"
+              "MR_SIAVASH_EL_AGENT",
+              "MR_SIAVASH_EL_AI",
+              "MR_SIAVASH_HUB_AI"
             ]
           },
           "repository_url": {
             "enum": [
               "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
-              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
-              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI"
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+              "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI"
             ]
           },
           "default_branch": {
@@ -109,7 +112,7 @@
                   },
                   "url": {
                     "type": "string",
-                    "pattern": "^https://github[.]com/MRSIAVASSHIRBOT/MR_SIAVASH_(?:AI|HUB_AI|EL_AI)/commit/[a-f0-9]{40}$"
+                    "pattern": "^https://github[.]com/MRSIAVASSHIRBOT/MR_SIAVASH_(?:AI|EL_AGENT|EL_AI|HUB_AI)/commit/[a-f0-9]{40}$"
                   }
                 }
               }
