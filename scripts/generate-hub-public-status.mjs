@@ -15,6 +15,13 @@ export const ECOSYSTEM_PROJECTS = Object.freeze([
     ci_workflow: "Quality checks and GitHub Pages deployment",
   },
   {
+    id: "agent",
+    name: "MR_SIAVASH_EL_AGENT",
+    repository: "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+    repository_url: "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+    ci_workflow: "CI",
+  },
+  {
     id: "hub",
     name: "MR_SIAVASH_HUB_AI",
     repository: "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
@@ -29,7 +36,7 @@ export const ECOSYSTEM_PROJECTS = Object.freeze([
     ci_workflow: "CI",
   },
 ]);
-const ECOSYSTEM_RUNTIME_BOUNDARY = "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، D1 یا استقرار production را بررسی نمی‌کند.";
+const ECOSYSTEM_RUNTIME_BOUNDARY = "این داشبورد فقط فراداده عمومی commit و CI شاخه main را نشان می‌دهد؛ سلامت runtime، وب‌هوک تلگرام، وضعیت اجرای محلی/دستگاهی، D1 یا استقرار production را بررسی نمی‌کند.";
 const ALLOWED_STATUSES = new Set(["queued", "in_progress", "completed"]);
 const ALLOWED_CONCLUSIONS = new Set([
   "success", "failure", "cancelled", "skipped", "timed_out",
@@ -321,7 +328,7 @@ export async function buildEcosystemPublicStatus({
   );
   return {
     schema: "mr-siavash-ecosystem-public-status",
-    version: 1,
+    version: 2,
     generated_at: generatedTimestamp(now),
     source: hasPublicData ? "github-public-api" : "repository-fallback",
     projects,
