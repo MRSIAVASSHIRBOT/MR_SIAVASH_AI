@@ -6,14 +6,14 @@
   --ds-color-canvas: var(--bg, #07110c);
   --ds-color-surface: var(--surface, #0e1b14);
   --ds-color-surface-raised: var(--surface-2, #13261b);
-  --ds-color-border: var(--border, #1f3a2b);
+  --ds-color-border: var(--experience-border, var(--border, var(--line, #1f3a2b)));
   --ds-color-text-primary: var(--text, #e8f1ec);
   --ds-color-text-muted: var(--muted, #9db3a6);
-  --ds-color-accent: var(--accent, #34d399);
-  --ds-color-accent-strong: var(--accent-strong, #10b981);
-  --ds-color-warning: var(--warning, #fbbf24);
-  --ds-color-focus-ring: var(--accent, #34d399);
-  --ds-color-text-on-accent: #041109;
+  --ds-color-accent: var(--experience-accent, var(--accent, var(--green, #34d399)));
+  --ds-color-accent-strong: var(--experience-accent-strong, var(--accent-strong, var(--green-bright, #10b981)));
+  --ds-color-warning: var(--warning, var(--amber, #fbbf24));
+  --ds-color-focus-ring: var(--focus-ring, var(--experience-accent-strong, var(--accent, var(--green-bright, #34d399))));
+  --ds-color-text-on-accent: var(--ink, #041109);
 
   /* Typography */
   --ds-font-family-body: "Vazirmatn", Tahoma, sans-serif;
@@ -42,7 +42,7 @@
   --ds-radius-control: 12px;
   --ds-radius-card: var(--radius, 20px);
   --ds-radius-feature: 28px;
-  --ds-shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.28);
+  --ds-shadow-overlay: var(--experience-shadow, var(--shadow, 0 18px 48px rgba(0, 0, 0, 0.28)));
 
   /* Focus and motion */
   --ds-focus-width: 3px;
@@ -51,7 +51,7 @@
   --ds-motion-duration-standard: 180ms;
   --ds-motion-duration-emphasis: 200ms;
   --ds-motion-duration-reveal: 550ms;
-  --ds-motion-easing-standard: ease;
+  --ds-motion-easing-standard: var(--experience-ease, var(--ease-out, ease));
 }
 
 /* Breakpoint contract (custom properties cannot be substituted in @media):
