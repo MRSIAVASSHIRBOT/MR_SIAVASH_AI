@@ -4,22 +4,23 @@ This section supersedes older source/CI snapshots below where they describe GitH
 
 ## GitHub source state
 
-- Current GitHub main: `a7779be28e01a711fb82c66c496b02772087dd37`.
+- Current GitHub main after documentation-only PR #320: `55fbd9cd45fa8ff3974526e91af7f846f80d5e1f`.
+- Application-source baseline immediately before that documentation-only commit: `a7779be28e01a711fb82c66c496b02772087dd37`; PR #320 changed documentation only.
 - Recursive tree: complete (`truncated=false`), 193 file blobs, 96 source/config paths.
 - No open PRs were observed in MR_SIAVASH_AI at this checkpoint.
-- Mainline includes A5 server-backed editorial content API/schema (migration 0008), A12 opt-in privacy-safe aggregate analytics (migration 0009), A13 static asset budgets, Access-protected admin routes and public published-only content reads.
+- Mainline includes the server-backed editorial content API/schema (migration 0008), compact A12 opt-in privacy-safe aggregate analytics (migration 0009), compact A13 static asset budgets, Access-protected admin routes and public published-only content reads.
 
 ## Exact-main GitHub Actions evidence
 
-All 9 check-runs observed for exact main SHA `a7779be28e01a711fb82c66c496b02772087dd37` completed successfully. The check set included Gateway CI, static-site/Pages Quality and deployment, Preview API smoke, Gateway health/admin/CORS smoke, Workflow Security Audit and Scorecard. This is source/CI evidence only; it does not establish which Worker revision is live or whether a D1 migration has been applied to a Cloudflare database.
+All 8 post-merge check-runs observed for exact main SHA `55fbd9cd45fa8ff3974526e91af7f846f80d5e1f` completed successfully. The pre-merge source baseline `a7779be28e01a711fb82c66c496b02772087dd37` had 9/9 successful check-runs. The check set included Gateway CI, static-site/Pages Quality and deployment, Preview API smoke, Gateway health/admin/CORS smoke, Workflow Security Audit and Scorecard. This is source/CI evidence only; it does not establish which Worker revision is live or whether a D1 migration has been applied to a Cloudflare database.
 
-## A5/A6/A12/A13 phase status and release gates
+## Content and release workstreams mapped to canonical phases
 
-- **A5:** server-side editorial API, content entries/revisions, metadata-only admin audit, published-only public reads and explicit draft/review/approve/publish/archive transitions are merged to main. The website CMS does not implement direct Instagram/Telegram/YouTube publishing; HUB owns the social publishing adapters.
-- **A6:** migration 0008 is in source for content publishing. Migration 0009 is also in source for A12 privacy-safe analytics and is required by current Gateway readiness/preflight. Preview acceptance still requires applying/verifying migrations 0008 and 0009 on the dedicated Preview D1.
-- **A12:** opt-in, fixed-dimension, identifier-free aggregate analytics is in source; it remains partial pending any justified additional hooks and privacy-reviewed aggregate export.
-- **A13:** deterministic static-asset budgets are in source; they are not Lighthouse, Core Web Vitals, compressed-transfer or real-device performance evidence.
-- **A14:** remains partial. Preview SSE/browser acceptance, current D1 ledger/table readback, source-to-runtime provenance, observability redaction, backup/restore rehearsal and reviewed Production release gates remain.
+- **Content tools/editorial CMS** (legacy local filename `PHASE_A5_CONTENT_TOOLS.md`): maps primarily to canonical compact A9/A10 and expanded A13/A14. The server-side editorial API, content entries/revisions, metadata-only admin audit, published-only public reads and explicit draft/review/approve/publish/archive transitions are merged to main. The website CMS does not implement direct Instagram/Telegram/YouTube publishing; HUB owns the social publishing adapters.
+- **Content publishing release gate** (legacy local filename `PHASE_A6_CONTENT_PUBLISHING_RELEASE_GATE.md`): spans canonical compact A9/A14 and expanded A13/A21. Migration 0008 is in source for content publishing. Migration 0009 is also in source for compact A12 privacy-safe analytics and is required by current Gateway readiness/preflight. Preview acceptance still requires applying/verifying migrations 0008 and 0009 on the dedicated Preview D1.
+- **Compact A12 / expanded A16:** opt-in, fixed-dimension, identifier-free aggregate analytics is in source; it remains partial pending any justified additional hooks and privacy-reviewed aggregate export.
+- **Compact A13 / expanded A19:** deterministic static-asset budgets are in source; they are not Lighthouse, Core Web Vitals, compressed-transfer or real-device performance evidence.
+- **Compact A14 / expanded A21:** remains partial. Preview SSE/browser acceptance, current D1 ledger/table readback, source-to-runtime provenance, observability redaction, backup/restore rehearsal and reviewed Production release gates remain.
 
 ## Live Cloudflare and D1 evidence — unchanged and historical
 

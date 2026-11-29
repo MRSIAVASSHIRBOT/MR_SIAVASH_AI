@@ -1,4 +1,6 @@
-# Phase A5 — Content & Tools delivery contract
+# Content Tools and Editorial CMS — legacy local phase label
+
+> **Phase taxonomy clarification (2026-11-28):** This filename/title preserves an earlier Website-local A5 label; it is not the canonical compact A5 phase. The canonical compact A5 is Public assistant UX and A6 is Secure public Gateway. This document describes the Website content-tools/editorial workstream, which maps primarily to compact A9 (content authoring/editorial workflow) and A10 (public tools), and expanded A13/A14. Keep this path for link compatibility; use canonical IDs in portfolio reporting.
 
 ## Scope
 - Content publishing and review workflow for educational content, articles, research notes, project showcases and tool descriptions.
