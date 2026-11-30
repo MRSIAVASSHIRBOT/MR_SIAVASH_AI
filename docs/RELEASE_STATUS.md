@@ -14,10 +14,10 @@ This checkpoint supersedes earlier GitHub source/CI and open-PR statements below
   - [Preview Gateway runtime smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305873) — success.
 - The Pages workflow verified the published static assets against this exact commit. Gateway smoke success does not prove that the active Cloudflare Workers run this source SHA.
 
-## Current open documentation changes
+## Recent and current documentation changes
 
-- [PR #340](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/340) adds a provider-neutral A1 identity decision brief. It is not merged and does not select an identity provider, enable registration, create consumer accounts, or authorize collecting account data.
-- [PR #341](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/341) updates the A0 audit with the latest recorded read-only Cloudflare control-plane evidence. It is not merged; no runtime configuration is changed by the PR.
+- [PR #340](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/340) is merged. Its provider-neutral A1 identity architecture decision brief is now in `main`; it intentionally selects no identity provider, enables no registration, creates no consumer accounts, and authorizes no collection of account data.
+- [PR #341](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/341) carries the current A0 evidence reconciliation and this release-status refresh. It changes documentation only; it does not change live runtime configuration.
 
 ## Latest recorded Cloudflare control-plane evidence
 
