@@ -108,3 +108,34 @@ This audit is read-only with respect to production. It did not deploy or modify 
 2. Obtain a fresh read-only Cloudflare readback for Production and Preview; record Worker version, traffic, source annotation, bindings and D1 migration ledgers separately.
 3. Verify current GitHub branch protection/rulesets with an authorized administrator and require the appropriate quality/security checks.
 4. After those gates, refresh the A0 status in the canonical phase inventory. Do not promote it to DONE based solely on green CI.
+
+
+## 8. Live Cloudflare control-plane addendum — 2026-11-29
+
+A separate read-only control-plane readback is now recorded in [CLOUDFLARE_LIVE_READBACK_2026-11-29.md](./CLOUDFLARE_LIVE_READBACK_2026-11-29.md). It supersedes older Worker-settings observations for the date of that readback, but it does not replace the exact-commit GitHub Pages evidence above.
+
+### Current observed Worker state
+
+| Resource | Read-only observation | Interpretation |
+|---|---|---|
+| Production Worker | `mr-siavash-ai-gateway`, active version `62e8a337-d804-4748-8bb2-d5e0180ee2f8`, 100% traffic | Active deployment exists; repository source SHA is not established |
+| Preview Worker | `mr-siavash-ai-gateway-preview`, active version `5c02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c`, 100% traffic | Active deployment exists; repository source SHA is not established |
+| Production query-string redaction | Enabled | Positive telemetry privacy control |
+| Preview query-string redaction | **Disabled** | Open privacy issue; Preview release workflow already declares the intended setting as enabled |
+| Production D1 | Separate `mr-siavash-ai-prod` binding | The live readback did not query its migration ledger |
+| Preview D1 | Separate `mr-siavash-ai-preview` binding | The live readback did not query its migration ledger |
+
+The Preview release workflow is manual-only and configures `observability.redactQueryString: true`, then verifies the resulting setting. The current live Preview Worker predates that verified release path. The safe remediation is to run the reviewed Preview release from the intended source SHA, then re-read the active version and setting. Do not toggle the setting outside the reviewed release process.
+
+The current release documentation also records that Production D1 is behind the repository migration gate and requires a separate migration/backup/restore approval. A successful Worker smoke test or isolated SQLite test is not evidence that remote D1 migrations have been applied.
+
+### Updated A0 acceptance
+
+- Static Pages source/build/deployment evidence: **MET FOR THE AUDITED COMMIT**.
+- Production query-string redaction: **MET IN LIVE READBACK**.
+- Preview query-string redaction: **OPEN — ENABLED IN RELEASE CONFIG, NOT YET VERIFIED LIVE**.
+- Production and Preview Worker source provenance: **OPEN**.
+- Remote D1 migration-ledger state: **OPEN FOR THIS READBACK; REQUIRES SEPARATE READ-ONLY QUERY**.
+- GitHub Pages response-header limitation and branch-protection evidence: **OPEN**.
+
+**A0 remains EVIDENCE / ACCEPTANCE PENDING.** No Cloudflare setting, Worker, D1 database, traffic allocation, secret, Access policy or DNS record was changed by this addendum.
