@@ -1,43 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-const css = await readFile(new URL("../assets/css/home-experience.css", import.meta.url), "utf8");
+const css = await readFile(new URL("../assets/css/site-visual-system.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-
-test("homepage has a self-contained, separately scoped stylesheet", () => {
-  assert.match(html, /href="\.\/assets\/css\/home-experience\.css"/);
-  assert.doesNotMatch(html, /href="\.\/assets\/css\/style\.css"/);
-  assert.match(html, /href="\.\/assets\/css\/design-tokens\.css"/);
+test("homepage uses the same self-contained site visual system as public routes", () => {
+  assert.match(html, /href="\.\/assets\/css\/site-visual-system\.css"/);
+  assert.doesNotMatch(html, /home-experience\.css|design-tokens\.css|assets\/css\/style\.css/);
   assert.match(html, /class="hero-signals"/);
   assert.match(html, /class="home-principles"/);
-  assert.match(html, /aria-label="روش یادگیری"/);
+  assert.match(html, /class="field-sheet-steps"/);
+  assert.match(html, /class="home-projects"/);
+  assert.match(css, /body\[data-page\]/);
   assert.match(css, /body\[data-page="home"\]/);
-  assert.match(css, /& \.card/);
-  assert.match(css, /& \.main-nav/);
+  assert.match(css, /field-sheet-copy/);
 });
-
-test("homepage palette supports light and dark themes without changing other routes", () => {
-  assert.match(css, /:root\[data-theme="light"\] body\[data-page="home"\]/);
-  assert.match(css, /--bg:#07110c/);
-  assert.match(css, /--accent:#9dbde2/);
-  assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\.card|\.button)\s*\{/);
+test("site visual system has dark and light mineral palettes with a restrained copper accent", () => {
+  assert.match(css, /--bg:#111820/);
+  assert.match(css, /--surface:#192532/);
+  assert.match(css, /--accent:#9eb9d2/);
+  assert.match(css, /--copper:#bd8c6b/);
+  assert.match(css, /:root\[data-theme="light"\]/);
+  assert.match(css, /--bg:#f1eee8/);
 });
-
-test("homepage motion has reduced-motion and forced-colors fallbacks", () => {
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(css, /animation:none\s*!important/);
-  assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
+test("site visual system respects reduced motion, focus and high contrast settings", () => {
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /forced-colors:active/);
+  assert.match(css, /focus-visible/);
+  assert.match(css, /transition-duration:.01ms/);
 });
-
-test("homepage stylesheet is part of the versioned offline shell", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
-  assert.match(sw, /"\.\/assets\/css\/home-experience\.css"/);
+test("both visual layers are included in offline shell v80", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v80"/);
+  assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
+  assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
+  assert.doesNotMatch(sw, /home-experience\.css/);
 });
-
-test("homepage visual layer does not add remote assets or external scripts", () => {
-  assert.doesNotMatch(css, /@import|url\(\s*https?:/i);
+test("homepage keeps Persian RTL identity and introduces no remote CSS dependencies", () => {
   assert.match(html, /Vazirmatn/);
   assert.match(html, /lang="fa" dir="rtl"/);
+  assert.doesNotMatch(css, /@import|url\(\s*https?:/i);
 });
