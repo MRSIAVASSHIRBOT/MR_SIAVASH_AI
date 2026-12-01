@@ -138,15 +138,17 @@ test("support readiness check runs only on the canonical GitHub Pages origin", (
   assert.equal(supportAvailabilityAllowed("https://preview.example"), false);
 });
 
-test("AI workspace static shell and navigation are part of offline cache v82", () => {
-  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v82"'));
+test("AI workspace static shell and navigation are part of offline cache v83", () => {
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v83"'));
   assert.ok(sw.includes('"./ai-workspace.html"'));
   assert.ok(sw.includes('"./assets/css/ai-workspace.css"'));
   assert.ok(sw.includes('"./assets/js/ai-workspace.js"'));
+  assert.ok(sw.includes('"./assets/js/provider-vault-core.mjs"'));
   assert.ok(sw.includes('new URL("./ai-workspace.html", scopeUrl)'));
   assert.match(audit, /aiWorkspaceHtmlCached/);
   assert.match(audit, /aiWorkspaceCssCached/);
   assert.match(audit, /aiWorkspaceJsCached/);
+  assert.match(audit, /providerVaultCoreCached/);
 });;
 
 test("provider manager supports Gemini, Groq and OpenRouter through a separate core module", () => {
