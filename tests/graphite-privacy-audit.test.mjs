@@ -24,7 +24,8 @@ test("privacy page uses the same application shell, theme control, navigation an
   const privacy = await read("privacy.html");
   const home = await read("index.html");
   assert.match(privacy, /href="\.\/assets\/css\/style\.css"/);
-  assert.match(privacy, /href="\.\/assets\/css\/privacy\.css"/);\n  assert.match(privacy, /href="\.\/assets\/css\/site-visual-system\.css"/);
+  assert.match(privacy, /href="\.\/assets\/css\/privacy\.css"/);
+  assert.match(privacy, /href="\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(privacy, /src="\.\/assets\/js\/main\.js"/);
   assert.match(privacy, /id="themeToggle"/);
   assert.match(privacy, /id="menuToggle"/);
@@ -82,7 +83,7 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.equal(manifest.background_color, "#111820");
   assert.match(index, /name="theme-color" content="#111820"/);
   assert.match(privacy, /name="theme-color" content="#111820"/);
-  assert.match(mainJs, /light\\?"#f1eee8":"#111820"/);
+  assert.match(mainJs, /light\?"#f1eee8":"#111820"/);
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v80"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/site-visual-system.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
