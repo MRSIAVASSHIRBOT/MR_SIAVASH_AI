@@ -20,6 +20,7 @@ test("tools directory exposes a Persian RTL page with canonical and social metad
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link" href="#main"/);
+  assert.ok(html.includes('href="./assets/css/site-visual-compact.css"'));
 });
 
 test("tool cards distinguish existing tools and their actual availability boundaries", () => {
@@ -65,8 +66,9 @@ test("search and category filters use bounded, accessible native controls", () =
 });
 
 test("tools directory is fully precached and served through offline navigation routing", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
   assert.match(worker, /"\.\/tools\.html"/);
+  assert.ok(worker.includes('"./assets/css/site-visual-compact.css"'));
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
   assert.match(worker, /requestUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href, cacheUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href/);
@@ -81,7 +83,7 @@ test("home and projects pages link to the tools directory", () => {
 test("identity and tools public routes are listed in sitemap and publication manifest", () => {
   assert.match(sitemap, /\/identity\.html/);
   assert.match(sitemap, /\/tools\.html/);
-  for (const asset of ["identity.html", "tools.html", "json-workbench.html", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
+  for (const asset of ["identity.html", "tools.html", "json-workbench.html", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/css/site-visual-compact.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
 });

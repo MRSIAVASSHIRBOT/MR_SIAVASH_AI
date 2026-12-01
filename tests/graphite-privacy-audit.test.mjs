@@ -5,19 +5,19 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
-test("active site stylesheet defines the Dark Emerald system for dark and light themes", async () => {
-  const css = await read("assets/css/style.css");
-  assert.match(css, /--bg:#07110c/);
-  assert.match(css, /--surface:#0e1b14/);
-  assert.match(css, /--text:#e8f1ec/);
-  assert.match(css, /--accent:#34d399/);
-  assert.match(css, /--accent-strong:#10b981/);
-  assert.match(css, /--bg:#f4f8f5/);
-  assert.match(css, /--accent:#087f53/);
+test("active site stylesheet defines the graphite and mineral-blue system for dark and light themes", async () => {
+  const css = await read("assets/css/site-visual-system.css");
+  assert.match(css, /--bg:#111820/);
+  assert.match(css, /--surface:#192532/);
+  assert.match(css, /--text:#edf1f4/);
+  assert.match(css, /--accent:#9eb9d2/);
+  assert.match(css, /--accent-strong:#d3e1ed/);
+  assert.match(css, /--bg:#f1eee8/);
+  assert.match(css, /--accent:#3e5e7d/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /forced-colors:active/);
-  assert.match(css, /--accent:#34d399|--accent-strong:#10b981/);
+  assert.match(css, /--copper:#bd8c6b/);
 });
 
 test("privacy page uses the same application shell, theme control, navigation and footer", async () => {
@@ -25,6 +25,7 @@ test("privacy page uses the same application shell, theme control, navigation an
   const home = await read("index.html");
   assert.match(privacy, /href="\.\/assets\/css\/style\.css"/);
   assert.match(privacy, /href="\.\/assets\/css\/privacy\.css"/);
+  assert.match(privacy, /href="\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(privacy, /src="\.\/assets\/js\/main\.js"/);
   assert.match(privacy, /id="themeToggle"/);
   assert.match(privacy, /id="menuToggle"/);
@@ -72,19 +73,19 @@ test("privacy CSP remains restrictive and all page styling is self-hosted", asyn
   assert.doesNotMatch(privacy, /<style\b|\sstyle=/i);
 });
 
-test("PWA metadata, active theme controller, and offline shell use the Dark Emerald v79 release", async () => {
+test("PWA metadata, active theme controller, and offline shell use the graphite v84 release", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const index = await read("index.html");
   const privacy = await read("privacy.html");
   const mainJs = await read("assets/js/main.js");
   const sw = await read("sw.js");
-  assert.equal(manifest.theme_color, "#07110c");
-  assert.equal(manifest.background_color, "#07110c");
-  assert.match(index, /name="theme-color" content="#07110c"/);
-  assert.match(privacy, /name="theme-color" content="#07110c"/);
-  assert.match(mainJs, /light\?"#f4f8f5":"#07110c"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
-  for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
+  assert.equal(manifest.theme_color, "#111820");
+  assert.equal(manifest.background_color, "#111820");
+  assert.match(index, /name="theme-color" content="#111820"/);
+  assert.match(privacy, /name="theme-color" content="#111820"/);
+  assert.match(mainJs, /light\?"#f1eee8":"#111820"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+  for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
   }
 });
@@ -109,12 +110,12 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /pageErrors/);
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
-  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v79"/);
+  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v84"/);
   assert.match(audit, /serviceWorkers: "allow"/);
   assert.match(audit, /registration\?\.active/);
   assert.match(audit, /privacyHtmlCached/);
   assert.match(audit, /privacyCssCached/);
-  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v79"/);
+  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v84"/);
   assert.match(audit, /Mobile 390x844/);
   assert.match(audit, /Desktop 1440x900/);
 });
@@ -124,5 +125,8 @@ test("Pages publication verification checks privacy HTML and its dedicated style
   assert.match(verifier, /"privacy\.html"/);
   assert.match(verifier, /"assets\/css\/privacy\.css"/);
   assert.match(verifier, /"assets\/css\/style\.css"/);
+  assert.ok(verifier.includes('"assets/css/site-visual-system.css"'));
+  assert.ok(verifier.includes('"assets/css/workspace-visual-system.css"'));
+  assert.ok(verifier.includes('"assets/css/site-visual-compact.css"'));
 });
 

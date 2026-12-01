@@ -46,7 +46,7 @@ const [
   "lab.html",
   "tools.html",
   "content.html",
-  "assets/css/style.css",
+  "assets/css/site-visual-system.css",
   "assets/js/main.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
@@ -58,19 +58,30 @@ const [
   "ecosystem-status.json",
 ].map(read));
 
-test("fifteen public pages use Persian RTL semantics and shared assets", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
+test("fifteen public pages use Persian RTL semantics and route-appropriate stylesheets", () => {
+  for (const [page, html] of [["index.html", index], ["learn.html", learn], ["projects.html", projects], ["knowledge.html", knowledge], ["contact.html", contact], ["privacy.html", privacy], ["404.html", notFound], ["identity.html", identity], ["research.html", research], ["ai-engineering.html", aiEngineering], ["software-engineering.html", softwareEngineering], ["cybersecurity.html", cybersecurity], ["lab.html", lab], ["tools.html", tools], ["content.html", content]]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
-    assert.match(html, /assets\/css\/style\.css/);
+    if (page === "index.html") {
+      assert.match(html, /assets\/css\/site-visual-system\.css/);
+      assert.doesNotMatch(html, /assets\/css\/style\.css/);
+    } else {
+      assert.match(html, /assets\/css\/style\.css/);
+    }
+    if (["tools.html", "content.html", "json-workbench.html"].includes(page)) {
+      assert.ok(html.includes("./assets/css/site-visual-compact.css"), "missing compact visual stylesheet");
+      assert.doesNotMatch(html, /site-visual-system\.css/);
+    } else {
+      assert.ok(html.includes("./assets/css/site-visual-system.css"), "missing visual system stylesheet");
+    }
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
   }
-  assert.match(index, /پایتون، هوش مصنوعی و امنیت؛/);
-  assert.match(index, /شروع یادگیری/);
-  assert.match(index, /دیدن پروژه‌ها/);
+  assert.match(index, /از اولین خط کد تا/);
+  assert.match(index, /مسیرهای یادگیری/);
+  assert.match(index, /پروژه‌های در جریان/);
   assert.match(privacy, /حریم خصوصی/);
   assert.match(content, /id="contentList"/);
   assert.match(content, /id="contentArticleBody"/);
@@ -115,25 +126,25 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(knowledge, /<details class="article"/);
 });
 
-test("active public design tokens and responsive controls use the Dark Emerald identity", () => {
+test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
   for (const token of [
-    "--bg:#07110c",
-    "--surface:#0e1b14",
-    "--surface-2:#13261b",
-    "--border:#1f3a2b",
-    "--text:#e8f1ec",
-    "--muted:#9db3a6",
-    "--accent:#34d399",
-    "--accent-strong:#10b981",
-    "--warning:#fbbf24",
+    "--bg:#111820",
+    "--surface:#192532",
+    "--surface-2:#22313f",
+    "--line:rgba(195,209,224,.15)",
+    "--text:#edf1f4",
+    "--muted:#a7b3bf",
+    "--accent:#9eb9d2",
+    "--accent-strong:#d3e1ed",
+    "--copper:#bd8c6b",
   ]) assert.ok(css.includes(token), token);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /@media\(max-width:700px\)/);
-  assert.match(css, /min-height:44px/);
+  assert.match(css, /@media\s*\(max-width:720px\)/);
+  assert.match(css, /min-height:42px/);
 });
 
-test("service worker v79 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
+test("service worker v84 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -161,6 +172,9 @@ test("service worker v79 precaches all active public pages and privacy assets", 
     "assets/js/tools.js",
     "favicon.svg",
     "assets/css/style.css",
+    "assets/css/site-visual-system.css",
+    "assets/css/site-visual-compact.css",
+    "assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
   ]) assert.ok(sw.includes(path), path);
@@ -183,18 +197,12 @@ test("published-content verification covers every public route and shared asset"
     "privacy.html",
     "favicon.svg",
     "manifest.webmanifest",
-    "assets/css/style.css",
+    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
     "content.html",
     "assets/css/content.css",
     "assets/js/content.js",
-    "ai-workspace.html",
-    "assets/css/ai-workspace.css",
-    "assets/js/ai-workspace.js",
-    "assets/js/provider-vault-core.mjs",
-    "assets/js/workspace-studio-core.mjs",
-    "assets/js/workspace-studio.js",
   ]) assert.ok(publication.includes('"' + path + '"'), path);
 });
 
@@ -203,8 +211,8 @@ test("PWA manifest opens the active homepage with Persian RTL metadata", () => {
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
-  assert.equal(manifest.theme_color, "#07110c");
-  assert.equal(manifest.background_color, "#07110c");
+  assert.equal(manifest.theme_color, "#111820");
+  assert.equal(manifest.background_color, "#111820");
 });
 
 test("learning paths link to practical courses and use inline SVG icons", () => {

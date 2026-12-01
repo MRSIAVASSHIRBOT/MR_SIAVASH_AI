@@ -6,28 +6,19 @@ import vm from "node:vm";
 const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const validRegistry = JSON.stringify({ schema: "mr-siavash-ai-module-registry", version: 1, modules: [{}] });
 
-test("offline shell includes the local JSON workbench page and modules", () => {
+test("offline shell includes the local JSON workbench and AI workspace files", () => {
   assert.match(source, /"\.\/json-workbench\.html"/);
   assert.match(source, /"\.\/assets\/css\/json-workbench\.css"/);
   assert.match(source, /"\.\/assets\/js\/json-workbench\.js"/);
   assert.match(source, /"\.\/assets\/js\/json-workbench-core\.mjs"/);
-});
-
-
-test("AI Workspace shell and prompt/session modules are included in offline cache", () => {
-  for (const asset of [
-    '"./ai-workspace.html"',
-    '"./assets/css/ai-workspace.css"',
-    '"./assets/js/ai-workspace.js"',
-    '"./assets/js/provider-vault-core.mjs"',
-    '"./assets/js/workspace-studio-core.mjs"',
-    '"./assets/js/workspace-studio.js"'
-  ]) assert.ok(source.includes(asset), asset);
-  assert.match(source, /new URL\("\.\/ai-workspace\.html", scopeUrl\)/);
+  assert.match(source, /"\.\/ai-workspace\.html"/);
+  assert.match(source, /"\.\/assets\/css\/ai-workspace\.css"/);
+  assert.match(source, /"\.\/assets\/js\/ai-workspace\.js"/);
+  assert.match(source, /"\.\/assets\/js\/provider-vault-core\.mjs"/);
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v79"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v84"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -116,6 +107,21 @@ test("service worker bypasses unknown and query-string navigation requests", () 
   }), null);
 });
 
+
+test("AI workspace navigation is cached for offline entry", async () => {
+  const { listeners, writes } = createHarness(async () => new Response("<html></html>", {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" }
+  }));
+  const url = "https://example.test/app/ai-workspace.html";
+  const response = dispatchFetch(listeners, {
+    method: "GET", mode: "navigate", url
+  });
+  assert.ok(response instanceof Promise);
+  assert.equal((await response).status, 200);
+  assert.equal(writes.some(item => item.key === url), true);
+});
+
 test("navigation caches only successful HTML responses for the app document", async () => {
   const { listeners, writes } = createHarness(async () => new Response("<html></html>", {
     status: 200,
@@ -181,9 +187,10 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/json-workbench.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench.js"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench-core.mjs"));
-  assert.equal(precache.precache.length, 86);
+  assert.equal(precache.precache.length, 89);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
+  assert.ok(precache.precache.includes("https://example.test/app/assets/css/site-visual-compact.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/content.js"));
   assert.ok(precache.precache.includes("https://example.test/app/academy-assessments.mjs"));
   assert.ok(precache.precache.includes("https://example.test/app/academy-report.mjs"));

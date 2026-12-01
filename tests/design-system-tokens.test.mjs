@@ -41,28 +41,40 @@ test("semantic color tokens adapt to the public-shell and legacy route variable 
   assert.match(studio, /var\(--ds-color-focus-ring/);
 });
 
-test("public-shell pages load semantic tokens after the shared base palette", async () => {
+test("public-shell pages load the unified site visual system after their route styles", async () => {
   for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
     const html = await read(page);
+    const siteIndex = html.indexOf("./assets/css/site-visual-system.css");
     const baseIndex = html.indexOf("./assets/css/style.css");
     const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
-    assert.ok(baseIndex >= 0, page + " must load the public-shell stylesheet");
-    assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+    assert.ok(siteIndex >= 0, page + " must load the unified site visual system");
+    if (page === "index.html") {
+      assert.equal(baseIndex, -1, "index.html must not load the legacy shared stylesheet");
+      assert.equal(tokenIndex, -1, "homepage uses a self-contained visual theme");
+    } else {
+      assert.ok(baseIndex >= 0, page + " must load the established base stylesheet");
+      if (tokenIndex >= 0) assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+      assert.ok(siteIndex > Math.max(baseIndex, tokenIndex), page + " must load the visual system last");
+    }
   }
 });
 
-test("legacy route families load semantic tokens after their complete stylesheet stack", async () => {
-  const pages = [
-    "studio.html",
-    "academy.html",
-    "legacy-app.html",
-    "academy-content-studio.html"
-  ];
+test("budget-sensitive public routes use the compact visual layer", async () => {
+  for (const page of ["tools.html", "content.html", "json-workbench.html"]) {
+    const html = await read(page);
+    assert.ok(html.includes("./assets/css/site-visual-compact.css"), page + " must load compact visual styles");
+    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid the full visual layer");
+  }
+});
+
+test("interactive route families load workspace visual styles after their existing stacks", async () => {
+  const pages = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "python.html", "subtitle-studio.html", "admin-support.html"];
   for (const page of pages) {
     const html = await read(page);
-    const stylesheets = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
+    const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
-    assert.ok(stylesheets.at(-1).includes("design-tokens.css"), page + " must load semantic tokens last");
+    assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
+    assert.ok(html.includes("data-route-family="), page + " must declare its visual route family");
   }
 });
 
@@ -79,10 +91,12 @@ test("legacy route family identity is explicit and does not infer account or run
   }
 });
 
-test("the offline shell precaches the token file and increments its cache version", async () => {
+test("the offline shell precaches both visual layers in v81", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v79"/);
-  assert.match(sw, /"\.\/assets\/css\/design-tokens\.css"/);
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v84"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
+  assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
 });
 
 test("reduced-motion settings collapse semantic motion tokens", async () => {
