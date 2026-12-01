@@ -47,7 +47,8 @@ test("local session shelf is explicit, bounded, and has deletion and Markdown ex
   assert.match(app, /saveCurrentSession/);
   assert.match(app, /sessionToMarkdown/);
   assert.match(app, /clearAllSessions/);
-  assert.match(app, /deleteSession/);
+  assert.match(app, /data-session-delete/);
+  assert.match(app, /#clearAllSessions/);
   assert.match(html, /ذخیره‌سازی محلی این قابلیت‌ها رمزنگاری‌شده نیست/);
   assert.match(privacy, /کتابخانه پرامپت و جلسه‌های ذخیره‌شده/);
 });
@@ -66,8 +67,9 @@ test("keyboard command palette supports Ctrl/Meta+K, Escape and arrow navigation
   assert.match(app, /event\.key\.toLowerCase\(\) === "k"/);
   assert.match(app, /event\.key === "ArrowDown"/);
   assert.match(app, /event\.key === "ArrowUp"/);
-  assert.match(app, /event\.key === "Escape"/);
+  assert.match(app, /addEventListener\("cancel"/);
   assert.match(app, /\.showModal\(\)/);
+  assert.doesNotThrow(() => new Function(app.replace(/^import\s+.*?;\s*$/m, "")));
 });
 
 test("new visual route is responsive and respects motion preferences", () => {
