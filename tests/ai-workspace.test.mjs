@@ -144,7 +144,7 @@ test("support readiness check runs only on the canonical GitHub Pages origin", (
   assert.equal(supportAvailabilityAllowed("https://preview.example"), false);
 });
 
-test("AI workspace static shell and navigation are part of offline cache v79", () => {
+test("AI workspace static shell and navigation are part of offline cache v84", () => {
   assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v84"'));
   assert.ok(sw.includes('"./ai-workspace.html"'));
   assert.ok(sw.includes('"./assets/css/ai-workspace.css"'));

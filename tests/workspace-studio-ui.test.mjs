@@ -95,7 +95,7 @@ test("the workspace is discoverable and its interactive modules are available of
     '"./assets/js/workspace-studio-core.mjs"',
     '"./assets/js/workspace-studio.js"'
   ]) assert.ok(worker.includes(asset), asset);
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
   assert.match(worker, /new URL\("\.\/ai-workspace\.html", scopeUrl\)/);
   assert.match(audit, /"ai-workspace\.html"/);
   assert.match(audit, /workspaceStudioCoreCached/);
