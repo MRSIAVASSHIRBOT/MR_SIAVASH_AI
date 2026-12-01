@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111820">
+  <meta name="theme-color" content="#07110c">
   <meta name="color-scheme" content="dark light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; manifest-src 'self'; worker-src 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,7 +22,6 @@
   <link rel="stylesheet" href="./assets/css/design-tokens.css">
   <link rel="stylesheet" href="./assets/css/privacy.css">
   <script src="./assets/js/main.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/site-visual-system.css">
 </head>
 <body class="privacy-page" data-page="privacy">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -89,7 +88,6 @@
         <h2 id="privacy-index-title">در این صفحه</h2>
         <nav aria-label="بخش‌های اطلاعیه حریم خصوصی">
           <a href="#support-status">وضعیت فعلی پشتیبانی</a>
-          <a href="#provider-vault">اتصال شخصی مدل‌ها</a>
           <a href="#analytics-consent">آمار ناشناس اختیاری</a>
           <a href="#ticket-data">اطلاعات تیکت</a>
           <a href="#retention">مدت نگهداری</a>
@@ -103,14 +101,6 @@
         <section class="privacy-section" id="support-status" aria-labelledby="support-status-title">
           <h2 id="support-status-title">وضعیت فعلی پشتیبانی</h2>
           <p>راهنمای محلی پشتیبانی، پرسش را در مرورگر با فهرست عمومی سایت تطبیق می‌دهد و متن آن را ارسال نمی‌کند. حالت «دستیار هوشمند آنلاین» جداگانه و به‌صورت اختیاری فعال می‌شود؛ برای هر سؤال، تأیید صریح لازم است. در این حالت فقط متن سؤال جاری به Gateway ارسال می‌شود و برای تولید پاسخِ محدود به دانش تأییدشدهٔ سایت، در صورت فعال‌بودن سرویس، به Workers AI می‌رسد. تاریخچهٔ گفتگو همراه درخواست ارسال نمی‌شود و متن سؤال در جدول تیکت‌ها ذخیره نمی‌شود. برای کنترل نرخ درخواست، سازوکار جداگانه‌ای با شناسهٔ مشتق‌شده از IP و به‌صورت هش‌شده و انقضای کوتاه‌مدت استفاده می‌شود؛ IP خام در جدول آمار نگهداری نمی‌شود. ثبت تیکت نیز پس از آماده‌بودن D1 و سیاست نگهداری فعال است؛ پیام و ایمیل اختیاری تیکت در D1 ذخیره می‌شوند.</p>
-        </section>
-
-        <section class="privacy-section" id="provider-vault" aria-labelledby="provider-vault-title">
-          <h2 id="provider-vault-title">اتصال شخصی مدل‌ها و کلیدهای API</h2>
-          <p>در فضای کار آزمایشی، اگر خودت خزانه محلی را بسازی و یک اتصال را اضافه کنی، کلید API با گذرواژه‌ای که فقط خودت می‌دانی و الگوریتم AES-GCM رمز می‌شود. رکورد رمز‌شده در IndexedDB مرورگر همان دستگاه ذخیره می‌شود؛ گذرواژه و کلیدِ رمزگشایی در سرور MR_SIAVASH_AI، Cloudflare Gateway یا GitHub ذخیره نمی‌شوند و بین دستگاه‌ها همگام‌سازی ندارند.</p>
-          <p>هنگام بازبودن خزانه، کلید برای ارسال درخواست در حافظه مرورگر رمزگشایی می‌شود. متن پیام و کلید در یک درخواست HTTPS مستقیماً به ارائه‌دهنده‌ای که انتخاب کرده‌ای (Gemini، Groq یا OpenRouter) می‌روند؛ از Gateway پروژه عبور نمی‌کنند. سیاست حفظ داده، پردازش، سهمیه و هزینه‌ی همان ارائه‌دهنده بر درخواست حاکم است.</p>
-          <p class="privacy-warning">رمزنگاری ذخیره‌سازی، کلید را در برابر کد مخرب همان صفحه، افزونه‌های مرورگر، دستگاه آلوده یا دسترسی به نشستِ باز محافظت کامل نمی‌کند. این حالت آزمایشی برای کلیدهای حساس یا محیط تولیدی توصیه نمی‌شود. از کلید شخصی محدود و کم‌سهمیه استفاده کن، آن را با کسی به اشتراک نگذار و پیش از استفاده از API پولی، شرایط سنی و مالی ارائه‌دهنده و تأیید سرپرست قانونی را رعایت کن. اگر احتمال افشای کلید وجود داشت، آن را در داشبورد ارائه‌دهنده باطل کن.</p>
-          <p>برای OpenAI از کلید رسمی در مرورگر استفاده نمی‌شود؛ راهنمای رسمی آن درخواست‌های سمت سرور و نگهداری امن کلید را توصیه می‌کند. اتصال OpenAI فقط پس از ایجاد حساب کاربری مستقل و خزانه‌ی اختصاصی سمت سرور قابل طراحی است.</p>
         </section>
 
         <section class="privacy-section" id="analytics-consent" aria-labelledby="analytics-consent-title">
@@ -139,18 +129,20 @@
 
         <section class="privacy-section" id="sensitive-data" aria-labelledby="sensitive-data-title">
           <h2 id="sensitive-data-title">اطلاعاتی که نباید ارسال کنی</h2>
-          <p class="privacy-warning">رمز عبور، کلید API، کلید خصوصی، کد ورود یک‌بارمصرف، اطلاعات کارت یا حساب بانکی و هر دادهٔ حساس دیگری را در پیام پشتیبانی ننویس. کلید API را فقط در بخش اتصال شخصیِ مدل‌ها وارد کن و ریسک حالت آزمایشی آن را بخوان.</p>
+          <p class="privacy-warning">رمز عبور، کلید API، کلید خصوصی، کد ورود یک‌بارمصرف، اطلاعات کارت یا حساب بانکی و هر دادهٔ حساس دیگری را در پیام پشتیبانی ننویس.</p>
         </section>
 
-        <section class="privacy-section" id="ai-workspace-local-data" aria-labelledby="ai-workspace-local-data-title">
-          <h2 id="ai-workspace-local-data-title">فضای کار هوشمند، کتابخانه دستورها و جلسه‌های محلی</h2>
-          <p>کتابخانه پرامپت و جلسه‌های ذخیره‌شده فقط وقتی و به‌صورت صریح توسط کاربر ذخیره شوند، در فضای ذخیره‌سازی محلی همان مرورگر ثبت می‌شوند. این داده‌ها به حساب ابری، Gateway یا سرور سایت همگام‌سازی نمی‌شوند. کاربر می‌تواند جلسه‌ها را حذف یا به‌صورت Markdown و الگوها را به‌صورت JSON صادر کند.</p>
-          <p>ذخیره‌سازی محلی این قابلیت‌ها رمزنگاری‌شده نیست؛ بنابراین در دستگاه مشترک، اطلاعات حساس را ذخیره نکن و پس از استفاده جلسه‌های غیرضروری را حذف کن. ارسال پیام به دستیار آنلاین همچنان مستقل است و تنها پس از تأیید جداگانه، متن پرسش جاری به Gateway ارسال می‌شود.</p>
+        <section class="privacy-section" id="provider-vault" aria-labelledby="provider-vault-title">
+          <h2 id="provider-vault-title">اتصال شخصی مدل‌ها و کلیدهای API</h2>
+          <p>در فضای کار آزمایشی، اگر خودت خزانه محلی را بسازی و یک اتصال را اضافه کنی، کلید API با گذرواژه‌ای که فقط خودت می‌دانی و الگوریتم AES-GCM رمز می‌شود. رکورد رمز‌شده در IndexedDB مرورگر همان دستگاه ذخیره می‌شود؛ گذرواژه و کلید رمزگشایی در سرور MR_SIAVASH_AI، Cloudflare Gateway یا GitHub ذخیره نمی‌شوند و بین دستگاه‌ها همگام‌سازی ندارند.</p>
+          <p>هنگام بازبودن خزانه، کلید برای ارسال درخواست در حافظه مرورگر رمزگشایی می‌شود. متن پیام و کلید در یک درخواست HTTPS مستقیماً به ارائه‌دهنده‌ای که انتخاب کرده‌ای (Gemini، Groq یا OpenRouter) می‌روند؛ از Gateway پروژه عبور نمی‌کنند. سیاست حفظ داده، پردازش، سهمیه و هزینه همان ارائه‌دهنده بر درخواست حاکم است.</p>
+          <p class="privacy-warning">رمزنگاری ذخیره‌سازی، کلید را در برابر کد مخرب همان صفحه، افزونه‌های مرورگر، دستگاه آلوده یا دسترسی به نشست باز محافظت کامل نمی‌کند. این حالت آزمایشی برای کلیدهای حساس یا محیط تولیدی توصیه نمی‌شود. از کلید شخصی محدود و کم‌سهمیه استفاده کن، آن را با کسی به اشتراک نگذار و پیش از استفاده از API پولی، شرایط سنی و مالی ارائه‌دهنده و تأیید سرپرست قانونی را رعایت کن. اگر احتمال افشای کلید وجود داشت، آن را در داشبورد ارائه‌دهنده باطل کن.</p>
+          <p>برای OpenAI از کلید رسمی در مرورگر استفاده نمی‌شود؛ راهنمای رسمی آن درخواست‌های سمت سرور و نگهداری امن کلید را توصیه می‌کند. اتصال OpenAI فقط پس از ایجاد حساب کاربری مستقل و خزانه اختصاصی سمت سرور قابل طراحی است.</p>
         </section>
 
         <section class="privacy-section" id="local-workspace" aria-labelledby="local-workspace-title">
           <h2 id="local-workspace-title">فضای کار محلی</h2>
-          <p>وظایف، علاقه‌مندی ماژول‌ها و پیشرفت آموزشی در مرورگر همان دستگاه نگهداری می‌شوند. خزانه‌ی اتصال‌های شخصی نیز به‌صورت ciphertext رمز‌شده در IndexedDB همان مرورگر ذخیره می‌شود و با حساب ابری همگام‌سازی نمی‌شود.</p>
+          <p>وظایف، علاقه‌مندی ماژول‌ها و پیشرفت آموزشی در حال حاضر در فضای ذخیره‌سازی مرورگر همان دستگاه نگهداری می‌شوند و با حساب ابری همگام‌سازی نمی‌شوند. کتابخانه پرامپت و جلسه‌های گفت‌وگو نیز فقط پس از اقدام صریح کاربر در همین مرورگر ذخیره می‌شوند؛ این داده‌ها رمزنگاری نشده‌اند، همگام‌سازی ابری ندارند و کاربر می‌تواند آن‌ها را حذف یا به‌صورت فایل خروجی بگیرد.</p>
         </section>
 
         <section class="privacy-section" id="scope" aria-labelledby="scope-title">
