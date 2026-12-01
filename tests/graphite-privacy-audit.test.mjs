@@ -85,7 +85,7 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.match(privacy, /name="theme-color" content="#111820"/);
   assert.match(mainJs, /light\?"#f1eee8":"#111820"/);
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v81"/);
-  for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/site-visual-system.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
+  for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
   }
 });
@@ -125,7 +125,7 @@ test("Pages publication verification checks privacy HTML and its dedicated style
   assert.match(verifier, /"privacy\.html"/);
   assert.match(verifier, /"assets\/css\/privacy\.css"/);
   assert.match(verifier, /"assets\/css\/style\.css"/);
-  assert.match(verifier, /"assets\\/css\\/site-visual-system\\.css"/);
+  assert.match(verifier, /"assets\\/css\\/site-visual-system\\.css"/);\n  assert.match(verifier, /"assets\\/css\\/site-visual-compact\\.css"/);
   assert.match(verifier, /"assets\\/css\\/workspace-visual-system\\.css"/);
 });
 
