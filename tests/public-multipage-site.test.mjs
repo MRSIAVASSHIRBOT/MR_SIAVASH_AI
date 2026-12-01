@@ -58,12 +58,17 @@ const [
   "ecosystem-status.json",
 ].map(read));
 
-test("fifteen public pages use Persian RTL semantics and shared assets", () => {
-  for (const html of [index, learn, projects, knowledge, contact, privacy, notFound, identity, research, aiEngineering, softwareEngineering, cybersecurity, lab, tools, content]) {
+test("fifteen public pages use Persian RTL semantics and route-appropriate stylesheets", () => {
+  for (const [page, html] of [["index.html", index], ["learn.html", learn], ["projects.html", projects], ["knowledge.html", knowledge], ["contact.html", contact], ["privacy.html", privacy], ["404.html", notFound], ["identity.html", identity], ["research.html", research], ["ai-engineering.html", aiEngineering], ["software-engineering.html", softwareEngineering], ["cybersecurity.html", cybersecurity], ["lab.html", lab], ["tools.html", tools], ["content.html", content]]) {
     assert.match(html, /<html lang="fa" dir="rtl">/);
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
-    assert.match(html, /assets\/css\/style\.css/);
+    if (page === "index.html") {
+      assert.match(html, /assets\/css\/home-experience\.css/);
+      assert.doesNotMatch(html, /assets\/css\/style\.css/);
+    } else {
+      assert.match(html, /assets\/css\/style\.css/);
+    }
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
