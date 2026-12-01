@@ -6,22 +6,28 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/home-experience.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 
-test("homepage loads its separate editorial motion layer", () => {
+test("homepage has a self-contained, separately scoped stylesheet", () => {
   assert.match(html, /href="\.\/assets\/css\/home-experience\.css"/);
+  assert.doesNotMatch(html, /href="\.\/assets\/css\/style\.css"/);
+  assert.match(html, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.match(html, /class="hero-signals"/);
   assert.match(html, /class="home-principles"/);
   assert.match(html, /aria-label="روش یادگیری"/);
+  assert.match(css, /body\[data-page="home"\]/);
+  assert.match(css, /& \.card/);
+  assert.match(css, /& \.main-nav/);
 });
 
-test("homepage palette is isolated from other route families", () => {
-  assert.match(css, /body\[data-page="home"\]/);
+test("homepage palette supports light and dark themes without changing other routes", () => {
   assert.match(css, /:root\[data-theme="light"\] body\[data-page="home"\]/);
+  assert.match(css, /--bg:#0b121b/);
+  assert.match(css, /--accent:#9dbde2/);
   assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\.card|\.button)\s*\{/);
 });
 
 test("homepage motion has reduced-motion and forced-colors fallbacks", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(css, /animation:\s*none\s*!important/);
+  assert.match(css, /animation:none!important/);
   assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
 });
 
