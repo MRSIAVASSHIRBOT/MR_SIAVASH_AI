@@ -291,10 +291,13 @@ async function auditPage(page, route) {
       sharedCssCached: await cached("assets/css/style.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
       compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
-      workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css")
+      workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css"),
+      aiWorkspaceHtmlCached: await cached("ai-workspace.html"),
+      aiWorkspaceCssCached: await cached("assets/css/ai-workspace.css"),
+      aiWorkspaceJsCached: await cached("assets/js/ai-workspace.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v81") {
+  if (serviceWorkerState.declaredCacheVersion !== "v82") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -302,8 +305,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v81") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v81: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v82") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v82: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -507,7 +510,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public, compact and workspace CSS HTTP 200, active Service Worker v81 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public, compact and workspace CSS HTTP 200, active Service Worker v82 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
