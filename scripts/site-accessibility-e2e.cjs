@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
-const ROUTES = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
+const ROUTES = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "json-workbench.html", "content.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -289,7 +289,8 @@ async function auditPage(page, route) {
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
       sharedCssCached: await cached("assets/css/style.css"),
-      homepageCssCached: await cached("assets/css/home-experience.css")
+      siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
+      workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css")
     };
   });
   if (serviceWorkerState.declaredCacheVersion !== "v80") {
@@ -310,7 +311,8 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.sharedCssCached ||
-      !serviceWorkerState.homepageCssCached) {
+      !serviceWorkerState.siteVisualCssCached ||
+      !serviceWorkerState.workspaceVisualCssCached) {
     findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
   }
@@ -318,13 +320,23 @@ async function auditPage(page, route) {
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  const homepageStylesheet = stylesheetResponses.find(item =>
-    item.url.endsWith("/assets/css/home-experience.css")
+  const siteVisualStylesheet = stylesheetResponses.find(item =>
+    item.url.endsWith("/assets/css/site-visual-system.css")
   );
-  if (route === "index.html" &&
-      (!homepageStylesheet || homepageStylesheet.status !== 200)) {
-    findings.push("homepage assets/css/home-experience.css did not load with HTTP 200: " +
-      JSON.stringify(homepageStylesheet || null));
+  const workspaceVisualStylesheet = stylesheetResponses.find(item =>
+    item.url.endsWith("/assets/css/workspace-visual-system.css")
+  );
+  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
+  const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
+  if (siteVisualRoutes.includes(route) &&
+      (!siteVisualStylesheet || siteVisualStylesheet.status !== 200)) {
+    findings.push("assets/css/site-visual-system.css did not load with HTTP 200: " +
+      JSON.stringify(siteVisualStylesheet || null));
+  }
+  if (workspaceVisualRoutes.includes(route) &&
+      (!workspaceVisualStylesheet || workspaceVisualStylesheet.status !== 200)) {
+    findings.push("assets/css/workspace-visual-system.css did not load with HTTP 200: " +
+      JSON.stringify(workspaceVisualStylesheet || null));
   }
   if (["identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
@@ -484,7 +496,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, shared CSS and privacy CSS HTTP 200, active Service Worker v80 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public and workspace CSS HTTP 200, active Service Worker v80 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
