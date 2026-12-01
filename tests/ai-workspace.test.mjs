@@ -15,7 +15,8 @@ test("AI workspace is Persian RTL, private from indexing, and uses a restrictive
   assert.match(html, /name="robots" content="noindex,nofollow"/);
   assert.match(html, /script-src 'self'/);
   assert.match(html, /object-src 'none'/);
-  assert.match(html, /frame-ancestors 'none'/);
+  assert.doesNotMatch(html, /frame-ancestors/);
+  assert.ok(html.includes("connect-src 'self' https://fonts.googleapis.com"));
   assert.match(html, /connect-src 'self' https:\/\/mr-siavash-ai-gateway\.mrsiavashirbot\.workers\.dev/);
   assert.match(html, /assets\/css\/ai-workspace\.css/);
   assert.match(html, /assets\/js\/ai-workspace\.js/);
@@ -116,6 +117,10 @@ test("layout supports mobile navigation, visible focus, and reduced motion", () 
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /forced-colors:active/);
   assert.match(html, /id="sidebarScrim"/);
+  assert.match(html, /aria-hidden="true"><\/span>/);
+  assert.ok(css.includes("inset-inline-start:0;inset-inline-end:auto;width:min(310px,88vw)"));
+  assert.ok(js.includes('sidebar.setAttribute("inert", "")'));
+  assert.ok(js.includes('speech.addEventListener("voiceschanged", refresh)'));
   assert.match(html, /aria-live="polite"/);
 });
 
