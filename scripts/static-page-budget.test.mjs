@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  STATIC_PAGE_BUDGETS,
   checkStaticPagePayloadBudgets,
   measureStaticPagePayload,
 } from "./static-page-budget.mjs";
@@ -92,4 +93,10 @@ test("does not count external or data URL resources", async () => {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("AI Workspace has an explicit first-party payload budget", () => {
+  const workspace = STATIC_PAGE_BUDGETS.find(item => item.page === "ai-workspace.html");
+  assert.ok(workspace);
+  assert.equal(workspace.maxBytes, 205_000);
 });
