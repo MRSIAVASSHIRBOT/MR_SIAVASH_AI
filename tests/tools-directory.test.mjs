@@ -65,7 +65,7 @@ test("search and category filters use bounded, accessible native controls", () =
 });
 
 test("tools directory is fully precached and served through offline navigation routing", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v80"/);
   assert.match(worker, /"\.\/tools\.html"/);
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
