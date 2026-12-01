@@ -161,12 +161,16 @@ export async function updateVault(record, cryptoKey, profiles) {
 function extractProviderText(providerId, payload) {
   if (providerId === "gemini") {
     if (typeof payload?.output_text === "string" && payload.output_text.trim()) return payload.output_text.trim();
-    const parts = Array.isArray(payload?.outputs) ? payload.outputs : [];
-    const text = parts.flatMap(output => Array.isArray(output?.content) ? output.content : [])
-      .filter(part => part && (part.type === "text" || typeof part.text === "string"))
-      .map(part => typeof part.text === "string" ? part.text : "")
+    const outputs = Array.isArray(payload?.outputs) ? payload.outputs : [];
+    const steps = Array.isArray(payload?.steps) ? payload.steps.filter(step => step?.type === "model_output") : [];
+    const textParts = [
+      ...outputs.flatMap(output => Array.isArray(output?.content) ? output.content : []),
+      ...steps.flatMap(step => Array.isArray(step?.content) ? step.content : [])
+    ];
+    return textParts
+      .filter(part => part && part.type === "text" && typeof part.text === "string")
+      .map(part => part.text)
       .join("\n").trim();
-    return text;
   }
   const content = payload?.choices?.[0]?.message?.content;
   if (typeof content === "string") return content.trim();
@@ -198,7 +202,7 @@ export async function callProvider(profile, prompt, options = {}) {
 
   if (provider.kind === "gemini") {
     headers["x-goog-api-key"] = validated.apiKey;
-    body = { model: validated.model, input: prompt.trim() };
+    body = { model: validated.model, input: prompt.trim(), store: false };
   } else {
     headers.Authorization = "Bearer " + validated.apiKey;
     body = {
@@ -244,8 +248,8 @@ export async function callProvider(profile, prompt, options = {}) {
     if (!text) throw new ProviderRequestError("empty", "پاسخ متنی معتبری از مدل دریافت نشد.");
     const ended = typeof performance !== "undefined" ? performance.now() : Date.now();
     const usage = payload?.usage && typeof payload.usage === "object" ? {
-      inputTokens: Number(payload.usage.prompt_tokens ?? payload.usage.input_tokens ?? 0) || 0,
-      outputTokens: Number(payload.usage.completion_tokens ?? payload.usage.output_tokens ?? 0) || 0,
+      inputTokens: Number(payload.usage.total_input_tokens ?? payload.usage.prompt_tokens ?? payload.usage.input_tokens ?? 0) || 0,
+      outputTokens: Number(payload.usage.total_output_tokens ?? payload.usage.completion_tokens ?? payload.usage.output_tokens ?? 0) || 0,
       totalTokens: Number(payload.usage.total_tokens ?? 0) || 0
     } : null;
     return Object.freeze({
