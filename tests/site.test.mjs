@@ -1954,7 +1954,7 @@ test("privacy page has the same defensive browser policy and discoverability met
 });
 
 test("all local assets referenced by public HTML pages exist and core routes are offline-cached", async () => {
-  const pages = ["legacy-app.html", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "privacy.html", "404.html"];
+  const pages = ["legacy-app.html", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "privacy.html", "404.html", "ai-workspace.html"];
   const localAssets = new Set();
   for (const page of pages) {
     const source = await readFile(new URL("../" + page, import.meta.url), "utf8");
