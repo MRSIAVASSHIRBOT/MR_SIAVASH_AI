@@ -90,3 +90,17 @@ body[data-route-family="python"] footer > span,
 body[data-route-family="python"] .footer-brand { color:#b9c6d6!important; }
 :root[data-theme="light"] body[data-route-family="python"] footer > span,
 :root[data-theme="light"] body[data-route-family="python"] .footer-brand { color:#4a5667!important; }
+
+
+/* WCAG AA repair: target the actual text nodes used by the contrast audit. */
+body[data-route-family="studio"] .studio-proof > *,
+body[data-route-family="studio"] .studio-reviewed > *,
+body[data-route-family="studio"] .section-label > span,
+body[data-route-family="studio"] .profile-facts > article > strong { color:#b9c5d2!important; }
+:root[data-theme="light"] body[data-route-family="studio"] .studio-proof > *,
+:root[data-theme="light"] body[data-route-family="studio"] .studio-reviewed > *,
+:root[data-theme="light"] body[data-route-family="studio"] .section-label > span,
+:root[data-theme="light"] body[data-route-family="studio"] .profile-facts > article > strong { color:#526071!important; }
+body[data-route-family="academy"] #academyDashboard .academy-dashboard-heading .eyebrow { color:#81492e!important; }
+body[data-route-family="academy-content-studio"] .site-footer > a.footer-brand { color:#b9c6d6!important; }
+:root[data-theme="light"] body[data-route-family="academy-content-studio"] .site-footer > a.footer-brand { color:#4a5667!important; }
