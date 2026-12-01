@@ -62,3 +62,31 @@ body[data-route-family="python"] aside > small,
 body[data-route-family="python"] .runtime-note,
 body[data-route-family="python"] .runtime-note > strong,
 body[data-route-family="python"] .runtime-note > code:nth-child(2) { color:#354b5e!important; }
+
+
+/* Follow-up WCAG AA adjustments for small labels and inline code. */
+body[data-route-family="studio"] .studio-proof,
+body[data-route-family="studio"] .studio-reviewed,
+body[data-route-family="studio"] .section-label,
+body[data-route-family="studio"] .profile-facts small { color:#b9c5d2!important; }
+:root[data-theme="light"] body[data-route-family="studio"] .studio-proof,
+:root[data-theme="light"] body[data-route-family="studio"] .studio-reviewed,
+:root[data-theme="light"] body[data-route-family="studio"] .section-label,
+:root[data-theme="light"] body[data-route-family="studio"] .profile-facts small { color:#526071!important; }
+body[data-route-family="academy"] .academy-hero .eyebrow,
+body[data-route-family="academy"] #academyDashboard .eyebrow,
+body[data-route-family="academy-content-studio"] .academy-hero .eyebrow { color:#e0b390!important; }
+:root[data-theme="light"] body[data-route-family="academy"] .academy-hero .eyebrow,
+:root[data-theme="light"] body[data-route-family="academy"] #academyDashboard .eyebrow,
+:root[data-theme="light"] body[data-route-family="academy-content-studio"] .academy-hero .eyebrow { color:#81492e!important; }
+body[data-route-family="academy"] footer > span,
+body[data-route-family="academy"] footer a,
+body[data-route-family="academy"] .footer-brand { color:#b9c6d6!important; }
+:root[data-theme="light"] body[data-route-family="academy"] footer > span,
+:root[data-theme="light"] body[data-route-family="academy"] footer a,
+:root[data-theme="light"] body[data-route-family="academy"] .footer-brand { color:#4a5667!important; }
+body[data-route-family="python"] .runtime-note > code { color:#25394a!important;background:#e9edf1!important;border-radius:4px;padding-inline:3px; }
+body[data-route-family="python"] footer > span,
+body[data-route-family="python"] .footer-brand { color:#b9c6d6!important; }
+:root[data-theme="light"] body[data-route-family="python"] footer > span,
+:root[data-theme="light"] body[data-route-family="python"] .footer-brand { color:#4a5667!important; }
