@@ -121,3 +121,6 @@ body[data-route-family="studio"] .journal-list > article > span { color:var(--mu
 body[data-route-family="studio"] .journal-list article p { color:var(--muted)!important; }
 body[data-route-family="studio"] .journal-list article h3 { color:var(--text)!important; }
 body[data-route-family="studio"] .journal-list article small { color:var(--muted)!important; }
+
+/* Studio footer legacy links and metadata need AA contrast on graphite. */
+body[data-route-family="studio"] .studio-footer :is(a,span) { color:var(--muted)!important; }
