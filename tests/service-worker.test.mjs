@@ -14,10 +14,11 @@ test("offline shell includes the local JSON workbench and AI workspace files", (
   assert.match(source, /"\.\/ai-workspace\.html"/);
   assert.match(source, /"\.\/assets\/css\/ai-workspace\.css"/);
   assert.match(source, /"\.\/assets\/js\/ai-workspace\.js"/);
+  assert.match(source, /"\.\/assets\/js\/provider-vault-core\.mjs"/);
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v82"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v83"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
