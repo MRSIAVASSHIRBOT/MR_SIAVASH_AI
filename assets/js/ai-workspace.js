@@ -52,19 +52,24 @@
       $("#plannedDescription").textContent = "این گزینه در منو قرار دارد تا نقشه قابلیت‌های محصول روشن باشد؛ اما در نسخه فعلی خروجی ساختگی تولید نمی‌کند.";
     }
     closeSidebar();
+    if (window.matchMedia("(max-width: 720px)").matches) $("#sidebarOpen").focus({ preventScroll: true });
     if (view === "search") $("#searchInput")?.focus({ preventScroll: true });
     if (view === "chat") $("#chatInput")?.focus({ preventScroll: true });
     if (item) item.blur();
   }
 
   function openSidebar() {
+    $("#workspaceSidebar").removeAttribute("inert");
     $("#workspaceSidebar").classList.add("is-open");
     $("#sidebarScrim").hidden = false;
     requestAnimationFrame(() => $("#sidebarScrim").classList.add("is-visible"));
     $("#sidebarOpen").setAttribute("aria-expanded", "true");
   }
   function closeSidebar() {
-    $("#workspaceSidebar").classList.remove("is-open");
+    const sidebar = $("#workspaceSidebar");
+    sidebar.classList.remove("is-open");
+    if (window.matchMedia("(max-width: 720px)").matches) sidebar.setAttribute("inert", "");
+    else sidebar.removeAttribute("inert");
     $("#sidebarScrim").classList.remove("is-visible");
     $("#sidebarScrim").hidden = true;
     $("#sidebarOpen").setAttribute("aria-expanded", "false");
@@ -78,6 +83,11 @@
     $("#sidebarOpen").addEventListener("click", openSidebar);
     $("#sidebarClose").addEventListener("click", closeSidebar);
     $("#sidebarScrim").addEventListener("click", closeSidebar);
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 720) closeSidebar();
+      else if (!$("#workspaceSidebar").classList.contains("is-open")) $("#workspaceSidebar").setAttribute("inert", "");
+    });
+    closeSidebar();
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeSidebar();
     });
@@ -367,7 +377,7 @@
       if ([...voiceSelect.options].some(option => option.value === selected)) voiceSelect.value = selected;
     };
     refresh();
-    speech.onvoiceschanged = refresh;
+    speech.addEventListener("voiceschanged", refresh);
     $("#" + speakId).addEventListener("click", () => {
       const value = text.value.trim();
       if (!value) { setStatus(statusId, "ابتدا متن را وارد کن."); return; }
