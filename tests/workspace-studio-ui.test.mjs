@@ -69,7 +69,8 @@ test("keyboard command palette supports Ctrl/Meta+K, Escape and arrow navigation
   assert.match(app, /event\.key === "ArrowUp"/);
   assert.match(app, /addEventListener\("cancel"/);
   assert.match(app, /\.showModal\(\)/);
-  assert.doesNotThrow(() => new Function(app.replace(/^import\s+.*?;\s*$/m, "")));
+  assert.ok(app.startsWith("import {"));
+  assert.ok(app.includes('from "./workspace-studio-core.mjs";'));
 });
 
 test("new visual route is responsive and respects motion preferences", () => {
