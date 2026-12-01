@@ -36,7 +36,7 @@ test("workspace navigation includes all requested tool categories", () => {
 
 test("workspace entry is linked from the public homepage and tools directory", () => {
   assert.match(home, /href="\.\/ai-workspace\.html">ورود به AI Workspace<\/a>/);
-  assert.match(tools, /href="\.\/ai-workspace\.html">AI Workspace<\/a>/);
+  assert.match(tools, /href="\.\/ai-workspace\.html">ورود به AI Workspace/);
   assert.match(tools, /ورود به AI Workspace/);
 });
 
