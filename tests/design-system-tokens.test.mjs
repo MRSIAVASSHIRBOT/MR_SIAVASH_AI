@@ -41,13 +41,20 @@ test("semantic color tokens adapt to the public-shell and legacy route variable 
   assert.match(studio, /var\(--ds-color-focus-ring/);
 });
 
-test("public-shell pages load semantic tokens after the shared base palette", async () => {
+test("public-shell pages load their route stylesheet and semantic tokens in the correct order", async () => {
   for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
     const html = await read(page);
+    const homeIndex = html.indexOf("./assets/css/home-experience.css");
     const baseIndex = html.indexOf("./assets/css/style.css");
     const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
-    assert.ok(baseIndex >= 0, page + " must load the public-shell stylesheet");
-    assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+    if (page === "index.html") {
+      assert.ok(homeIndex >= 0, "index.html must load its scoped homepage stylesheet");
+      assert.equal(baseIndex, -1, "index.html must not load the unused shared stylesheet");
+      assert.ok(tokenIndex >= 0 && tokenIndex < homeIndex, "homepage tokens must load before its route layer");
+    } else {
+      assert.ok(baseIndex >= 0, page + " must load the public-shell stylesheet");
+      assert.ok(tokenIndex > baseIndex, page + " must load semantic aliases after the base palette");
+    }
   }
 });
 
