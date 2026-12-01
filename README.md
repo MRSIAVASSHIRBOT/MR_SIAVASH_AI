@@ -1,3 +1,5 @@
+**AI Workspace:** [Dedicated workspace, BYOK provider connections, Prompt Studio and local sessions](./docs/AI_WORKSPACE_STATUS.md). The prompt library and chat archive are stored locally by explicit user action; the route remains under release validation until CI and Pages publication pass.
+
 # MR_SIAVASH_AI
 
 A Persian-first, modular digital workspace for AI, software development, network and Linux learning, defensive cybersecurity, knowledge, and creative production.

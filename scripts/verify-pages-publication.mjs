@@ -37,6 +37,12 @@ export const PAGES_PUBLIC_ASSETS = Object.freeze([
   "assets/css/privacy.css",
   "assets/js/main.js",
   "assets/js/ecosystem-status.js",
+  "ai-workspace.html",
+  "assets/css/ai-workspace.css",
+  "assets/js/ai-workspace.js",
+  "assets/js/provider-vault-core.mjs",
+  "assets/js/workspace-studio-core.mjs",
+  "assets/js/workspace-studio.js",
 ]);
 
 const FULL_GIT_SHA = /^[a-f0-9]{40}$/i;

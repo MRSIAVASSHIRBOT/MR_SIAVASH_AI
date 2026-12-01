@@ -8,6 +8,7 @@ const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
 const ROUTES = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
+const EXTRA_ROUTES = ["ai-workspace.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -284,6 +285,12 @@ async function auditPage(page, route) {
       activeScript: registration?.active?.scriptURL || null,
       cacheName,
       privacyHtmlCached: await cached("privacy.html"),
+      aiWorkspaceHtmlCached: await cached("ai-workspace.html"),
+      aiWorkspaceCssCached: await cached("assets/css/ai-workspace.css"),
+      aiWorkspaceJsCached: await cached("assets/js/ai-workspace.js"),
+      providerVaultCoreCached: await cached("assets/js/provider-vault-core.mjs"),
+      workspaceStudioCoreCached: await cached("assets/js/workspace-studio-core.mjs"),
+      workspaceStudioJsCached: await cached("assets/js/workspace-studio.js"),
       privacyCssCached: await cached("assets/css/privacy.css"),
       contentHtmlCached: await cached("content.html"),
       contentCssCached: await cached("assets/css/content.css"),
@@ -291,7 +298,7 @@ async function auditPage(page, route) {
       sharedCssCached: await cached("assets/css/style.css")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v78") {
+  if (serviceWorkerState.declaredCacheVersion !== "v79") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -299,8 +306,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v78") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v78: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v79") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v79: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -308,7 +315,13 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentHtmlCached ||
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
-      !serviceWorkerState.sharedCssCached) {
+      !serviceWorkerState.sharedCssCached ||
+      !serviceWorkerState.aiWorkspaceHtmlCached ||
+      !serviceWorkerState.aiWorkspaceCssCached ||
+      !serviceWorkerState.aiWorkspaceJsCached ||
+      !serviceWorkerState.providerVaultCoreCached ||
+      !serviceWorkerState.workspaceStudioCoreCached ||
+      !serviceWorkerState.workspaceStudioJsCached) {
     findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
   }
@@ -436,7 +449,7 @@ async function main() {
     });
 
     const results = [];
-    for (const route of ROUTES) results.push(await auditPage(page, route));
+    for (const route of [...ROUTES, ...EXTRA_ROUTES]) results.push(await auditPage(page, route));
 
     const failures = results.filter(result => result.findings.length);
     if (failures.length) {
@@ -474,7 +487,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, shared CSS and privacy CSS HTTP 200, active Service Worker v78 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, shared CSS and privacy CSS HTTP 200, active Service Worker v79 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

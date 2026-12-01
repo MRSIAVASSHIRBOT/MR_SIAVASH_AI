@@ -13,8 +13,21 @@ test("offline shell includes the local JSON workbench page and modules", () => {
   assert.match(source, /"\.\/assets\/js\/json-workbench-core\.mjs"/);
 });
 
+
+test("AI Workspace shell and prompt/session modules are included in offline cache", () => {
+  for (const asset of [
+    '"./ai-workspace.html"',
+    '"./assets/css/ai-workspace.css"',
+    '"./assets/js/ai-workspace.js"',
+    '"./assets/js/provider-vault-core.mjs"',
+    '"./assets/js/workspace-studio-core.mjs"',
+    '"./assets/js/workspace-studio.js"'
+  ]) assert.ok(source.includes(asset), asset);
+  assert.match(source, /new URL\("\.\/ai-workspace\.html", scopeUrl\)/);
+});
+
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v78"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v79"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -168,7 +181,7 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/json-workbench.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench.js"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench-core.mjs"));
-  assert.equal(precache.precache.length, 80);
+  assert.equal(precache.precache.length, 86);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/content.js"));

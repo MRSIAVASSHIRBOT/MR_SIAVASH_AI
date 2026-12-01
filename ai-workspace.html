@@ -8,7 +8,7 @@
   <meta name="description" content="فضای کار یکپارچه MR_SIAVASH_AI برای گفت‌وگو، جست‌وجو، ابزارهای محلی و قابلیت‌های هوش مصنوعی.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; frame-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev https://fonts.googleapis.com https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai; frame-src 'self' blob:; form-action 'self'; upgrade-insecure-requests">
   <link rel="canonical" href="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-workspace.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,8 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/css/ai-workspace.css">
   <title>AI Workspace | MR_SIAVASH_AI</title>
-  <script src="./assets/js/ai-workspace.js" defer></script>
+  <script type="module" src="./assets/js/ai-workspace.js"></script>
+  <script type="module" src="./assets/js/workspace-studio.js"></script>
 </head>
 <body data-route-family="ai-workspace">
   <a class="skip-link" href="#workspaceMain">رفتن به محتوای اصلی</a>
@@ -31,7 +32,7 @@
       <div class="sidebar-profile">
         <span class="profile-avatar" aria-hidden="true">SI</span>
         <span class="profile-copy"><strong>فضای کار شخصی</strong><small>حالت مهمان · محلی</small></span>
-        <span class="presence-dot" aria-label="حالت مهمان"></span>
+        <span class="presence-dot" aria-hidden="true"></span>
       </div>
       <nav class="workspace-nav" aria-label="ابزارها">
         <div class="nav-group">
@@ -41,6 +42,9 @@
           <button class="nav-item" type="button" data-go="voice"><span class="nav-icon">◖</span><span>چت صوتی</span><span class="nav-state state-local">محلی</span></button>
           <button class="nav-item" type="button" data-go="account"><span class="nav-icon">◎</span><span>مدیریت حساب کاربری</span></button>
           <button class="nav-item" type="button" data-go="search"><span class="nav-icon">⌕</span><span>جست‌وجوی هوشمند</span><span class="nav-state state-live">فعال</span></button>
+          <button class="nav-item" type="button" data-go="providers"><span class="nav-icon">⌘</span><span>اتصال APIها</span><span class="nav-state state-local">شخصی</span></button>
+          <button class="nav-item" type="button" data-go="prompts"><span class="nav-icon">✧</span><span>کتابخانه پرامپت</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="sessions"><span class="nav-icon">▤</span><span>جلسه‌های من</span><span class="nav-state state-local" id="sessionNavCount">۰</span></button>
         </div>
         <div class="nav-group">
           <p class="nav-heading">تولید محتوا</p>
@@ -80,6 +84,7 @@
         </div>
         <div class="topbar-actions">
           <span class="connection-pill"><i></i> فضای کار محلی</span>
+          <button class="command-trigger" id="commandOpen" type="button" aria-haspopup="dialog" aria-controls="commandDialog"><span>فرمان سریع</span><kbd>Ctrl K</kbd></button>
           <button class="theme-button" id="themeToggle" type="button" aria-label="تغییر پوسته">◐</button>
           <a class="profile-chip" href="./identity.html"><span>SI</span><b>مهمان</b></a>
         </div>
@@ -114,17 +119,165 @@
         </section>
 
         <section class="view" data-panel="chat" aria-labelledby="chatTitle" hidden>
-          <div class="view-heading"><span class="eyebrow">GROUNDED SITE ASSISTANT</span><h1 id="chatTitle">چت هوشمند</h1><p>دستیار فعلی فقط درباره محتوای تأییدشده MR_SIAVASH_AI پاسخ می‌دهد. این بخش هنوز مدل گفت‌وگوی عمومی یا حافظه مکالمه ندارد.</p></div>
+          <div class="view-heading"><span class="eyebrow">YOUR AI ROUTER</span><h1 id="chatTitle">چت هوشمند</h1><p>بین دستیار دانش سایت و اتصال شخصی خودت انتخاب کن. هر درخواست فقط یک پیام را ارسال می‌کند و تاریخچه گفتگو نگهداری نمی‌شود.</p></div>
           <div class="chat-workspace">
+            <div class="chat-local-toolbar">
+              <div><span class="chat-local-indicator"></span><span>جلسه‌ها فقط روی همین دستگاه ذخیره می‌شوند.</span></div>
+              <div class="chat-local-actions">
+                <button class="button button-quiet" id="saveChatSession" type="button">ذخیره جلسه</button>
+                <button class="button button-quiet" id="exportChatSession" type="button">خروجی Markdown</button>
+                <button class="button button-quiet" id="newChatSession" type="button">گفت‌وگوی تازه</button>
+              </div>
+            </div>
+            <p class="form-status" id="chatSessionStatus" role="status" aria-live="polite"></p>
             <div class="chat-notice"><b>محدوده دستیار</b><span>فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.</span></div>
+            <div class="chat-provider-bar">
+              <div class="chat-mode-field"><label for="chatMode">موتور پاسخ‌گویی</label><select id="chatMode"><option value="site">دستیار دانش سایت</option><option value="personal">مدل شخصی من (BYOK)</option></select></div>
+              <div class="chat-mode-field" id="chatProviderRow" hidden><label for="chatProviderSelect">اتصال فعال</label><select id="chatProviderSelect"><option value="">هنوز اتصالی ثبت نشده</option></select></div>
+              <button class="button button-quiet" type="button" data-go="providers">مدیریت اتصال‌ها</button>
+            </div>
             <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="assistant-message"><span class="message-avatar">AI</span><p>سلام. درباره دوره‌ها، ابزارها، صفحات و پروژه‌های عمومی این سایت بپرس.</p></div></div>
             <form class="chat-form" id="chatForm">
               <label for="chatInput">پیام شما</label>
               <textarea id="chatInput" rows="3" maxlength="1200" placeholder="مثلاً دوره پایتون چه بخش‌هایی دارد؟" required></textarea>
-              <div class="chat-form-footer"><label class="consent-label"><input id="chatConsent" type="checkbox" required><span>می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس سایت ارسال شود.</span></label><button class="button button-primary" type="submit">ارسال پیام</button></div>
+              <div class="chat-form-footer"><label class="consent-label"><input id="chatConsent" type="checkbox" required><span id="chatConsentText">می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس سایت ارسال شود.</span></label><button class="button button-primary" type="submit">ارسال پیام</button></div>
               <p class="form-status" id="chatStatus" role="status" aria-live="polite"></p>
             </form>
           </div>
+        </section>
+
+        
+        <section class="view" data-panel="providers" aria-labelledby="providersTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">BRING YOUR OWN MODEL</span><h1 id="providersTitle">اتصال API و مدیریت مدل‌ها</h1><p>اتصال شخصی به سرویس‌های هوش مصنوعی؛ هر کاربر از کلید و سهمیه متعلق به خودش استفاده می‌کند.</p></div>
+          <article class="provider-security-notice">
+            <div class="provider-notice-heading"><span>!</span><strong>پیش از افزودن کلید، این محدودیت امنیتی را بخوان</strong></div>
+            <p>کلیدها با گذرواژه‌ی جداگانه و AES‑GCM در IndexedDB همین مرورگر رمز می‌شوند و به سرور MR_SIAVASH_AI یا Gateway ارسال نمی‌شوند. هنگام استفاده، کلید در حافظه مرورگر باز و مستقیماً به ارائه‌دهنده فرستاده می‌شود؛ بنابراین این روش در برابر افزونه مخرب، دستگاه آلوده یا آسیب‌پذیری خود صفحه محافظت کامل نمی‌دهد و برای کلیدهای حساسِ تولیدی توصیه نمی‌شود.</p>
+            <p>فقط کلید شخصیِ محدود و کم‌سهمیه را به‌صورت آزمایشی به کار ببر؛ کلید را با دیگران به اشتراک نگذار. هر درخواست ممکن است از سهمیه یا اعتبار حساب ارائه‌دهنده مصرف کند. برای OpenAI و محیط‌های تولیدی باید از خزانه‌ی امن سمت سرور و احراز هویت اختصاصی هر کاربر استفاده شود، نه کلید در مرورگر.</p>
+            <div class="provider-doc-links">
+              <a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener noreferrer">مستند Gemini ↗</a>
+              <a href="https://console.groq.com/docs/openai" target="_blank" rel="noopener noreferrer">مستند Groq ↗</a>
+              <a href="https://openrouter.ai/docs/api-reference/overview" target="_blank" rel="noopener noreferrer">مستند OpenRouter ↗</a>
+              <a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety" target="_blank" rel="noopener noreferrer">امنیت کلیدهای OpenAI ↗</a>
+            </div>
+          </article>
+
+          <div class="provider-vault-card" id="providerVaultCreate">
+            <div><span class="eyebrow">FIRST-TIME SETUP</span><h2>ساخت خزانه محلی</h2><p>یک گذرواژه‌ی مستقل بساز. این گذرواژه به هیچ سروری فرستاده یا ذخیره نمی‌شود؛ فراموش‌کردنش یعنی از دست‌دادن دسترسی به کلیدهای رمز‌شده.</p></div>
+            <form id="vaultCreateForm" class="provider-form">
+              <label for="vaultCreatePass">گذرواژه خزانه (حداقل ۱۲ نویسه)</label>
+              <input id="vaultCreatePass" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+              <label for="vaultCreateConfirm">تکرار گذرواژه</label>
+              <input id="vaultCreateConfirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+              <button class="button button-primary" type="submit">ساخت خزانه رمزنگاری‌شده</button>
+              <p class="form-status" id="vaultCreateStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="provider-vault-card" id="providerVaultUnlock" hidden>
+            <div><span class="eyebrow">LOCAL VAULT</span><h2>خزانه قفل است</h2><p>برای استفاده از اتصال‌های قبلی، گذرواژه‌ی خزانه را وارد کن.</p></div>
+            <form id="vaultUnlockForm" class="provider-form">
+              <label for="vaultUnlockPass">گذرواژه خزانه</label>
+              <input id="vaultUnlockPass" type="password" maxlength="256" autocomplete="current-password" required>
+              <div class="provider-actions"><button class="button button-primary" type="submit">بازکردن خزانه</button><button class="button button-quiet" id="vaultDeleteLocked" type="button">حذف خزانه محلی</button></div>
+              <p class="form-status" id="vaultUnlockStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div id="providerVaultActive" hidden>
+            <div class="provider-vault-toolbar">
+              <div><span class="eyebrow">ENCRYPTED LOCAL VAULT</span><h2>خزانه باز است</h2><p id="vaultProfileCount">۰ اتصال ذخیره‌شده</p></div>
+              <div class="provider-actions"><button class="button button-quiet" id="vaultLockButton" type="button">قفل خزانه</button><button class="button button-danger" id="vaultDeleteButton" type="button">حذف کامل خزانه</button></div>
+            </div>
+            <div class="provider-vault-layout">
+              <form class="tool-panel provider-form" id="providerConnectionForm">
+                <span class="eyebrow">ADD A PROVIDER</span><h2>افزودن اتصال جدید</h2>
+                <label for="providerType">ارائه‌دهنده</label>
+                <select id="providerType" required>
+                  <option value="gemini">Google Gemini · Interactions API</option>
+                  <option value="groq">Groq · OpenAI-compatible</option>
+                  <option value="openrouter">OpenRouter · OpenAI-compatible</option>
+                </select>
+                <label for="providerLabel">نام دلخواه اتصال</label>
+                <input id="providerLabel" type="text" maxlength="48" placeholder="مثلاً مدل سریع من">
+                <label for="providerModel">شناسه مدل</label>
+                <input id="providerModel" type="text" maxlength="150" value="gemini-3.5-flash-lite" autocomplete="off" spellcheck="false" required>
+                <label for="providerApiKey">کلید API</label>
+                <input id="providerApiKey" type="password" maxlength="512" autocomplete="off" spellcheck="false" required>
+                <label class="provider-risk-consent"><input id="providerRiskConsent" type="checkbox" required><span>می‌دانم این حالت آزمایشی، کلید را هنگام درخواست در مرورگر باز می‌کند و هزینه/مصرف API به حساب خودم تعلق دارد.</span></label>
+                <button class="button button-primary" type="submit">رمزگذاری و افزودن اتصال</button>
+                <p class="form-status" id="providerFormStatus" role="status" aria-live="polite"></p>
+              </form>
+
+              <section class="tool-panel provider-list-panel">
+                <span class="eyebrow">YOUR CONNECTIONS</span><h2>اتصال‌های ذخیره‌شده</h2>
+                <p class="fine-print">کلید کامل در فهرست نمایش داده نمی‌شود. برای حذف اتصال، دکمه‌ی حذف همان کارت را بزن.</p>
+                <div id="providerList" class="provider-list" aria-live="polite"><p class="fine-print">هنوز اتصالی اضافه نشده است.</p></div>
+              </section>
+            </div>
+
+            <section class="tool-panel provider-compare-panel">
+              <span class="eyebrow">MODEL BENCHMARK</span><h2>مقایسه دو مدل</h2>
+              <p>یک پیام را به دو اتصال انتخابی می‌فرستد و زمان پاسخ و خروجی‌ها را کنار هم نشان می‌دهد. هر دو درخواست مصرف API دارند.</p>
+              <label for="comparePrompt">متن یکسان برای هر دو مدل</label>
+              <textarea id="comparePrompt" rows="3" maxlength="1500" placeholder="مثلاً تفاوت الگوریتم جست‌وجوی دودویی و خطی را با یک مثال کوتاه توضیح بده."></textarea>
+              <div class="provider-compare-selects">
+                <div><label for="compareProviderA">مدل اول</label><select id="compareProviderA"></select></div>
+                <div><label for="compareProviderB">مدل دوم</label><select id="compareProviderB"></select></div>
+              </div>
+              <button class="button button-primary" id="compareProviders" type="button" disabled>شروع مقایسه</button>
+              <p class="form-status" id="compareStatus" role="status" aria-live="polite"></p>
+              <div id="compareResults" class="provider-compare-results" aria-live="polite"></div>
+            </section>
+          </div>
+          <p class="form-status" id="providerVaultStatus" role="status" aria-live="polite"></p>
+        </section>
+
+
+        <section class="view" data-panel="prompts" aria-labelledby="promptsTitle" hidden>
+          <div class="studio-hero prompt-hero">
+            <div class="studio-hero-copy">
+              <span class="eyebrow">PROMPT STUDIO / PERSONAL LIBRARY</span>
+              <h1 id="promptsTitle">از فکر خام تا دستور دقیق.</h1>
+              <p>الگوهای آماده را انتخاب کن، نسخه خودت را بساز و در یک حرکت وارد چت کن. کتابخانه در همین مرورگر می‌ماند.</p>
+              <div class="studio-hero-meta"><span><i></i> ۶ الگوی شروع</span><span><i></i> کتابخانه شخصی</span><span><i></i> خروجی JSON</span></div>
+            </div>
+            <div class="studio-hero-art" aria-hidden="true"><div class="prompt-orbit orbit-a"></div><div class="prompt-orbit orbit-b"></div><span>✧</span><small>IDEA → PROMPT</small></div>
+          </div>
+          <div class="studio-section-heading"><div><span class="eyebrow">CURATED STARTERS</span><h2>از اینجا شروع کن</h2><p>الگوها را جست‌وجو کن یا بر اساس کاربرد فیلترشان کن.</p></div><div class="studio-library-count" id="promptCount">۶ الگو</div></div>
+          <div class="prompt-toolbar">
+            <label class="studio-search"><span aria-hidden="true">⌕</span><input id="promptSearch" type="search" maxlength="100" placeholder="جست‌وجو در عنوان و متن الگو..." autocomplete="off"></label>
+            <select id="promptCategory" aria-label="فیلتر دسته‌بندی الگو">
+              <option value="all">همه دسته‌ها</option><option value="learning">یادگیری</option><option value="engineering">مهندسی</option><option value="writing">نگارش</option><option value="research">پژوهش</option><option value="planning">برنامه‌ریزی</option><option value="other">متفرقه</option>
+            </select>
+            <button class="button button-quiet" id="exportPrompts" type="button">خروجی کتابخانه</button>
+            <label class="button button-quiet prompt-import-label" for="importPromptsFile">واردکردن JSON</label>
+            <input id="importPromptsFile" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="prompt-grid" id="promptGrid" aria-live="polite"></div>
+          <section class="prompt-create-panel" aria-labelledby="promptCreateTitle">
+            <div class="prompt-create-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2 id="promptCreateTitle">یک الگوی مخصوص خودت بساز</h2><p>متن‌ها فقط در ذخیره‌سازی محلی این مرورگر نگهداری می‌شوند.</p></div><span class="prompt-create-symbol" aria-hidden="true">＋</span></div>
+            <form id="promptCreateForm" class="prompt-create-form">
+              <div class="prompt-form-row"><div><label for="promptTitleInput">عنوان</label><input id="promptTitleInput" maxlength="80" placeholder="مثلاً تحلیل معماری پروژه" required></div><div><label for="promptCategoryInput">دسته‌بندی</label><select id="promptCategoryInput"><option value="learning">یادگیری</option><option value="engineering">مهندسی</option><option value="writing">نگارش</option><option value="research">پژوهش</option><option value="planning">برنامه‌ریزی</option><option value="other">متفرقه</option></select></div></div>
+              <label for="promptDescriptionInput">توضیح کوتاه</label><input id="promptDescriptionInput" maxlength="140" placeholder="این الگو چه کاری انجام می‌دهد؟">
+              <label for="promptContentInput">متن دستور</label><textarea id="promptContentInput" rows="5" maxlength="4000" placeholder="نقش، زمینه، هدف، محدودیت‌ها و قالب پاسخ را مشخص کن..." required></textarea>
+              <div class="prompt-create-footer"><p class="form-status" id="promptFormStatus" role="status" aria-live="polite"></p><div><button class="button button-quiet" id="cancelPromptEdit" type="button" hidden>انصراف از ویرایش</button><button class="button button-primary" type="submit" id="savePromptButton">ذخیره الگو</button></div></div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" data-panel="sessions" aria-labelledby="sessionsTitle" hidden>
+          <div class="studio-hero session-hero">
+            <div class="studio-hero-copy">
+              <span class="eyebrow">LOCAL MEMORY / YOUR DEVICE</span>
+              <h1 id="sessionsTitle">گفت‌وگوهایت، مرتب و در اختیار خودت.</h1>
+              <p>جلسه‌ها را آگاهانه ذخیره کن، هر وقت خواستی برگرد، یا نسخه Markdown بگیر. هیچ جلسه‌ای به حساب ابری ارسال نمی‌شود.</p>
+              <div class="studio-hero-meta"><span><i></i> ذخیره محلی</span><span><i></i> حذف در اختیار تو</span><span><i></i> خروجی قابل انتقال</span></div>
+            </div>
+            <div class="session-hero-art" aria-hidden="true"><div class="session-stack stack-one"></div><div class="session-stack stack-two"></div><div class="session-stack stack-three"></div><span>01</span></div>
+          </div>
+          <div class="session-toolbar"><div><span class="eyebrow">YOUR ARCHIVE</span><h2>جلسه‌های ذخیره‌شده</h2><p id="sessionCount">هنوز جلسه‌ای ذخیره نشده است.</p></div><button class="button button-danger" id="clearAllSessions" type="button">حذف همه جلسه‌ها</button></div>
+          <div id="sessionList" class="session-grid" aria-live="polite"><div class="session-empty"><span>▤</span><strong>اینجا هنوز خلوت است.</strong><p>یک گفت‌وگو را از صفحه چت ذخیره کن تا اینجا در دسترس باشد.</p><button class="button button-primary" type="button" data-go="chat">رفتن به چت</button></div></div>
+          <p class="session-privacy-note">حافظه محلی در مرورگر رمزنگاری نشده است. روی دستگاه مشترک، جلسه‌های حاوی اطلاعات حساس را ذخیره نکن و پس از استفاده آن‌ها را حذف کن.</p>
         </section>
 
         <section class="view" data-panel="voice" aria-labelledby="voiceTitle" hidden>
@@ -174,6 +327,13 @@
       </div>
       <footer class="workspace-footer"><span>MR_SIAVASH_AI · AI WORKSPACE</span><span>وضعیت قابلیت‌ها بر اساس اتصال واقعی سرویس‌ها</span></footer>
     </main>
+
+  <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandDialogTitle">
+    <div class="command-dialog-head"><div><span class="eyebrow">QUICK COMMAND</span><h2 id="commandDialogTitle">کجا برویم؟</h2></div><button class="command-close" id="commandClose" type="button" aria-label="بستن">×</button></div>
+    <label class="command-search"><span aria-hidden="true">⌕</span><input id="commandSearch" type="search" placeholder="یک صفحه یا فرمان را جست‌وجو کن..." autocomplete="off"><kbd>ESC</kbd></label>
+    <div class="command-results" id="commandResults" role="listbox" aria-label="فرمان‌های موجود"></div>
+    <div class="command-dialog-foot"><span id="commandResultCount">۱۲ فرمان</span><span>پیمایش با ↑ ↓ و اجرا با Enter</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd> برای بازکردن</span></div>
+  </dialog>
   </div>
 </body>
 </html>
