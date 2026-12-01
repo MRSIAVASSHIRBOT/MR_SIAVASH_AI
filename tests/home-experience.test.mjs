@@ -32,7 +32,8 @@ test("site visual system respects reduced motion, focus and high contrast settin
 test("both visual layers are included in offline shell v81", () => {
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v81"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
-  assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);\n  assert.match(sw, /"\.\/assets\/css\/site-visual-compact\.css"/);
+  assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
+  assert.match(sw, /"\.\/assets\/css\/site-visual-compact\.css"/);
   assert.doesNotMatch(sw, /home-experience\.css/);
 });
 test("homepage keeps Persian RTL identity and introduces no remote CSS dependencies", () => {
