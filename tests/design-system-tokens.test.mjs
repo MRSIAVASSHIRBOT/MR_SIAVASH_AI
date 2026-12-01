@@ -98,6 +98,7 @@ test("the offline shell precaches both visual layers in v81", async () => {
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
 });
 
 test("reduced-motion settings collapse semantic motion tokens", async () => {
