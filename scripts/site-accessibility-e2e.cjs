@@ -289,7 +289,8 @@ async function auditPage(page, route) {
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
       sharedCssCached: await cached("assets/css/style.css"),
-      siteVisualCssCached: await cached("assets/css/site-visual-system.css"),\n      compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
+      siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
+      compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
       workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css")
     };
   });
@@ -311,7 +312,8 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.sharedCssCached ||
-      !serviceWorkerState.siteVisualCssCached ||\n      !serviceWorkerState.compactVisualCssCached ||
+      !serviceWorkerState.siteVisualCssCached ||
+      !serviceWorkerState.compactVisualCssCached ||
       !serviceWorkerState.workspaceVisualCssCached) {
     findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
@@ -326,7 +328,8 @@ async function auditPage(page, route) {
   const workspaceVisualStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
-  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html"];\n  const compactVisualRoutes = ["tools.html", "json-workbench.html", "content.html"];
+  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html"];
+  const compactVisualRoutes = ["tools.html", "json-workbench.html", "content.html"];
   const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
   if (siteVisualRoutes.includes(route) &&
       (!siteVisualStylesheet || siteVisualStylesheet.status !== 200)) {
