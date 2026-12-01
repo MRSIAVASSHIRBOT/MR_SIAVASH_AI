@@ -17,7 +17,7 @@ test("active site stylesheet defines the graphite and mineral-blue system for da
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /forced-colors:active/);
-  assert.match(css, /--accent:#34d399|--accent-strong:#10b981/);
+  assert.match(css, /--copper:#bd8c6b/);
 });
 
 test("privacy page uses the same application shell, theme control, navigation and footer", async () => {
@@ -72,7 +72,7 @@ test("privacy CSP remains restrictive and all page styling is self-hosted", asyn
   assert.doesNotMatch(privacy, /<style\b|\sstyle=/i);
 });
 
-test("PWA metadata, active theme controller, and offline shell use the Dark Emerald v80 release", async () => {
+test("PWA metadata, active theme controller, and offline shell use the graphite v80 release", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const index = await read("index.html");
   const privacy = await read("privacy.html");
@@ -82,7 +82,7 @@ test("PWA metadata, active theme controller, and offline shell use the Dark Emer
   assert.equal(manifest.background_color, "#111820");
   assert.match(index, /name="theme-color" content="#111820"/);
   assert.match(privacy, /name="theme-color" content="#111820"/);
-  assert.match(mainJs, /light?"#f1eee8":"#111820"/);
+  assert.match(mainJs, /light\\?"#f1eee8":"#111820"/);
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v80"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/site-visual-system.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
