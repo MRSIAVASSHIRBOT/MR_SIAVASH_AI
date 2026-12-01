@@ -189,6 +189,12 @@ test("published-content verification covers every public route and shared asset"
     "content.html",
     "assets/css/content.css",
     "assets/js/content.js",
+    "ai-workspace.html",
+    "assets/css/ai-workspace.css",
+    "assets/js/ai-workspace.js",
+    "assets/js/provider-vault-core.mjs",
+    "assets/js/workspace-studio-core.mjs",
+    "assets/js/workspace-studio.js",
   ]) assert.ok(publication.includes('"' + path + '"'), path);
 });
 
