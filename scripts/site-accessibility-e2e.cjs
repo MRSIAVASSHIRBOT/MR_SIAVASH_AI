@@ -288,7 +288,8 @@ async function auditPage(page, route) {
       contentHtmlCached: await cached("content.html"),
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
-      sharedCssCached: await cached("assets/css/style.css"),\n      homepageCssCached: await cached("assets/css/home-experience.css")
+      sharedCssCached: await cached("assets/css/style.css"),
+      homepageCssCached: await cached("assets/css/home-experience.css")
     };
   });
   if (serviceWorkerState.declaredCacheVersion !== "v79") {
@@ -308,7 +309,8 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentHtmlCached ||
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
-      !serviceWorkerState.sharedCssCached) {
+      !serviceWorkerState.sharedCssCached ||
+      !serviceWorkerState.homepageCssCached) {
     findings.push("service worker shell is missing a required public page asset: " +
       JSON.stringify(serviceWorkerState));
   }
