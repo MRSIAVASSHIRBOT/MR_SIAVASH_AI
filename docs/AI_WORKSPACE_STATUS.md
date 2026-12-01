@@ -55,7 +55,7 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 ## Personal provider vault limitations
 
 - The vault supports Gemini, Groq and OpenRouter through fixed HTTPS endpoints. Users supply their own model IDs and keys.
-- Gemini uses the Interactions REST API with the `x-goog-api-key` header. Groq and OpenRouter use their OpenAI-compatible Chat Completions endpoints and bearer authentication.
+- Gemini uses the Interactions REST API with the `x-goog-api-key` header, parses the REST `steps[].content[].text` response shape, and sends `store:false` so each request is stateless. Groq and OpenRouter use their OpenAI-compatible Chat Completions endpoints and bearer authentication.
 - Keys are encrypted with AES-GCM-256; a PBKDF2-SHA256-derived non-extractable key uses 310,000 iterations. The vault auto-locks after 10 minutes of inactivity and on page exit.
 - Only encrypted ciphertext, salt, IV, KDF metadata and update timestamp are stored in IndexedDB. No key is placed in localStorage, HTML, URL, source control, or project Gateway requests.
 - This remains client-side code. Encryption at rest does not prevent malicious same-origin JavaScript, browser extensions, malware, or an unlocked-browser compromise from reading a key. This mode is experimental and not a production credential vault.
