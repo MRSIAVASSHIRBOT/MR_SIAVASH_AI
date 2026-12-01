@@ -8,7 +8,7 @@
   <meta name="description" content="فضای کار یکپارچه MR_SIAVASH_AI برای گفت‌وگو، جست‌وجو، ابزارهای محلی و قابلیت‌های هوش مصنوعی.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; frame-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://fonts.googleapis.com https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; frame-src 'self' blob:; form-action 'self'; upgrade-insecure-requests">
   <link rel="canonical" href="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-workspace.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,12 +26,12 @@
       <div class="sidebar-brand">
         <a class="brand-mark" href="./index.html" aria-label="بازگشت به سایت">M<span>/</span></a>
         <div><strong>MR_SIAVASH_AI</strong><small>AI WORKSPACE</small></div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="بستن منو">×</button>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-controls="workspaceSidebar" aria-label="بستن منو">×</button>
       </div>
       <div class="sidebar-profile">
         <span class="profile-avatar" aria-hidden="true">SI</span>
         <span class="profile-copy"><strong>فضای کار شخصی</strong><small>حالت مهمان · محلی</small></span>
-        <span class="presence-dot" aria-label="حالت مهمان"></span>
+        <span class="presence-dot" aria-hidden="true"></span>
       </div>
       <nav class="workspace-nav" aria-label="ابزارها">
         <div class="nav-group">
@@ -75,7 +75,7 @@
     <main class="workspace-main" id="workspaceMain">
       <header class="workspace-topbar">
         <div class="topbar-leading">
-          <button class="menu-button" id="sidebarOpen" type="button" aria-label="بازکردن منو" aria-expanded="false">☰</button>
+          <button class="menu-button" id="sidebarOpen" type="button" aria-controls="workspaceSidebar" aria-label="بازکردن منو" aria-expanded="false">☰</button>
           <div class="topbar-title"><span>MR_SIAVASH_AI</span><strong id="activeTitle">خانه</strong></div>
         </div>
         <div class="topbar-actions">
