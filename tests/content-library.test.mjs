@@ -18,7 +18,7 @@ test("public content library has Persian RTL, canonical metadata and accessible 
   assert.match(html, /<html lang="fa" dir="rtl">/);
   assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/content\.html"/);
   assert.match(html, /<main id="main"/);
-  assert.match(html, /class="skip-link"/);
+  assert.match(html, /class="skip-link"/);\n  assert.match(html, /site-visual-compact\\.css/);
   assert.match(html, /id="contentSearch" type="search" maxlength="100"/);
   assert.match(html, /id="contentType"/);
   assert.match(html, /id="contentStatus" role="status" aria-live="polite"/);
