@@ -59,6 +59,14 @@ test("public-shell pages load the unified site visual system after their route s
   }
 });
 
+test("budget-sensitive public routes use the compact visual layer", async () => {
+  for (const page of ["tools.html", "content.html", "json-workbench.html"]) {
+    const html = await read(page);
+    assert.ok(html.includes("./assets/css/site-visual-compact.css"), page + " must load compact visual styles");
+    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid the full visual layer");
+  }
+});
+
 test("interactive route families load workspace visual styles after their existing stacks", async () => {
   const pages = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "python.html", "subtitle-studio.html", "admin-support.html"];
   for (const page of pages) {
@@ -88,6 +96,7 @@ test("the offline shell precaches both visual layers in v81", async () => {
   assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v81"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));\n  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
 });
 
 test("reduced-motion settings collapse semantic motion tokens", async () => {
