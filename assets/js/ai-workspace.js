@@ -1,3 +1,4 @@
+import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callProvider } from "./provider-vault-core.mjs";
 (() => {
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -20,6 +21,16 @@
   let lastWebsiteDocument = "";
   let searchIndexPromise = null;
 
+  const VAULT_DB_NAME = "mr-siavash-ai-private-provider-vault";
+  const VAULT_DB_VERSION = 1;
+  const VAULT_IDLE_MS = 10 * 60 * 1000;
+  let vaultDatabasePromise = null;
+  let vaultEncryptedRecord = null;
+  let vaultCryptoKey = null;
+  let vaultProfiles = [];
+  let vaultUnlocked = false;
+  let vaultIdleTimer = null;
+
   function setStatus(id, value) {
     const target = $("#" + id);
     if (target) target.textContent = value || "";
@@ -41,7 +52,7 @@
     });
     const title = plannedItem ? plannedItem[0] : ({
       home: "خانه", chat: "چت هوشمند", voice: "چت صوتی", account: "مدیریت حساب کاربری",
-      search: "جست‌وجوی هوشمند", documents: "دستیار اسناد", imageEditor: "ویرایشگر تصویر",
+      search: "جست‌وجوی هوشمند", providers: "اتصال APIها", documents: "دستیار اسناد", imageEditor: "ویرایشگر تصویر",
       tts: "تبدیل متن به گفتار", websiteBuilder: "سازنده وب‌سایت", developer: "ابزارهای توسعه"
     })[view] || "فضای کار";
     $("#activeTitle").textContent = title;
@@ -107,6 +118,411 @@
     });
   }
 
+  function openVaultDatabase() {
+    if (!("indexedDB" in window)) return Promise.reject(new Error("مرورگر از IndexedDB پشتیبانی نمی‌کند."));
+    if (vaultDatabasePromise) return vaultDatabasePromise;
+    vaultDatabasePromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(VAULT_DB_NAME, VAULT_DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("vaults")) db.createObjectStore("vaults", { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(new Error("بازکردن مخزن محلی ناموفق بود."));
+      request.onblocked = () => reject(new Error("مخزن محلی توسط زبانه دیگری در حال استفاده است."));
+    });
+    return vaultDatabasePromise;
+  }
+
+  async function readEncryptedVault() {
+    const db = await openVaultDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("vaults", "readonly");
+      const request = tx.objectStore("vaults").get("main");
+      request.onsuccess = () => resolve(request.result?.record || null);
+      request.onerror = () => reject(new Error("خواندن وضعیت خزانه ناموفق بود."));
+    });
+  }
+
+  async function writeEncryptedVault(record) {
+    const db = await openVaultDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("vaults", "readwrite");
+      tx.objectStore("vaults").put({ id: "main", record });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(new Error("ذخیره خزانه رمزنگاری‌شده ناموفق بود."));
+      tx.onabort = () => reject(new Error("ذخیره خزانه لغو شد."));
+    });
+  }
+
+  async function deleteEncryptedVault() {
+    const db = await openVaultDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("vaults", "readwrite");
+      tx.objectStore("vaults").delete("main");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(new Error("حذف خزانه محلی ناموفق بود."));
+      tx.onabort = () => reject(new Error("حذف خزانه لغو شد."));
+    });
+  }
+
+  function showVaultPanels() {
+    $("#providerVaultCreate").hidden = Boolean(vaultEncryptedRecord);
+    $("#providerVaultUnlock").hidden = !vaultEncryptedRecord || vaultUnlocked;
+    $("#providerVaultActive").hidden = !vaultUnlocked;
+    $("#providerVaultStatus").textContent = vaultUnlocked
+      ? "خزانه باز است. پس از ۱۰ دقیقه بی‌کاری یا خروج از صفحه، به‌طور خودکار قفل می‌شود."
+      : vaultEncryptedRecord ? "خزانه محلی موجود است و برای دسترسی باید باز شود." : "هنوز خزانه‌ای در این مرورگر ساخته نشده است.";
+  }
+
+  function refreshVaultTimer() {
+    if (vaultIdleTimer) window.clearTimeout(vaultIdleTimer);
+    if (!vaultUnlocked) return;
+    vaultIdleTimer = window.setTimeout(() => lockProviderVault("به دلیل ۱۰ دقیقه بی‌کاری، خزانه به‌طور خودکار قفل شد."), VAULT_IDLE_MS);
+  }
+
+  function lockProviderVault(message = "خزانه قفل شد.") {
+    if (vaultIdleTimer) window.clearTimeout(vaultIdleTimer);
+    vaultIdleTimer = null;
+    vaultCryptoKey = null;
+    vaultProfiles = [];
+    vaultUnlocked = false;
+    $("#providerApiKey").value = "";
+    $("#vaultCreatePass").value = "";
+    $("#vaultCreateConfirm").value = "";
+    $("#vaultUnlockPass").value = "";
+    $("#providerRiskConsent").checked = false;
+    refreshProviderLists();
+    showVaultPanels();
+    setStatus("providerVaultStatus", message);
+    updateChatModeUI();
+  }
+
+  function profileById(id) {
+    return vaultProfiles.find(profile => profile.id === id) || null;
+  }
+
+  function makeOption(value, label) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }
+
+  function fillProviderSelect(select, placeholder, keepValue) {
+    if (!select) return;
+    const previous = keepValue || select.value;
+    select.replaceChildren(makeOption("", placeholder));
+    for (const profile of vaultProfiles) {
+      select.append(makeOption(profile.id, profile.label + " · " + profile.model));
+    }
+    if (vaultProfiles.some(profile => profile.id === previous)) select.value = previous;
+    else if (vaultProfiles.length) select.value = vaultProfiles[0].id;
+  }
+
+  function refreshProviderLists() {
+    const list = $("#providerList");
+    if (list) {
+      list.replaceChildren();
+      if (!vaultUnlocked || !vaultProfiles.length) {
+        const empty = document.createElement("p");
+        empty.className = "fine-print";
+        empty.textContent = vaultUnlocked ? "هنوز اتصالی اضافه نشده است." : "برای دیدن اتصال‌ها ابتدا خزانه را باز کن.";
+        list.append(empty);
+      } else {
+        for (const profile of vaultProfiles) {
+          const provider = PROVIDERS[profile.provider];
+          const card = document.createElement("article");
+          card.className = "provider-connection-card";
+          const details = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = profile.label;
+          const meta = document.createElement("small");
+          meta.textContent = provider.label + " · " + profile.model;
+          const secret = document.createElement("small");
+          secret.className = "provider-key-state";
+          secret.textContent = "کلید رمز‌شده · فقط هنگام درخواست باز می‌شود";
+          details.append(name, meta, secret);
+          const actions = document.createElement("div");
+          actions.className = "provider-actions";
+          const test = document.createElement("button");
+          test.type = "button";
+          test.className = "button button-quiet";
+          test.dataset.providerTest = profile.id;
+          test.textContent = "آزمون اتصال";
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button button-danger";
+          remove.dataset.providerRemove = profile.id;
+          remove.textContent = "حذف";
+          actions.append(test, remove);
+          card.append(details, actions);
+          list.append(card);
+        }
+      }
+    }
+
+    const currentChat = $("#chatProviderSelect")?.value;
+    fillProviderSelect($("#chatProviderSelect"), "انتخاب اتصال", currentChat);
+    fillProviderSelect($("#compareProviderA"), "انتخاب مدل اول");
+    fillProviderSelect($("#compareProviderB"), "انتخاب مدل دوم", vaultProfiles[1]?.id || "");
+    $("#vaultProfileCount").textContent = vaultProfiles.length.toLocaleString("fa-IR") + " اتصال از حداکثر " + MAX_PROFILES.toLocaleString("fa-IR");
+    $("#compareProviders").disabled = !vaultUnlocked || vaultProfiles.length < 2;
+  }
+
+  function updateChatModeUI() {
+    const personal = $("#chatMode")?.value === "personal";
+    $("#chatProviderRow").hidden = !personal;
+    $("#chatConsentText").textContent = personal
+      ? "می‌پذیرم متن این پیام مستقیماً به ارائه‌دهنده مدل انتخابی فرستاده شود و ممکن است از سهمیه یا اعتبار حسابم مصرف کند."
+      : "می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس دانش سایت ارسال شود.";
+    const noticeTitle = $(".chat-notice b");
+    const noticeText = $(".chat-notice span");
+    if (noticeTitle && noticeText) {
+      noticeTitle.textContent = personal ? "اتصال شخصی" : "دستیار دانش سایت";
+      noticeText.textContent = personal
+        ? "متن پیام مستقیماً و بدون عبور از Gateway پروژه به ارائه‌دهنده انتخابی ارسال می‌شود. کلید فقط از خزانه محلی باز می‌شود."
+        : "فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.";
+    }
+  }
+
+  async function persistProviderProfiles(nextProfiles) {
+    if (!vaultUnlocked || !vaultEncryptedRecord || !vaultCryptoKey) throw new Error("خزانه قفل است.");
+    const nextRecord = await updateVault(vaultEncryptedRecord, vaultCryptoKey, nextProfiles);
+    await writeEncryptedVault(nextRecord);
+    vaultEncryptedRecord = nextRecord;
+    vaultProfiles = nextProfiles;
+    refreshVaultTimer();
+    refreshProviderLists();
+  }
+
+  async function initializeProviderVault() {
+    try {
+      vaultEncryptedRecord = await readEncryptedVault();
+      showVaultPanels();
+      refreshProviderLists();
+      updateChatModeUI();
+    } catch (error) {
+      setStatus("providerVaultStatus", error instanceof Error ? error.message : "خزانه در دسترس نیست.");
+      $("#providerVaultCreate").hidden = true;
+      $("#providerVaultUnlock").hidden = true;
+      $("#providerVaultActive").hidden = true;
+    }
+  }
+
+  function setupProviderFormDefaults() {
+    $("#providerType").addEventListener("change", () => {
+      const provider = PROVIDERS[$("#providerType").value];
+      if (!provider) return;
+      $("#providerModel").value = provider.defaultModel;
+      $("#providerModel").placeholder = provider.defaultModel || "شناسه مدل را از مستندات ارائه‌دهنده وارد کن.";
+      $("#providerLabel").placeholder = provider.label + " شخصی";
+    });
+  }
+
+  function setupProviderVault() {
+    setupProviderFormDefaults();
+
+    $("#vaultCreateForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const passphrase = $("#vaultCreatePass").value;
+      if (passphrase !== $("#vaultCreateConfirm").value) {
+        setStatus("vaultCreateStatus", "دو گذرواژه یکسان نیستند.");
+        return;
+      }
+      const button = $('button[type="submit"]', event.currentTarget);
+      button.disabled = true;
+      setStatus("vaultCreateStatus", "در حال ساخت کلید رمزنگاری...");
+      try {
+        const created = await createVault(passphrase);
+        await writeEncryptedVault(created.record);
+        vaultEncryptedRecord = created.record;
+        vaultCryptoKey = created.cryptoKey;
+        vaultProfiles = [];
+        vaultUnlocked = true;
+        $("#vaultCreatePass").value = "";
+        $("#vaultCreateConfirm").value = "";
+        showVaultPanels();
+        refreshProviderLists();
+        refreshVaultTimer();
+        setStatus("providerVaultStatus", "خزانه رمزنگاری‌شده روی همین مرورگر ساخته شد.");
+      } catch (error) {
+        setStatus("vaultCreateStatus", error instanceof Error ? error.message : "ساخت خزانه ناموفق بود.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#vaultUnlockForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!vaultEncryptedRecord) return;
+      const button = $('button[type="submit"]', event.currentTarget);
+      button.disabled = true;
+      setStatus("vaultUnlockStatus", "در حال بازکردن خزانه...");
+      try {
+        const opened = await unlockVault($("#vaultUnlockPass").value, vaultEncryptedRecord);
+        vaultCryptoKey = opened.cryptoKey;
+        vaultProfiles = opened.profiles;
+        vaultUnlocked = true;
+        $("#vaultUnlockPass").value = "";
+        showVaultPanels();
+        refreshProviderLists();
+        refreshVaultTimer();
+        setStatus("providerVaultStatus", "خزانه با موفقیت باز شد.");
+      } catch (error) {
+        setStatus("vaultUnlockStatus", error instanceof Error ? error.message : "بازکردن خزانه ناموفق بود.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#providerConnectionForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!vaultUnlocked) {
+        setStatus("providerFormStatus", "ابتدا خزانه را باز کن.");
+        return;
+      }
+      if (!$("#providerRiskConsent").checked) {
+        setStatus("providerFormStatus", "تأیید آگاهانه ریسک این حالت لازم است.");
+        return;
+      }
+      if (vaultProfiles.length >= MAX_PROFILES) {
+        setStatus("providerFormStatus", "حداکثر " + MAX_PROFILES + " اتصال قابل ذخیره است.");
+        return;
+      }
+      const button = $('button[type="submit"]', event.currentTarget);
+      button.disabled = true;
+      try {
+        const providerId = $("#providerType").value;
+        const provider = PROVIDERS[providerId];
+        const apiKey = $("#providerApiKey").value;
+        const model = $("#providerModel").value.trim();
+        const label = $("#providerLabel").value.trim() || provider.label + " " + (vaultProfiles.length + 1);
+        const profile = {
+          id: crypto.randomUUID(),
+          provider: providerId,
+          label,
+          model,
+          apiKey,
+          addedAt: new Date().toISOString()
+        };
+        await persistProviderProfiles([...vaultProfiles, profile]);
+        $("#providerApiKey").value = "";
+        $("#providerLabel").value = "";
+        $("#providerRiskConsent").checked = false;
+        setStatus("providerFormStatus", "اتصال رمزگذاری و ذخیره شد. حالا می‌توانی آن را آزمایش کنی.");
+      } catch (error) {
+        setStatus("providerFormStatus", error instanceof Error ? error.message : "ذخیره اتصال ناموفق بود.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#providerType").dispatchEvent(new Event("change"));
+
+    for (const eventName of ["pointerdown", "keydown", "input"]) {
+      document.addEventListener(eventName, () => {
+        if (vaultUnlocked) refreshVaultTimer();
+      }, { passive: true });
+    }
+    window.addEventListener("pageshow", () => {
+      if (!vaultUnlocked) initializeProviderVault();
+    });
+    $("#providerList").addEventListener("click", async event => {
+      const testButton = event.target.closest("[data-provider-test]");
+      const removeButton = event.target.closest("[data-provider-remove]");
+      if (testButton) {
+        const profile = profileById(testButton.dataset.providerTest);
+        if (!profile || !vaultUnlocked) return;
+        testButton.disabled = true;
+        testButton.textContent = "در حال آزمون...";
+        try {
+          const result = await callProvider(profile, "فقط عبارت CONNECTION_OK را برگردان.", {
+            maxTokens: 24,
+            siteOrigin: location.origin
+          });
+          setStatus("providerVaultStatus", "اتصال " + profile.label + " موفق بود · " + result.latencyMs.toLocaleString("fa-IR") + " میلی‌ثانیه.");
+        } catch (error) {
+          setStatus("providerVaultStatus", error instanceof Error ? error.message : "آزمون اتصال ناموفق بود.");
+        } finally {
+          testButton.disabled = false;
+          testButton.textContent = "آزمون اتصال";
+          refreshVaultTimer();
+        }
+      }
+      if (removeButton) {
+        const profile = profileById(removeButton.dataset.providerRemove);
+        if (!profile || !vaultUnlocked || !window.confirm("اتصال «" + profile.label + "» از خزانه محلی حذف شود؟")) return;
+        try {
+          await persistProviderProfiles(vaultProfiles.filter(item => item.id !== profile.id));
+          setStatus("providerVaultStatus", "اتصال حذف شد.");
+        } catch (error) {
+          setStatus("providerVaultStatus", error instanceof Error ? error.message : "حذف اتصال ناموفق بود.");
+        }
+      }
+    });
+
+    $("#vaultLockButton").addEventListener("click", () => lockProviderVault());
+    const deleteVault = async () => {
+      if (!window.confirm("تمام اتصال‌های رمز‌شده این مرورگر برای همیشه حذف شوند؟ این کار قابل بازگشت نیست.")) return;
+      try {
+        await deleteEncryptedVault();
+        vaultEncryptedRecord = null;
+        lockProviderVault("خزانه محلی حذف شد.");
+        showVaultPanels();
+      } catch (error) {
+        setStatus("providerVaultStatus", error instanceof Error ? error.message : "حذف خزانه ناموفق بود.");
+      }
+    };
+    $("#vaultDeleteButton").addEventListener("click", deleteVault);
+    $("#vaultDeleteLocked").addEventListener("click", deleteVault);
+
+    $("#compareProviders").addEventListener("click", async () => {
+      const prompt = $("#comparePrompt").value.trim();
+      const first = profileById($("#compareProviderA").value);
+      const second = profileById($("#compareProviderB").value);
+      if (!vaultUnlocked || !prompt || prompt.length > 1500 || !first || !second || first.id === second.id) {
+        setStatus("compareStatus", "یک متن و دو اتصال متفاوت انتخاب کن.");
+        return;
+      }
+      if (!window.confirm("این متن به دو ارائه‌دهنده جداگانه ارسال می‌شود و هر دو درخواست ممکن است هزینه داشته باشند. ادامه می‌دهی؟")) return;
+      const button = $("#compareProviders");
+      button.disabled = true;
+      setStatus("compareStatus", "هر دو مدل در حال پاسخ‌گویی هستند...");
+      $("#compareResults").replaceChildren();
+      const outcomes = await Promise.allSettled([
+        callProvider(first, prompt, { maxTokens: 600, siteOrigin: location.origin }),
+        callProvider(second, prompt, { maxTokens: 600, siteOrigin: location.origin })
+      ]);
+      for (let index = 0; index < outcomes.length; index += 1) {
+        const profile = index === 0 ? first : second;
+        const outcome = outcomes[index];
+        const card = document.createElement("article");
+        card.className = "provider-result-card";
+        const title = document.createElement("strong");
+        title.textContent = profile.label + " · " + profile.model;
+        const body = document.createElement("p");
+        if (outcome.status === "fulfilled") {
+          body.textContent = outcome.value.text;
+          const timing = document.createElement("small");
+          timing.textContent = "زمان پاسخ: " + outcome.value.latencyMs.toLocaleString("fa-IR") + " میلی‌ثانیه";
+          card.append(title, timing, body);
+        } else {
+          body.textContent = outcome.reason instanceof Error ? outcome.reason.message : "پاسخ دریافت نشد.";
+          card.append(title, body);
+        }
+        $("#compareResults").append(card);
+      }
+      setStatus("compareStatus", "مقایسه تمام شد. زمان پاسخ جایگزین کیفیت، دقت یا هزینه واقعی نیست.");
+      button.disabled = false;
+      refreshVaultTimer();
+    });
+
+    $("#chatMode").addEventListener("change", updateChatModeUI);
+    window.addEventListener("pagehide", () => lockProviderVault("برای امنیت، با خروج از صفحه خزانه قفل شد."));
+    initializeProviderVault();
+  }
+
   function addMessage(text, role, sources) {
     const row = document.createElement("div");
     row.className = role === "user" ? "user-message" : "assistant-message";
@@ -139,39 +555,57 @@
   }
 
   function setupChat() {
+    updateChatModeUI();
     $("#chatForm").addEventListener("submit", async event => {
       event.preventDefault();
       const input = $("#chatInput");
       const message = input.value.trim();
       const submit = $('button[type="submit"]', event.currentTarget);
+      const personal = $("#chatMode").value === "personal";
+      const selectedProfile = personal ? profileById($("#chatProviderSelect").value) : null;
       if (!message || !$("#chatConsent").checked || submit.disabled) {
-        setStatus("chatStatus", "برای ارسال پرسش، متن و تأیید حریم خصوصی لازم است.");
+        setStatus("chatStatus", "برای ارسال پیام، متن و تأیید مقصد داده لازم است.");
+        return;
+      }
+      if (personal && (!vaultUnlocked || !selectedProfile)) {
+        setStatus("chatStatus", "ابتدا خزانه را باز کن و یک اتصال را انتخاب کن.");
+        go("providers");
         return;
       }
       submit.disabled = true;
-      setStatus("chatStatus", "در حال دریافت پاسخ مستند...");
+      setStatus("chatStatus", personal ? "در حال ارسال مستقیم به مدل شخصی..." : "در حال دریافت پاسخ مستند...");
       addMessage(message, "user");
       try {
-        const response = await fetch(API, {
-          method: "POST",
-          mode: "cors",
-          credentials: "omit",
-          cache: "no-store",
-          referrerPolicy: "no-referrer",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ message })
-        });
-        let data = {};
-        try { data = await response.json(); } catch {}
-        if (!response.ok) throw new Error(data.error?.message || "سرویس دستیار در دسترس نیست.");
-        if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("پاسخ معتبری از سرویس دریافت نشد.");
-        addMessage(data.answer, "assistant", data.sources);
-        setStatus("chatStatus", "پاسخ دریافت شد. تاریخچه گفتگو در سرور ذخیره نمی‌شود.");
+        if (personal) {
+          const result = await callProvider(selectedProfile, message, {
+            maxTokens: 600,
+            siteOrigin: location.origin
+          });
+          addMessage(result.text, "assistant");
+          setStatus("chatStatus", "پاسخ از " + selectedProfile.label + " دریافت شد · " + result.latencyMs.toLocaleString("fa-IR") + " میلی‌ثانیه. درخواست مستقیماً به ارائه‌دهنده فرستاده شد.");
+          refreshVaultTimer();
+        } else {
+          const response = await fetch(API, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            cache: "no-store",
+            referrerPolicy: "no-referrer",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ message })
+          });
+          let data = {};
+          try { data = await response.json(); } catch {}
+          if (!response.ok) throw new Error(data.error?.message || "سرویس دستیار در دسترس نیست.");
+          if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("پاسخ معتبری از سرویس دریافت نشد.");
+          addMessage(data.answer, "assistant", data.sources);
+          setStatus("chatStatus", "پاسخ دریافت شد. تاریخچه گفتگو در سرور ذخیره نمی‌شود.");
+        }
         input.value = "";
         $("#chatConsent").checked = false;
       } catch (error) {
         addMessage("در حال حاضر پاسخ دریافت نشد. " + (error instanceof Error ? error.message : "اتصال را بررسی کن."), "assistant");
-        setStatus("chatStatus", "درخواست ناموفق بود؛ دوباره تلاش کن.");
+        setStatus("chatStatus", error instanceof Error ? error.message : "درخواست ناموفق بود؛ دوباره تلاش کن.");
       } finally {
         submit.disabled = false;
       }
@@ -436,9 +870,13 @@
   }
 
   function init() {
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
     setupNavigation();
     setupTheme();
     setupChat();
+    setupProviderVault();
     setupSearch();
     setupDocuments();
     setupImageEditor();
