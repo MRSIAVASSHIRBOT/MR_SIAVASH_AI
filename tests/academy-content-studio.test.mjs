@@ -50,7 +50,7 @@ test("content studio renders previews with text nodes and exposes accessible val
 test("content studio page and preview module are available in the offline shell", () => {
   assert.match(sw, /academy-content-studio-core\.mjs/);
   assert.match(sw, /new URL\("\.\/academy-content-studio\.html", scopeUrl\)/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v78"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
 });
 
 test("legacy v1 lesson drafts normalize with safe draft defaults", () => {
