@@ -35,7 +35,7 @@ test("workspace navigation includes all requested tool categories", () => {
 });
 
 test("workspace entry is linked from the public homepage and tools directory", () => {
-  assert.match(home, /href="\.\/ai-workspace\.html">AI Workspace<\/a>/);
+  assert.match(home, /href="\.\/ai-workspace\.html">ورود به AI Workspace<\/a>/);
   assert.match(tools, /href="\.\/ai-workspace\.html">AI Workspace<\/a>/);
   assert.match(tools, /ورود به AI Workspace/);
 });
@@ -46,7 +46,7 @@ test("chat sends only the current question after explicit consent", () => {
   assert.match(js, /body: JSON\.stringify\(\{ message \}\)/);
   assert.match(js, /credentials: "omit"/);
   assert.doesNotMatch(js, /chatHistory|conversationHistory|mr-siavash-chat-history/i);
-  assert.match(js, /پرسش جاری/);
+  assert.match(html, /فقط همین پرسش/);
 });
 
 test("local search validates and bounds the same-origin knowledge index", () => {
@@ -92,7 +92,7 @@ test("unavailable capabilities are clearly routed to the not-connected state", (
     assert.match(js, new RegExp(key + ": \\["));
   }
   assert.match(html, /در انتظار اتصال سرویس/);
-  assert.match(html, /خروجی ساختگی تولید نمی‌کند/);
+  assert.match(js, /خروجی ساختگی تولید نمی‌کند/);
 });
 
 test("no fake account registration or password collection is shown", () => {
