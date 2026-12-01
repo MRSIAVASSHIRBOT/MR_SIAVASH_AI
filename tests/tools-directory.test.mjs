@@ -81,7 +81,7 @@ test("home and projects pages link to the tools directory", () => {
 test("identity and tools public routes are listed in sitemap and publication manifest", () => {
   assert.match(sitemap, /\/identity\.html/);
   assert.match(sitemap, /\/tools\.html/);
-  for (const asset of ["identity.html", "tools.html", "json-workbench.html", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
+  for (const asset of ["identity.html", "tools.html", "json-workbench.html", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "content.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "assets/css/tools.css", "assets/css/site-visual-compact.css", "assets/js/tools.js", "assets/css/content.css", "assets/js/content.js"]) {
     assert.ok(publication.includes('"' + asset + '"'), asset);
   }
 });
