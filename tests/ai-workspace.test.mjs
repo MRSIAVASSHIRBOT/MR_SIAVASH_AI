@@ -42,7 +42,7 @@ test("workspace entry is linked from the public homepage and tools directory", (
 
 test("chat sends only the current question after explicit consent", () => {
   assert.match(html, /id="chatConsent" type="checkbox" required/);
-  assert.match(js, /!$("#chatConsent")\.checked/);
+  assert.ok(js.includes('!$("#chatConsent").checked'));
   assert.match(js, /body: JSON\.stringify\(\{ message \}\)/);
   assert.match(js, /credentials: "omit"/);
   assert.doesNotMatch(js, /chatHistory|conversationHistory|mr-siavash-chat-history/i);
