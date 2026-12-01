@@ -27,7 +27,7 @@ test("homepage palette supports light and dark themes without changing other rou
 
 test("homepage motion has reduced-motion and forced-colors fallbacks", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(css, /animation:none\\s*!important/);
+  assert.match(css, /animation:none\s*!important/);
   assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
 });
 
