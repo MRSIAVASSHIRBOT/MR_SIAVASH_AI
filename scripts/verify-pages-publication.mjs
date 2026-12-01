@@ -34,7 +34,7 @@ export const PAGES_PUBLIC_ASSETS = Object.freeze([
   "manifest.webmanifest",
   "privacy.html",
   "assets/css/style.css",
-  "assets/css/privacy.css",
+  "assets/css/site-visual-system.css",\n  "assets/css/workspace-visual-system.css",\n  "assets/css/privacy.css",
   "assets/js/main.js",
   "assets/js/ecosystem-status.js",
 ]);
