@@ -288,6 +288,7 @@ async function auditPage(page, route) {
       aiWorkspaceHtmlCached: await cached("ai-workspace.html"),
       aiWorkspaceCssCached: await cached("assets/css/ai-workspace.css"),
       aiWorkspaceJsCached: await cached("assets/js/ai-workspace.js"),
+      providerVaultCoreCached: await cached("assets/js/provider-vault-core.mjs"),
       workspaceStudioCoreCached: await cached("assets/js/workspace-studio-core.mjs"),
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js"),
       privacyCssCached: await cached("assets/css/privacy.css"),
@@ -318,6 +319,7 @@ async function auditPage(page, route) {
       !serviceWorkerState.aiWorkspaceHtmlCached ||
       !serviceWorkerState.aiWorkspaceCssCached ||
       !serviceWorkerState.aiWorkspaceJsCached ||
+      !serviceWorkerState.providerVaultCoreCached ||
       !serviceWorkerState.workspaceStudioCoreCached ||
       !serviceWorkerState.workspaceStudioJsCached) {
     findings.push("service worker shell is missing a required public page asset: " +
