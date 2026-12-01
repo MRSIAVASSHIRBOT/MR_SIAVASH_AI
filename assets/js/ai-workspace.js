@@ -367,7 +367,7 @@
       if ([...voiceSelect.options].some(option => option.value === selected)) voiceSelect.value = selected;
     };
     refresh();
-    speech.addEventListener("voiceschanged", refresh);
+    speech.onvoiceschanged = refresh;
     $("#" + speakId).addEventListener("click", () => {
       const value = text.value.trim();
       if (!value) { setStatus(statusId, "ابتدا متن را وارد کن."); return; }
