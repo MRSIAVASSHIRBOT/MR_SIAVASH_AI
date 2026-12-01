@@ -17,11 +17,12 @@ Unavailable capabilities remain visible in the navigation but route to an explic
 
 ## Working in this revision
 
-The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v82** and pre-caches the Workspace HTML/CSS/JS plus its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
+The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v83** and pre-caches the Workspace HTML/CSS/JS, provider-vault core module and its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
 
 | Capability | Implementation | Boundary |
 |---|---|---|
 | Site chat | Existing Cloudflare Gateway assistant | Only verified public site knowledge; current question only; explicit per-question consent; no stored conversation |
+| Personal model connections | Gemini Interactions API, Groq Chat Completions and OpenRouter Chat Completions | Experimental browser BYOK mode; each user's own key; AES-GCM encrypted in IndexedDB using a passphrase; key only decrypted in memory; direct provider requests, no project Gateway hop; CORS/provider policies may block use |
 | Smart search | Local \`search-index.json\` index | Same-origin, bounded download and validated result links |
 | Document helper | Browser File API | TXT, MD, CSV and JSON up to 1 MiB; no upload; no PDF/Office extraction |
 | Image editor | Browser ImageBitmap and Canvas | Rotate 90 degrees and download PNG; PNG/JPEG/WebP up to 6 MiB and 20 megapixels; no AI editing |
@@ -31,17 +32,17 @@ The page registers the existing Service Worker on secure origins. The offline sh
 
 ## Not connected
 
-Consumer account registration/login, password recovery, cloud profile, cross-device synchronization, durable private chat history, general-purpose text generation, AI image generation/editing, video generation, image animation, music generation, songwriting model, audio/video song identification, music catalog and streaming, microphone speech recognition, and remote agent execution remain unimplemented.
+Consumer account registration/login, password recovery, cloud profile, cross-device synchronization, durable private chat history, OpenAI's official API-key connection, AI image generation/editing, video generation, image animation, music generation, songwriting model, audio/video song identification, music catalog and streaming, microphone speech recognition, and remote agent execution remain unimplemented.
 
-The existing administrator Cloudflare Access boundary is not reused for consumer accounts. The public Gateway is not granted new origins or broader permissions for this UI.
+The existing administrator Cloudflare Access boundary is not reused for consumer accounts. The public Gateway is not granted new origins or broader permissions for this UI. The provider vault is an experimental personal-browser mode, not a production multi-user secret manager. OpenAI's official guidance says not to deploy API keys in browser/mobile clients; a future OpenAI integration needs user authentication and a server-side secret vault.
 
 ## Data handling
 
-- No account password, provider key or long-lived token is requested by the client.
+- No account password or provider key is sent to MR_SIAVASH_AI, Cloudflare Gateway or GitHub. BYOK keys are stored only as AES-GCM ciphertext in local IndexedDB and require a user-created passphrase to unlock; the key is decrypted in browser memory only while unlocked.
 - Chat sends only the current question after a visible checkbox confirmation. It does not send files, prior assistant messages or a transcript.
 - Documents and image pixels are read and processed in the browser. The workspace contains no upload route.
 - The website builder escapes user-provided text and uses a sandboxed iframe with no script permission.
-- Local color-theme preference is the only workspace value stored in localStorage.
+- Local color-theme preference is the only workspace value stored in localStorage. Encrypted provider-vault data is stored separately in IndexedDB; it is not synchronized.
 - The page is marked \`noindex,nofollow\` while it remains an experimental workspace.
 
 ## Release gate
@@ -50,3 +51,14 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 2. Resolve any CI regressions before merging.
 3. Verify the public GitHub Pages bytes after merge.
 4. Production deployment is a separate step. No merge or deployment is performed by this change.
+
+## Personal provider vault limitations
+
+- The vault supports Gemini, Groq and OpenRouter through fixed HTTPS endpoints. Users supply their own model IDs and keys.
+- Gemini uses the Interactions REST API with the `x-goog-api-key` header. Groq and OpenRouter use their OpenAI-compatible Chat Completions endpoints and bearer authentication.
+- Keys are encrypted with AES-GCM-256; a PBKDF2-SHA256-derived non-extractable key uses 310,000 iterations. The vault auto-locks after 10 minutes of inactivity and on page exit.
+- Only encrypted ciphertext, salt, IV, KDF metadata and update timestamp are stored in IndexedDB. No key is placed in localStorage, HTML, URL, source control, or project Gateway requests.
+- This remains client-side code. Encryption at rest does not prevent malicious same-origin JavaScript, browser extensions, malware, or an unlocked-browser compromise from reading a key. This mode is experimental and not a production credential vault.
+- Each provider prompt, connection test and model-comparison request is sent directly to the chosen provider. Provider usage limits, pricing, retention and terms apply. Browser CORS may prevent a provider from accepting direct web requests.
+- The model comparison sends the same prompt to two providers in parallel and consumes usage on both.
+- OpenAI's official API key guidance explicitly advises against browser/mobile API-key use; an OpenAI integration is deferred until the site has user authentication and a server-side, per-user secret vault.
