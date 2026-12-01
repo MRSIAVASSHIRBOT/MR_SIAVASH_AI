@@ -1,29 +1,31 @@
-# Homepage design direction — 2026-12-01
+# Site-wide visual refresh — 2026-12-01
 
 ## Scope
 
-This design pass applies only to the public homepage (`index.html`). It does not replace the shared design-token contract or force a new palette onto Academy, Digital Studio, the Python course, or other route families. The homepage uses a self-contained nested-CSS layer, so its legacy shared stylesheet is not loaded on this route; other routes retain their existing styles.
+This pass replaces the previous homepage-only treatment with one Persian-first design language across public pages and interactive workspaces. Public routes load `assets/css/site-visual-system.css`; the Studio, Academy, Python course, content editor, legacy workspace and subtitle studio load `assets/css/workspace-visual-system.css` after their existing feature styles.
 
-## Decisions
+## Design direction
 
-- Keep Persian-first content, RTL layout, and the existing Vazirmatn font.
-- Use a graphite/slate-blue base with a restrained green detail for status and small highlights; do not make emerald the dominant surface color.
-- Improve the hero hierarchy and add a compact three-step learning principle strip: understand, build, evaluate.
-- Use CSS-only orbital depth, subtle floating motion, and restrained card/hover transitions. Disable decorative animation for reduced-motion users.
-- Keep the page framework-free and avoid adding remote image, animation, or JavaScript dependencies.
-- Preserve the existing theme toggle, mobile navigation, accessibility landmarks, and honest capability-status labels.
-- Add the stylesheet to the exact offline shell and bump the cache version.
+- Dark surfaces use ink, graphite and mineral blue; light mode uses warm paper and restrained ink. Copper is a small editorial accent, while green is reserved for status meaning.
+- Layout hierarchy relies on typography, editorial spacing, thin rules, numbered sections and route-specific composition rather than repeated gradient cards or floating AI-style orbs.
+- The homepage uses a personal field-notes composition: a clear working method, real learning paths, current projects and evidence-oriented publishing.
+- Interactive environments retain their own information architecture and controls. The workspace visual layer changes presentation, not course progress, editor state, local storage, search, filters, upload/export or support workflows.
+- Motion is reduced to small interface transitions. Reduced-motion and forced-colors preferences are supported.
+- Persian RTL and Vazirmatn remain the default. No new remote assets, UI framework, animation library or JavaScript dependency is introduced.
 
-## Reference review
+## Reference decisions
 
-- [MotionSites](https://motionsites.ai/): motion-led hero and section prompt inspiration. The current public homepage describes 500 prompts as available and offers an unlimited tier; this implementation does not assume the whole library is free.
-- [Land-book](https://land-book.com/): landing-page layout and composition reference. Direct page fetch was blocked during this review, so no specific design was copied.
-- [Recent.design](https://recent.design/): current inspiration feed for web, interface, branding, and motion.
-- [Landdding](https://landdding.com/): curated landing-page and template gallery, organized by category and platform.
-- [Font in Logo](https://fontinlogo.com/): useful for typeface research; brand typography is not copied. The site keeps Vazirmatn for Persian readability.
-- [Godly](https://godly.website/): currently redirects to Recent.design and is treated as the same inspiration destination rather than a separate reference.
-- [60fps.design](https://60fps.design/): interaction and micro-animation reference. Motion is intentionally low-amplitude and respects reduced-motion settings.
+- [Land-book](https://land-book.com/) and [Landdding](https://landdding.com/) inform page hierarchy and curation, not direct copying.
+- [Recent.design](https://recent.design/) is used as the current visual-reference feed. [Godly](https://godly.website/) currently redirects into Recent.design, so it is not counted as an independent source.
+- [MotionSites](https://motionsites.ai/) informs restrained motion ideas; the implementation does not assume the full prompt library is free.
+- [60fps.design](https://60fps.design/) informs small, useful interaction details, not constant animation.
+- [Font in Logo](https://fontinlogo.com/) is a type research reference only. The site does not copy other brands' marks or type identities.
+
+The intent is to avoid template sameness: fewer visual tricks, more specific editorial hierarchy, honest copy, and a distinct composition for each page family.
 
 ## Verification
 
-The homepage-specific test checks stylesheet wiring, route scoping, light/dark palette support, reduced-motion and forced-colors fallbacks, and service-worker precaching. Full repository and browser acceptance checks run in the existing GitHub Actions workflow.
+- Static page payload budget remains enforced for the homepage and heavier routes.
+- Repository tests cover route stylesheet ownership, PWA precache assets, theme metadata and content contracts.
+- Chromium checks exercise public routes, workspace routes, multiple responsive sizes, keyboard accessibility, reduced motion, WCAG checks, failed requests and Service Worker cache state.
+- Pages publication verification compares the deployed bytes of both visual-system stylesheets against the exact source commit.
