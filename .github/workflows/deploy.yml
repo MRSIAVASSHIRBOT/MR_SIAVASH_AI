@@ -49,6 +49,10 @@ jobs:
           node --check academy.js
           node --check studio-portfolio.js
           node --check assets/js/main.js
+          node --input-type=module --check < assets/js/ai-workspace.js
+          node --input-type=module --check < assets/js/workspace-studio.js
+          node --check assets/js/provider-vault-core.mjs
+          node --check assets/js/workspace-studio-core.mjs
           node --check assets/js/ecosystem-status.js
           node --check cloudflare/gateway/src/index.js
           node --check scripts/deploy-production-worker.mjs
