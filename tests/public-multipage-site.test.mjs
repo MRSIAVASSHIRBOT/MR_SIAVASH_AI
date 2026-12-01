@@ -69,6 +69,7 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     } else {
       assert.match(html, /assets\/css\/style\.css/);
     }
+    assert.match(html, /assets\\/css\\/site-visual-system\\.css/);
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
