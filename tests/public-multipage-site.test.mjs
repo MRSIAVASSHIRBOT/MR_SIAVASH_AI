@@ -69,7 +69,12 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     } else {
       assert.match(html, /assets\/css\/style\.css/);
     }
-    assert.ok(html.includes("./assets/css/site-visual-system.css"), "missing visual system stylesheet");
+    if (["tools.html", "content.html", "json-workbench.html"].includes(page)) {
+      assert.ok(html.includes("./assets/css/site-visual-compact.css"), "missing compact visual stylesheet");
+      assert.doesNotMatch(html, /site-visual-system\.css/);
+    } else {
+      assert.ok(html.includes("./assets/css/site-visual-system.css"), "missing visual system stylesheet");
+    }
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
@@ -138,8 +143,8 @@ test("active public design tokens and responsive controls use the graphite miner
   assert.match(css, /min-height:42px/);
 });
 
-test("service worker v80 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v80"/);
+test("service worker v81 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v81"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -191,7 +196,7 @@ test("published-content verification covers every public route and shared asset"
     "privacy.html",
     "favicon.svg",
     "manifest.webmanifest",
-    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/workspace-visual-system.css",
+    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
     "content.html",
