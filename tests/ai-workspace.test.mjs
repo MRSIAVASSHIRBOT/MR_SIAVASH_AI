@@ -9,6 +9,7 @@ const js = await readFile(new URL("../assets/js/ai-workspace.js", import.meta.ur
 const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const tools = await readFile(new URL("../tools.html", import.meta.url), "utf8");
 const audit = await readFile(new URL("../scripts/site-accessibility-e2e.cjs", import.meta.url), "utf8");
+const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 
 test("AI workspace is Persian RTL, private from indexing, and uses a restrictive script policy", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
@@ -133,4 +134,15 @@ test("support readiness check runs only on the canonical GitHub Pages origin", (
   assert.equal(supportAvailabilityAllowed("http://127.0.0.1:4174"), false);
   assert.equal(supportAvailabilityAllowed("http://localhost:3000"), false);
   assert.equal(supportAvailabilityAllowed("https://preview.example"), false);
+});
+
+test("AI workspace static shell and navigation are part of offline cache v82", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \\+ "v82"/);
+  assert.match(sw, /"\\.\\/ai-workspace\\.html"/);
+  assert.match(sw, /"\\.\\/assets\\/css\\/ai-workspace\\.css"/);
+  assert.match(sw, /"\\.\\/assets\\/js\\/ai-workspace\\.js"/);
+  assert.match(sw, /new URL\\("\\.\\/ai-workspace\\.html", scopeUrl\\)/);
+  assert.match(audit, /aiWorkspaceHtmlCached/);
+  assert.match(audit, /aiWorkspaceCssCached/);
+  assert.match(audit, /aiWorkspaceJsCached/);
 });
