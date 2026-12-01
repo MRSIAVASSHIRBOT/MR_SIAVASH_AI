@@ -63,7 +63,7 @@ test("interactive route families load workspace visual styles after their existi
   const pages = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "python.html", "subtitle-studio.html", "admin-support.html"];
   for (const page of pages) {
     const html = await read(page);
-    const stylesheets = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
+    const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
     assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
     assert.ok(html.includes("data-route-family="), page + " must declare its visual route family");
@@ -85,9 +85,9 @@ test("legacy route family identity is explicit and does not infer account or run
 
 test("the offline shell precaches both visual layers in v80", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v80"/);
-  assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
-  assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v80"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
+  assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
 });
 
 test("reduced-motion settings collapse semantic motion tokens", async () => {
