@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111426">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="فضای کار یکپارچه MR_SIAVASH_AI برای گفت‌وگو، جست‌وجو، ابزارهای محلی و قابلیت‌های هوش مصنوعی.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev; frame-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-workspace.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/ai-workspace.css">
+  <title>AI Workspace | MR_SIAVASH_AI</title>
+  <script src="./assets/js/ai-workspace.js" defer></script>
+</head>
+<body data-route-family="ai-workspace">
+  <a class="skip-link" href="#workspaceMain">رفتن به محتوای اصلی</a>
+  <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="بستن منو" hidden></button>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="منوی فضای کار">
+      <div class="sidebar-brand">
+        <a class="brand-mark" href="./index.html" aria-label="بازگشت به سایت">M<span>/</span></a>
+        <div><strong>MR_SIAVASH_AI</strong><small>AI WORKSPACE</small></div>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-controls="workspaceSidebar" aria-label="بستن منو">×</button>
+      </div>
+      <div class="sidebar-profile">
+        <span class="profile-avatar" aria-hidden="true">SI</span>
+        <span class="profile-copy"><strong>فضای کار شخصی</strong><small>حالت مهمان · محلی</small></span>
+        <span class="presence-dot" aria-label="حالت مهمان"></span>
+      </div>
+      <nav class="workspace-nav" aria-label="ابزارها">
+        <div class="nav-group">
+          <p class="nav-heading">عمومی</p>
+          <button class="nav-item is-active" type="button" data-go="home"><span class="nav-icon">⌂</span><span>خانه</span></button>
+          <button class="nav-item" type="button" data-go="chat"><span class="nav-icon">◌</span><span>چت هوشمند</span><span class="nav-state state-live">فعال</span></button>
+          <button class="nav-item" type="button" data-go="voice"><span class="nav-icon">◖</span><span>چت صوتی</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="account"><span class="nav-icon">◎</span><span>مدیریت حساب کاربری</span></button>
+          <button class="nav-item" type="button" data-go="search"><span class="nav-icon">⌕</span><span>جست‌وجوی هوشمند</span><span class="nav-state state-live">فعال</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">تولید محتوا</p>
+          <button class="nav-item" type="button" data-go="generateText"><span class="nav-icon">≋</span><span>تولید متن</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="documents"><span class="nav-icon">▤</span><span>دستیار اسناد</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="imageGenerate"><span class="nav-icon">▧</span><span>تولید تصویر</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="imageEditor"><span class="nav-icon">✎</span><span>ویرایشگر تصویر</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="videoGenerate"><span class="nav-icon">▹</span><span>تولید ویدیو</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="animateImage"><span class="nav-icon">▣</span><span>متحرک‌سازی تصویر</span><span class="nav-state state-soon">بعداً</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">موسیقی و صدا</p>
+          <button class="nav-item" type="button" data-go="musicGenerate"><span class="nav-icon">♫</span><span>آهنگسازی موسیقی</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="lyrics"><span class="nav-icon">≡</span><span>دستیار ترانه‌سرا</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="tts"><span class="nav-icon">◖</span><span>تبدیل متن به گفتار</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="audioIdentify"><span class="nav-icon">⌕</span><span>تشخیص آهنگ از ویدیو</span><span class="nav-state state-soon">بعداً</span></button>
+          <button class="nav-item" type="button" data-go="musicSearch"><span class="nav-icon">♫</span><span>جست‌وجو و پخش آهنگ</span><span class="nav-state state-soon">بعداً</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-heading">توسعه</p>
+          <button class="nav-item" type="button" data-go="websiteBuilder"><span class="nav-icon">⌘</span><span>سازنده وب‌سایت</span><span class="nav-state state-local">محلی</span></button>
+          <button class="nav-item" type="button" data-go="developer"><span class="nav-icon">‹/›</span><span>ابزارهای توسعه</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="./privacy.html">حریم خصوصی</a>
+        <a href="./index.html">بازگشت به سایت اصلی ↗</a>
+        <small>نسخه آزمایشی فضای کار · ۰۱</small>
+      </div>
+    </aside>
+
+    <main class="workspace-main" id="workspaceMain">
+      <header class="workspace-topbar">
+        <div class="topbar-leading">
+          <button class="menu-button" id="sidebarOpen" type="button" aria-controls="workspaceSidebar" aria-label="بازکردن منو" aria-expanded="false">☰</button>
+          <div class="topbar-title"><span>MR_SIAVASH_AI</span><strong id="activeTitle">خانه</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="connection-pill"><i></i> فضای کار محلی</span>
+          <button class="theme-button" id="themeToggle" type="button" aria-label="تغییر پوسته">◐</button>
+          <a class="profile-chip" href="./identity.html"><span>SI</span><b>مهمان</b></a>
+        </div>
+      </header>
+
+      <div class="workspace-content">
+        <section class="view is-active" data-panel="home" aria-labelledby="welcomeTitle">
+          <div class="welcome-hero">
+            <div class="welcome-copy">
+              <span class="eyebrow">YOUR PERSONAL AI WORKSPACE</span>
+              <h1 id="welcomeTitle">سلام، به فضای کارت خوش آمدی.</h1>
+              <p>ابزارهایت را از یک نقطه مدیریت کن؛ از جست‌وجو و گفت‌وگو تا ویرایش محلی فایل‌ها و ساخت صفحات وب.</p>
+              <div class="welcome-actions">
+                <button class="button button-primary" type="button" data-go="chat">شروع گفت‌وگو <span aria-hidden="true">←</span></button>
+                <button class="button button-quiet" type="button" data-go="search">جست‌وجوی محتوا</button>
+              </div>
+            </div>
+            <div class="welcome-mark" aria-hidden="true"><span>MR</span><i>AI / 01</i><b></b></div>
+          </div>
+          <div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>از کجا شروع کنیم؟</h2><p>ابزارهای قابل استفاده همین نسخه در اولویت قرار گرفته‌اند.</p></div><span class="section-counter">۰۱ — ۰۵</span></div>
+          <div class="quick-grid">
+            <button class="quick-card" type="button" data-go="imageGenerate"><span class="quick-icon">▧</span><span class="quick-status state-soon">سرویس متصل نیست</span><strong>تولید تصویر</strong><small>تولید تصویر با مدل هوش مصنوعی</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="imageEditor"><span class="quick-icon">✎</span><span class="quick-status state-local">فعال در مرورگر</span><strong>ویرایشگر تصویر</strong><small>چرخش و خروجی گرفتن بدون آپلود فایل</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="generateText"><span class="quick-icon">≋</span><span class="quick-status state-soon">سرویس متصل نیست</span><strong>تولید متن</strong><small>تولید محتوای عمومی با مدل زبانی</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="websiteBuilder"><span class="quick-icon">⌘</span><span class="quick-status state-local">فعال در مرورگر</span><strong>سازنده وب‌سایت</strong><small>ساخت پیش‌نمایش و خروجی HTML ساده</small><span class="quick-arrow">←</span></button>
+            <button class="quick-card" type="button" data-go="search"><span class="quick-icon">⌕</span><span class="quick-status state-live">فعال</span><strong>جست‌وجوی هوشمند</strong><small>جست‌وجو میان صفحات و دوره‌های سایت</small><span class="quick-arrow">←</span></button>
+          </div>
+          <div class="home-bottom-grid">
+            <article class="info-panel"><span class="eyebrow">CURRENT SESSION</span><h3>وضعیت فضای کار</h3><div class="status-row"><span>گفت‌وگوی دانش‌محور</span><b class="state-live">فعال با تأیید شما</b></div><div class="status-row"><span>ابزارهای محلی</span><b class="state-local">۴ ابزار</b></div><div class="status-row"><span>تولید رسانه با مدل</span><b class="state-soon">در انتظار اتصال</b></div><p class="fine-print">گفت‌وگوها و فایل‌هایی که در این صفحه استفاده می‌کنی در حافظه ابری ذخیره نمی‌شوند؛ چت فقط برای درخواست جاری به سرویس سایت ارسال می‌شود.</p></article>
+            <article class="info-panel"><span class="eyebrow">PRODUCT PRINCIPLE</span><h3>قابلیت واقعی، نه دکمه نمایشی</h3><p>ابزاری که سرویس پشت آن آماده نیست، صریحاً مشخص شده است. این کار کمی کمتر پرزرق‌وبرق است، اما دست‌کم معلوم است چه چیزی واقعاً کار می‌کند.</p><a class="text-link" href="./privacy.html">مشاهده توضیحات حریم خصوصی ←</a></article>
+          </div>
+        </section>
+
+        <section class="view" data-panel="chat" aria-labelledby="chatTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">GROUNDED SITE ASSISTANT</span><h1 id="chatTitle">چت هوشمند</h1><p>دستیار فعلی فقط درباره محتوای تأییدشده MR_SIAVASH_AI پاسخ می‌دهد. این بخش هنوز مدل گفت‌وگوی عمومی یا حافظه مکالمه ندارد.</p></div>
+          <div class="chat-workspace">
+            <div class="chat-notice"><b>محدوده دستیار</b><span>فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.</span></div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="assistant-message"><span class="message-avatar">AI</span><p>سلام. درباره دوره‌ها، ابزارها، صفحات و پروژه‌های عمومی این سایت بپرس.</p></div></div>
+            <form class="chat-form" id="chatForm">
+              <label for="chatInput">پیام شما</label>
+              <textarea id="chatInput" rows="3" maxlength="1200" placeholder="مثلاً دوره پایتون چه بخش‌هایی دارد؟" required></textarea>
+              <div class="chat-form-footer"><label class="consent-label"><input id="chatConsent" type="checkbox" required><span>می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس سایت ارسال شود.</span></label><button class="button button-primary" type="submit">ارسال پیام</button></div>
+              <p class="form-status" id="chatStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" data-panel="voice" aria-labelledby="voiceTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">BROWSER VOICE OUTPUT</span><h1 id="voiceTitle">چت صوتی</h1><p>در این نسخه، تبدیل متن به گفتار با موتور صوتی خود مرورگر انجام می‌شود. ورودی صوتی و مکالمه دوطرفه هنوز متصل نیست.</p></div>
+          <div class="tool-panel"><label for="voiceChatText">متنی که باید خوانده شود</label><textarea id="voiceChatText" rows="6" maxlength="4000" placeholder="متن فارسی را اینجا بنویس..."></textarea><div class="control-row"><label for="voiceChatSelect">صدای دستگاه</label><select id="voiceChatSelect"><option value="">صدای پیش‌فرض مرورگر</option></select><button class="button button-primary" id="voiceChatSpeak" type="button">پخش گفتار</button><button class="button button-quiet" id="voiceChatStop" type="button">توقف</button></div><p class="form-status" id="voiceChatStatus" role="status"></p></div>
+        </section>
+
+        <section class="view" data-panel="account" aria-labelledby="accountTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">ACCOUNT & PRIVACY</span><h1 id="accountTitle">مدیریت حساب کاربری</h1><p>در حال حاضر این فضای کار بدون ورود و به‌صورت مهمان اجرا می‌شود.</p></div>
+          <div class="account-panel"><span class="account-large-avatar">SI</span><div><h2>حساب ابری هنوز فعال نشده است.</h2><p>سامانه ثبت‌نام، ورود، بازیابی حساب و ذخیره‌سازی خصوصی هنوز به این سایت متصل نیست. به همین دلیل فرم رمز عبور نمایشی یا ورود ساختگی قرار نداده‌ایم.</p><div class="account-actions"><a class="button button-primary" href="./privacy.html">سیاست حریم خصوصی</a><a class="button button-quiet" href="./identity.html">نمایه عمومی</a></div></div></div>
+        </section>
+
+        <section class="view" data-panel="search" aria-labelledby="searchTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL KNOWLEDGE INDEX</span><h1 id="searchTitle">جست‌وجوی هوشمند</h1><p>جست‌وجو در صفحات، دوره‌ها و مطالب عمومی سایت؛ داده‌ها از شاخص محلی خود سایت خوانده می‌شوند.</p></div>
+          <div class="tool-panel"><form id="searchForm" class="search-form"><label for="searchInput">عبارت مورد جست‌وجو</label><div class="search-control"><input id="searchInput" type="search" maxlength="100" placeholder="نام دوره، ابزار یا موضوع..." required><button class="button button-primary" type="submit">جست‌وجو</button></div></form><p class="form-status" id="searchStatus" role="status"></p><div class="search-results" id="searchResults" aria-live="polite"></div></div>
+        </section>
+
+        <section class="view" data-panel="documents" aria-labelledby="documentsTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">PRIVATE BROWSER TOOL</span><h1 id="documentsTitle">دستیار اسناد</h1><p>فایل متنی را در همین مرورگر باز کن تا پیش‌نمایش و آمار پایه آن را ببینی. فایل به سرور ارسال نمی‌شود.</p></div>
+          <div class="tool-panel"><label for="documentFile">انتخاب فایل متنی</label><input id="documentFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json"><p class="fine-print">قالب‌های پشتیبانی‌شده: TXT، MD، CSV و JSON · حداکثر ۱ مگابایت. PDF و فایل‌های Office در این نسخه پشتیبانی نمی‌شوند.</p><div class="document-stats" id="documentStats" hidden></div><label for="documentPreview">پیش‌نمایش محلی</label><pre class="document-preview" id="documentPreview" tabindex="0">پس از انتخاب فایل، متن آن اینجا نمایش داده می‌شود.</pre><p class="form-status" id="documentStatus" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="view" data-panel="imageEditor" aria-labelledby="imageTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL CANVAS EDITOR</span><h1 id="imageTitle">ویرایشگر تصویر</h1><p>ویرایش پایه روی دستگاه شما انجام می‌شود. این ابزار تولید تصویر با هوش مصنوعی نیست و فایل را آپلود نمی‌کند.</p></div>
+          <div class="tool-panel"><label for="imageFile">انتخاب تصویر PNG، JPG یا WebP</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="fine-print">حداکثر حجم ۶ مگابایت و حداکثر ۲۰ مگاپیکسل. فایل خارج از مرورگر ارسال نمی‌شود.</p><div class="image-stage"><canvas id="imageCanvas" aria-label="پیش‌نمایش تصویر ویرایش‌شده" hidden></canvas><p id="imagePlaceholder">پیش‌نمایش تصویر پس از انتخاب فایل در این قسمت نشان داده می‌شود.</p></div><div class="control-row"><button class="button button-quiet" id="rotateImage" type="button" disabled>چرخش ۹۰ درجه</button><button class="button button-primary" id="downloadImage" type="button" disabled>ذخیره تصویر</button></div><p class="form-status" id="imageStatus" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="view" data-panel="tts" aria-labelledby="ttsTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">TEXT TO SPEECH</span><h1 id="ttsTitle">تبدیل متن به گفتار</h1><p>از قابلیت Speech Synthesis مرورگر و صداهای نصب‌شده روی دستگاه استفاده می‌شود؛ کیفیت و صدای فارسی به مرورگر و سیستم‌عامل بستگی دارد.</p></div>
+          <div class="tool-panel"><label for="ttsText">متن موردنظر</label><textarea id="ttsText" rows="6" maxlength="4000" placeholder="متن را برای خواندن وارد کن..."></textarea><div class="control-row"><label for="ttsVoice">انتخاب صدا</label><select id="ttsVoice"><option value="">صدای پیش‌فرض دستگاه</option></select><label for="ttsRate">سرعت</label><input id="ttsRate" type="range" min="0.7" max="1.3" step="0.1" value="1"><button class="button button-primary" id="ttsSpeak" type="button">پخش</button><button class="button button-quiet" id="ttsStop" type="button">توقف</button></div><p class="form-status" id="ttsStatus" role="status"></p></div>
+        </section>
+
+        <section class="view" data-panel="websiteBuilder" aria-labelledby="builderTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">LOCAL HTML BUILDER</span><h1 id="builderTitle">سازنده وب‌سایت</h1><p>یک صفحه معرفی ساده بساز، پیش‌نمایش بگیر و فایل HTML را دریافت کن. این ابزار مولد هوش مصنوعی یا میزبان وب نیست.</p></div>
+          <div class="builder-layout"><form class="tool-panel builder-form" id="builderForm"><label for="siteTitleInput">عنوان صفحه</label><input id="siteTitleInput" maxlength="80" value="وب‌سایت من" required><label for="siteDescriptionInput">توضیح کوتاه</label><textarea id="siteDescriptionInput" rows="4" maxlength="600">این اولین صفحه وب من است.</textarea><label for="siteButtonInput">متن پیوند</label><input id="siteButtonInput" maxlength="40" value="بیشتر بدانید"><label for="siteColorInput">رنگ اصلی</label><select id="siteColorInput"><option value="#6d67e8">بنفش</option><option value="#315d80">آبی</option><option value="#805b45">قهوه‌ای</option></select><button class="button button-primary" type="submit">به‌روزرسانی پیش‌نمایش</button><button class="button button-quiet" id="downloadWebsite" type="button">دریافت فایل HTML</button><p class="form-status" id="builderStatus" role="status" aria-live="polite"></p></form><div class="preview-panel"><div class="preview-heading"><strong>پیش‌نمایش</strong><span>فقط HTML ثابت</span></div><iframe id="websitePreview" title="پیش‌نمایش صفحه ساخته‌شده" sandbox="" referrerpolicy="no-referrer"></iframe></div></div>
+        </section>
+
+        <section class="view" data-panel="developer" aria-labelledby="developerTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">DEVELOPER TOOLBOX</span><h1 id="developerTitle">ابزارهای توسعه</h1><p>ابزارهای سبک و مستقل فعلی سایت و مسیرهای آموزشی مهندسی نرم‌افزار.</p></div>
+          <div class="developer-grid"><a class="developer-card" href="./tools.html"><span>▦</span><strong>فهرست ابزارها</strong><small>مشاهده همه ابزارهای موجود</small></a><a class="developer-card" href="./json-workbench.html"><span>{ }</span><strong>JSON Workbench</strong><small>بررسی و قالب‌بندی JSON</small></a><a class="developer-card" href="./academy.html"><span>⌘</span><strong>آکادمی برنامه‌نویسی</strong><small>مسیرهای HTML، CSS، JavaScript و Git</small></a><a class="developer-card" href="./projects.html"><span>◫</span><strong>پروژه‌ها</strong><small>بررسی وضعیت پروژه‌های عمومی</small></a></div>
+        </section>
+
+        <section class="view" data-panel="planned" aria-labelledby="plannedTitle" hidden>
+          <div class="view-heading"><span class="eyebrow">CAPABILITY STATUS</span><h1 id="plannedTitle">این قابلیت هنوز متصل نیست.</h1><p id="plannedDescription">برای فعال‌کردن این امکان به یک سرویس پردازش یا مدل سازگار و آزمون یکپارچه نیاز است.</p></div>
+          <div class="planned-panel"><span class="planned-symbol">◌</span><div><b class="state-soon">در انتظار اتصال سرویس</b><h2 id="plannedName">قابلیت برنامه‌ریزی‌شده</h2><p id="plannedDetails">رابط کاربری به‌تنهایی تولید خروجی واقعی انجام نمی‌دهد. پس از آماده‌شدن سرویس، قرارداد API، هزینه، حریم خصوصی و کنترل خطا باید بررسی شوند.</p><a class="text-link" href="./projects.html">مشاهده مسیر توسعه ←</a></div></div>
+        </section>
+      </div>
+      <footer class="workspace-footer"><span>MR_SIAVASH_AI · AI WORKSPACE</span><span>وضعیت قابلیت‌ها بر اساس اتصال واقعی سرویس‌ها</span></footer>
+    </main>
+  </div>
+</body>
+</html>
