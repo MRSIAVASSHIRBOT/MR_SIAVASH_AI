@@ -111,3 +111,8 @@ body[data-route-family="studio"] .text-link { color:var(--accent-strong)!importa
 body[data-route-family="studio"] #projectSearch { background:var(--bg)!important; color:var(--text)!important; border-color:var(--line-strong)!important; }
 body[data-route-family="studio"] #projectSearch::placeholder { color:var(--muted)!important; opacity:1; }
 body[data-route-family="academy-content-studio"] .site-footer > a:not(.footer-brand) { color:var(--accent-strong)!important; }
+
+/* Studio route: keep secondary labels readable on the dark shell. */
+body[data-route-family="studio"] .section-footnote,
+body[data-route-family="studio"] .local-badge,
+body[data-route-family="studio"] .journal-list > article > span { color:var(--muted)!important; }
