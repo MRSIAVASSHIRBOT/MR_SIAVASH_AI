@@ -6,15 +6,18 @@ import vm from "node:vm";
 const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const validRegistry = JSON.stringify({ schema: "mr-siavash-ai-module-registry", version: 1, modules: [{}] });
 
-test("offline shell includes the local JSON workbench page and modules", () => {
+test("offline shell includes the local JSON workbench and AI workspace files", () => {
   assert.match(source, /"\.\/json-workbench\.html"/);
   assert.match(source, /"\.\/assets\/css\/json-workbench\.css"/);
   assert.match(source, /"\.\/assets\/js\/json-workbench\.js"/);
   assert.match(source, /"\.\/assets\/js\/json-workbench-core\.mjs"/);
+  assert.match(source, /"\.\/ai-workspace\.html"/);
+  assert.match(source, /"\.\/assets\/css\/ai-workspace\.css"/);
+  assert.match(source, /"\.\/assets\/js\/ai-workspace\.js"/);
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v81"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v82"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -101,6 +104,21 @@ test("service worker bypasses unknown and query-string navigation requests", () 
   assert.equal(dispatchFetch(listeners, {
     method: "GET", mode: "navigate", url: "https://example.test/app/?next=private"
   }), null);
+});
+
+
+test("AI workspace navigation is cached for offline entry", async () => {
+  const { listeners, writes } = createHarness(async () => new Response("<html></html>", {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" }
+  }));
+  const url = "https://example.test/app/ai-workspace.html";
+  const response = dispatchFetch(listeners, {
+    method: "GET", mode: "navigate", url
+  });
+  assert.ok(response instanceof Promise);
+  assert.equal((await response).status, 200);
+  assert.equal(writes.some(item => item.key === url), true);
 });
 
 test("navigation caches only successful HTML responses for the app document", async () => {
