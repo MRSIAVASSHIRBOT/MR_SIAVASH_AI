@@ -32,8 +32,8 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v81", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v81"/);
+test("offline shell precaches the shared stylesheet and advances to cache v84", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });

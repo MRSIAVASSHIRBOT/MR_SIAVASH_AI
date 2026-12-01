@@ -61,8 +61,8 @@ test("content page and its assets are in the exact Pages publication manifest an
   assert.match(sitemap, /\/content\.html/);
 });
 
-test("content library shell assets and direct route are available offline in cache v81", () => {
-  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v81";'));
+test("content library shell assets and direct route are available offline in cache v84", () => {
+  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v84";'));
   for (const asset of ["./content.html", "./assets/css/content.css", "./assets/css/site-visual-compact.css", "./assets/js/content.js"]) {
     assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
   }
