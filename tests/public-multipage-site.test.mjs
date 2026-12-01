@@ -64,7 +64,7 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
     if (page === "index.html") {
-      assert.match(html, /assets\/css\/home-experience\.css/);
+      assert.match(html, /assets\/css\/site-visual-system\.css/);
       assert.doesNotMatch(html, /assets\/css\/style\.css/);
     } else {
       assert.match(html, /assets\/css\/style\.css/);
@@ -165,7 +165,7 @@ test("service worker v80 precaches all active public pages and privacy assets", 
     "assets/css/tools.css",
     "assets/js/tools.js",
     "favicon.svg",
-    "assets/css/style.css",
+    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
   ]) assert.ok(sw.includes(path), path);
@@ -188,7 +188,7 @@ test("published-content verification covers every public route and shared asset"
     "privacy.html",
     "favicon.svg",
     "manifest.webmanifest",
-    "assets/css/style.css",
+    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
     "content.html",
