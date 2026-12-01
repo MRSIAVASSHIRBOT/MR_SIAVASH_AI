@@ -18,7 +18,8 @@ test("AI workspace is Persian RTL, private from indexing, and uses a restrictive
   assert.match(html, /script-src 'self'/);
   assert.match(html, /object-src 'none'/);
   assert.doesNotMatch(html, /frame-ancestors/);
-  assert.ok(html.includes("connect-src 'self' https://fonts.googleapis.com"));
+  assert.match(html, /style-src 'self' https:\/\/fonts\.googleapis\.com/);
+  assert.match(html, /font-src 'self' https:\/\/fonts\.gstatic\.com/);
   assert.match(html, /connect-src 'self' https:\/\/mr-siavash-ai-gateway\.mrsiavashirbot\.workers\.dev/);
   assert.match(html, /assets\/css\/ai-workspace\.css/);
   assert.match(html, /assets\/js\/ai-workspace\.js/);
