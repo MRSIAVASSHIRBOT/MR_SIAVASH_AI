@@ -7,6 +7,7 @@ export const STATIC_PAGE_BUDGETS = Object.freeze([
   { page: "tools.html", maxBytes: 41_000 },
   { page: "content.html", maxBytes: 43_000 },
   { page: "json-workbench.html", maxBytes: 44_000 },
+  { page: "ai-workspace.html", maxBytes: 205_000 },
   { page: "academy.html", maxBytes: 450_000 },
   { page: "python.html", maxBytes: 330_000 },
 ]);
