@@ -20,7 +20,7 @@ test("foundation homepage replaces the previous layered hero with the focused ec
   assert.doesNotMatch(index, /class="orbit orbit-outer"/);
 });
 
-test("active homepage uses its scoped Slate Blue design layer while legacy and course routes retain their own layers", () => {
+test("active homepage uses the unified mineral-blue layer while workspace routes retain their own layers", () => {
   assert.match(home, /href="\.\/assets\/css\/home-experience\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
