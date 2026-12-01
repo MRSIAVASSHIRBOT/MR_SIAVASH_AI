@@ -116,3 +116,8 @@ body[data-route-family="academy-content-studio"] .site-footer > a:not(.footer-br
 body[data-route-family="studio"] .section-footnote,
 body[data-route-family="studio"] .local-badge,
 body[data-route-family="studio"] .journal-list > article > span { color:var(--muted)!important; }
+
+/* Studio journal cards: correct nested legacy text colors under the editorial shell. */
+body[data-route-family="studio"] .journal-list article p { color:var(--muted)!important; }
+body[data-route-family="studio"] .journal-list article h3 { color:var(--text)!important; }
+body[data-route-family="studio"] .journal-list article small { color:var(--muted)!important; }
