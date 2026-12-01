@@ -1924,17 +1924,18 @@ test("crawler directives and sitemap only advertise public site routes", async (
 });
 
 
-test("public pages keep install metadata and browser chrome colors consistent", async () => {
+test("public pages keep install metadata and graphite browser chrome consistent", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   const pages = ["index.html", "404.html", "privacy.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html"];
   for (const page of pages) {
     const source = await readFile(new URL("../" + page, import.meta.url), "utf8");
-    assert.match(source, /<link\s+rel="manifest"\s+href="\.\/manifest\.webmanifest"/i, page + " must expose the install manifest");
-    const theme = source.match(/<meta\s+name="theme-color"\s+content="([^"]+)"/i);
+    assert.match(source, /<link\\s+rel="manifest"\\s+href="\\.\\/manifest\\.webmanifest"/i, page + " must expose the install manifest");
+    const theme = source.match(/<meta\\s+name="theme-color"\\s+content="([^"]+)"/i);
     assert.ok(theme, page + " must declare a browser theme color");
-    if (page === "index.html" || page === "404.html" || page === "privacy.html") assert.equal(theme[1], manifest.theme_color, page + " must use the active Dark Emerald browser chrome");
-    else assert.equal(theme[1], "#f2f0e9", page + " retains the light editorial subpage chrome");
+    assert.equal(theme[1], manifest.theme_color, page + " must use the active graphite browser chrome");
+    assert.match(source, /<meta\\s+name="color-scheme"\\s+content="dark light"/i);
   }
+  assert.equal(manifest.theme_color, "#111820");
   assert.equal(manifest.background_color, manifest.theme_color, "installed app launch canvas must match its primary homepage");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
