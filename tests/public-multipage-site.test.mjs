@@ -132,8 +132,8 @@ test("active public design tokens and responsive controls use the Dark Emerald i
   assert.match(css, /min-height:44px/);
 });
 
-test("service worker v78 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v78"/);
+test("service worker v79 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v79"/);
   for (const path of [
     "learn.html",
     "projects.html",
