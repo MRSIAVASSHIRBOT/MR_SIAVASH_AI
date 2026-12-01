@@ -33,7 +33,8 @@ test("Prompt Studio uses versioned local storage with bounded JSON import/export
   assert.match(core, /MAX_PROMPTS = 60/);
   assert.match(core, /MAX_PROMPT_BYTES = 100 \* 1024/);
   assert.match(core, /PROMPT_SCHEMA = "mr-siavash-ai-prompt-library"/);
-  assert.match(app, /localStorage\.setItem\(PROMPT_STORAGE_KEY/);
+  assert.match(app, /localStorage\.setItem\(key/);
+  assert.match(app, /writeLocalList\(PROMPT_STORAGE_KEY/);
   assert.match(app, /parsePromptImport/);
   assert.match(app, /serializePromptExport/);
   assert.match(app, /mergePrompts/);
@@ -47,7 +48,7 @@ test("local session shelf is explicit, bounded, and has deletion and Markdown ex
   assert.match(app, /saveCurrentSession/);
   assert.match(app, /sessionToMarkdown/);
   assert.match(app, /clearAllSessions/);
-  assert.match(app, /data-session-delete/);
+  assert.match(app, /dataset\.sessionDelete/);
   assert.match(app, /#clearAllSessions/);
   assert.match(html, /ذخیره‌سازی محلی این قابلیت‌ها رمزنگاری‌شده نیست/);
   assert.match(privacy, /کتابخانه پرامپت و جلسه‌های ذخیره‌شده/);
