@@ -609,6 +609,9 @@ import {
         if (match) executeCommand(match);
       }
     });
+    $("#commandDialog").addEventListener("cancel", () => {
+      $("#commandSearch").value = "";
+    });
     $("#commandDialog").addEventListener("click", event => {
       if (event.target === $("#commandDialog")) $("#commandDialog").close();
     });
