@@ -10,6 +10,10 @@ export function supportGate(payload) {
     Number.isInteger(days) && days >= MIN_RETENTION_DAYS && days <= MAX_RETENTION_DAYS;
 }
 
+export function supportAvailabilityAllowed(origin) {
+  return origin === "https://mrsiavasshirbot.github.io";
+}
+
 export function supportTrackingGate(payload) {
   return payload?.status === "ready" && payload?.dependencies?.database === "ready";
 }
@@ -90,6 +94,14 @@ async function checkAvailability() {
   const trackForm = $("#ticketTrackForm");
   const requestStatus = $("#supportRequestStatus");
   const trackResult = $("#ticketTrackResult");
+  if (typeof location === "undefined" || !supportAvailabilityAllowed(location.origin)) {
+    setFormEnabled(requestForm, false);
+    setFormEnabled(trackForm, false);
+    const note = "بررسی آنلاین پشتیبانی فقط روی دامنه عمومی سایت انجام می‌شود؛ در محیط محلی یا پیش‌نمایش، Gateway فراخوانی نمی‌شود.";
+    status(requestStatus, note);
+    status(trackResult, note);
+    return false;
+  }
   try {
     const health = await request("/v1/health/ready");
     const intakeEnabled = supportGate(health);
