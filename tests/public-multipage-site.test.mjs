@@ -133,7 +133,7 @@ test("active public design tokens and responsive controls use the graphite miner
     "--copper:#bd8c6b",
   ]) assert.ok(css.includes(token), token);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /@media\(max-width:700px\)/);
+  assert.match(css, /@media\s*\(max-width:720px\)/);
   assert.match(css, /min-height:42px/);
 });
 
