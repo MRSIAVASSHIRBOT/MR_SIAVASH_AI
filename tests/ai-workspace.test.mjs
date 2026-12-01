@@ -120,6 +120,7 @@ test("layout supports mobile navigation, visible focus, and reduced motion", () 
   assert.match(html, /id="sidebarScrim"/);
   assert.match(html, /aria-hidden="true"><\/span>/);
   assert.ok(css.includes("inset-inline-start:0;inset-inline-end:auto;width:min(310px,88vw)"));
+  assert.ok(css.includes("transform:none;visibility:hidden;opacity:0;pointer-events:none;"));
   assert.ok(js.includes('sidebar.setAttribute("inert", "")'));
   assert.ok(js.includes('speech.addEventListener("voiceschanged", refresh)'));
   assert.match(html, /aria-live="polite"/);
@@ -137,12 +138,12 @@ test("support readiness check runs only on the canonical GitHub Pages origin", (
 });
 
 test("AI workspace static shell and navigation are part of offline cache v82", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \\+ "v82"/);
-  assert.match(sw, /"\\.\\/ai-workspace\\.html"/);
-  assert.match(sw, /"\\.\\/assets\\/css\\/ai-workspace\\.css"/);
-  assert.match(sw, /"\\.\\/assets\\/js\\/ai-workspace\\.js"/);
-  assert.match(sw, /new URL\\("\\.\\/ai-workspace\\.html", scopeUrl\\)/);
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v82"'));
+  assert.ok(sw.includes('"./ai-workspace.html"'));
+  assert.ok(sw.includes('"./assets/css/ai-workspace.css"'));
+  assert.ok(sw.includes('"./assets/js/ai-workspace.js"'));
+  assert.ok(sw.includes('new URL("./ai-workspace.html", scopeUrl)'));
   assert.match(audit, /aiWorkspaceHtmlCached/);
   assert.match(audit, /aiWorkspaceCssCached/);
   assert.match(audit, /aiWorkspaceJsCached/);
-});
+});;
