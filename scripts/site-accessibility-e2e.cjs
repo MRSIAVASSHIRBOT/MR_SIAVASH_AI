@@ -294,10 +294,11 @@ async function auditPage(page, route) {
       workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css"),
       aiWorkspaceHtmlCached: await cached("ai-workspace.html"),
       aiWorkspaceCssCached: await cached("assets/css/ai-workspace.css"),
-      aiWorkspaceJsCached: await cached("assets/js/ai-workspace.js")
+      aiWorkspaceJsCached: await cached("assets/js/ai-workspace.js"),
+      providerVaultCoreCached: await cached("assets/js/provider-vault-core.mjs")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v82") {
+  if (serviceWorkerState.declaredCacheVersion !== "v83") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -305,8 +306,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v82") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v82: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v83") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v83: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -510,7 +511,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public, compact and workspace CSS HTTP 200, active Service Worker v82 and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public, compact and workspace CSS HTTP 200, active Service Worker v83, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
