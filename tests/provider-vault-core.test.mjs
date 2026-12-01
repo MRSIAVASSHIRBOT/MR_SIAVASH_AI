@@ -62,7 +62,7 @@ test("Gemini request uses the Interactions API and puts the key in a header, nev
   const result = await callProvider(sampleProfile, "سلام", {
     fetchImpl: async (url, options) => {
       captured = { url, options };
-      return new Response(JSON.stringify({ output_text: "پاسخ Gemini" }), {
+      return new Response(JSON.stringify({ status: "completed", steps: [{ type: "thought", content: [{ type: "text", text: "این نباید نمایش داده شود." }] }, { type: "model_output", content: [{ type: "text", text: "پاسخ Gemini" }] }], usage: { total_input_tokens: 4, total_output_tokens: 6, total_tokens: 10 } }), {
         status: 200, headers: { "Content-Type": "application/json" }
       });
     }
@@ -71,7 +71,23 @@ test("Gemini request uses the Interactions API and puts the key in a header, nev
   assert.equal(captured.options.headers["x-goog-api-key"], sampleProfile.apiKey);
   assert.equal(captured.url.includes(sampleProfile.apiKey), false);
   assert.equal(JSON.parse(captured.options.body).model, sampleProfile.model);
+  assert.equal(JSON.parse(captured.options.body).store, false);
   assert.equal(result.text, "پاسخ Gemini");
+  assert.equal(result.usage.inputTokens, 4);
+  assert.equal(result.usage.outputTokens, 6);
+  assert.equal(result.usage.totalTokens, 10);
+});
+
+test("Gemini REST parser extracts text only from model_output steps", async () => {
+  const result = await callProvider(sampleProfile, "test", {
+    fetchImpl: async () => new Response(JSON.stringify({
+      steps: [
+        { type: "thought", content: [{ type: "text", text: "internal step is not user output" }] },
+        { type: "model_output", content: [{ type: "text", text: "Part one" }, { type: "text", text: "Part two" }] }
+      ]
+    }), { status: 200, headers: { "Content-Type": "application/json" } })
+  });
+  assert.equal(result.text, "Part one\nPart two");
 });
 
 test("OpenAI-compatible Groq requests use bearer headers and a bounded request", async () => {
