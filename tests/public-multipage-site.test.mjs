@@ -46,7 +46,7 @@ const [
   "lab.html",
   "tools.html",
   "content.html",
-  "assets/css/style.css",
+  "assets/css/site-visual-system.css",
   "assets/js/main.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
@@ -73,9 +73,9 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
   }
-  assert.match(index, /پایتون، هوش مصنوعی و امنیت؛/);
-  assert.match(index, /شروع یادگیری/);
-  assert.match(index, /دیدن پروژه‌ها/);
+  assert.match(index, /از اولین خط کد تا/);
+  assert.match(index, /مسیرهای یادگیری/);
+  assert.match(index, /پروژه‌های در جریان/);
   assert.match(privacy, /حریم خصوصی/);
   assert.match(content, /id="contentList"/);
   assert.match(content, /id="contentArticleBody"/);
@@ -122,19 +122,19 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
 
 test("active public design tokens and responsive controls use the Dark Emerald identity", () => {
   for (const token of [
-    "--bg:#07110c",
-    "--surface:#0e1b14",
-    "--surface-2:#13261b",
-    "--border:#1f3a2b",
-    "--text:#e8f1ec",
-    "--muted:#9db3a6",
-    "--accent:#34d399",
-    "--accent-strong:#10b981",
-    "--warning:#fbbf24",
+    "--bg:#111820",
+    "--surface:#192532",
+    "--surface-2:#22313f",
+    "--line:rgba(195,209,224,.15)",
+    "--text:#edf1f4",
+    "--muted:#a7b3bf",
+    "--accent:#9eb9d2",
+    "--accent-strong:#d3e1ed",
+    "--copper:#bd8c6b",
   ]) assert.ok(css.includes(token), token);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\(max-width:700px\)/);
-  assert.match(css, /min-height:44px/);
+  assert.match(css, /min-height:42px/);
 });
 
 test("service worker v80 precaches all active public pages and privacy assets", () => {
@@ -202,8 +202,8 @@ test("PWA manifest opens the active homepage with Persian RTL metadata", () => {
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
-  assert.equal(manifest.theme_color, "#07110c");
-  assert.equal(manifest.background_color, "#07110c");
+  assert.equal(manifest.theme_color, "#111820");
+  assert.equal(manifest.background_color, "#111820");
 });
 
 test("learning paths link to practical courses and use inline SVG icons", () => {
