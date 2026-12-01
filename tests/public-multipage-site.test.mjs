@@ -166,7 +166,7 @@ test("service worker v80 precaches all active public pages and privacy assets", 
     "assets/css/tools.css",
     "assets/js/tools.js",
     "favicon.svg",
-    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/workspace-visual-system.css",
+    "assets/css/style.css",\n    "assets/css/site-visual-system.css",\n    "assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
   ]) assert.ok(sw.includes(path), path);
