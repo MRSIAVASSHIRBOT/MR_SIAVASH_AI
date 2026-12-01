@@ -88,7 +88,7 @@ test("legacy route family identity is explicit and does not infer account or run
 
 test("the offline shell precaches the token file and increments its cache version", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v79"/);
+  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v80"/);
   assert.match(sw, /"\.\/assets\/css\/design-tokens\.css"/);
 });
 
