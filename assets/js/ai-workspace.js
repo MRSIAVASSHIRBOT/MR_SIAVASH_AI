@@ -419,6 +419,15 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
     });
 
     $("#providerType").dispatchEvent(new Event("change"));
+
+    for (const eventName of ["pointerdown", "keydown", "input"]) {
+      document.addEventListener(eventName, () => {
+        if (vaultUnlocked) refreshVaultTimer();
+      }, { passive: true });
+    }
+    window.addEventListener("pageshow", () => {
+      if (!vaultUnlocked) initializeProviderVault();
+    });
     $("#providerList").addEventListener("click", async event => {
       const testButton = event.target.closest("[data-provider-test]");
       const removeButton = event.target.closest("[data-provider-remove]");
