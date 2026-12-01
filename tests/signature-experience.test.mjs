@@ -21,7 +21,7 @@ test("foundation homepage replaces the previous layered hero with the focused ec
 });
 
 test("active homepage uses the unified mineral-blue layer while workspace routes retain their own layers", () => {
-  assert.match(home, /href="\.\/assets\/css\/home-experience\.css"/);
+  assert.match(home, /href="\.\/assets\/css\/site-visual-system\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.doesNotMatch(home, /href="\.\/foundation\.css"|href="\.\/brand-refresh\.css"/);
