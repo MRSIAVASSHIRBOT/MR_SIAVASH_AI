@@ -17,6 +17,8 @@ MR_SIAVASH_AI is one ecosystem made of independently usable modules. Modules hav
 
 ## Current front-end release
 
+- **AI Workspace preview:** a separate Persian RTL app shell at `ai-workspace.html`, with consent-gated site Q&A, local search/document/image/speech/HTML tools, and explicit not-connected states for provider-dependent media features. See [AI Workspace implementation status](docs/AI_WORKSPACE_STATUS.md); the route remains noindex until its release gate is complete.
+
 The repository provides a static web application with:
 - Responsive Persian / RTL interface and hash-based navigation.
 - Searchable module catalog with category filters and saved modules.
