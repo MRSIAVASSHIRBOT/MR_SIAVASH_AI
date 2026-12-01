@@ -34,6 +34,8 @@ The page registers the existing Service Worker on secure origins. The offline sh
 
 Consumer account registration/login, password recovery, cloud profile, cross-device synchronization, durable private chat history, OpenAI's official API-key connection, AI image generation/editing, video generation, image animation, music generation, songwriting model, audio/video song identification, music catalog and streaming, microphone speech recognition, and remote agent execution remain unimplemented.
 
+The experimental BYOK panel provides one-turn personal text generation through Gemini, Groq and OpenRouter. The shared public Gateway remains restricted to verified site knowledge; it is not a general-purpose shared text-generation endpoint.
+
 The existing administrator Cloudflare Access boundary is not reused for consumer accounts. The public Gateway is not granted new origins or broader permissions for this UI. The provider vault is an experimental personal-browser mode, not a production multi-user secret manager. OpenAI's official guidance says not to deploy API keys in browser/mobile clients; a future OpenAI integration needs user authentication and a server-side secret vault.
 
 ## Data handling
