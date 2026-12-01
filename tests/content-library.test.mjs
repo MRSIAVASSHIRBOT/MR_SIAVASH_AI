@@ -54,7 +54,7 @@ test("content cards and mobile layout use shared Dark Emerald responsive tokens"
 });
 
 test("content page and its assets are in the exact Pages publication manifest and sitemap", () => {
-  for (const asset of ["content.html", "assets/css/content.css", "assets/js/content.js"]) {
+  for (const asset of ["content.html", "assets/css/content.css", "assets/css/site-visual-compact.css", "assets/js/content.js"]) {
     assert.ok(manifest.includes('"' + asset + '"'), asset);
   }
   assert.match(sitemap, /\/content\.html/);
@@ -62,7 +62,7 @@ test("content page and its assets are in the exact Pages publication manifest an
 
 test("content library shell assets and direct route are available offline in cache v81", () => {
   assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v81";'));
-  for (const asset of ["./content.html", "./assets/css/content.css", "./assets/js/content.js"]) {
+  for (const asset of ["./content.html", "./assets/css/content.css", "./assets/css/site-visual-compact.css", "./assets/js/content.js"]) {
     assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
   }
   assert.ok(worker.includes('requestUrl: new URL("./content.html", scopeUrl).href, cacheUrl: new URL("./content.html", scopeUrl).href'));
