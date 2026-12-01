@@ -288,7 +288,7 @@ async function auditPage(page, route) {
       contentHtmlCached: await cached("content.html"),
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
-      sharedCssCached: await cached("assets/css/style.css")
+      sharedCssCached: await cached("assets/css/style.css"),\n      homepageCssCached: await cached("assets/css/home-experience.css")
     };
   });
   if (serviceWorkerState.declaredCacheVersion !== "v79") {
@@ -316,7 +316,15 @@ async function auditPage(page, route) {
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  if (["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"].includes(route) &&
+  const homepageStylesheet = stylesheetResponses.find(item =>
+    item.url.endsWith("/assets/css/home-experience.css")
+  );
+  if (route === "index.html" &&
+      (!homepageStylesheet || homepageStylesheet.status !== 200)) {
+    findings.push("homepage assets/css/home-experience.css did not load with HTTP 200: " +
+      JSON.stringify(homepageStylesheet || null));
+  }
+  if (["identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
     findings.push("shared assets/css/style.css did not load with HTTP 200: " +
       JSON.stringify(sharedStylesheet || null));
