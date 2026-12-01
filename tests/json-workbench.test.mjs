@@ -8,6 +8,11 @@ import {
   serializeJsonValue,
 } from "../assets/js/json-workbench-core.mjs";
 
+test("JSON workbench loads the compact visual skin rather than the full public stylesheet", () => {
+  assert.ok(page.includes('href="./assets/css/site-visual-compact.css"'));
+  assert.ok(!page.includes("site-visual-system.css"));
+});
+
 test("JSON workbench validates objects, arrays, strings and primitive roots", () => {
   for (const source of [
     '{"name":"MR_SIAVASH_AI","enabled":true}',
