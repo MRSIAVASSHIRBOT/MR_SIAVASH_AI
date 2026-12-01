@@ -23,12 +23,12 @@ test("foundation homepage replaces the previous layered hero with the focused ec
 test("active homepage uses its scoped Slate Blue design layer while legacy and course routes retain their own layers", () => {
   assert.match(home, /href="\.\/assets\/css\/home-experience\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
-  assert.match(home, /href="\.\/assets\/css\/design-tokens\.css"/);
+  assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.doesNotMatch(home, /href="\.\/foundation\.css"|href="\.\/brand-refresh\.css"/);
-  assert.match(home, /name="theme-color" content="#07110c"/);
+  assert.match(home, /name="theme-color" content="#111820"/);
   assert.match(index, /href="\.\/foundation\.css"/);
   assert.ok(index.indexOf("foundation.css") > index.indexOf("studio.css"));
-  assert.match(index, /name="theme-color" content="#07110c"/);
+  assert.match(index, /name="theme-color" content="#111820"/);
   for (const html of [python, academy]) {
     assert.match(html, /href="\.\/atelier\.css"/);
     assert.ok(html.indexOf("studio.css") < html.indexOf("experience-next.css"));
