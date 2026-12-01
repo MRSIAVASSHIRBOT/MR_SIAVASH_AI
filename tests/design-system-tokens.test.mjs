@@ -41,10 +41,10 @@ test("semantic color tokens adapt to the public-shell and legacy route variable 
   assert.match(studio, /var\(--ds-color-focus-ring/);
 });
 
-test("public-shell pages load their route stylesheet and semantic tokens in the correct order", async () => {
+test("public-shell pages load the unified site visual system after their route styles", async () => {
   for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
     const html = await read(page);
-    const homeIndex = html.indexOf("./assets/css/home-experience.css");
+    const siteIndex = html.indexOf("./assets/css/site-visual-system.css");
     const baseIndex = html.indexOf("./assets/css/style.css");
     const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
     if (page === "index.html") {
@@ -58,7 +58,7 @@ test("public-shell pages load their route stylesheet and semantic tokens in the 
   }
 });
 
-test("legacy route families load semantic tokens after their complete stylesheet stack", async () => {
+test("interactive route families load workspace visual styles after their existing stacks", async () => {
   const pages = [
     "studio.html",
     "academy.html",
@@ -69,7 +69,7 @@ test("legacy route families load semantic tokens after their complete stylesheet
     const html = await read(page);
     const stylesheets = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
-    assert.ok(stylesheets.at(-1).includes("design-tokens.css"), page + " must load semantic tokens last");
+    assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");\n    assert.ok(html.includes("data-route-family="), page + " must declare its visual route family");
   }
 });
 
@@ -88,7 +88,7 @@ test("legacy route family identity is explicit and does not infer account or run
 
 test("the offline shell precaches the token file and increments its cache version", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v80"/);
+  assert.match(sw, /CACHE_NAME\s*=\s*CACHE_PREFIX\s*\+\s*"v80"/);\n  assert.match(sw, /site-visual-system\\.css/);\n  assert.match(sw, /workspace-visual-system\\.css/);
   assert.match(sw, /"\.\/assets\/css\/design-tokens\.css"/);
 });
 
