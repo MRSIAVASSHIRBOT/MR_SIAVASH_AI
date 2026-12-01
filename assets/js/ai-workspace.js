@@ -52,7 +52,7 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
     });
     const title = plannedItem ? plannedItem[0] : ({
       home: "خانه", chat: "چت هوشمند", voice: "چت صوتی", account: "مدیریت حساب کاربری",
-      search: "جست‌وجوی هوشمند", providers: "اتصال APIها", documents: "دستیار اسناد", imageEditor: "ویرایشگر تصویر",
+      search: "جست‌وجوی هوشمند", providers: "اتصال APIها", prompts: "کتابخانه پرامپت", sessions: "جلسه‌های من", documents: "دستیار اسناد", imageEditor: "ویرایشگر تصویر",
       tts: "تبدیل متن به گفتار", websiteBuilder: "سازنده وب‌سایت", developer: "ابزارهای توسعه"
     })[view] || "فضای کار";
     $("#activeTitle").textContent = title;
