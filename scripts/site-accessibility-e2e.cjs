@@ -326,7 +326,7 @@ async function auditPage(page, route) {
   const workspaceVisualStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
-  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
+  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
   const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
   if (siteVisualRoutes.includes(route) &&
       (!siteVisualStylesheet || siteVisualStylesheet.status !== 200)) {
