@@ -1929,11 +1929,9 @@ test("public pages keep install metadata and graphite browser chrome consistent"
   const pages = ["index.html", "404.html", "privacy.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html"];
   for (const page of pages) {
     const source = await readFile(new URL("../" + page, import.meta.url), "utf8");
-    assert.match(source, /<link\\s+rel="manifest"\\s+href="\\.\\/manifest\\.webmanifest"/i, page + " must expose the install manifest");
-    const theme = source.match(/<meta\\s+name="theme-color"\\s+content="([^"]+)"/i);
-    assert.ok(theme, page + " must declare a browser theme color");
-    assert.equal(theme[1], manifest.theme_color, page + " must use the active graphite browser chrome");
-    assert.match(source, /<meta\\s+name="color-scheme"\\s+content="dark light"/i);
+    assert.ok(source.includes('<link rel="manifest" href="./manifest.webmanifest"'), page + " must expose the install manifest");
+    assert.ok(source.includes('name="theme-color" content="' + manifest.theme_color + '"'), page + " must use the active graphite browser chrome");
+    assert.ok(source.includes('name="color-scheme" content="dark light"'), page + " must support both theme schemes");
   }
   assert.equal(manifest.theme_color, "#111820");
   assert.equal(manifest.background_color, manifest.theme_color, "installed app launch canvas must match its primary homepage");
