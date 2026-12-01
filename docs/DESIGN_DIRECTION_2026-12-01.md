@@ -2,7 +2,7 @@
 
 ## Scope
 
-This design pass applies only to the public homepage (`index.html`). It does not replace the shared design-token contract or force a new palette onto Academy, Digital Studio, the Python course, or other route families.
+This design pass applies only to the public homepage (`index.html`). It does not replace the shared design-token contract or force a new palette onto Academy, Digital Studio, the Python course, or other route families. The homepage uses a self-contained nested-CSS layer, so its legacy shared stylesheet is not loaded on this route; other routes retain their existing styles.
 
 ## Decisions
 
