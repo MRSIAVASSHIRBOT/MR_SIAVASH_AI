@@ -120,7 +120,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(knowledge, /<details class="article"/);
 });
 
-test("active public design tokens and responsive controls use the Dark Emerald identity", () => {
+test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
   for (const token of [
     "--bg:#111820",
     "--surface:#192532",
