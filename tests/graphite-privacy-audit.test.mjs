@@ -125,5 +125,7 @@ test("Pages publication verification checks privacy HTML and its dedicated style
   assert.match(verifier, /"privacy\.html"/);
   assert.match(verifier, /"assets\/css\/privacy\.css"/);
   assert.match(verifier, /"assets\/css\/style\.css"/);
+  assert.match(verifier, /"assets\\/css\\/site-visual-system\\.css"/);
+  assert.match(verifier, /"assets\\/css\\/workspace-visual-system\\.css"/);
 });
 
