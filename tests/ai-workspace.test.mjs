@@ -101,7 +101,12 @@ test("unavailable capabilities are clearly routed to the not-connected state", (
 test("no fake account registration or password collection is shown", () => {
   assert.match(html, /حساب ابری هنوز فعال نشده است/);
   assert.match(html, /سامانه ثبت‌نام، ورود، بازیابی حساب/);
-  assert.doesNotMatch(html, /type="password"|type="email"|name="password"/i);
+  const accountStart = html.indexOf('data-panel="account"');
+  const accountEnd = html.indexOf('data-panel="search"', accountStart);
+  const accountPanel = html.slice(accountStart, accountEnd);
+  assert.doesNotMatch(accountPanel, /type="password"|type="email"|name="password"/i);
+  assert.match(html, /id="vaultCreatePass" type="password"/);
+  assert.match(html, /id="providerApiKey" type="password"/);
 });
 
 test("all workspace IDs are unique and static JS selectors resolve", () => {
