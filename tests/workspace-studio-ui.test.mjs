@@ -50,7 +50,7 @@ test("local session shelf is explicit, bounded, and has deletion and Markdown ex
   assert.match(app, /clearAllSessions/);
   assert.match(app, /dataset\.sessionDelete/);
   assert.match(app, /#clearAllSessions/);
-  assert.match(html, /ذخیره‌سازی محلی این قابلیت‌ها رمزنگاری‌شده نیست/);
+  assert.match(html, /حافظه محلی در مرورگر رمزنگاری نشده است/);
   assert.match(privacy, /کتابخانه پرامپت و جلسه‌های ذخیره‌شده/);
 });
 
