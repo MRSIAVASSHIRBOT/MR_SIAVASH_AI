@@ -17,6 +17,8 @@ Unavailable capabilities remain visible in the navigation but route to an explic
 
 ## Working in this revision
 
+The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v82** and pre-caches the Workspace HTML/CSS/JS plus its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
+
 | Capability | Implementation | Boundary |
 |---|---|---|
 | Site chat | Existing Cloudflare Gateway assistant | Only verified public site knowledge; current question only; explicit per-question consent; no stored conversation |
