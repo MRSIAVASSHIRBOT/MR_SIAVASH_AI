@@ -13,29 +13,16 @@ test("legacy editorial palette remains graphite and blue", () => {
   assert.match(css, /body\{[^}]*background:[^}]*#0b1018/s);
 });
 
-test("shared stylesheet is linked after page-specific CSS on all primary surfaces", async () => {
-  for (const file of ["legacy-app.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html", "privacy.html"]) {
+test("workspace visual system is the final presentation layer on interactive routes", async () => {
+  for (const file of ["legacy-app.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
-    if (file === "legacy-app.html") {
-      assert.match(html, /<link rel="stylesheet" href="\.\/foundation\.css">/);
-      assert.ok(stylesheets.at(-2)?.includes("foundation.css"), "legacy-app.html: foundation must precede the semantic token adapter");
-      assert.ok(stylesheets.at(-1)?.includes("design-tokens.css"), "legacy-app.html: semantic token adapter must follow the final theme layer");
-      assert.doesNotMatch(html, /brand-refresh\.css|editorial-rebuild\.css/);
-    } else if (file === "privacy.html") {
-      assert.match(html, /<link rel="stylesheet" href="\.\/assets\/css\/style\.css">/);
-      assert.match(html, /<link rel="stylesheet" href="\.\/assets\/css\/privacy\.css">/);
-      assert.ok(stylesheets.at(-1)?.includes("privacy.css"), "privacy.html: page layer must follow the shared system");
-      assert.doesNotMatch(html, /brand-refresh\.css|editorial-rebuild\.css/);
-    } else if (["studio.html", "academy.html", "academy-content-studio.html"].includes(file)) {
-      assert.match(html, /<link rel="stylesheet" href="\.\/brand-refresh\.css">/);
-      assert.ok(stylesheets.at(-2)?.includes("editorial-rebuild.css"), `${file}: editorial stylesheet must precede semantic tokens`);
-      assert.ok(stylesheets.at(-1)?.includes("design-tokens.css"), `${file}: semantic token adapter must load after the full route theme`);
-    } else {
-      assert.match(html, /<link rel="stylesheet" href="\.\/brand-refresh\.css">/);
-      assert.ok(stylesheets.at(-1)?.includes("editorial-rebuild.css"), `${file}: editorial stylesheet must be last`);
-    }
+    assert.ok(stylesheets.at(-1)?.includes("workspace-visual-system.css"), file + ": workspace visual layer must load last");
   }
+  const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
+  const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
+  assert.ok(privacyStyles.at(-1)?.includes("site-visual-system.css"));
+  assert.ok(privacy.includes("./assets/css/privacy.css"));
 });
 
 test("shared design system preserves mobile, reduced-motion, focus and forced-colors support", () => {
@@ -52,28 +39,24 @@ test("offline shell precaches the shared stylesheet and advances to cache v81", 
 });
 
 
-test("global favicon and 404 route use the active Dark Emerald identity", async () => {
+test("global favicon and 404 route use the graphite and copper identity", async () => {
   const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
   const notFound = await readFile(new URL("../404.html", import.meta.url), "utf8");
-  assert.match(favicon, /fill="#34d399"/);
-  assert.match(favicon, /fill="#07110c"/);
-  assert.match(notFound, /name="theme-color" content="#07110c"/);
+  assert.match(favicon, /fill="#111820"/);
+  assert.match(favicon, /fill="#edf1f4"/);
+  assert.match(favicon, /stroke="#bd8c6b"/);
+  assert.match(notFound, /name="theme-color" content="#111820"/);
   assert.match(notFound, /href="\.\/privacy\.html">حریم خصوصی<\/a>/);
 });
 
-test("active homepage and privacy route use Dark Emerald chrome while legacy editorial routes retain their own theme", async () => {
+test("all page families use the graphite mineral-blue browser chrome", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
-  assert.equal(manifest.theme_color, "#07110c");
-  assert.equal(manifest.background_color, "#07110c");
-  for (const file of ["index.html", "privacy.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
+  assert.equal(manifest.theme_color, "#111820");
+  assert.equal(manifest.background_color, "#111820");
+  for (const file of ["index.html", "404.html", "privacy.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-    if (file === "index.html" || file === "privacy.html") {
-      assert.match(html, /<meta\s+name="theme-color"\s+content="#07110c"/i);
-      assert.match(html, /<meta\s+name="color-scheme"\s+content="dark light"/i);
-    } else {
-      assert.match(html, /<meta\s+name="theme-color"\s+content="#f2f0e9"/i);
-      assert.match(html, /<meta\s+name="color-scheme"\s+content="light"/i);
-    }
+    assert.match(html, /<meta\s+name="theme-color"\s+content="#111820"/i);
+    assert.match(html, /<meta\s+name="color-scheme"\s+content="dark light"/i);
   }
 });
 
