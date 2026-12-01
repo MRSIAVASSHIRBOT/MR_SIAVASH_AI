@@ -20,7 +20,7 @@ test("homepage has a self-contained, separately scoped stylesheet", () => {
 
 test("homepage palette supports light and dark themes without changing other routes", () => {
   assert.match(css, /:root\[data-theme="light"\] body\[data-page="home"\]/);
-  assert.match(css, /--bg:#0b121b/);
+  assert.match(css, /--bg:#07110c/);
   assert.match(css, /--accent:#9dbde2/);
   assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\.card|\.button)\s*\{/);
 });
