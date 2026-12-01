@@ -10,7 +10,7 @@ test("homepage uses the same self-contained site visual system as public routes"
   assert.match(html, /class="hero-signals"/);
   assert.match(html, /class="home-principles"/);
   assert.match(html, /class="field-sheet-steps"/);
-  assert.match(html, /class="home-projects"/);
+  assert.match(html, /class="section home-projects"/);
   assert.match(css, /body\[data-page\]/);
   assert.match(css, /body\[data-page="home"\]/);
   assert.match(css, /field-sheet-copy/);
