@@ -14,6 +14,10 @@ export function supportTrackingGate(payload) {
   return payload?.status === "ready" && payload?.dependencies?.database === "ready";
 }
 
+export function supportAvailabilityAllowed(origin) {
+  return origin === "https://mrsiavasshirbot.github.io";
+}
+
 export function validTicketCredentials(code, secret) {
   return /^MS-[A-F0-9]{16}$/i.test(String(code || "").trim()) &&
     /^[a-f0-9]{64}$/i.test(String(secret || "").trim());
@@ -90,6 +94,14 @@ async function checkAvailability() {
   const trackForm = $("#ticketTrackForm");
   const requestStatus = $("#supportRequestStatus");
   const trackResult = $("#ticketTrackResult");
+  if (typeof location === "undefined" || !supportAvailabilityAllowed(location.origin)) {
+    setFormEnabled(requestForm, false);
+    setFormEnabled(trackForm, false);
+    const note = "بررسی آنلاین پشتیبانی فقط روی دامنه عمومی سایت انجام می‌شود؛ در محیط محلی یا پیش‌نمایش، Gateway فراخوانی نمی‌شود.";
+    status(requestStatus, note);
+    status(trackResult, note);
+    return false;
+  }
   try {
     const health = await request("/v1/health/ready");
     const intakeEnabled = supportGate(health);
