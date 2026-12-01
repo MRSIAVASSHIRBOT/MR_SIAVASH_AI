@@ -6,6 +6,7 @@ import { supportAvailabilityAllowed } from "../support-tickets.mjs";
 const html = await readFile(new URL("../ai-workspace.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/ai-workspace.css", import.meta.url), "utf8");
 const js = await readFile(new URL("../assets/js/ai-workspace.js", import.meta.url), "utf8");
+const providerCore = await readFile(new URL("../assets/js/provider-vault-core.mjs", import.meta.url), "utf8");
 const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const tools = await readFile(new URL("../tools.html", import.meta.url), "utf8");
 const audit = await readFile(new URL("../scripts/site-accessibility-e2e.cjs", import.meta.url), "utf8");
@@ -147,3 +148,45 @@ test("AI workspace static shell and navigation are part of offline cache v82", (
   assert.match(audit, /aiWorkspaceCssCached/);
   assert.match(audit, /aiWorkspaceJsCached/);
 });;
+
+test("provider manager supports Gemini, Groq and OpenRouter through a separate core module", () => {
+  assert.match(html, /data-go="providers"/);
+  assert.match(html, /data-panel="providers"/);
+  assert.match(html, /type="module" src="\.\/assets\/js\/ai-workspace\.js"/);
+  assert.match(js, /from "\.\/provider-vault-core\.mjs"/);
+  assert.match(providerCore, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
+  assert.match(providerCore, /api\.groq\.com\/openai\/v1\/chat\/completions/);
+  assert.match(providerCore, /openrouter\.ai\/api\/v1\/chat\/completions/);
+  assert.doesNotMatch(providerCore, /api\.openai\.com/);
+});
+
+test("provider secrets are encrypted in IndexedDB and never sent to the project Gateway", () => {
+  assert.match(js, /indexedDB\.open\(VAULT_DB_NAME/);
+  assert.match(js, /writeEncryptedVault\(nextRecord\)/);
+  assert.match(providerCore, /AES-GCM-256/);
+  assert.match(providerCore, /PBKDF2-SHA256/);
+  assert.match(providerCore, /credentials: "omit"/);
+  assert.match(providerCore, /redirect: "error"/);
+  assert.match(html, /خزانه محلی/);
+  assert.match(html, /در برابر افزونه مخرب/);
+  assert.match(html, /هزینه/);
+  assert.match(html, /مستقیماً به ارائه‌دهنده/);
+  assert.doesNotMatch(js, /localStorage\.setItem\([^\n]*apiKey/i);
+});
+
+test("provider chats and comparisons require explicit consent and two separate profiles", () => {
+  assert.match(html, /id="chatMode"/);
+  assert.match(html, /id="chatConsent" type="checkbox" required/);
+  assert.match(html, /id="providerRiskConsent" type="checkbox" required/);
+  assert.match(html, /id="compareProviders"/);
+  assert.match(js, /callProvider\(selectedProfile, message/);
+  assert.match(js, /Promise\.allSettled/);
+  assert.match(js, /هر دو درخواست ممکن است هزینه داشته باشند/);
+});
+
+test("provider vault has an inactivity timeout and page-exit lock", () => {
+  assert.match(js, /VAULT_IDLE_MS = 10 \* 60 \* 1000/);
+  assert.match(js, /lockProviderVault\("برای امنیت، با خروج از صفحه خزانه قفل شد\."/);
+  assert.match(js, /vaultCryptoKey = null/);
+  assert.match(js, /vaultProfiles = \[\]/);
+});
