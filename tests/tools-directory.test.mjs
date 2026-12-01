@@ -20,7 +20,7 @@ test("tools directory exposes a Persian RTL page with canonical and social metad
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link" href="#main"/);
-  assert.match(html, /href="\\.\\/assets\\/css\\/site-visual-compact\\.css"/);
+  assert.ok(html.includes('href="./assets/css/site-visual-compact.css"'));
 });
 
 test("tool cards distinguish existing tools and their actual availability boundaries", () => {
