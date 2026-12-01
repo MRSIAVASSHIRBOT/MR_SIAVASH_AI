@@ -19,6 +19,7 @@ test("public content library has Persian RTL, canonical metadata and accessible 
   assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/content\.html"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link"/);
+  assert.ok(html.includes("site-visual-compact.css"));
   assert.match(html, /id="contentSearch" type="search" maxlength="100"/);
   assert.match(html, /id="contentType"/);
   assert.match(html, /id="contentStatus" role="status" aria-live="polite"/);
@@ -54,15 +55,15 @@ test("content cards and mobile layout use shared Dark Emerald responsive tokens"
 });
 
 test("content page and its assets are in the exact Pages publication manifest and sitemap", () => {
-  for (const asset of ["content.html", "assets/css/content.css", "assets/js/content.js"]) {
+  for (const asset of ["content.html", "assets/css/content.css", "assets/css/site-visual-compact.css", "assets/js/content.js"]) {
     assert.ok(manifest.includes('"' + asset + '"'), asset);
   }
   assert.match(sitemap, /\/content\.html/);
 });
 
-test("content library shell assets and direct route are available offline in cache v79", () => {
-  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v79";'));
-  for (const asset of ["./content.html", "./assets/css/content.css", "./assets/js/content.js"]) {
+test("content library shell assets and direct route are available offline in cache v81", () => {
+  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v81";'));
+  for (const asset of ["./content.html", "./assets/css/content.css", "./assets/css/site-visual-compact.css", "./assets/js/content.js"]) {
     assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
   }
   assert.ok(worker.includes('requestUrl: new URL("./content.html", scopeUrl).href, cacheUrl: new URL("./content.html", scopeUrl).href'));
