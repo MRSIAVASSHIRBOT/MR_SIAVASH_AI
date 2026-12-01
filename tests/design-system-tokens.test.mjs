@@ -95,7 +95,8 @@ test("the offline shell precaches both visual layers in v81", async () => {
   const sw = await read("sw.js");
   assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v81"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
-  assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));\n  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
+  assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
+  assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
 });
 
