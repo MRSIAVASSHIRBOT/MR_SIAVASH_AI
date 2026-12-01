@@ -64,3 +64,12 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 - Each provider prompt, connection test and model-comparison request is sent directly to the chosen provider. Provider usage limits, pricing, retention and terms apply. Browser CORS may prevent a provider from accepting direct web requests.
 - The model comparison sends the same prompt to two providers in parallel and consumes usage on both.
 - OpenAI's official API key guidance explicitly advises against browser/mobile API-key use; an OpenAI integration is deferred until the site has user authentication and a server-side, per-user secret vault.
+
+## Local Workspace Studio additions
+
+- **Prompt Studio:** six starter prompts across learning, engineering, writing, research and planning; custom prompts can be created, edited, searched, categorized, copied, inserted into chat, exported as versioned JSON and imported with schema and size validation.
+- **Local session shelf:** conversations are saved only after an explicit user action, can be restored, exported as Markdown, or deleted individually/all at once. The limit is 20 sessions and 40 messages per session.
+- **Command palette:** keyboard shortcut `Ctrl/⌘ + K`, searchable navigation and quick actions, arrow-key navigation, Enter to execute, Escape to close.
+- Prompt templates and saved session contents use versioned browser-local storage keys. They are not encrypted or synchronized. The Privacy Notice states this explicitly; users should not store secrets in saved sessions on shared devices.
+- The new route has a dedicated graphite/slate-violet design stylesheet and is included in the offline shell as **Service Worker v79**. The Prompt Studio and session tools run locally without introducing new external API calls.
+- UI data is created with DOM text nodes/textContent; imported prompt text is not interpreted as HTML. Prompts are capped at 60, imports at 100 KiB, sessions at 20, and each session at 40 messages.
