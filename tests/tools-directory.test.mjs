@@ -68,6 +68,7 @@ test("search and category filters use bounded, accessible native controls", () =
 test("tools directory is fully precached and served through offline navigation routing", () => {
   assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v81"/);
   assert.match(worker, /"\.\/tools\.html"/);
+  assert.ok(worker.includes('"./assets/css/site-visual-compact.css"'));
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);
   assert.match(worker, /"\.\/assets\/js\/tools\.js"/);
   assert.match(worker, /requestUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href, cacheUrl: new URL\("\.\/tools\.html", scopeUrl\)\.href/);
