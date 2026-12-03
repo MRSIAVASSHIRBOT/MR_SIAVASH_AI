@@ -54,6 +54,7 @@ test("Preview release auto-runs only for relevant main changes and remains manua
   ]) {
     assert.ok(previewWorkflow.includes('- "' + path + '"'), "Preview auto-release path filter must include " + path);
   }
+  assert.match(previewWorkflow, /test "\$GITHUB_REF" = "refs\/heads\/main"/);
   assert.match(previewWorkflow, /environment:\s*gateway-preview/);
   assert.match(previewWorkflow, /mr-siavash-ai-gateway-preview/);
 });
