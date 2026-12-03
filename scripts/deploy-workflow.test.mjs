@@ -229,8 +229,13 @@ test("Preview deployment passes and verifies the exact GitHub source SHA", () =>
   const deployStep = previewWorkflow.slice(deployStart, verifyStart);
   const verifyStep = previewWorkflow.slice(verifyStart, rollbackStart);
   assert.match(deployStep, /GITHUB_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/);
+  assert.match(deployStep, /wrangler@4\.45\.0 versions upload/);
   assert.match(deployStep, /--tag\s+"\$GITHUB_SHA"/);
-  assert.match(deployStep, /--message\s+"Preview release from commit \$GITHUB_SHA"/);
+  assert.match(deployStep, /--message\s+"\$VERSION_MESSAGE"/);
+  assert.match(deployStep, /\/workers\/scripts\/mr-siavash-ai-gateway-preview\/versions\?per_page=100/);
+  assert.match(deployStep, /Expected exactly one uploaded Preview Worker version for this commit/);
+  assert.match(deployStep, /wrangler@4\.45\.0 versions deploy/);
+  assert.match(deployStep, /--version-id "\$VERSION_ID" --percentage 100/);
   assert.match(verifyStep, /GITHUB_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/);
   assert.match(verifyStep, /assertPreviewVersionMetadata\(/);
   assert.match(verifyStep, /find\(item => item\.percentage === 100\)/);
