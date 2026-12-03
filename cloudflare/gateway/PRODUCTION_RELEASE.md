@@ -2,12 +2,14 @@
 
 This release path is deliberately separate from GitHub Pages and the isolated preview pipeline.
 
-## Latest Production release gate — 2026-11-23
+## Latest Production release gate — 2026-12-03 (read-only audit)
 
-- Active Production Worker `mr-siavash-ai-gateway`: version **v14**, 100% traffic, with source annotation `1616545a2e204cb378e2c824299412ca20ef598b`. Reviewed GitHub `main` is 169 commits ahead / 0 behind this source.
-- The live Production D1 ledger contains only migrations **0001–0005**. Migrations **0006–0008** are not applied.
-- The current source-branch read-only preflight in `scripts/verify-production-migrations.mjs` requires migrations **0001–0009** and all six feature tables: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`, and `privacy_safe_analytics_daily`. It runs before the optional deployment and fails closed when any requirement is missing.
-- Consequently, the current Production release is blocked at the D1 preflight. The isolated eight-migration CI test is not proof of the remote Production ledger. Do not bypass the preflight or set `deploy=true` before the additive migrations, backup/restore rehearsal, independent preflight and explicit owner approval are complete.
+- Active Production Worker `mr-siavash-ai-gateway`: version **v14**, 100% traffic, last deployed 2026-11-11. Its active version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`. GitHub compares current `main` (`8b0abb114b62ba55394e3a6833510dd2257eb153`) as **211 commits ahead / 0 behind** this deployed source.
+- Production Worker query-string redaction is enabled; traces are enabled with 10% head sampling and persistent invocation logs are enabled.
+- The live Production D1 ledger contains only migrations **0001–0005**. Migrations **0006–0009** are not recorded as applied.
+- The fresh database catalog does not contain the six feature tables required by migrations 0006–0009: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`, and `privacy_safe_analytics_daily`.
+- The current source-branch read-only preflight in `scripts/verify-production-migrations.mjs` requires migrations **0001–0009** and all six feature tables. It runs before optional deployment and fails closed when any prerequisite is missing.
+- Consequently, Production release remains blocked at the D1 preflight. The isolated SQLite migration CI test is not proof of the remote Production ledger. Do not bypass the preflight or set `deploy=true` before additive migrations, backup/restore rehearsal, independent preflight and explicit owner approval are complete.
 
 
 ## Safety model
