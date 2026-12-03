@@ -68,6 +68,7 @@ test("Preview explicitly patches and verifies script-level query-string redactio
   const enforceStep = previewWorkflow.slice(enforceStart, verifyStart);
   assert.match(enforceStep, /script-settings/);
   assert.match(enforceStep, /method:\s*"PATCH"/);
+  assert.match(enforceStep, /observability:\s*\\{\\s*enabled:\s*true,\\s*redact_query_string:\s*true\\s*\\}/);
   assert.match(enforceStep, /redact_query_string:\s*true/);
   assert.match(enforceStep, /updated\.success !== true/);
   assert.match(enforceStep, /current\.result\?\.observability\?\.redact_query_string !== true/);
