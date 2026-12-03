@@ -193,15 +193,17 @@ jobs:
             body: JSON.stringify({ observability: { redact_query_string: true } })
           });
           const updated = await update.json();
-          if (!update.ok || updated.success !== true || updated.result?.observability?.redact_query_string !== true) {
-            throw new Error("Cloudflare did not confirm Preview query-string redaction settings.");
+          if (!update.ok || updated.success !== true) {
+            const details = Array.isArray(updated.errors) ? updated.errors.map((item) => item.message).join("; ") : "unknown Cloudflare API error";
+            throw new Error("Cloudflare rejected Preview script-settings PATCH: " + details);
           }
           const verify = await fetch(root + path, {
             headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN }
           });
           const current = await verify.json();
           if (!verify.ok || current.success !== true || current.result?.observability?.redact_query_string !== true) {
-            throw new Error("Preview query-string redaction did not persist after the settings update.");
+            const details = Array.isArray(current.errors) ? current.errors.map((item) => item.message).join("; ") : "setting not confirmed by GET";
+            throw new Error("Preview query-string redaction did not persist after PATCH: " + details);
           }
           console.log("Preview script-level query-string redaction is enabled and verified.");
           NODE
