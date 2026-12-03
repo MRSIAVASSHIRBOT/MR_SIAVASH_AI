@@ -24,14 +24,41 @@ This checkpoint supersedes earlier GitHub source, CI, pull-request and static-pu
 - The workspace remains experimental and `noindex,nofollow`. Local Prompt Studio and session records are browser-local and are not encrypted or synchronized; the provider vault remains an experimental browser-side BYOK mechanism.
 - Unconnected AI image/video/music generation, microphone speech input, consumer accounts, private cloud sync, and remote agent execution remain unimplemented. Navigation visibility is not evidence that these services exist.
 
-## Cloudflare and D1 — independent release gates
+## Cloudflare and D1 — fresh read-only audit (2026-12-03)
 
-The latest recorded Cloudflare control-plane and D1 readback remains dated **2026-11-29** in [CLOUDFLARE_LIVE_READBACK_2026-11-29.md](./audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md). No fresh Cloudflare or remote D1 readback is claimed in this 2026-12-03 source refresh.
+The Cloudflare account was re-read directly on 2026-12-03 using read-only control-plane requests and SELECT-only D1 queries. No Worker deployment, setting update, migration, traffic change, secret, Access policy, DNS, or database write was performed.
 
-- The 2026-11-29 readback reported Preview query-string redaction disabled and did not provide exact repository source annotations for the active Production or Preview Worker versions.
-- The remote D1 migration ledger was not queried in that readback. Isolated SQLite migration validation in GitHub CI is not evidence that migrations were applied remotely.
-- Preview Worker source provenance, Preview redaction, remote D1 migration ledger/tables, authenticated Preview acceptance, backup/restore rehearsal, and reviewed rollback remain open.
-- Production Worker deployment, Production D1 migration, traffic changes, secrets, Access policies, DNS and production-data operations remain separately gated. No such operation is claimed here.
+### Active Workers and provenance
+
+- **Production:** `mr-siavash-ai-gateway`, active Worker version **v14**, 100% traffic, deployed 2026-11-11. Its version annotation identifies source commit `1616545a2e204cb378e2c824299412ca20ef598b`; GitHub compares current `main` (`8b0abb114b62ba55394e3a6833510dd2257eb153`) as **211 commits ahead / 0 behind** that deployed source.
+- **Preview:** `mr-siavash-ai-gateway-preview`, active Worker version **v10**, 100% traffic, deployed 2026-11-20. Its active version has no `workers/commit_sha` annotation, so exact source provenance remains unverified.
+- **Production observability:** query-string redaction is enabled; traces are enabled with 10% head sampling; persistent invocation logs are enabled.
+- **Preview observability:** query-string redaction is **disabled**; traces are disabled; persistent invocation logs are enabled. Treat Preview redaction as an open privacy/release blocker.
+
+### Remote D1 migration ledgers
+
+SELECT-only queries against the dedicated databases report the following applied migrations:
+
+- **Production `mr-siavash-ai-prod`:** `0001` through `0005` only.
+- **Preview `mr-siavash-ai-preview`:** `0001` through `0005` only.
+
+Both database catalogs expose the existing workspace, identity, support and retention tables, but do not expose the six newer feature tables required by source migrations `0006`–`0009`:
+
+- `support_message_idempotency` (0006)
+- `admin_audit_events` (0007)
+- `content_entries`, `content_revisions`, `admin_content_audit_events` (0008)
+- `privacy_safe_analytics_daily` (0009)
+
+Therefore the current source's remote D1 prerequisites are not met on either environment. The successful isolated SQLite migration test in GitHub CI does not apply or validate remote migrations.
+
+### Release decision
+
+- **Preview:** blocked until the reviewed manual Preview workflow applies and verifies migrations `0006`–`0009`, deploys a reviewed Worker candidate with source provenance, confirms query-string redaction is enabled, and passes all authenticated Preview acceptance checks.
+- **Production:** blocked. The Production worker is 211 commits behind current main by source annotation, and the remote D1 ledger lacks migrations `0006`–`0009` and their six feature tables. The Production workflow's SELECT-only preflight is expected to fail. Do not bypass it.
+- Complete and record a backup/restore rehearsal and rollback review before Production schema or Worker changes. Production migration and deployment require separate review and explicit owner approval.
+- The GitHub branch endpoint currently reports `main.protected=false`; configure and independently verify required reviews/status checks through an authorized repository-admin session.
+
+This readback supersedes the older 2026-11-29 Cloudflare observations in this document. It describes the state observed at the time of this read-only audit, not a guarantee that Cloudflare state cannot change later.
 
 ## Governance
 
