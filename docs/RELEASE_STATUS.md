@@ -1,3 +1,44 @@
+# Current source and release checkpoint — 2026-12-03 UTC
+
+This checkpoint supersedes earlier GitHub source, CI, pull-request and static-publication statements below. It does not convert GitHub Pages or runtime smoke evidence into Cloudflare Worker deployment, remote D1 migration, authenticated Preview acceptance or Production release evidence.
+
+## GitHub source and exact-head verification
+
+- Current `main`: `8b0abb114b62ba55394e3a6833510dd2257eb153` (2026-12-01 23:58:22 UTC), published by the site-wide editorial redesign integration.
+- [PR #344](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/344) merged the Persian AI Workspace Studio, Command Palette, Prompt Studio and local sessions.
+- [PR #345](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/345) merged the editorial site refresh while retaining the latest AI Workspace implementation and Service Worker v84.
+- No open pull requests were returned by the repository's current open-PR query at this checkpoint.
+- All six workflows observed on the exact current `main` SHA completed successfully:
+  - [Quality checks and GitHub Pages deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713713) — success. Its three jobs completed: syntax/structure and full quality checks; Pages artifact preparation; Pages deployment with exact-byte publication verification.
+  - [Gateway CI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713629) — success.
+  - [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713709) — success.
+  - [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713645) — success.
+  - [Cloudflare Gateway Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713654) — success against its configured endpoints; this does not prove current Worker source provenance.
+  - [Cloudflare Gateway Preview Runtime Smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713717) — success against its configured endpoints; this does not prove Preview source provenance or D1 migration state.
+- The Quality/Pages job passed JavaScript syntax, OpenAPI validation, static first-party payload budgets, repository and Gateway tests, isolated SQLite D1 migration validation, Academy Chromium end-to-end acceptance, and the site accessibility/responsive audit. The workflow's publication step verified deployed static assets against the exact current source commit.
+
+## AI Workspace release state
+
+- AI Workspace Studio is merged and included in the current static release; see [AI_WORKSPACE_STATUS.md](./AI_WORKSPACE_STATUS.md).
+- Current Service Worker shell is v84 and includes the workspace, provider-vault, Prompt Studio and local-session modules.
+- The workspace remains experimental and `noindex,nofollow`. Local Prompt Studio and session records are browser-local and are not encrypted or synchronized; the provider vault remains an experimental browser-side BYOK mechanism.
+- Unconnected AI image/video/music generation, microphone speech input, consumer accounts, private cloud sync, and remote agent execution remain unimplemented. Navigation visibility is not evidence that these services exist.
+
+## Cloudflare and D1 — independent release gates
+
+The latest recorded Cloudflare control-plane and D1 readback remains dated **2026-11-29** in [CLOUDFLARE_LIVE_READBACK_2026-11-29.md](./audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md). No fresh Cloudflare or remote D1 readback is claimed in this 2026-12-03 source refresh.
+
+- The 2026-11-29 readback reported Preview query-string redaction disabled and did not provide exact repository source annotations for the active Production or Preview Worker versions.
+- The remote D1 migration ledger was not queried in that readback. Isolated SQLite migration validation in GitHub CI is not evidence that migrations were applied remotely.
+- Preview Worker source provenance, Preview redaction, remote D1 migration ledger/tables, authenticated Preview acceptance, backup/restore rehearsal, and reviewed rollback remain open.
+- Production Worker deployment, Production D1 migration, traffic changes, secrets, Access policies, DNS and production-data operations remain separately gated. No such operation is claimed here.
+
+## Governance
+
+The current GitHub branch endpoint reports `main.protected=false`. Successful CI does not replace required review and status-check branch protection. Configure and verify repository protection through an authorized owner/admin session before treating main as a protected release branch.
+
+---
+
 # Current source and release checkpoint — 2026-11-30 UTC
 
 This checkpoint supersedes earlier GitHub source/CI and open-PR statements below. It does not convert read-only Cloudflare observations into deployment or database acceptance.
