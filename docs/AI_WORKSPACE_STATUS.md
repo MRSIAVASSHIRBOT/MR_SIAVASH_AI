@@ -1,8 +1,8 @@
 # AI Workspace — implementation status
 
 **Product:** \`MR_SIAVASH_AI\`  
-**Date:** 2026-12-01  
-**Delivery state:** implemented on the open design branch; CI and publication are pending. This document does not claim that the route is live on the public domain.
+**Date:** 2026-12-03  
+**Delivery state:** merged into `main` through PRs [#344](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/344) and [#345](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/345). The current main commit `8b0abb114b62ba55394e3a6833510dd2257eb153` passed the GitHub Pages quality/deployment workflow, including exact-byte publication verification ([run 46774713713](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713713)). This verifies the GitHub Pages static artifact only; it does not assert Cloudflare Worker deployment, account services, or private cloud synchronization.
 
 ## Product surface
 
@@ -15,9 +15,9 @@ The new \`ai-workspace.html\` route provides a Persian RTL workspace with a resp
 
 Unavailable capabilities remain visible in the navigation but route to an explicit not-connected explanation. The UI does not claim that a menu item is a working backend.
 
-## Working in this revision
+## Working on current main
 
-The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v83** and pre-caches the Workspace HTML/CSS/JS, provider-vault core module and its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
+The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v84** and pre-caches the Workspace HTML/CSS/JS, provider-vault core module and its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
 
 | Capability | Implementation | Boundary |
 |---|---|---|
@@ -47,12 +47,13 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 - Local color-theme preference is the only workspace value stored in localStorage. Encrypted provider-vault data is stored separately in IndexedDB; it is not synchronized.
 - The page is marked \`noindex,nofollow\` while it remains an experimental workspace.
 
-## Release gate
+## Current release verification
 
-1. Run syntax, repository and Chromium accessibility/responsive tests, including the new workspace route.
-2. Resolve any CI regressions before merging.
-3. Verify the public GitHub Pages bytes after merge.
-4. Production deployment is a separate step. No merge or deployment is performed by this change.
+- The workspace is integrated into the default `main` branch through PR #344; the site-wide visual integration in PR #345 retained the current workspace modules.
+- Exact-head GitHub Actions run [46774713713](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46774713713) completed successfully for syntax/structure, OpenAPI, static payload budgets, repository tests, isolated D1 migration validation, Academy Chromium acceptance, and the site accessibility/responsive audit.
+- The same workflow prepared and deployed the GitHub Pages artifact, then verified the published static assets against the exact source commit `8b0abb114b62ba55394e3a6833510dd2257eb153`.
+- The workspace remains marked `noindex,nofollow` and experimental. Publication does not turn unconnected menu entries into working services, nor does it provide consumer accounts, cloud sessions, private sync, or remote agent execution.
+- Cloudflare Worker deployment, remote D1 migration state, and authenticated Preview acceptance are independent from GitHub Pages and remain governed by [the release checkpoint](./RELEASE_STATUS.md).
 
 ## Personal provider vault limitations
 
@@ -71,5 +72,5 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 - **Local session shelf:** conversations are saved only after an explicit user action, can be restored, exported as Markdown, or deleted individually/all at once. The limit is 20 sessions and 40 messages per session.
 - **Command palette:** keyboard shortcut `Ctrl/⌘ + K`, searchable navigation and quick actions, arrow-key navigation, Enter to execute, Escape to close.
 - Prompt templates and saved session contents use versioned browser-local storage keys. They are not encrypted or synchronized. The Privacy Notice states this explicitly; users should not store secrets in saved sessions on shared devices.
-- The new route has a dedicated graphite/slate-violet design stylesheet and is included in the offline shell as **Service Worker v79**. The Prompt Studio and session tools run locally without introducing new external API calls.
+- The route has a dedicated graphite/slate-violet design stylesheet and is included in the current offline shell as **Service Worker v84**. The Prompt Studio and session tools run locally without introducing new external API calls.
 - UI data is created with DOM text nodes/textContent; imported prompt text is not interpreted as HTML. Prompts are capped at 60, imports at 100 KiB, sessions at 20, and each session at 40 messages.
