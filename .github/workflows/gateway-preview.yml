@@ -190,7 +190,7 @@ jobs:
           const update = await fetch(root + path, {
             method: "PATCH",
             headers,
-            body: JSON.stringify({ observability: { redact_query_string: true } })
+            body: JSON.stringify({ observability: { enabled: true, redact_query_string: true } })
           });
           const updated = await update.json();
           if (!update.ok || updated.success !== true) {
