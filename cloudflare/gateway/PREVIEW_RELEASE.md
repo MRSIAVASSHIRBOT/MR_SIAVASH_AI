@@ -2,12 +2,14 @@
 
 This workflow deploys only the isolated Preview Worker. It never targets the Production Worker or Production D1 database.
 
-## Latest live Preview state — 2026-11-23
+## Latest live Preview state — 2026-12-03 (read-only audit)
 
-- Active Preview Worker: `mr-siavash-ai-gateway-preview`, version **v10**, 100% traffic. The active version has no repository commit annotation, so exact deployed-source provenance is unverified.
-- Live Preview D1 ledger contains migrations **0001–0005** only; 0006–0008 are not recorded as applied.
-- Live Preview Worker settings currently report `redact_query_string=false`, even though the workflow below sets `observability.redactQueryString: true` and verifies the readback.
-- Therefore this document describes the intended release procedure, not evidence that the new Worker, migrations or privacy setting have already been deployed. Run the manual workflow from the reviewed `main` commit and complete every acceptance check before treating Preview as current.
+- Active Preview Worker: `mr-siavash-ai-gateway-preview`, version **v10**, 100% traffic, last deployed 2026-11-20. The active version has no `workers/commit_sha` annotation, so exact deployed-source provenance is unverified.
+- Live Preview D1 ledger contains migrations **0001–0005** only. Migrations **0006–0009** are not recorded as applied.
+- The database catalog does not contain the six new feature tables created by migrations 0006–0009: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`, and `privacy_safe_analytics_daily`.
+- Live Preview Worker settings report `redact_query_string=false`, even though the reviewed Preview workflow below sets `observability.redactQueryString: true` and verifies the readback.
+- The current GitHub `main` source is `8b0abb114b62ba55394e3a6833510dd2257eb153`. This read-only audit did not deploy it or change the Preview settings/database. The manual Preview workflow remains the reviewed path for the isolated Preview Worker and D1 only.
+- Consequently, Preview remains blocked. Do not treat successful GitHub CI or the runbook's intended configuration as evidence that the Worker, migrations, or privacy setting are already deployed.
 
 
 ## One-time Cloudflare preparation
@@ -26,7 +28,7 @@ The Worker also uses the isolated Preview D1 binding `DB`, a 90-day support-rete
 
 ## D1 migration contract
 
-The earlier 2026-11-20 live-state reconciliation verified migrations 0001–0005. The current live read-only audit on 2026-11-23 still finds only 0001–0005 in the Preview ledger; migrations 0006–0008 remain pending. The release workflow applies the repository's pending migrations to the isolated Preview database only. The A12 source candidate adds migration 0009 and requires the workflow to verify the 0004 through 0009 ledger entries and the required table `privacy_safe_analytics_daily` alongside the existing support, audit and content tables before deploying the Worker. The dated 2026-11-23 live readback predates migration 0009; the candidate source and isolated CI do not prove that any remote Preview migration has been applied.
+The earlier 2026-11-20 live-state reconciliation verified migrations 0001–0005. The fresh live read-only audit on 2026-12-03 still finds only 0001–0005 in the Preview ledger; migrations 0006–0009 remain pending. The manual release workflow applies the repository's pending migrations to the isolated Preview database only. The current reviewed source includes migration 0009 and requires verification of the full 0001 through 0009 ledger plus the support, audit, content and privacy-analytics feature tables before the Worker is accepted. The dated 2026-11-23 live readback predates migration 0009; the candidate source and isolated CI do not prove that any remote Preview migration has been applied.
 
 A green isolated SQLite migration test proves the repository migration chain, not the state of a remote D1 database. Read `docs/RELEASE_STATUS.md` and re-check the Cloudflare control plane before making a new release decision; do not infer remote migration state from GitHub CI alone.
 
