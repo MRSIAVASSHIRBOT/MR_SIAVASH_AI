@@ -58,12 +58,20 @@ test("Preview keeps dashboard-managed admin variables while explicitly binding W
   }
 });
 
-test("Preview persists query-string redaction and verifies the live Cloudflare setting", () => {
+test("Preview explicitly patches and verifies script-level query-string redaction before acceptance", () => {
   assert.match(previewWorkflow, /observability:\s*\{\s*enabled:\s*true,\s*redactQueryString:\s*true\s*\}/);
+  const deployStart = previewWorkflow.indexOf("Deploy preview Worker");
+  const enforceStart = previewWorkflow.indexOf("Enforce Preview query-string redaction through Cloudflare Script Settings API");
   const verifyStart = previewWorkflow.indexOf("Verify preview bindings and preserved admin access configuration");
   const smokeStart = previewWorkflow.indexOf("assistant.sse");
-  assert.ok(verifyStart >= 0 && smokeStart > verifyStart);
+  assert.ok(deployStart >= 0 && enforceStart > deployStart && verifyStart > enforceStart && smokeStart > verifyStart);
+  const enforceStep = previewWorkflow.slice(enforceStart, verifyStart);
+  assert.match(enforceStep, /script-settings/);
+  assert.match(enforceStep, /method:\s*"PATCH"/);
+  assert.match(enforceStep, /redact_query_string:\s*true/);
+  assert.match(enforceStep, /current\.result\?\.observability\?\.redact_query_string !== true/);
   const verifyStep = previewWorkflow.slice(verifyStart, smokeStart);
+  assert.match(verifyStep, /get\(worker \+ "\/script-settings"\)/);
   assert.match(verifyStep, /settings\.observability\?\.redact_query_string !== true/);
   assert.match(verifyStep, /query-string redaction is not enabled/i);
   assert.match(previewReleaseDoc, /query-string redaction is enabled/i);
