@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { assertPreviewVersionMetadata } from "./verify-preview-version.mjs";
+import { resolvePreviewVersionId } from "./resolve-preview-version.mjs";
 import { PAGES_PUBLIC_ASSETS, normalizePagesBaseUrl, verifyPagesPublication } from "./verify-pages-publication.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -221,6 +222,90 @@ test("Preview version metadata rejects absent annotations and malformed GitHub S
   assert.throws(() => assertPreviewVersionMetadata(previewVersion, "not-a-full-sha"), /40-character Git commit SHA/i);
 });
 
+
+const previewVersionApiPayload = (items) => ({
+  success: true,
+  result: { items },
+});
+const previewVersionId = "3bcca578-8483-47ac-9b2a-2ca649a715e7";
+const previewVersionForResolver = (id, createdOn, tag = previewCommitSha) => ({
+  id,
+  annotations: { "workers/tag": tag },
+  metadata: { created_on: createdOn },
+});
+
+test("Preview version resolver reads Cloudflare's result.items response envelope", () => {
+  const payload = previewVersionApiPayload([
+    previewVersionForResolver(previewVersionId, "2026-12-03T08:49:20.928115Z"),
+  ]);
+  assert.equal(resolvePreviewVersionId(payload, previewCommitSha), previewVersionId);
+});
+
+test("Preview version resolver accepts Cloudflare metadata annotation fallback", () => {
+  const payload = previewVersionApiPayload([{
+    version_id: previewVersionId,
+    metadata: {
+      annotations: { "workers/tag": previewCommitSha },
+      created_on: "2026-12-03T08:49:20.928115Z",
+    },
+  }]);
+  assert.equal(resolvePreviewVersionId(payload, previewCommitSha), previewVersionId);
+});
+
+test("Preview version resolver selects the newest matching upload after a safe retry", () => {
+  const olderId = "5c02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c";
+  const payload = previewVersionApiPayload([
+    previewVersionForResolver(previewVersionId, "2026-12-03T08:50:20.000Z"),
+    previewVersionForResolver(olderId, "2026-12-03T08:49:20.000Z"),
+    previewVersionForResolver("8a02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c", "2026-12-03T08:48:20.000Z", "fedcba9876543210fedcba9876543210fedcba98"),
+  ]);
+  assert.equal(resolvePreviewVersionId(payload, previewCommitSha), previewVersionId);
+});
+
+test("Preview version resolver rejects ambiguous duplicate uploads with identical timestamps", () => {
+  const anotherId = "8a02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c";
+  const timestamp = "2026-12-03T08:49:20.000Z";
+  const payload = previewVersionApiPayload([
+    previewVersionForResolver(previewVersionId, timestamp),
+    previewVersionForResolver(anotherId, timestamp),
+  ]);
+  assert.throws(() => resolvePreviewVersionId(payload, previewCommitSha), /share the newest creation timestamp/i);
+});
+
+test("Preview version resolver fails closed for invalid Cloudflare envelopes and unmatched commits", () => {
+  assert.throws(
+    () => resolvePreviewVersionId({ success: true, result: [] }, previewCommitSha),
+    /result\.items array/i,
+  );
+  assert.throws(
+    () => resolvePreviewVersionId({ success: false, result: { items: [] } }, previewCommitSha),
+    /did not report success/i,
+  );
+  assert.throws(
+    () => resolvePreviewVersionId(previewVersionApiPayload([]), previewCommitSha),
+    /No uploaded Preview Worker version matches/i,
+  );
+  assert.throws(
+    () => resolvePreviewVersionId(previewVersionApiPayload([previewVersionForResolver(previewVersionId, "2026-12-03T08:49:20.000Z")]), "not-a-full-sha"),
+    /40-character Git commit SHA/i,
+  );
+});
+
+test("Preview version resolver rejects malformed version IDs and timestamps", () => {
+  assert.throws(
+    () => resolvePreviewVersionId(previewVersionApiPayload([
+      previewVersionForResolver("not-a-version-id", "2026-12-03T08:49:20.000Z"),
+    ]), previewCommitSha),
+    /invalid Preview Worker version identifier/i,
+  );
+  assert.throws(
+    () => resolvePreviewVersionId(previewVersionApiPayload([
+      previewVersionForResolver(previewVersionId, "not-a-date"),
+    ]), previewCommitSha),
+    /invalid Preview Worker version creation timestamp/i,
+  );
+});
+
 test("Preview deployment passes and verifies the exact GitHub source SHA", () => {
   const deployStart = previewWorkflow.indexOf("Deploy preview Worker");
   const verifyStart = previewWorkflow.indexOf("Verify preview version source metadata");
@@ -233,7 +318,8 @@ test("Preview deployment passes and verifies the exact GitHub source SHA", () =>
   assert.match(deployStep, /--tag\s+"\$GITHUB_SHA"/);
   assert.match(deployStep, /--message\s+"\$VERSION_MESSAGE"/);
   assert.match(deployStep, /\/workers\/scripts\/mr-siavash-ai-gateway-preview\/versions\?per_page=100/);
-  assert.match(deployStep, /Expected exactly one uploaded Preview Worker version for this commit/);
+  assert.match(deployStep, /import \{ resolvePreviewVersionId \} from "\.\/scripts\/resolve-preview-version\.mjs"/);
+  assert.match(deployStep, /resolvePreviewVersionId\(payload, process\.env\.GITHUB_SHA\)/);
   assert.match(deployStep, /wrangler@4\.45\.0 versions deploy/);
   assert.match(deployStep, /--version-id "\$VERSION_ID" --percentage 100/);
   assert.match(verifyStep, /GITHUB_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/);
