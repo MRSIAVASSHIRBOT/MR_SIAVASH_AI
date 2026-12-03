@@ -4,7 +4,7 @@ This workflow deploys only the isolated Preview Worker. It never targets the Pro
 
 ## Latest live Preview state — 2026-12-03
 
-<badge color="success">Preview release accepted</badge>
+**Preview release accepted.**
 
 The latest automatic release is GitHub Actions run [47197158809](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/47197158809), triggered by the reviewed `main` commit `39b5458d597e8d2df6f68f95a5d33325dc55dac3`. The workflow completed successfully and its runtime acceptance gate passed.
 
