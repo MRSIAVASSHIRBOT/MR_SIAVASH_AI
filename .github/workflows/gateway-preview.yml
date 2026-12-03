@@ -250,8 +250,8 @@ jobs:
             return payload.result;
           }
           const worker = "/workers/scripts/mr-siavash-ai-gateway-preview";
-          const [settings, schedules] = await Promise.all([get(worker + "/script-settings"), get(worker + "/schedules")]);
-          if (settings.observability?.redact_query_string !== true) {
+          const [settings, scriptSettings, schedules] = await Promise.all([get(worker + "/settings"), get(worker + "/script-settings"), get(worker + "/schedules")]);
+          if (scriptSettings.observability?.redact_query_string !== true) {
             throw new Error("Preview Worker query-string redaction is not enabled.");
           }
           const bindings = new Map((settings.bindings || []).map(item => [item.name, item]));
