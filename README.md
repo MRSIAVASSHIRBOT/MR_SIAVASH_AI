@@ -1,4 +1,4 @@
-**AI Workspace:** [Dedicated workspace, BYOK provider connections, Prompt Studio and local sessions](./docs/AI_WORKSPACE_STATUS.md). The prompt library and chat archive are stored locally by explicit user action; the route remains under release validation until CI and Pages publication pass.
+**AI Workspace:** [Persian RTL workspace, personal provider vault, Prompt Studio, local sessions and command palette](./docs/AI_WORKSPACE_STATUS.md). The route is merged to `main` and its static GitHub Pages publication was verified on the exact current source commit; it remains experimental, `noindex`, and transparent about capabilities that are not connected.
 
 # MR_SIAVASH_AI
 
@@ -6,7 +6,7 @@ A Persian-first, modular digital workspace for AI, software development, network
 
 **Operational capabilities:** [AWI, GPI, CGI, PAIOS, gap detection, planning, self-evaluation, quality and security requirements](docs/OPERATIONAL_CAPABILITIES.md).
 
-**Current source/CI checkpoint:** [2026-11-28 release and migration status](docs/RELEASE_STATUS.md). This is GitHub source/CI evidence; Cloudflare Worker and D1 live state remain unverified since the last historical readback.
+**Current source/CI checkpoint:** [2026-12-03 release and migration status](docs/RELEASE_STATUS.md). GitHub Pages exact-head publication is verified; Cloudflare Worker and remote D1 state remain separate release gates and are not inferred from GitHub Actions.
 
 **Content workstreams:** [Content tools and editorial CMS](docs/PHASE_A5_CONTENT_TOOLS.md) · [Content publishing release gate](docs/PHASE_A6_CONTENT_PUBLISHING_RELEASE_GATE.md). These filenames retain legacy local A5/A6 labels; use the [canonical compact phase inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) and [expanded crosswalk](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/EXTENDED_PHASE_CROSSWALK.md) for portfolio phase IDs.
 
