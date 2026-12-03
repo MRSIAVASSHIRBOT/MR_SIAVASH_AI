@@ -2,6 +2,14 @@ name: Cloudflare Gateway Preview Release
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/gateway-preview.yml"
+      - "cloudflare/gateway/**"
+      - "scripts/resolve-preview-version.mjs"
+      - "scripts/verify-preview-version.mjs"
 
 permissions:
   contents: read
@@ -32,6 +40,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
         run: |
           set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Preview releases must run from the reviewed main branch."; exit 1; }
           test -n "$PREVIEW_D1_DATABASE_ID" || { echo "::error::Missing gateway-preview variable PREVIEW_D1_DATABASE_ID"; exit 1; }
           test -n "$CF_ACCOUNT_ID" || { echo "::error::Missing gateway-preview variable CF_ACCOUNT_ID"; exit 1; }
           test -n "$CF_API_TOKEN" || { echo "::error::Missing gateway-preview secret CLOUDFLARE_API_TOKEN or CF_API_TOKEN"; exit 1; }

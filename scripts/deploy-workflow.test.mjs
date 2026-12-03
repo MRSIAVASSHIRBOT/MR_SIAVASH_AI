@@ -43,6 +43,22 @@ test("GitHub Pages deploys after successful main pushes and supports manual disp
   assert.match(workflow, /needs:\s*quality/);
 });
 
+test("Preview release auto-runs only for relevant main changes and remains manually dispatchable", () => {
+  assert.match(previewWorkflow, /workflow_dispatch:/);
+  assert.match(previewWorkflow, /push:\s*\n\s*branches:\s*\n\s*- main\s*\n\s*paths:/);
+  for (const path of [
+    ".github/workflows/gateway-preview.yml",
+    "cloudflare/gateway/**",
+    "scripts/resolve-preview-version.mjs",
+    "scripts/verify-preview-version.mjs",
+  ]) {
+    assert.ok(previewWorkflow.includes('- "' + path + '"'), "Preview auto-release path filter must include " + path);
+  }
+  assert.match(previewWorkflow, /test "\$GITHUB_REF" = "refs\/heads\/main"/);
+  assert.match(previewWorkflow, /environment:\s*gateway-preview/);
+  assert.match(previewWorkflow, /mr-siavash-ai-gateway-preview/);
+});
+
 test("Preview release accepts the established Cloudflare secret name and legacy alias", () => {
   assert.match(previewWorkflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN/);
   assert.match(previewWorkflow, /Missing gateway-preview secret CLOUDFLARE_API_TOKEN or CF_API_TOKEN/);
@@ -115,7 +131,8 @@ test("Preview release documentation matches the deployed AI-enabled release cont
   );
   assert.match(previewReleaseDoc, /Workers AI binding `AI`/);
   assert.match(previewReleaseDoc, /AI_MODEL/);
-  assert.match(previewReleaseDoc, /migrations 0001–0005/);
+  assert.match(previewReleaseDoc, /Preview D1 migration ledger contains \*\*0001–0009\*\*/);
+  assert.match(previewReleaseDoc, /Production D1 still records migrations \*\*0001–0005\*\*/);
   assert.match(previewReleaseDoc, /one successful `ai_grounded` response/);
   assert.match(previewReleaseDoc, /accepts both `ai_grounded` and `knowledge_fallback`/);
   assert.doesNotMatch(previewReleaseDoc, /No AI binding or service token is configured/);
