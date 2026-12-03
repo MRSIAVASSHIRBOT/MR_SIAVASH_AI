@@ -10,7 +10,7 @@ The latest automatic release is GitHub Actions run [47197158809](https://github.
 
 - Active Preview Worker: `mr-siavash-ai-gateway-preview`, version **v16** (`066c8381-c6d1-4956-bdbf-28e79df61c80`), serving **100%** of Preview traffic. Its `workers/tag` annotation and release message both identify the exact `main` commit above.
 - Preview D1 migration ledger contains **0001–0009**, including migrations 0006–0009.
-- Preview script-level observability reads back `enabled=true`, `redact_query_string=true`, logs enabled, and invocation logs enabled.
+- Preview query-string redaction is enabled: script-level observability reads back `enabled=true`, `redact_query_string=true`, logs enabled, and invocation logs enabled.
 - Preview bindings point to the isolated D1 database `a764f930-430f-4898-a0b6-b57f5caf9c78` and the Workers AI model `@cf/zai-org/glm-4.7-flash`; support retention is 90 days and the daily `0 3 * * *` UTC Cron schedule is present.
 - Runtime acceptance passed: health liveness and readiness, nine-module catalog, trusted-origin CORS preflight, and grounded SSE AI response (`ai_streaming`, two verified sources, 736 response characters).
 - Production remains unchanged: Worker version `62e8a337-d804-4748-8bb2-d5e0180ee2f8` still receives 100% of Production traffic with query-string redaction enabled. Production D1 still records migrations **0001–0005** only.
