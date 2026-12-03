@@ -74,8 +74,10 @@ test("Preview explicitly patches and verifies script-level query-string redactio
   assert.match(enforceStep, /current\.result\?\.observability\?\.redact_query_string !== true/);
   assert.doesNotMatch(enforceStep, /updated\.result\?\.observability/);
   const verifyStep = previewWorkflow.slice(verifyStart, smokeStart);
+  assert.match(verifyStep, /get\(worker \+ "\/settings"\)/);
   assert.match(verifyStep, /get\(worker \+ "\/script-settings"\)/);
-  assert.match(verifyStep, /settings\.observability\?\.redact_query_string !== true/);
+  assert.match(verifyStep, /scriptSettings\.observability\?\.redact_query_string !== true/);
+  assert.match(verifyStep, /settings\.bindings/);
   assert.match(verifyStep, /query-string redaction is not enabled/i);
   assert.match(previewReleaseDoc, /query-string redaction is enabled/i);
 });
