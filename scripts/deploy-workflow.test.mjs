@@ -131,7 +131,8 @@ test("Preview release documentation matches the deployed AI-enabled release cont
   );
   assert.match(previewReleaseDoc, /Workers AI binding `AI`/);
   assert.match(previewReleaseDoc, /AI_MODEL/);
-  assert.match(previewReleaseDoc, /migrations 0001–0005/);
+  assert.match(previewReleaseDoc, /Preview D1 migration ledger contains \*\*0001–0009\*\*/);
+  assert.match(previewReleaseDoc, /Production D1 still records migrations \*\*0001–0005\*\*/);
   assert.match(previewReleaseDoc, /one successful `ai_grounded` response/);
   assert.match(previewReleaseDoc, /accepts both `ai_grounded` and `knowledge_fallback`/);
   assert.doesNotMatch(previewReleaseDoc, /No AI binding or service token is configured/);
