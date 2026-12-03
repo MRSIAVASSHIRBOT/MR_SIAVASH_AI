@@ -1,44 +1,37 @@
-# Current source and release checkpoint — 2026-11-30 UTC
+# Current source and release checkpoint — 2026-12-03 UTC
 
-This checkpoint supersedes earlier GitHub source/CI and open-PR statements below. It does not convert read-only Cloudflare observations into deployment or database acceptance.
+This checkpoint supersedes the older main/source/Cloudflare status sections below. It distinguishes deployed Preview evidence from Production state and records the exact accepted source version.
 
-## GitHub source and exact-head CI
+## GitHub source and CI
 
-- Current `main`: `6de034343a7119ea91cd6b9be6b3a1efee766e68` (commit: `fix(A3): align public ecosystem dashboard with schema v2`, 2026-11-29 14:31:34 UTC).
-- All 8 check-runs observed on this exact SHA completed successfully:
-  - [Repository tests](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305801) — success.
-  - [Syntax and structure checks, Pages artifact and deployment](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305931) — success.
-  - [Workflow Security Audit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305754) — success.
-  - [OpenSSF Scorecard](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305749) — success.
-  - [Production Gateway runtime smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305748) — success.
-  - [Preview Gateway runtime smoke](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/46273305873) — success.
-- The Pages workflow verified the published static assets against this exact commit. Gateway smoke success does not prove that the active Cloudflare Workers run this source SHA.
+- Current `main`: `39b5458d597e8d2df6f68f95a5d33325dc55dac3` (merged PR #352; Preview auto-release guard and documentation).
+- PRs [#349](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/349), [#350](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/350), [#351](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/351), and [#352](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/352) are merged.
+- Exact-main Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Preview runtime smoke, and Production runtime smoke completed successfully. The automatic Preview release [47197158809](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/47197158809) also completed successfully. The separate Quality/Pages workflow was still in progress at the time of this checkpoint.
 
-## Recent and current documentation changes
+## Accepted Preview Worker and D1
 
-- [PR #340](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/340) is merged. Its provider-neutral A1 identity architecture decision brief is now in `main`; it intentionally selects no identity provider, enables no registration, creates no consumer accounts, and authorizes no collection of account data.
-- [PR #341](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/341) carries the current A0 evidence reconciliation and this release-status refresh. It changes documentation only; it does not change live runtime configuration.
+A direct Cloudflare API readback after the successful release confirmed:
 
-## Latest recorded Cloudflare control-plane evidence
+- Preview Worker `mr-siavash-ai-gateway-preview`: version **v16**, ID `066c8381-c6d1-4956-bdbf-28e79df61c80`, 100% traffic.
+- Preview version `workers/tag` equals `39b5458d597e8d2df6f68f95a5d33325dc55dac3`; version provenance now matches the deployed `main` commit.
+- Preview Script Settings: observability enabled, `redact_query_string=true`, logs enabled, invocation logs enabled.
+- Preview bindings: isolated D1 ID `a764f930-430f-4898-a0b6-b57f5caf9c78`, Workers AI binding and model `@cf/zai-org/glm-4.7-flash`, support retention 90 days, and Cron `0 3 * * *`.
+- Preview D1 remote migration ledger records **0001–0009**.
 
-The latest available readback is dated **2026-11-29** and is documented in [CLOUDFLARE_LIVE_READBACK_2026-11-29.md](./audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md):
+The GitHub acceptance run passed `health.live`, `health.ready`, the nine-module catalog, trusted-origin CORS preflight, and a grounded SSE assistant response. The run required a valid `ai_streaming` response with verified sources; it reported two sources and 736 response characters without logging answer content.
 
-- Production Worker active version: `62e8a337-d804-4748-8bb2-d5e0180ee2f8`, 100% traffic; query-string redaction is enabled.
-- Preview Worker active version: `5c02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c`, 100% traffic; **query-string redaction is disabled**.
-- Neither active Worker deployment record provides a repository commit SHA, so source provenance remains unverified.
-- Production and Preview use separate D1 databases. Their remote migration ledgers were not queried in this readback.
+## Production read-only verification
 
-These are 2026-11-29 observations, not a 2026-11-30 re-read. Keep Preview privacy remediation, Worker source provenance and remote D1 migration verification open. Do not infer them from CI or Pages deployment.
+- Production Worker active version remains `62e8a337-d804-4748-8bb2-d5e0180ee2f8`, 100% traffic; query-string redaction remains enabled.
+- Production Worker remains bound to D1 `87c15170-7995-4929-b00c-20b5b491c05f`.
+- Production D1 remote migration ledger remains **0001–0005**.
+- No Production Worker deployment, D1 migration, traffic split, settings, secret, Access policy, DNS, or Cron change was made during this remediation.
 
-## Phase and release posture
+## Release automation and remaining gates
 
-- **A0 — Platform Foundation:** EVIDENCE / ACCEPTANCE PENDING. Pages source/build/publication evidence is strong; response-header policy, Worker provenance, Preview redaction and remote D1 ledger evidence remain open.
-- **A1 — Identity & Account:** no consumer identity service is live. The provider-neutral decision brief is still a proposed review artifact; no provider or account-registration flow is authorized.
-- **A12 — Privacy-safe analytics:** opt-in, identifier-free aggregate source implementation is present; the phase remains partial and any additional collection/export requires privacy review.
-- **A13 — Static asset budgets:** deterministic source-level budgets are present; they are not Lighthouse, Core Web Vitals or real-device performance evidence.
-- **A14 — Release acceptance:** remains partial pending Preview browser/SSE acceptance, current remote D1 ledger verification, Worker source provenance, Preview observability redaction, backup/restore rehearsal and separately reviewed Production release gates.
-
-No Cloudflare Worker deployment, D1 migration, traffic change, secret/Access-policy/DNS change, account-provider activation or Production data operation is claimed by this checkpoint.
+- `gateway-preview.yml` supports manual dispatch and automatic Preview releases for relevant pushes to `main` (workflow, Gateway source, and Preview version-verification scripts). Unrelated website-only and documentation-only pushes do not trigger it.
+- Both push and manual runs are guarded to require `refs/heads/main`.
+- Preview acceptance for the current `main` commit is complete. Production release remains a separate decision and still requires its own review, backup/restore and security gates; a successful Preview is not authorization to deploy Production.
 
 ---
 
