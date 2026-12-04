@@ -141,7 +141,7 @@ test("active public design tokens and responsive controls use the graphite miner
   ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\s*\(\s*max-width:\s*720px\s*\)/);
-  assert.match(css, /min-height:45px/);
+  assert.match(css, /min-height:\s*45px/);
 });
 
 test("service worker v85 precaches all active public pages and privacy assets", () => {

@@ -27,7 +27,7 @@ test("site visual system respects reduced motion, focus and high contrast settin
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /focus-visible/);
-  assert.match(css, /transition-duration:.01ms/);
+  assert.match(css, /transition-duration:\s*\.01ms/);
 });
 test("both visual layers are included in offline shell v85", () => {
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
