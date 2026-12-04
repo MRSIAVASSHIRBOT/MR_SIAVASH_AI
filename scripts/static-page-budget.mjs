@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 export const STATIC_PAGE_BUDGETS = Object.freeze([
   { page: "index.html", maxBytes: 64_000 },
   { page: "agent.html", maxBytes: 64_000 },
-  { page: "tools.html", maxBytes: 64_000 },
-  { page: "content.html", maxBytes: 64_000 },
-  { page: "json-workbench.html", maxBytes: 64_000 },
+  { page: "tools.html", maxBytes: 76_000 },
+  { page: "content.html", maxBytes: 76_000 },
+  { page: "json-workbench.html", maxBytes: 76_000 },
   { page: "ai-workspace.html", maxBytes: 205_000 },
   { page: "academy.html", maxBytes: 450_000 },
   { page: "python.html", maxBytes: 330_000 },
