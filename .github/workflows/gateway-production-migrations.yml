@@ -105,12 +105,20 @@ jobs:
           writeFileSync(process.env.RUNNER_TEMP + "/production-worker-before.json", JSON.stringify(snapshot), { mode: 0o600 });
           const fingerprint = createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
           if (!bookmark.bookmark) throw new Error("Cloudflare did not return a Production D1 recovery bookmark.");
+          writeFileSync(process.env.RUNNER_TEMP + "/production-d1-before-bookmark.txt", bookmark.bookmark + "\n", { mode: 0o600 });
           const output = [
             "production_worker_snapshot_sha256=" + fingerprint,
-            "pre_migration_bookmark_captured=true"
+            "pre_migration_bookmark_captured=true",
+            "production_d1_before_bookmark=" + bookmark.bookmark
           ].join("\n");
-          await import("node:fs/promises").then(fs => fs.appendFile(process.env.GITHUB_OUTPUT, output + "\n"));
-          console.log("Captured the existing Production 100% traffic split, schedules, and a D1 Time Travel bookmark.");
+          const fs = await import("node:fs/promises");
+          await fs.appendFile(process.env.GITHUB_OUTPUT, output + "\n");
+          await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,
+            "### Production D1 pre-migration recovery point\n\n" +
+            "- Worker traffic and Cron snapshot SHA-256: " + fingerprint + "\n" +
+            "- D1 Time Travel bookmark: " + bookmark.bookmark + "\n" +
+            "- The bookmark is a recovery reference only. Review intervening writes before any restore.\n");
+          console.log("Captured the existing Production 100% traffic split, schedules, and D1 Time Travel bookmark.");
           NODE
 
       - name: Export Production D1 and rehearse migrations in an isolated SQLite restore
