@@ -426,7 +426,7 @@ test("Pages publication verification retries stale CDN content and accepts the m
   });
 
   assert.equal(waits, 1);
-  assert.equal(results.length, 42);
+  assert.equal(results.length, 47);
 });
 
 test("Pages publication verification fails closed when a public asset remains stale", async () => {
