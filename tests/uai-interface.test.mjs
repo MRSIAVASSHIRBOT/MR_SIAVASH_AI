@@ -93,7 +93,7 @@ test("public pages share one visual stylesheet and the UAI page is in quality ch
   ]);
   assert.match(shared, /public-design-system\.css/);
   assert.match(compact, /public-design-system\.css/);
-  assert.match(visual, /--bg: #0c121a/);
+  assert.match(visual, /--bg: #111820/);
   assert.match(visual, /body\[data-page="agent"\]/);
   assert.match(budget, /page: "agent\.html"/);
   assert.match(audit, /"agent\.html"/);
