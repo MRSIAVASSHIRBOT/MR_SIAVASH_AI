@@ -126,7 +126,8 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(knowledge, /<details class="article"/);
 });
 
-test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {\n  const normalizedCss = css.replace(/\\s+/g, "");
+test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
+  const normalizedCss = css.replace(/\s+/g, "");
   for (const token of [
     "--bg:#111820",
     "--surface:#192532",

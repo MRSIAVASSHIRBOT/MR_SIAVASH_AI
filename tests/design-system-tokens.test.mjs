@@ -63,7 +63,8 @@ test("budget-sensitive public routes use the compact visual layer", async () => 
   for (const page of ["tools.html", "content.html", "json-workbench.html"]) {
     const html = await read(page);
     assert.ok(html.includes("./assets/css/site-visual-compact.css"), page + " must load compact visual styles");
-    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid loading a second public visual entrypoint");\n    assert.match(await read("assets/css/site-visual-compact.css"), /public-design-system\\.css/);
+    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid loading a second public visual entrypoint");
+    assert.match(await read("assets/css/site-visual-compact.css"), /public-design-system\.css/);
   }
 });
 
