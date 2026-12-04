@@ -21,7 +21,7 @@ test("foundation homepage replaces the previous layered hero with the focused ec
 });
 
 test("active homepage uses the unified mineral-blue layer while workspace routes retain their own layers", () => {
-  assert.match(home, /href="\.\/assets\/css\/site-visual-system\.css"/);
+  assert.match(home, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.doesNotMatch(home, /href="\.\/foundation\.css"|href="\.\/brand-refresh\.css"/);
@@ -56,7 +56,7 @@ test("atelier respects mobile, touch, keyboard, reduced motion and forced colors
 });
 
 test("offline shell retains subpage atelier styles with cache version 67", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   assert.match(sw, /"\.\/atelier\.css"/);
   assert.doesNotMatch(sw, /"\.\/experience-signature\.css"/);
 });

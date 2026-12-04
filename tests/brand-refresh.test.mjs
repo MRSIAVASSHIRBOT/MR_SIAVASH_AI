@@ -21,7 +21,7 @@ test("workspace visual system is the final presentation layer on interactive rou
   }
   const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
   const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
-  assert.ok(privacyStyles.at(-1)?.includes("site-visual-system.css"));
+  assert.ok(privacyStyles.at(-1)?.includes("public-design-system.css"));
   assert.ok(privacy.includes("./assets/css/privacy.css"));
 });
 
@@ -32,8 +32,8 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v84", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+test("offline shell precaches the shared stylesheet and advances to cache v85", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });

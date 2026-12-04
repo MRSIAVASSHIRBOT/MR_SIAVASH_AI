@@ -13,14 +13,14 @@ const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8
 const publication = await readFile(new URL("../scripts/verify-pages-publication.mjs", import.meta.url), "utf8");
 const accessibility = await readFile(new URL("../scripts/site-accessibility-e2e.cjs", import.meta.url), "utf8");
 
-test("tools directory exposes a Persian RTL page with canonical and social metadata", () => {
+test("tools directory exposes a Persian RTL page with canonical metadata and the shared visual system", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
   assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/tools\.html"/);
   assert.match(html, /property="og:url"/);
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link" href="#main"/);
-  assert.ok(html.includes('href="./assets/css/site-visual-compact.css"'));
+  assert.ok(html.includes('href="./assets/css/public-design-system.css"'));
 });
 
 test("tool cards distinguish existing tools and their actual availability boundaries", () => {
@@ -66,7 +66,7 @@ test("search and category filters use bounded, accessible native controls", () =
 });
 
 test("tools directory is fully precached and served through offline navigation routing", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   assert.match(worker, /"\.\/tools\.html"/);
   assert.ok(worker.includes('"./assets/css/site-visual-compact.css"'));
   assert.match(worker, /"\.\/assets\/css\/tools\.css"/);

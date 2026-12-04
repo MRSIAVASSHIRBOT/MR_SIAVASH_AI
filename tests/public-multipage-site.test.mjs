@@ -46,7 +46,7 @@ const [
   "lab.html",
   "tools.html",
   "content.html",
-  "assets/css/site-visual-system.css",
+  "assets/css/public-design-system.css",
   "assets/js/main.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
@@ -64,16 +64,16 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
     if (page === "index.html") {
-      assert.match(html, /assets\/css\/site-visual-system\.css/);
+      assert.match(html, /assets\/css\/public-design-system\.css/);
       assert.doesNotMatch(html, /assets\/css\/style\.css/);
     } else {
       assert.match(html, /assets\/css\/style\.css/);
     }
     if (["tools.html", "content.html", "json-workbench.html"].includes(page)) {
-      assert.ok(html.includes("./assets/css/site-visual-compact.css"), "missing compact visual stylesheet");
-      assert.doesNotMatch(html, /site-visual-system\.css/);
+      assert.ok(html.includes("./assets/css/public-design-system.css"), "missing shared public visual stylesheet");
+      assert.doesNotMatch(html, /site-visual-system\.css|site-visual-compact\.css/);
     } else {
-      assert.ok(html.includes("./assets/css/site-visual-system.css"), "missing visual system stylesheet");
+      assert.ok(html.includes("./assets/css/public-design-system.css"), "missing canonical visual system stylesheet");
     }
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
@@ -116,7 +116,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(js, /mrsiavash-theme/);
   assert.match(js, /mrsiavash-progress-/);
   assert.match(js, /IntersectionObserver/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(js, /e\.key==="Escape"/);
   assert.match(js, /navigator\.serviceWorker\.register\("\.\/sw\.js"/);
   assert.match(learn, /data-progress-group="python"/);
@@ -127,6 +127,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
 });
 
 test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
+  const normalizedCss = css.replace(/\s+/g, "");
   for (const token of [
     "--bg:#111820",
     "--surface:#192532",
@@ -137,14 +138,14 @@ test("active public design tokens and responsive controls use the graphite miner
     "--accent:#9eb9d2",
     "--accent-strong:#d3e1ed",
     "--copper:#bd8c6b",
-  ]) assert.ok(css.includes(token), token);
+  ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /@media\s*\(max-width:720px\)/);
-  assert.match(css, /min-height:42px/);
+  assert.match(css, /@media\s*\(\s*max-width:\s*720px\s*\)/);
+  assert.match(css, /min-height:\s*45px/);
 });
 
-test("service worker v84 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+test("service worker v85 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -172,6 +173,7 @@ test("service worker v84 precaches all active public pages and privacy assets", 
     "assets/js/tools.js",
     "favicon.svg",
     "assets/css/style.css",
+    "assets/css/public-design-system.css",
     "assets/css/site-visual-system.css",
     "assets/css/site-visual-compact.css",
     "assets/css/workspace-visual-system.css",
@@ -197,7 +199,7 @@ test("published-content verification covers every public route and shared asset"
     "privacy.html",
     "favicon.svg",
     "manifest.webmanifest",
-    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
+    "assets/css/style.css","assets/css/public-design-system.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
     "content.html",

@@ -14,12 +14,12 @@ const [html, js, css, manifest, sitemap, openapi, validator, worker] = await Pro
   "sw.js"
 ].map(read));
 
-test("public content library has Persian RTL, canonical metadata and accessible controls", () => {
+test("public content library has Persian RTL, canonical metadata, shared visual system and accessible controls", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
   assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/content\.html"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link"/);
-  assert.ok(html.includes("site-visual-compact.css"));
+  assert.ok(html.includes("public-design-system.css"));
   assert.match(html, /id="contentSearch" type="search" maxlength="100"/);
   assert.match(html, /id="contentType"/);
   assert.match(html, /id="contentStatus" role="status" aria-live="polite"/);
@@ -61,8 +61,8 @@ test("content page and its assets are in the exact Pages publication manifest an
   assert.match(sitemap, /\/content\.html/);
 });
 
-test("content library shell assets and direct route are available offline in cache v84", () => {
-  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v84";'));
+test("content library shell assets and direct route are available offline in cache v85", () => {
+  assert.ok(worker.includes('const CACHE_NAME = CACHE_PREFIX + "v85";'));
   for (const asset of ["./content.html", "./assets/css/content.css", "./assets/css/site-visual-compact.css", "./assets/js/content.js"]) {
     assert.ok(worker.includes('"' + asset + '"' + ""), "missing offline shell asset " + asset);
   }

@@ -10,9 +10,10 @@ import {
 } from "../assets/js/json-workbench-core.mjs";
 const page = await readFile(new URL("../json-workbench.html", import.meta.url), "utf8");
 
-test("JSON workbench loads the compact visual skin rather than the full public stylesheet", () => {
-  assert.ok(page.includes('href="./assets/css/site-visual-compact.css"'));
+test("JSON workbench loads the canonical shared public design system", () => {
+  assert.ok(page.includes('href="./assets/css/public-design-system.css"'));
   assert.ok(!page.includes("site-visual-system.css"));
+  assert.ok(!page.includes("site-visual-compact.css"));
 });
 
 test("JSON workbench validates objects, arrays, strings and primitive roots", () => {

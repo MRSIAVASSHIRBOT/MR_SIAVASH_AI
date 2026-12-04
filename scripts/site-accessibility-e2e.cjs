@@ -7,13 +7,14 @@ const { chromium } = require("playwright");
 const AXE_PATH = require.resolve("axe-core");
 
 const ROOT = path.resolve(__dirname, "..");
-const ROUTES = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "json-workbench.html", "content.html", "ai-workspace.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
+const ROUTES = ["index.html", "agent.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "studio.html", "academy.html", "python.html", "privacy.html", "tools.html", "json-workbench.html", "content.html", "ai-workspace.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
@@ -61,12 +62,20 @@ async function auditPage(page, route) {
   await page.setViewportSize({ width: 390, height: 844 });
   const pageErrors = [];
   const consoleErrors = [];
+  let axeAuditRunning = false;
   const failedRequests = [];
   const failedResponses = [];
   const stylesheetResponses = [];
   const onPageError = error => pageErrors.push(error.message);
   const onConsole = message => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    if (message.type() !== "error") return;
+    const text = message.text();
+    // axe-core uses temporary inline style probes during contrast checks.
+    // The privacy page intentionally blocks inline styles via CSP, so ignore
+    // only this scanner-generated warning while axe is executing. App errors
+    // before and after the audit remain visible.
+    if (axeAuditRunning && text.startsWith("Applying inline style violates")) return;
+    consoleErrors.push(text);
   };
   const onRequestFailed = request => failedRequests.push({
     url: request.url(),
@@ -101,7 +110,10 @@ async function auditPage(page, route) {
 
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
-  const axeAudit = await page.evaluate(async () => {
+  let axeAudit;
+  axeAuditRunning = true;
+  try {
+    axeAudit = await page.evaluate(async () => {
     const result = await window.axe.run(document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
     });
@@ -114,7 +126,10 @@ async function auditPage(page, route) {
         summary: (node.failureSummary || "").slice(0, 260)
       }))
     }));
-  });
+    });
+  } finally {
+    axeAuditRunning = false;
+  }
 
   const structural = await page.evaluate(() => {
     const visible = element => {
@@ -289,6 +304,7 @@ async function auditPage(page, route) {
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
       sharedCssCached: await cached("assets/css/style.css"),
+      publicDesignCssCached: await cached("assets/css/public-design-system.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
       compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
       workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css"),
@@ -300,7 +316,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v84") {
+  if (serviceWorkerState.declaredCacheVersion !== "v85") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -308,8 +324,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v84") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v84: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v85") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v85: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -318,6 +334,7 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.sharedCssCached ||
+      !serviceWorkerState.publicDesignCssCached ||
       !serviceWorkerState.siteVisualCssCached ||
       !serviceWorkerState.compactVisualCssCached ||
       !serviceWorkerState.workspaceVisualCssCached ||
@@ -330,27 +347,18 @@ async function auditPage(page, route) {
   const sharedStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/style.css")
   );
-  const siteVisualStylesheet = stylesheetResponses.find(item =>
-    item.url.endsWith("/assets/css/site-visual-system.css")
+  const publicDesignStylesheet = stylesheetResponses.find(item =>
+    item.url.endsWith("/assets/css/public-design-system.css")
   );
   const workspaceVisualStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
-  const siteVisualRoutes = ["index.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html"];
-  const compactVisualRoutes = ["tools.html", "json-workbench.html", "content.html"];
+  const publicDesignRoutes = ["index.html", "agent.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
   const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
-  if (siteVisualRoutes.includes(route) &&
-      (!siteVisualStylesheet || siteVisualStylesheet.status !== 200)) {
-    findings.push("assets/css/site-visual-system.css did not load with HTTP 200: " +
-      JSON.stringify(siteVisualStylesheet || null));
-  }
-  const compactVisualStylesheet = stylesheetResponses.find(item =>
-    item.url.endsWith("/assets/css/site-visual-compact.css")
-  );
-  if (compactVisualRoutes.includes(route) &&
-      (!compactVisualStylesheet || compactVisualStylesheet.status !== 200)) {
-    findings.push("assets/css/site-visual-compact.css did not load with HTTP 200: " +
-      JSON.stringify(compactVisualStylesheet || null));
+  if (publicDesignRoutes.includes(route) &&
+      (!publicDesignStylesheet || publicDesignStylesheet.status !== 200)) {
+    findings.push("assets/css/public-design-system.css did not load with HTTP 200: " +
+      JSON.stringify(publicDesignStylesheet || null));
   }
   if (workspaceVisualRoutes.includes(route) &&
       (!workspaceVisualStylesheet || workspaceVisualStylesheet.status !== 200)) {
@@ -515,7 +523,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, route-specific public, compact and workspace CSS HTTP 200, active Service Worker v84, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v84, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
