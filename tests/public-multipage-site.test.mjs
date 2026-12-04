@@ -64,16 +64,16 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /<main id="main"/);
     assert.match(html, /class="skip-link"/);
     if (page === "index.html") {
-      assert.match(html, /assets\/css\/site-visual-system\.css/);
+      assert.match(html, /assets\/css\/public-design-system\.css/);
       assert.doesNotMatch(html, /assets\/css\/style\.css/);
     } else {
       assert.match(html, /assets\/css\/style\.css/);
     }
     if (["tools.html", "content.html", "json-workbench.html"].includes(page)) {
-      assert.ok(html.includes("./assets/css/site-visual-compact.css"), "missing compact visual stylesheet");
-      assert.doesNotMatch(html, /site-visual-system\.css/);
+      assert.ok(html.includes("./assets/css/public-design-system.css"), "missing shared public visual stylesheet");
+      assert.doesNotMatch(html, /site-visual-system\.css|site-visual-compact\.css/);
     } else {
-      assert.ok(html.includes("./assets/css/site-visual-system.css"), "missing visual system stylesheet");
+      assert.ok(html.includes("./assets/css/public-design-system.css"), "missing canonical visual system stylesheet");
     }
     assert.match(html, /assets\/js\/main\.js/);
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
@@ -173,6 +173,7 @@ test("service worker v85 precaches all active public pages and privacy assets", 
     "assets/js/tools.js",
     "favicon.svg",
     "assets/css/style.css",
+    "assets/css/public-design-system.css",
     "assets/css/site-visual-system.css",
     "assets/css/site-visual-compact.css",
     "assets/css/workspace-visual-system.css",
@@ -198,7 +199,7 @@ test("published-content verification covers every public route and shared asset"
     "privacy.html",
     "favicon.svg",
     "manifest.webmanifest",
-    "assets/css/style.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
+    "assets/css/style.css","assets/css/public-design-system.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
     "content.html",

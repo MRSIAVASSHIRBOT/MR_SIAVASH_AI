@@ -5,7 +5,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/public-design-system.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 test("homepage uses the same self-contained site visual system as public routes", () => {
-  assert.match(html, /href="\.\/assets\/css\/site-visual-system\.css"/);
+  assert.match(html, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(html, /home-experience\.css|design-tokens\.css|assets\/css\/style\.css/);
   assert.match(html, /class="hero-signals"/);
   assert.match(html, /class="home-principles"/);

@@ -83,16 +83,15 @@ test("llms guide, sitemap, navigation, and service worker expose the same UAI en
   assert.match(worker, /new URL\("\.\/agent\.html"/);
 });
 
-test("public pages share one visual stylesheet and the UAI page is in quality checks", async () => {
-  const [shared, compact, visual, budget, audit] = await Promise.all([
-    read("assets/css/site-visual-system.css"),
-    read("assets/css/site-visual-compact.css"),
+test("public pages share one canonical design stylesheet and UAI is in quality checks", async () => {
+  const [agent, visual, budget, audit] = await Promise.all([
+    read("agent.html"),
     read("assets/css/public-design-system.css"),
     read("scripts/static-page-budget.mjs"),
     read("scripts/site-accessibility-e2e.cjs")
   ]);
-  assert.match(shared, /public-design-system\.css/);
-  assert.match(compact, /public-design-system\.css/);
+  assert.match(agent, /href="\.\/assets\/css\/public-design-system\.css"/);
+  assert.doesNotMatch(agent, /site-visual-system\.css|site-visual-compact\.css/);
   assert.match(visual, /--bg: #111820/);
   assert.match(visual, /body\[data-page="agent"\]/);
   assert.match(budget, /page: "agent\.html"/);
