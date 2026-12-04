@@ -1,0 +1,94 @@
+name: Production Availability Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-availability-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Verify public Pages and Cloudflare Gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify published Persian website and primary routes
+        env:
+          PAGES_BASE_URL: https://mrsiavasshirbot.github.io/MR_SIAVASH_AI
+        shell: bash
+        run: |
+          set -euo pipefail
+          html="$(mktemp)"
+          trap 'rm -f "$html"' EXIT
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --max-time 20 "$PAGES_BASE_URL/" --output "$html"
+          node --input-type=commonjs - "$html" <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync(process.argv[2], 'utf8');
+          for (const [label, pattern] of [
+            ['Persian language', /<html[^>]*lang=["']fa["']/i],
+            ['RTL direction', /<html[^>]*dir=["']rtl["']/i],
+            ['site title', /<title>[^<]*MR_SIAVASH_AI[^<]*<\/title>/i],
+          ]) {
+            if (!pattern.test(html)) throw new Error('Published homepage is missing ' + label);
+          }
+          NODE
+          for path in index.html identity.html learn.html projects.html knowledge.html content.html tools.html contact.html privacy.html; do
+            curl --fail --silent --show-error --location --retry 1 --max-time 15 "$PAGES_BASE_URL/$path" --output /dev/null
+          done
+
+      - name: Verify Gateway liveness, readiness, modules and published-only content
+        env:
+          GATEWAY_BASE_URL: https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --max-time 20 "$GATEWAY_BASE_URL/v1/health/live" --output /tmp/live.json
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --max-time 20 "$GATEWAY_BASE_URL/v1/health/ready" --output /tmp/ready.json
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --max-time 20 "$GATEWAY_BASE_URL/v1/modules?limit=50" --output /tmp/modules.json
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --max-time 20 "$GATEWAY_BASE_URL/v1/content?limit=30" --output /tmp/content.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const read = name => JSON.parse(fs.readFileSync('/tmp/' + name + '.json', 'utf8'));
+          const live = read('live');
+          if (live.status !== 'ok' || live.service !== 'mr-siavash-ai-gateway' || typeof live.request_id !== 'string') {
+            throw new Error('Gateway liveness contract failed');
+          }
+          const ready = read('ready');
+          if (ready.status !== 'ready' || ready.dependencies?.database !== 'ready' || typeof ready.request_id !== 'string') {
+            throw new Error('Gateway readiness or D1 dependency is not ready');
+          }
+          const modules = read('modules');
+          if (!Array.isArray(modules.items) || modules.items.length === 0) throw new Error('Module directory is unavailable or malformed');
+          const content = read('content');
+          if (!Array.isArray(content.items) || content.items.some(item => item.status !== 'published' || Object.hasOwn(item, 'body'))) {
+            throw new Error('Public content response violated the published-only, body-free list contract');
+          }
+          NODE
+
+      - name: Verify anonymous administrator denial and consent gates
+        env:
+          GATEWAY_BASE_URL: https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in /admin /v1/admin/dashboard /v1/admin/analytics/daily; do
+            status="$(curl --silent --show-error --max-time 20 --output /tmp/admin-denied.json --write-out '%{http_code}' "$GATEWAY_BASE_URL$path")"
+            test "$status" = "401"
+            node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/admin-denied.json","utf8"));if(x.error?.code!=="admin_auth_required")process.exit(1)'
+          done
+          support_status="$(curl --silent --show-error --max-time 20 --output /tmp/support-consent.json --write-out '%{http_code}' --request POST "$GATEWAY_BASE_URL/v1/support/tickets" --header 'Content-Type: application/json' --data '{"category":"question","subject":"monitor consent check","message":"must not create a ticket"}')"
+          test "$support_status" = "400"
+          node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/support-consent.json","utf8"));if(x.error?.code!=="consent_required")process.exit(1)'
+          analytics_status="$(curl --silent --show-error --max-time 20 --output /tmp/analytics-consent.json --write-out '%{http_code}' --request POST "$GATEWAY_BASE_URL/v1/analytics/events" --header 'Content-Type: application/json' --data '{"consent":false,"event":"page_view","route":"home"}')"
+          test "$analytics_status" = "400"
+          node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/analytics-consent.json","utf8"));if(x.error?.code!=="consent_required")process.exit(1)'
+
+      - name: Report monitoring failure
+        if: failure()
+        run: echo "::error::Production availability monitoring detected a failed website, Gateway, authorization, or consent check. Inspect this workflow run before making changes."
