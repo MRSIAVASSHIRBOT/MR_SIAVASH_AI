@@ -1,21 +1,21 @@
 /* Unified public-site design system: Graphite / Slate / Copper */
 :root {
   color-scheme: dark;
-  --bg: #0c121a;
+  --bg: #111820;
   --bg-soft: #111a24;
-  --surface: #141f2b;
-  --surface-2: #1b2a39;
-  --surface-3: #213246;
-  --line: rgba(179, 201, 222, .13);
-  --line-strong: rgba(179, 201, 222, .24);
+  --surface: #192532;
+  --surface-2: #22313f;
+  --surface-3: #2a3948;
+  --line: rgba(195, 209, 224, .15);
+  --line-strong: rgba(195, 209, 224, .27);
   --border: var(--line);
-  --text: #edf3f8;
-  --muted: #a7b6c5;
-  --dim: #8293a5;
-  --accent: #9bbbd9;
-  --accent-strong: #c9dced;
-  --accent-soft: rgba(155, 187, 217, .10);
-  --copper: #c69a78;
+  --text: #edf1f4;
+  --muted: #a7b3bf;
+  --dim: #8d9aa8;
+  --accent: #9eb9d2;
+  --accent-strong: #d3e1ed;
+  --accent-soft: rgba(158, 185, 210, .10);
+  --copper: #bd8c6b;
   --green: #83b9a2;
   --amber: #d7b27c;
   --warning: var(--amber);
@@ -29,32 +29,32 @@
   --experience-muted: var(--muted);
   --experience-content: 1200px;
   --experience-shadow: var(--shadow);
-  --focus-ring: #e0b995;
+  --focus-ring: #d8b18f;
   accent-color: var(--accent);
   font-family: "Vazirmatn", Tahoma, sans-serif;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f1f3f5;
-  --bg-soft: #e9edf1;
-  --surface: #fbfcfd;
-  --surface-2: #eaf0f5;
-  --surface-3: #dce6ee;
-  --line: rgba(34, 55, 75, .12);
-  --line-strong: rgba(34, 55, 75, .22);
+  --bg: #f1eee8;
+  --bg-soft: #e9e5dd;
+  --surface: #fbfaf6;
+  --surface-2: #e7e2d9;
+  --surface-3: #ded8ce;
+  --line: rgba(31, 43, 54, .14);
+  --line-strong: rgba(31, 43, 54, .25);
   --border: var(--line);
-  --text: #1d2b38;
-  --muted: #536678;
-  --dim: #687b8d;
-  --accent: #426786;
-  --accent-strong: #294d6b;
-  --accent-soft: rgba(66, 103, 134, .09);
-  --copper: #936347;
+  --text: #202b35;
+  --muted: #5b6876;
+  --dim: #5b6876;
+  --accent: #3e5e7d;
+  --accent-strong: #25445f;
+  --accent-soft: rgba(62, 94, 125, .08);
+  --copper: #8f563e;
   --green: #477a67;
   --amber: #8e693b;
   --warning: var(--amber);
   --shadow: 0 18px 48px rgba(32, 48, 62, .09);
-  --focus-ring: #8d5c3f;
+  --focus-ring: #9a5e40;
 }
 * { box-sizing: border-box; }
 html {
