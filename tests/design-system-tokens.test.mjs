@@ -41,14 +41,14 @@ test("semantic color tokens adapt to the public-shell and legacy route variable 
   assert.match(studio, /var\(--ds-color-focus-ring/);
 });
 
-test("public-shell pages load the unified site visual system after their route styles", async () => {
-  for (const page of ["index.html", "identity.html", "projects.html", "privacy.html"]) {
+test("public-shell pages load the same design system directly after route styles", async () => {
+  for (const page of ["index.html", "agent.html", "identity.html", "projects.html", "privacy.html"]) {
     const html = await read(page);
-    const siteIndex = html.indexOf("./assets/css/site-visual-system.css");
+    const siteIndex = html.indexOf("./assets/css/public-design-system.css");
     const baseIndex = html.indexOf("./assets/css/style.css");
     const tokenIndex = html.indexOf("./assets/css/design-tokens.css");
-    assert.ok(siteIndex >= 0, page + " must load the unified site visual system");
-    if (page === "index.html") {
+    assert.ok(siteIndex >= 0, page + " must load the canonical public design system");
+    if (page === "index.html" || page === "agent.html") {
       assert.equal(baseIndex, -1, "index.html must not load the legacy shared stylesheet");
       assert.equal(tokenIndex, -1, "homepage uses a self-contained visual theme");
     } else {
@@ -59,12 +59,11 @@ test("public-shell pages load the unified site visual system after their route s
   }
 });
 
-test("budget-sensitive public routes use the compact visual layer", async () => {
+test("all public routes use the same canonical visual system without legacy aliases", async () => {
   for (const page of ["tools.html", "content.html", "json-workbench.html"]) {
     const html = await read(page);
-    assert.ok(html.includes("./assets/css/site-visual-compact.css"), page + " must load compact visual styles");
-    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid loading a second public visual entrypoint");
-    assert.match(await read("assets/css/site-visual-compact.css"), /public-design-system\.css/);
+    assert.ok(html.includes("./assets/css/public-design-system.css"), page + " must load the canonical public design system");
+    assert.doesNotMatch(html, /site-visual-system\.css|site-visual-compact\.css/);
   }
 });
 
@@ -92,9 +91,10 @@ test("legacy route family identity is explicit and does not infer account or run
   }
 });
 
-test("the offline shell precaches both public visual aliases in v85", async () => {
+test("the offline shell precaches the canonical public visual system and legacy aliases in v85", async () => {
   const sw = await read("sw.js");
   assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v85"'));
+  assert.ok(sw.includes('"./assets/css/public-design-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));
