@@ -14,12 +14,12 @@ const [html, js, css, manifest, sitemap, openapi, validator, worker] = await Pro
   "sw.js"
 ].map(read));
 
-test("public content library has Persian RTL, canonical metadata and accessible controls", () => {
+test("public content library has Persian RTL, canonical metadata, shared visual system and accessible controls", () => {
   assert.match(html, /<html lang="fa" dir="rtl">/);
   assert.match(html, /rel="canonical" href="https:\/\/mrsiavasshirbot\.github\.io\/MR_SIAVASH_AI\/content\.html"/);
   assert.match(html, /<main id="main"/);
   assert.match(html, /class="skip-link"/);
-  assert.ok(html.includes("site-visual-compact.css"));
+  assert.ok(html.includes("public-design-system.css"));
   assert.match(html, /id="contentSearch" type="search" maxlength="100"/);
   assert.match(html, /id="contentType"/);
   assert.match(html, /id="contentStatus" role="status" aria-live="polite"/);
