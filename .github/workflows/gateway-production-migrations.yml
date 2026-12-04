@@ -48,7 +48,6 @@ jobs:
           test "$CLOUDFLARE_ACCOUNT_ID" = "ae50292f7e60c0d6d0052727e61c4033"
           test "$CLOUDFLARE_D1_DATABASE_ID" = "87c15170-7995-4929-b00c-20b5b491c05f"
           node --check cloudflare/gateway/src/index.js
-          node scripts/verify-production-migrations.mjs --help >/dev/null 2>&1 || true
           node --input-type=module <<'NODE'
           import { writeFileSync } from "node:fs";
           import { resolve } from "node:path";
