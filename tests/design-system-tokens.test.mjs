@@ -63,7 +63,7 @@ test("budget-sensitive public routes use the compact visual layer", async () => 
   for (const page of ["tools.html", "content.html", "json-workbench.html"]) {
     const html = await read(page);
     assert.ok(html.includes("./assets/css/site-visual-compact.css"), page + " must load compact visual styles");
-    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid the full visual layer");
+    assert.ok(!html.includes("./assets/css/site-visual-system.css"), page + " must avoid loading a second public visual entrypoint");\n    assert.match(await read("assets/css/site-visual-compact.css"), /public-design-system\\.css/);
   }
 });
 
@@ -91,9 +91,9 @@ test("legacy route family identity is explicit and does not infer account or run
   }
 });
 
-test("the offline shell precaches both visual layers in v81", async () => {
+test("the offline shell precaches both public visual aliases in v85", async () => {
   const sw = await read("sw.js");
-  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v84"'));
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v85"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-compact.css"'));

@@ -46,7 +46,7 @@ const [
   "lab.html",
   "tools.html",
   "content.html",
-  "assets/css/site-visual-system.css",
+  "assets/css/public-design-system.css",
   "assets/js/main.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
@@ -126,7 +126,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(knowledge, /<details class="article"/);
 });
 
-test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
+test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {\n  const normalizedCss = css.replace(/\\s+/g, "");
   for (const token of [
     "--bg:#111820",
     "--surface:#192532",
@@ -137,14 +137,14 @@ test("active public design tokens and responsive controls use the graphite miner
     "--accent:#9eb9d2",
     "--accent-strong:#d3e1ed",
     "--copper:#bd8c6b",
-  ]) assert.ok(css.includes(token), token);
+  ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\s*\(max-width:720px\)/);
-  assert.match(css, /min-height:42px/);
+  assert.match(css, /min-height:45px/);
 });
 
-test("service worker v84 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+test("service worker v85 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   for (const path of [
     "learn.html",
     "projects.html",

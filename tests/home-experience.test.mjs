@@ -2,35 +2,35 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-const css = await readFile(new URL("../assets/css/site-visual-system.css", import.meta.url), "utf8");
+const css = await readFile(new URL("../assets/css/public-design-system.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 test("homepage uses the same self-contained site visual system as public routes", () => {
   assert.match(html, /href="\.\/assets\/css\/site-visual-system\.css"/);
   assert.doesNotMatch(html, /home-experience\.css|design-tokens\.css|assets\/css\/style\.css/);
   assert.match(html, /class="hero-signals"/);
   assert.match(html, /class="home-principles"/);
-  assert.match(html, /class="field-sheet-steps"/);
+  assert.match(html, /class="hero-map field-sheet-steps"/);
   assert.match(html, /class="section home-projects"/);
   assert.match(css, /body\[data-page\]/);
   assert.match(css, /body\[data-page="home"\]/);
-  assert.match(css, /field-sheet-copy/);
+  assert.match(css, /map-center/);
 });
 test("site visual system has dark and light mineral palettes with a restrained copper accent", () => {
-  assert.match(css, /--bg:#111820/);
-  assert.match(css, /--surface:#192532/);
-  assert.match(css, /--accent:#9eb9d2/);
-  assert.match(css, /--copper:#bd8c6b/);
+  assert.match(css, /--bg:\s*#111820/);
+  assert.match(css, /--surface:\s*#192532/);
+  assert.match(css, /--accent:\s*#9eb9d2/);
+  assert.match(css, /--copper:\s*#bd8c6b/);
   assert.match(css, /:root\[data-theme="light"\]/);
-  assert.match(css, /--bg:#f1eee8/);
+  assert.match(css, /--bg:\s*#f1eee8/);
 });
 test("site visual system respects reduced motion, focus and high contrast settings", () => {
-  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /forced-colors:active/);
   assert.match(css, /focus-visible/);
   assert.match(css, /transition-duration:.01ms/);
 });
-test("both visual layers are included in offline shell v84", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v84"/);
+test("both visual layers are included in offline shell v85", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-compact\.css"/);
