@@ -1,0 +1,229 @@
+name: Cloudflare Gateway Production D1 Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: "Apply additive migrations 0006-0009 after the isolated backup/restore rehearsal"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-production-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Back up, rehearse, and verify Production D1 migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: cloudflare-production
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Validate release source and create isolated Wrangler configuration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          CLOUDFLARE_D1_DATABASE_ID: 87c15170-7995-4929-b00c-20b5b491c05f
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Production D1 migrations must run from reviewed main."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing cloudflare-production secret CLOUDFLARE_API_TOKEN."; exit 1; }
+          test "$CLOUDFLARE_ACCOUNT_ID" = "ae50292f7e60c0d6d0052727e61c4033"
+          test "$CLOUDFLARE_D1_DATABASE_ID" = "87c15170-7995-4929-b00c-20b5b491c05f"
+          node --check cloudflare/gateway/src/index.js
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          import { resolve } from "node:path";
+          const root = process.env.GITHUB_WORKSPACE;
+          const config = {
+            name: "mr-siavash-ai-production-migrations",
+            main: resolve(root, "cloudflare/gateway/src/index.js"),
+            compatibility_date: "2026-11-06",
+            compatibility_flags: [],
+            d1_databases: [{
+              binding: "DB",
+              database_name: "mr-siavash-ai-prod",
+              database_id: process.env.CLOUDFLARE_D1_DATABASE_ID,
+              migrations_dir: resolve(root, "cloudflare/gateway/migrations")
+            }]
+          };
+          writeFileSync(resolve(process.env.RUNNER_TEMP, "wrangler-production-d1.json"), JSON.stringify(config, null, 2), { mode: 0o600 });
+          NODE
+
+      - name: Capture Production traffic, schedules, and pre-migration D1 bookmark
+        id: before
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          RUNNER_TEMP: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { createHash } from "node:crypto";
+          import { writeFileSync } from "node:fs";
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID;
+          const headers = { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN, Accept: "application/json" };
+          async function get(path) {
+            const response = await fetch(root + path, { headers, signal: AbortSignal.timeout(20000) });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || payload.success !== true) throw new Error("Cloudflare read-only Production snapshot failed (HTTP " + response.status + ").");
+            return payload.result;
+          }
+          const [deployments, schedules, bookmark] = await Promise.all([
+            get("/workers/scripts/mr-siavash-ai-gateway/deployments"),
+            get("/workers/scripts/mr-siavash-ai-gateway/schedules"),
+            get("/d1/database/87c15170-7995-4929-b00c-20b5b491c05f/time_travel/bookmark")
+          ]);
+          const active = deployments.deployments?.[0];
+          const versions = (active?.versions || []).map(x => ({ version_id: x.version_id, percentage: x.percentage }));
+          if (!active?.id || !versions.length || versions.reduce((sum, item) => sum + item.percentage, 0) !== 100) {
+            throw new Error("A complete existing 100% Production deployment is required before D1 migration.");
+          }
+          const snapshot = {
+            deployment_id: active.id,
+            versions,
+            schedules: (schedules.schedules || []).map(x => x.cron).sort()
+          };
+          writeFileSync(process.env.RUNNER_TEMP + "/production-worker-before.json", JSON.stringify(snapshot), { mode: 0o600 });
+          const fingerprint = createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
+          if (!bookmark.bookmark) throw new Error("Cloudflare did not return a Production D1 recovery bookmark.");
+          writeFileSync(process.env.RUNNER_TEMP + "/production-d1-before-bookmark.txt", bookmark.bookmark + "\n", { mode: 0o600 });
+          const output = [
+            "production_worker_snapshot_sha256=" + fingerprint,
+            "pre_migration_bookmark_captured=true",
+            "production_d1_before_bookmark=" + bookmark.bookmark
+          ].join("\n");
+          const fs = await import("node:fs/promises");
+          await fs.appendFile(process.env.GITHUB_OUTPUT, output + "\n");
+          await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,
+            "### Production D1 pre-migration recovery point\n\n" +
+            "- Worker traffic and Cron snapshot SHA-256: " + fingerprint + "\n" +
+            "- D1 Time Travel bookmark: " + bookmark.bookmark + "\n" +
+            "- The bookmark is a recovery reference only. Review intervening writes before any restore.\n");
+          console.log("Captured the existing Production 100% traffic split, schedules, and D1 Time Travel bookmark.");
+          NODE
+
+      - name: Export Production D1 and rehearse migrations in an isolated SQLite restore
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          RUNNER_TEMP: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          backup="$RUNNER_TEMP/mr-siavash-ai-production-d1.sql"
+          cleanup() {
+            if [ -f "$backup" ]; then
+              if command -v shred >/dev/null 2>&1; then shred -u "$backup" || rm -f "$backup"; else rm -f "$backup"; fi
+            fi
+          }
+          trap cleanup EXIT
+          python3 scripts/rehearse-production-d1-backup.py --self-test
+          npx --yes wrangler@4.45.0 d1 export mr-siavash-ai-prod --remote --output "$backup" --config "$RUNNER_TEMP/wrangler-production-d1.json"
+          test -s "$backup"
+          python3 scripts/rehearse-production-d1-backup.py --backup-sql "$backup"
+
+      - name: Confirm Production is exactly at migrations 0001-0005 before applying
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID;
+          const response = await fetch(root + "/d1/database/87c15170-7995-4929-b00c-20b5b491c05f/query", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN, "Content-Type": "application/json" },
+            body: JSON.stringify({ sql: "SELECT name FROM d1_migrations ORDER BY name" }),
+            signal: AbortSignal.timeout(20000)
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || payload.success !== true) throw new Error("Production D1 pre-migration ledger query failed.");
+          const result = Array.isArray(payload.result) ? payload.result[0] : payload.result;
+          if (!result?.success || !Array.isArray(result.results)) throw new Error("Production D1 migration ledger response is invalid.");
+          const expected = [
+            "0001_workspace_tasks.sql",
+            "0002_principal_identity_foreign_keys.sql",
+            "0003_support_inbox.sql",
+            "0004_support_retention_runs.sql",
+            "0005_support_ticket_status_history.sql"
+          ];
+          const applied = result.results.map(x => x.name).sort();
+          if (JSON.stringify(applied) !== JSON.stringify(expected)) {
+            throw new Error("Production D1 is not at the reviewed 0001-0005 baseline; stop and reconcile before applying.");
+          }
+          console.log("Production D1 baseline verified: migrations 0001-0005 only.");
+          NODE
+
+      - name: Apply additive Production D1 migrations 0006-0009
+        if: ${{ inputs.apply_migrations }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.45.0 d1 migrations apply mr-siavash-ai-prod --remote --config "$RUNNER_TEMP/wrangler-production-d1.json"
+
+      - name: Verify Production migration ledger and required tables
+        if: ${{ inputs.apply_migrations }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          CLOUDFLARE_D1_DATABASE_ID: 87c15170-7995-4929-b00c-20b5b491c05f
+        run: node scripts/verify-production-migrations.mjs
+
+      - name: Verify Production Worker traffic and schedules were not changed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
+          RUNNER_TEMP: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          import { createHash } from "node:crypto";
+          const root = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CLOUDFLARE_ACCOUNT_ID;
+          const headers = { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN, Accept: "application/json" };
+          async function get(path) {
+            const response = await fetch(root + path, { headers, signal: AbortSignal.timeout(20000) });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || payload.success !== true) throw new Error("Cloudflare post-migration readback failed (HTTP " + response.status + ").");
+            return payload.result;
+          }
+          const [deployments, schedules] = await Promise.all([
+            get("/workers/scripts/mr-siavash-ai-gateway/deployments"),
+            get("/workers/scripts/mr-siavash-ai-gateway/schedules")
+          ]);
+          const active = deployments.deployments?.[0];
+          const current = {
+            deployment_id: active?.id,
+            versions: (active?.versions || []).map(x => ({ version_id: x.version_id, percentage: x.percentage })),
+            schedules: (schedules.schedules || []).map(x => x.cron).sort()
+          };
+          const before = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/production-worker-before.json", "utf8"));
+          if (JSON.stringify(current) !== JSON.stringify(before)) {
+            throw new Error("Production Worker deployment or Cron schedule changed during the D1-only migration workflow.");
+          }
+          console.log("Verified: Production Worker traffic and Cron schedules are unchanged.");
+          NODE

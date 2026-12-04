@@ -67,6 +67,8 @@ jobs:
         run: node --test tests/*.test.mjs cloudflare/gateway/tests/*.test.mjs scripts/*.test.mjs
       - name: Validate D1 migrations in isolated SQLite
         run: python3 scripts/test-d1-migrations.py
+      - name: Rehearse Production D1 backup and additive migrations with synthetic data
+        run: python3 scripts/rehearse-production-d1-backup.py --self-test
       - name: Run Academy Chromium end-to-end acceptance
         run: |
           export NODE_PATH="$(npm root -g)"
