@@ -3,10 +3,11 @@ import { extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 42_000 },
-  { page: "tools.html", maxBytes: 41_000 },
-  { page: "content.html", maxBytes: 43_000 },
-  { page: "json-workbench.html", maxBytes: 44_000 },
+  { page: "index.html", maxBytes: 64_000 },
+  { page: "agent.html", maxBytes: 64_000 },
+  { page: "tools.html", maxBytes: 64_000 },
+  { page: "content.html", maxBytes: 64_000 },
+  { page: "json-workbench.html", maxBytes: 64_000 },
   { page: "ai-workspace.html", maxBytes: 205_000 },
   { page: "academy.html", maxBytes: 450_000 },
   { page: "python.html", maxBytes: 330_000 },

@@ -1,6 +1,36 @@
 (()=>{"use strict";const root=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-function theme(){const b=$("#themeToggle"),saved=store.get("mrsiavash-theme","dark");const apply=t=>{const light=t==="light";root.dataset.theme=light?"light":"dark";if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const i=$("[data-theme-icon]",b);if(i)i.textContent=light?"☾":"☼"}const m=$('meta[name="theme-color"]');if(m)m.content=light?"#f1eee8":"#111820"};apply(saved);b?.addEventListener("click",()=>{const t=root.dataset.theme==="dark"?"light":"dark";apply(t);store.set("mrsiavash-theme",t)})}
-function navigation(){const n=$("#mainNav"),b=$("#menuToggle");if(!n||!b)return;const close=()=>{n.classList.remove("is-open");b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","بازکردن منو")};b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")!=="true";n.classList.toggle("is-open",open);b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",open?"بستن منو":"بازکردن منو")});n.addEventListener("click",e=>{if(e.target.closest("a"))close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&n.classList.contains("is-open")){close();b.focus()}});document.addEventListener("click",e=>{if(!n.contains(e.target)&&!b.contains(e.target))close()});window.addEventListener("resize",()=>{if(innerWidth>700)close()})}
+function theme(){const b=$("#themeToggle"),saved=store.get("mrsiavash-theme","dark");const apply=t=>{const light=t==="light";root.dataset.theme=light?"light":"dark";if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const i=$("[data-theme-icon]",b);if(i)i.textContent=light?"☾":"☼"}const m=$('meta[name="theme-color"]');if(m)m.content=light?"#f1f3f5":"#0c121a"};apply(saved);b?.addEventListener("click",()=>{const t=root.dataset.theme==="dark"?"light":"dark";apply(t);store.set("mrsiavash-theme",t)})}
+function navigation(){
+ const n=$("#mainNav"),b=$("#menuToggle");
+ if(!n||!b)return;
+ const page=document.body?.dataset.page||"";
+ const items=[
+  ["خانه","./index.html","home"],
+  ["یادگیری","./learn.html","learn"],
+  ["پروژه‌ها","./projects.html","projects"],
+  ["دانش‌نامه","./knowledge.html","knowledge"],
+  ["پژوهش","./research.html","research"],
+  ["ابزارها","./tools.html","tools"],
+  ["محتوا","./content.html","content"],
+  ["AI Workspace","./ai-workspace.html","ai-workspace"],
+  ["UAI / عامل‌ها","./agent.html","agent"],
+  ["ارتباط","./contact.html","contact"]
+ ];
+ n.replaceChildren(...items.map(([label,href,key])=>{
+  const a=document.createElement("a");
+  a.className="nav-link";
+  a.href=href;
+  a.textContent=label;
+  if(page===key)a.setAttribute("aria-current","page");
+  return a;
+ }));
+ const close=()=>{n.classList.remove("is-open");b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","بازکردن منو")};
+ b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")!=="true";n.classList.toggle("is-open",open);b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",open?"بستن منو":"بازکردن منو")});
+ n.addEventListener("click",e=>{if(e.target.closest("a"))close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&n.classList.contains("is-open")){close();b.focus()}});
+ document.addEventListener("click",e=>{if(!n.contains(e.target)&&!b.contains(e.target))close()});
+ window.addEventListener("resize",()=>{if(innerWidth>1060)close()});
+}
 function year(){const y=$("#currentYear");if(y)y.textContent=new Intl.DateTimeFormat("fa-IR-u-nu-latn",{year:"numeric"}).format(new Date())}
 function reveal(){const els=$$("[data-reveal]");if(!("IntersectionObserver"in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){els.forEach(e=>e.classList.add("is-visible"));return}root.classList.add("js-ready");const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -25px 0px"});els.forEach(e=>io.observe(e))}
 function progress(){const checks=$$("[data-track][data-lesson]");const update=track=>{const group=checks.filter(c=>c.dataset.track===track),done=group.filter(c=>c.checked).length,total=group.length,pct=total?Math.round(done/total*100):0,card=$('[data-progress-group="'+CSS.escape(track)+'"]');if(!card)return;const fill=$("[data-progress-fill]",card),value=$("[data-progress-value]",card),count=$("[data-progress-count]",card),bar=$('[role="progressbar"]',card);if(fill)fill.style.width=pct+"%";if(value)value.textContent=done===0?"شروع نشده":pct.toLocaleString("fa-IR")+"٪";if(count)count.textContent=done===0?"هنوز مرحله‌ای ثبت نشده":done.toLocaleString("fa-IR")+" از "+total.toLocaleString("fa-IR")+" مرحله";if(bar)bar.setAttribute("aria-valuenow",String(pct))};checks.forEach(c=>{const key="mrsiavash-progress-"+c.dataset.track;try{const saved=JSON.parse(store.get(key,"[]"));c.checked=Array.isArray(saved)&&saved.includes(c.dataset.lesson)}catch{c.checked=false}c.addEventListener("change",()=>{const track=c.dataset.track,key="mrsiavash-progress-"+track,done=checks.filter(x=>x.dataset.track===track&&x.checked).map(x=>x.dataset.lesson);const ok=store.set(key,JSON.stringify(done)),s=$("[data-progress-status]");if(s)s.textContent=ok?"پیشرفت در این مرورگر ذخیره شد.":"ذخیره‌سازی مرورگر در دسترس نیست.";update(track)})});[...new Set(checks.map(c=>c.dataset.track))].forEach(update)}

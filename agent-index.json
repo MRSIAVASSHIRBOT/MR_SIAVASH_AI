@@ -1,0 +1,240 @@
+{
+  "schema": "mr-siavash-ai/public-content-index",
+  "version": "1.0.0",
+  "language": "fa-IR",
+  "generated_at": "2026-12-05",
+  "access": "public_read_only",
+  "pages": [
+    {
+      "id": "home",
+      "title": "دفتر کار سیاوش",
+      "summary": "صفحه اصلی و نمای کلی مسیر یادگیری، پروژه‌ها و فعالیت‌های عمومی.",
+      "category": "landing",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "identity",
+      "title": "پروفایل دیجیتال",
+      "summary": "معرفی عمومی هویت دیجیتال و مسیرهای فعالیت.",
+      "category": "profile",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/identity.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "learn",
+      "title": "مسیرهای یادگیری",
+      "summary": "مسیرهای آموزشی فارسی و تمرین‌های مرحله‌ای.",
+      "category": "learning",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/learn.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "projects",
+      "title": "پروژه‌ها",
+      "summary": "فهرست پروژه‌های عمومی همراه با وضعیت و پیوند مخازن.",
+      "category": "projects",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/projects.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "knowledge",
+      "title": "دانش‌نامه",
+      "summary": "یادداشت‌ها و محتوای آموزشی عمومی.",
+      "category": "knowledge",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/knowledge.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "research",
+      "title": "پژوهش",
+      "summary": "موضوع‌های پژوهشی، روش ارزیابی و یادداشت‌های فنی.",
+      "category": "research",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/research.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "ai-engineering",
+      "title": "مهندسی هوش مصنوعی",
+      "summary": "مسیر یادگیری و یادداشت‌های مهندسی هوش مصنوعی و عامل‌ها.",
+      "category": "engineering",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-engineering.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "software-engineering",
+      "title": "مهندسی نرم‌افزار",
+      "summary": "مفاهیم و یادداشت‌های عمومی مهندسی نرم‌افزار.",
+      "category": "engineering",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/software-engineering.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "cybersecurity",
+      "title": "امنیت دفاعی",
+      "summary": "یادگیری امنیت سایبری با رویکرد دفاعی و مسئولانه.",
+      "category": "security",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/cybersecurity.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "lab",
+      "title": "آزمایشگاه فنی",
+      "summary": "فضای عمومی آزمایش و مستندسازی نمونه‌های فنی.",
+      "category": "lab",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/lab.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "tools",
+      "title": "ابزارها",
+      "summary": "فهرست ابزارهای آموزشی و کاربردی عمومی.",
+      "category": "tools",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/tools.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "content",
+      "title": "محتوا",
+      "summary": "فهرست مطالب و محتوای عمومی منتشرشده.",
+      "category": "content",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/content.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "contact",
+      "title": "ارتباط",
+      "summary": "راه‌های ارتباط عمومی معرفی‌شده در سایت.",
+      "category": "contact",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/contact.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "privacy",
+      "title": "حریم خصوصی",
+      "summary": "توضیح سیاست‌ها و کنترل‌های حریم خصوصی سایت.",
+      "category": "policy",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/privacy.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "json-workbench",
+      "title": "کارگاه JSON",
+      "summary": "ابزار عمومی مرور و اعتبارسنجی ساختارهای JSON.",
+      "category": "tool",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/json-workbench.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "python",
+      "title": "آموزش پایتون",
+      "summary": "دوره مقدماتی پایتون با درس‌ها و تمرین‌های فارسی.",
+      "category": "learning",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/python.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "academy",
+      "title": "آکادمی",
+      "summary": "محیط دوره‌ها و مسیرهای آموزشی سایت.",
+      "category": "learning",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/academy.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "studio",
+      "title": "استودیو",
+      "summary": "ابزار عمومی کار با پیش‌نویس و محتوای آموزشی.",
+      "category": "tool",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/studio.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "subtitle-studio",
+      "title": "استودیوی زیرنویس",
+      "summary": "ابزار مرور و ویرایش زیرنویس.",
+      "category": "tool",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/subtitle-studio.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "ai-workspace",
+      "title": "فضای کاری هوش مصنوعی",
+      "summary": "رابط عمومی AI Workspace و قابلیت‌های قابل مشاهده آن.",
+      "category": "workspace",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/ai-workspace.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "agent",
+      "title": "رابط عامل‌ها UAI",
+      "summary": "قرارداد و فهرست منابع عمومی برای کشف و مطالعه توسط عامل‌ها.",
+      "category": "agent-interface",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/agent.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    }
+  ]
+}
