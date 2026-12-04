@@ -25,7 +25,7 @@ test("site visual system has dark and light mineral palettes with a restrained c
 });
 test("site visual system respects reduced motion, focus and high contrast settings", () => {
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /forced-colors:active/);
+  assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /focus-visible/);
   assert.match(css, /transition-duration:.01ms/);
 });

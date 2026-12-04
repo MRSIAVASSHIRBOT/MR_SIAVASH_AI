@@ -116,7 +116,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(js, /mrsiavash-theme/);
   assert.match(js, /mrsiavash-progress-/);
   assert.match(js, /IntersectionObserver/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(js, /e\.key==="Escape"/);
   assert.match(js, /navigator\.serviceWorker\.register\("\.\/sw\.js"/);
   assert.match(learn, /data-progress-group="python"/);
@@ -140,7 +140,7 @@ test("active public design tokens and responsive controls use the graphite miner
     "--copper:#bd8c6b",
   ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /@media\s*\(max-width:720px\)/);
+  assert.match(css, /@media\s*\(\s*max-width:\s*720px\s*\)/);
   assert.match(css, /min-height:45px/);
 });
 

@@ -16,7 +16,7 @@ test("active site stylesheet defines the graphite and mineral-blue system for da
   assert.match(css, /--accent:\s*#3e5e7d/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /forced-colors:active/);
+  assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /--copper:\s*#bd8c6b/);
 });
 
