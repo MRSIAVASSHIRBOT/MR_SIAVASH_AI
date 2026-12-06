@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { assertPreviewVersionMetadata } from "./verify-preview-version.mjs";
 import { resolvePreviewVersionId } from "./resolve-preview-version.mjs";
@@ -33,6 +33,22 @@ const supportClient = await readFile(
   "utf8",
 );
 
+async function listPublicHiddenFiles(directory, relative = "") {
+  const entries = await readdir(relative ? join(directory, relative) : directory, { withFileTypes: true });
+  const result = [];
+  for (const entry of entries) {
+    // The pinned Pages artifact action always excludes these two directories.
+    if (entry.name === ".git" || entry.name === ".github") continue;
+    const path = relative ? relative + "/" + entry.name : entry.name;
+    if (entry.isDirectory()) {
+      result.push(...await listPublicHiddenFiles(directory, path));
+    } else if (path.split("/").some(part => part.startsWith("."))) {
+      result.push(path);
+    }
+  }
+  return result;
+}
+
 test("GitHub Pages deploys after successful main pushes and supports manual dispatch", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- main/);
@@ -41,6 +57,18 @@ test("GitHub Pages deploys after successful main pushes and supports manual disp
     /if:\s*github\.ref == 'refs\/heads\/main' && \(github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'\)/,
   );
   assert.match(workflow, /needs:\s*quality/);
+});
+
+test("Pages artifact publishes the audited UAI well-known file without exposing other hidden files", async () => {
+  const uploadStart = workflow.indexOf("name: Upload static website");
+  const deployStart = workflow.indexOf("\n\n  deploy:", uploadStart);
+  assert.ok(uploadStart >= 0 && deployStart > uploadStart);
+  const uploadStep = workflow.slice(uploadStart, deployStart);
+  assert.match(uploadStep, /include-hidden-files:\s*true/);
+  assert.ok(PAGES_PUBLIC_ASSETS.includes(".well-known/agent-interface.json"));
+  const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+  const hiddenFiles = (await listPublicHiddenFiles(repositoryRoot)).sort();
+  assert.deepEqual(hiddenFiles, [".nojekyll", ".well-known/agent-interface.json"]);
 });
 
 test("Preview release auto-runs only for relevant main changes and remains manually dispatchable", () => {

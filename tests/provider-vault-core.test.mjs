@@ -36,7 +36,9 @@ test("vault round-trips profiles and rejects an incorrect passphrase", async () 
 test("vault authenticates ciphertext and rejects a tampered record", async () => {
   const created = await createVault("Passphrase used for tamper testing");
   const record = await updateVault(created.record, created.cryptoKey, [sampleProfile]);
-  const tampered = { ...record, ciphertext: "A" + record.ciphertext.slice(1) };
+  const replacement = record.ciphertext[0] === "A" ? "B" : "A";
+  const tampered = { ...record, ciphertext: replacement + record.ciphertext.slice(1) };
+  assert.notEqual(tampered.ciphertext, record.ciphertext);
   await assert.rejects(() => unlockVault("Passphrase used for tamper testing", tampered));
 });
 
