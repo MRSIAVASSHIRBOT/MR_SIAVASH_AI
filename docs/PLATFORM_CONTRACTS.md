@@ -104,17 +104,42 @@ Cloudflare Access protects `/admin` and `/v1/admin/*`; the Worker independently 
 
 Within MR_SIAVASH_AI, consumer user accounts, identity-provider login, private profiles, cloud workspace sync, billing, and remote Hub agent execution are not live. MR_SIAVASH_HUB_AI has a separate local-first agent runtime, but it is not connected to this website. The website's Hub panel is a build-time snapshot of public GitHub metadata only; it does not expose Hub runtime health, private memory, tasks, files, or agent tools. The OpenAPI and threat-model documents remain contracts/design artifacts, not proof of future capabilities.
 
-## 10. Cross-project integration: MR_SIAVASH_HUB_AI
+## 10. Cross-project integration: public Website, Telegram, HUB and EL_AGENT
 
-MR_SIAVASH_HUB_AI is a separate local-first runtime, not a connected backend for this static site. Its authentication, owner identity, local memory, knowledge, tools, workflow state, approvals and audit trail remain authoritative inside that project. The separate MR_SIAVASH_EL_AI Telegram client has an opt-in, owner-paired Hub integration; that does not create a browser-to-Hub connection or shared identity/data plane for this website. No shared database, shared session, direct browser-to-Hub API call or remote agent execution from this site is currently active.
+The four repositories have distinct authorities and deployment boundaries:
 
-Integration must be opt-in and staged:
+- **MR_SIAVASH_AI** is the public website and public Gateway. It provides learning, project discovery, public information and links into the ecosystem. It is not a private control plane.
+- **MR_SIAVASH_EL_AI** owns Telegram transport, Telegram user identity, the Native Worker, Mini App and the local signed-queue consumer. The bot can use HUB only through its separately paired, scoped client.
+- **MR_SIAVASH_HUB_AI** owns private owner identity, shared memory, canonical tasks, policy decisions, approvals, device registry, task leases and audit.
+- **MR_SIAVASH_EL_AGENT** owns device-side execution on Windows and Android. It is paired with HUB as a separate device identity and only claims tasks matching its own granted scopes and platform capabilities.
 
-1. **Public read-only metadata — implemented:** the Digital Studio reads a build-time generated hub-status.json snapshot containing only the Hub main-branch commit and latest main-branch CI metadata from the public GitHub API. The generator enforces response-size limits, validates GitHub URLs, allowlists fields, and writes an unavailable fallback if the upstream API fails. This is not a direct Hub API connection and does not report local runtime health. Never include private task names, prompts, memory, local paths, credentials, support records or raw logs.
-2. **Private local pairing:** require an owner-initiated local bridge or equivalent reviewed connector. Bind the exact site origin and a paired client identity; use short-lived, narrowly scoped credentials, replay protection, request limits and revocation. Exact-origin CORS is necessary but is not authentication.
-3. **Controlled agent operations:** route requests through Hub authentication, ownership checks, the policy engine, bounded tool schemas, idempotency, audit events and per-action human approval for consequential side effects.
-4. **Remote hosting, if ever selected:** treat it as a separate product/security decision requiring verified identity, tenant isolation, TLS, monitoring, backup/restore, data retention and budget controls. Do not silently expose the local runtime.
+### Current user-facing path
 
-Prohibited shortcuts: wildcard CORS, unauthenticated local endpoints, public tunnels to a developer machine, browser-stored long-lived Hub tokens, client-supplied owner IDs, shared SQLite/D1 files, and model-proposed actions that bypass Hub policy.
+The public site links to the official Telegram bot and documents the four-product architecture. The Telegram bot is the conversational entry point. For private device workflows, the path is:
 
-Acceptance gates include negative origin and authentication tests, pairing/revocation tests, cross-user isolation, request-size/rate limits, replay/idempotency checks, audit redaction, offline behavior, and end-to-end verification that no consequential action executes without the Hub's approval boundary. Until those gates pass, all UI copy must say the projects are separate and not connected.
+`MR_SIAVASH_AI (public portal) → Telegram Bot / Mini App (EL_AI) → signed Cloudflare Bridge → local EL_AI consumer → scoped HUB API → HUB device-task queue → EL_AGENT Windows / Android`
+
+The website does **not** make a direct call to private HUB APIs. It does not hold HUB credentials, private owner context or device credentials. A link from the website to Telegram is only a public navigation handoff; it is not a shared login, session or permission grant.
+
+### Private pairing and authorization
+
+EL_AI and each EL_AGENT installation are paired with HUB independently. Pairing the Telegram client does not pair a device. Each layer enforces separate permissions:
+
+- Telegram paired-client scopes: `devices:read` and `devices:run`.
+- HUB owner grants: `device.registry.read` and, for app launch, `device.app_launch`.
+- Target device scope: `app.launch` for the fixed application aliases supported by that platform.
+
+The initial device action exposed to Telegram is deliberately narrow: one idempotent, bounded `app.launch` request for a pre-defined application alias. The HUB queues the task; the Windows or Android consumer claims it through its existing outbound, lease-fenced device protocol. Android still requires a foreground action and a separate on-device approval. Queue admission is not proof of execution, and an ambiguous or expired outcome must not be replayed automatically.
+
+The bot cannot pass arbitrary shell commands, Python code, executable paths, file paths, screenshots, unrestricted URLs or raw model-generated action payloads to the device. The public website cannot call these private routes.
+
+### Public status and future Website relay
+
+1. **Public read-only metadata — implemented:** the Digital Studio reads a build-time generated hub-status.json snapshot containing only public GitHub main-branch commit and CI metadata. It is not a direct HUB API connection and does not report local runtime health. Never include private task names, prompts, memory, local paths, credentials, support records or raw logs.
+2. **Public assistant questions — existing Gateway:** a website visitor may use the public assistant under its published consent, size, rate-limit and data-minimization rules. This public route does not use owner-private HUB context.
+3. **Website-to-HUB public-query relay — proposed, not implemented:** a separate owner-paired, HUB-initiated outbound connector could relay only explicitly consented public questions. It must remain distinct from the private Telegram/device plane and cannot grant device control, memory access or task execution.
+4. **Authenticated Website workspaces or remote device actions — not implemented:** treat any such feature as a separate product/security decision requiring verified user identity, tenant isolation, TLS, monitoring, backup/restore, retention and budget controls. Do not expose the local HUB runtime.
+
+Prohibited shortcuts: wildcard CORS, unauthenticated local endpoints, public tunnels to a developer machine, browser-stored long-lived HUB tokens, client-supplied owner IDs, shared SQLite/D1 files, and model-proposed actions that bypass HUB policy.
+
+Acceptance gates for each private connector include negative origin and authentication tests, pairing/revocation tests, cross-user isolation, request-size/rate limits, replay/idempotency checks, audit redaction, offline behavior, and end-to-end verification that no consequential action executes without the HUB policy boundary. Architecture, source code and green CI are not substitutes for pairing, production deployment and real-device acceptance.
