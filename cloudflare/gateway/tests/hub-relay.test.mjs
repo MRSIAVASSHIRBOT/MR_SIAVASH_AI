@@ -30,6 +30,7 @@ class MemoryD1 {
     this.requests = new Map();
     this.batches = new Map();
     this.rateCount = 0;
+    this.audits = [];
   }
   prepare(sql) {
     const db = this;
@@ -119,6 +120,13 @@ class MemoryD1 {
     throw new Error("Unexpected all SQL: " + sql);
   }
   async run(sql, p) {
+    if (sql.includes("INSERT INTO hub_connector_audit_events")) {
+      const [event_id, event_type, connector_id, environment, request_id,
+        route_template, outcome, status_code, elapsed_ms, created_at] = p;
+      this.audits.push({ event_id, event_type, connector_id, environment,
+        request_id, route_template, outcome, status_code, elapsed_ms, created_at });
+      return { meta: { changes: 1 } };
+    }
     if (sql.includes("DELETE FROM hub_connector_nonces")) {
       for (const [key, row] of this.nonces.entries()) if (row.expires_at <= p[0]) this.nonces.delete(key);
       return { meta: { changes: 0 } };
@@ -398,6 +406,18 @@ test("owner-approved Ed25519 pairing, signed public relay, lease completion and 
   assert.equal(result.status, "completed");
   assert.equal(result.request_id, accepted.request_id);
   assert.equal(result.response_text, "The public roadmap is available on the website.");
+  assert.deepEqual(db.audits.map(event => event.event_type), [
+    "hub_connector.challenge_created",
+    "hub_connector.paired",
+    "hub_connector.heartbeat",
+    "hub_connector.request_completed",
+  ]);
+  for (const event of db.audits) {
+    assert.equal(Object.hasOwn(event, "message"), false);
+    assert.equal(Object.hasOwn(event, "response_text"), false);
+    assert.equal(Object.hasOwn(event, "poll_credential"), false);
+    assert.equal(Object.hasOwn(event, "lease_token"), false);
+  }
 });
 
 test("public relay requires the exact origin, explicit consent and only public request fields", async () => {
