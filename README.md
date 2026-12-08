@@ -45,6 +45,25 @@ Remote agent execution from this site, consumer user accounts, private profiles,
 
 Production and Preview each have a dedicated Cloudflare Access self-hosted application protecting `/admin` and `/v1/admin/*` with the same single-administrator allow policy. The Worker independently validates the Access JWT signature, issuer, audience, expiry, not-before time and administrator email allowlist. Anonymous requests to protected paths are blocked at the Access edge; end-to-end authorized browser-session acceptance testing remains outstanding. The Production Worker is configured with the Cloudflare Workers AI binding and model `@cf/zai-org/glm-4.7-flash`. The reviewed release smoke test exercised `POST /v1/assistant/chat` and required a grounded response with source references. This verifies the tested request path, not a guarantee of uninterrupted model availability or answer correctness. Do not enter secrets, passwords, private keys, or sensitive personal data into the static site.
 
+## Four-project ecosystem entry points
+
+The public website is the discovery and learning entry point. The current handoff to the conversational interface is the [MR_SIAVASH_EL_AI Telegram bot](https://t.me/MR_SIAVASH_EL_AI). For private device workflows, EL_AI uses its signed local Bridge and scoped HUB client; HUB then dispatches only approved tasks to a separately paired EL_AGENT installation.
+
+```text
+MR_SIAVASH_AI (public site)
+        │ public link
+        ▼
+Telegram Bot / Mini App (MR_SIAVASH_EL_AI)
+        │ signed Bridge + paired, scoped API
+        ▼
+MR_SIAVASH_HUB_AI (identity, policy, memory, tasks, audit)
+        │ device scopes + lease-fenced queue
+        ▼
+MR_SIAVASH_EL_AGENT (Windows / Android)
+```
+
+This website does not hold HUB credentials, private memory, device tokens or an authenticated consumer account. It cannot remotely operate the Agent. A public link to Telegram is not a shared identity or a permission grant. See [PLATFORM_CONTRACTS.md](docs/PLATFORM_CONTRACTS.md) for the trust boundaries and release gates.
+
 ## Browser quality and accessibility checks
 
 - The pinned Chromium workflow runs real-browser acceptance for Academy learning progress, the isolated JavaScript practice runner, local draft CRUD/export, storage-failure recovery, and mobile search.
