@@ -7,6 +7,7 @@ import {
 } from "../src/hub-relay.js";
 
 const SCOPE = "public_assistant:process";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CONNECTOR_ID = "22222222-2222-4222-8222-222222222222";
 const ORIGIN = "https://app.example.test";
 const ENVIRONMENT = "preview";
