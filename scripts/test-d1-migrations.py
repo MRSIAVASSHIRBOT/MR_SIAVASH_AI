@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily", "hub_connector_challenges", "hub_connectors", "hub_connector_nonces", "hub_assistant_relay_requests", "hub_connector_pull_batches"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily", "hub_connector_challenges", "hub_connectors", "hub_connector_nonces", "hub_assistant_relay_requests", "hub_connector_pull_batches", "hub_connector_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -108,6 +108,8 @@ def main():
         "idx_hub_assistant_relay_queue",
         "idx_hub_assistant_relay_purge",
         "idx_hub_connector_pull_batches_expiry",
+        "idx_hub_connector_audit_connector",
+        "idx_hub_connector_audit_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -764,6 +766,51 @@ def main():
     require(
         not db.execute("PRAGMA foreign_key_check").fetchall(),
         "public relay foreign key integrity failed",
+    )
+
+
+    audit_event = (
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "hub_connector.challenge_created",
+        connector_id,
+        "preview",
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "/v1/admin/hub-connectors/challenges",
+        "accepted",
+        201,
+        2,
+        101,
+    )
+    db.execute(
+        """INSERT INTO hub_connector_audit_events
+        (event_id,event_type,connector_id,environment,request_id,route_template,
+         outcome,status_code,elapsed_ms,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        audit_event,
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_connector_audit_events
+        (event_id,event_type,connector_id,environment,request_id,route_template,
+         outcome,status_code,elapsed_ms,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        ("cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+         "hub_connector.private_memory_read", connector_id, "preview",
+         "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+         "/v1/hub-connectors/requests/pull", "accepted", 200, 1, 102),
+        "unknown audit event type",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE hub_connector_audit_events SET outcome='rejected' WHERE event_id=?",
+        (audit_event[0],),
+        "audit event update must be rejected",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM hub_connector_audit_events WHERE event_id=?",
+        (audit_event[0],),
+        "audit event deletion must be rejected",
     )
 
     print(
