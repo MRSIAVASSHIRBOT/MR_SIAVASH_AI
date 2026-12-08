@@ -77,3 +77,36 @@ CREATE TABLE hub_connector_pull_batches (
     UNIQUE(connector_id, input_cursor_hash)
 ) STRICT;
 CREATE INDEX idx_hub_connector_pull_batches_expiry ON hub_connector_pull_batches(expires_at);
+
+-- Metadata-only audit trail for pairing and consequential connector events.
+-- It intentionally has no columns for message text, responses, tokens or signatures.
+CREATE TABLE hub_connector_audit_events (
+    event_id TEXT PRIMARY KEY NOT NULL CHECK(length(event_id) = 36),
+    event_type TEXT NOT NULL CHECK(event_type IN (
+        'hub_connector.challenge_created',
+        'hub_connector.paired',
+        'hub_connector.revoked',
+        'hub_connector.heartbeat',
+        'hub_connector.request_completed'
+    )),
+    connector_id TEXT NOT NULL CHECK(length(connector_id) = 36),
+    environment TEXT NOT NULL CHECK(environment IN ('preview', 'production')),
+    request_id TEXT NOT NULL CHECK(length(request_id) = 36),
+    route_template TEXT NOT NULL CHECK(length(route_template) BETWEEN 1 AND 120),
+    outcome TEXT NOT NULL CHECK(outcome IN ('accepted', 'rejected', 'revoked')),
+    status_code INTEGER NOT NULL CHECK(status_code BETWEEN 100 AND 599),
+    elapsed_ms INTEGER NOT NULL CHECK(elapsed_ms BETWEEN 0 AND 120000),
+    created_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX idx_hub_connector_audit_connector ON hub_connector_audit_events(connector_id, created_at DESC);
+CREATE INDEX idx_hub_connector_audit_created ON hub_connector_audit_events(created_at DESC);
+CREATE TRIGGER hub_connector_audit_no_update
+BEFORE UPDATE ON hub_connector_audit_events
+BEGIN
+    SELECT RAISE(ABORT, 'hub connector audit events are append-only');
+END;
+CREATE TRIGGER hub_connector_audit_no_delete
+BEFORE DELETE ON hub_connector_audit_events
+BEGIN
+    SELECT RAISE(ABORT, 'hub connector audit events are append-only');
+END;
