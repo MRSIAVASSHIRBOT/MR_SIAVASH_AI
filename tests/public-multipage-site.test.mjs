@@ -231,7 +231,9 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(projects, /id="ecosystemStatusGrid"/);
   assert.match(projects, /assets\/js\/ecosystem-status\.js/);
   assert.match(projects, /وضعیت چهار مخزن/);
-  assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
+  assert.match(projects, /پذیرش سخت‌افزاری هنوز باید توسط مالک آزمایش شود/);
+  assert.match(projects, /https:\/\/t\.me\/MR_SIAVASH_EL_AI/);
+  assert.match(projects, /Cloudflare Worker/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
   assert.ok(ecosystemStatusJs.includes("data.version !== 2"));
   assert.match(ecosystemStatusJs, /id: "agent"/);
@@ -253,4 +255,15 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
     "MR_SIAVASH_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI",
   ]));
   assert.ok(fallback.projects.every(item => item.runtime.state === "not_connected"));
+});
+
+
+test("homepage and digital identity expose the Telegram portal without exposing private Hub control", () => {
+  assert.match(index, /نقشهٔ اتصال عملی/);
+  assert.match(index, /https:\/\/t\.me\/MR_SIAVASH_EL_AI/);
+  assert.match(index, /MR_SIAVASH_EL_AGENT/);
+  assert.match(identity, /https:\/\/t\.me\/MR_SIAVASH_EL_AI/);
+  assert.match(identity, /MR_SIAVASH_EL_AGENT/);
+  assert.match(index, /مرورگر و سایت عمومی توکن HUB/);
+  assert.match(index, /ربات تلگرام/);
 });
