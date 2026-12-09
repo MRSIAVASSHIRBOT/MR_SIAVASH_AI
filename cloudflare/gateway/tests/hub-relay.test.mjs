@@ -230,6 +230,14 @@ class MemoryD1 {
       this.batches.set(key, { batch_id, connector_id, input_cursor_hash, output_cursor, items_json, created_at, expires_at });
       return { meta: { changes: 1 } };
     }
+    if (sql.includes("UPDATE hub_assistant_relay_requests SET poll_credential_hash=NULL")) {
+      const [requestId, expectedHash, expiresAfter] = p;
+      const row = this.requests.get(requestId);
+      if (!row || row.poll_credential_hash !== expectedHash ||
+          row.poll_credential_expires_at <= expiresAfter) return { meta: { changes: 0 } };
+      row.poll_credential_hash = null;
+      return { meta: { changes: 1 } };
+    }
     if (sql.includes("UPDATE hub_assistant_relay_requests SET status='completed'")) {
       const [response_text, response_sources_json, completion_digest, completed_at,
         requestId, connectorId, leaseTokenHash, leaseAfter] = p;
@@ -389,6 +397,12 @@ test("owner-approved Ed25519 pairing, signed public relay, lease completion and 
   assert.equal(complete.status, 200);
   assert.equal((await complete.json()).replayed, false);
 
+  const completedPullRetry = await handleHubRelayConnector(
+    await signedRequest(pair.privateKey, "POST", "/v1/hub-connectors/requests/pull", pullBody),
+    bindings, "trace-pull-after-complete", "/v1/hub-connectors/requests/pull",
+  );
+  assert.deepEqual((await completedPullRetry.json()).items, []);
+
   const replay = await handleHubRelayConnector(
     await signedRequest(pair.privateKey, "POST", "/v1/hub-connectors/requests/" + accepted.request_id + "/complete", completionBody),
     bindings, "trace-complete-retry", "/v1/hub-connectors/requests/" + accepted.request_id + "/complete",
@@ -407,6 +421,15 @@ test("owner-approved Ed25519 pairing, signed public relay, lease completion and 
   assert.equal(result.status, "completed");
   assert.equal(result.request_id, accepted.request_id);
   assert.equal(result.response_text, "The public roadmap is available on the website.");
+  assert.equal(db.requests.get(accepted.request_id).poll_credential_hash, null);
+  const pollReplay = await handleHubRelayPublic(
+    new Request("https://gateway.example.test/v1/assistant/relay/" + accepted.request_id, {
+      headers: { Origin: ORIGIN, "X-Relay-Poll-Credential": accepted.poll_credential },
+    }),
+    bindings, "trace-poll-replay", "/v1/assistant/relay/" + accepted.request_id,
+  );
+  assert.equal(pollReplay.status, 404);
+  assert.equal((await pollReplay.json()).error.code, "relay_request_not_found");
   assert.deepEqual(db.audits.map(event => event.event_type), [
     "hub_connector.challenge_created",
     "hub_connector.paired",
