@@ -17,7 +17,7 @@ CREATE INDEX idx_hub_connector_challenges_expiry ON hub_connector_challenges(exp
 
 CREATE TABLE hub_connectors (
     connector_id TEXT PRIMARY KEY NOT NULL CHECK(length(connector_id) = 36),
-    challenge_id TEXT NOT NULL UNIQUE REFERENCES hub_connector_challenges(challenge_id),
+    challenge_id TEXT UNIQUE REFERENCES hub_connector_challenges(challenge_id) ON DELETE SET NULL CHECK(challenge_id IS NULL OR length(challenge_id) = 36),
     environment TEXT NOT NULL CHECK(environment IN ('preview', 'production')),
     site_origin TEXT NOT NULL CHECK(length(site_origin) BETWEEN 9 AND 255),
     public_key TEXT NOT NULL CHECK(length(public_key) = 43),
