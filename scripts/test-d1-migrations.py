@@ -702,6 +702,20 @@ def main():
          "1", "0.1.0", "healthy", "active", 100, 100, None),
         "connector scope outside the public assistant contract",
     )
+
+    db.execute(
+        "UPDATE hub_connector_challenges SET used_at=? WHERE challenge_id=?",
+        (110, challenge_id),
+    )
+    db.execute(
+        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND used_at IS NULL",
+        (500,),
+    )
+    require(
+        db.execute("SELECT count(*) FROM hub_connector_challenges WHERE challenge_id=?", (challenge_id,)).fetchone()[0] == 1
+        and db.execute("SELECT count(*) FROM hub_connectors WHERE connector_id=?", (connector_id,)).fetchone()[0] == 1,
+        "used pairing challenge was deleted while its connector still referenced it",
+    )
     db.execute(
         "INSERT INTO hub_connector_nonces VALUES (?, ?, ?, ?)",
         (connector_id, "c" * 64, 100, 220),
@@ -738,6 +752,15 @@ def main():
          "[]", "e" * 64, 220, "pending", 190, None, "not-a-hash",
          None, 0, None, None, None, 100, None, 400),
         "malformed lease credential hash",
+    )
+
+    db.execute(
+        "UPDATE hub_assistant_relay_requests SET poll_credential_hash=NULL WHERE request_id=?",
+        (relay_request_id,),
+    )
+    require(
+        db.execute("SELECT poll_credential_hash FROM hub_assistant_relay_requests WHERE request_id=?", (relay_request_id,)).fetchone()[0] is None,
+        "one-time poll credential could not be consumed",
     )
     db.execute(
         """INSERT INTO hub_connector_pull_batches
