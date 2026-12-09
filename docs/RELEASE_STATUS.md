@@ -1,3 +1,68 @@
+# Current source and production checkpoint — 2026-12-10 UTC
+
+This checkpoint supersedes older main/source/Cloudflare status sections below. It distinguishes GitHub source, static Pages publication, active Production Worker, remote D1 migration state, and live acceptance. No secrets or row-level customer data were read.
+
+## GitHub main and automated evidence
+
+- Current `main`: `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662`.
+- Website PR #363 merged the bounded, structured per-endpoint production Gateway monitor. PR #364 added the main-push trigger and credential-free pinned checkout.
+- Exact post-merge main workflows passed: Quality checks and GitHub Pages deployment [48405757157](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405757157), Gateway CI [48405756551](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756551), Production Availability Monitor [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451), Gateway Runtime Smoke [48405756479](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756479), Gateway Preview Runtime Smoke [48405756452](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756452), Workflow Security Audit [48405756642](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756642), and OpenSSF Scorecard [48405756485](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756485).
+- The Production Availability Monitor run checked public Pages routes, Gateway liveness/readiness/modules/published content and five additional endpoint contracts. All passed.
+
+## Production Gateway Worker read-back
+
+A direct Cloudflare API GET read-back on 2026-12-10 confirms:
+
+- Worker `mr-siavash-ai-gateway` active version **v15**, version ID `baaa89bf-d25f-4710-996f-2f2d670b4111`, deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, 100% traffic.
+- Worker metadata annotation still names source commit `380aeeb3e61e65e172d178bf254669c95a805ab0`.
+- The production Worker runtime files `cloudflare/gateway/src/index.js` and `cloudflare/gateway/src/assistant-provider.js` were compared against that annotation commit and current GitHub `main`; both file contents are byte-identical across the two references. This supports code parity for these runtime entry files even though the deployment annotation is not current. It does not independently prove every runtime dependency or release artifact provenance.
+- Production Worker settings report compatibility date `2026-11-06`, standard usage, observability enabled, query-string redaction enabled, logs/traces enabled, and the expected eight binding names/types. Secret values were not requested or read.
+- The deployment's bindings still include D1 `DB`, Workers AI `AI`, and the configured public/admin settings. No binding, secret, route, traffic split or Worker setting was changed.
+
+## Production D1 migration read-back
+
+A read-only D1 query against the Worker-bound Production database confirmed the `d1_migrations` table and the following complete ledger:
+
+| Migration | Applied at (UTC) |
+|---|---|
+| 0001_workspace_tasks.sql | 2026-11-20 13:05:46 |
+| 0002_principal_identity_foreign_keys.sql | 2026-11-20 13:05:46 |
+| 0003_support_inbox.sql | 2026-11-20 13:05:46 |
+| 0004_support_retention_runs.sql | 2026-11-20 13:05:49 |
+| 0005_support_ticket_status_history.sql | 2026-11-20 13:05:49 |
+| 0006_support_message_idempotency.sql | 2026-12-04 18:40:46 |
+| 0007_admin_audit_events.sql | 2026-12-04 18:40:47 |
+| 0008_content_publishing.sql | 2026-12-04 18:40:47 |
+| 0009_privacy_safe_analytics.sql | 2026-12-04 18:40:48 |
+
+The current source migration directory also contains exactly 0001–0009. Only SELECT queries were executed; no D1 data, migration ledger, table, or schema was changed.
+
+## Production endpoint and access/consent results
+
+The post-merge monitor's five individual probes reported:
+
+| Probe | Observed result | Assessment |
+|---|---|---|
+| `GET /admin` | 302 to the configured Cloudflare Access login URL | Expected access gate |
+| `GET /v1/admin/dashboard` | 302 to the configured Cloudflare Access login URL | Expected access gate |
+| `GET /v1/admin/analytics/daily` | 302 to the configured Cloudflare Access login URL | Expected access gate |
+| `POST /v1/support/tickets` without consent | 400, `consent_required` | Expected rejection |
+| `POST /v1/analytics/events` with `consent:false` | 400, `consent_required` | Expected rejection |
+
+The monitor does not follow redirects, create tickets, insert analytics events, or log response bodies. This resolves the old monitor failure: the previous check accepted only application-level 401 responses, while production correctly enforces the admin paths through Cloudflare Access redirects.
+
+## Remaining release and integration gates
+
+1. **Preview:** the older 2026-12-03 snapshot reported Preview D1 migrations 0006–0008 outstanding and query-string redaction disabled. This session did not re-read or change Preview. Run the approved manual Preview release, verify migration state and settings, then complete authenticated Preview acceptance.
+2. **Production changes:** no Worker upload/deployment, D1 migration, traffic change, setting, secret, Access policy, DNS, retention, or production-data mutation was performed in this refresh. Current Production Worker and D1 are read-back only.
+3. **Hub relay:** Website PR #361 and HUB PR #716 remain Draft as a paired contract. Do not merge either side alone. Complete owner-pairing/authentication, public-only data-boundary, schema and negative tests first.
+4. **Owner acceptance:** live HUB staging pairing, Telegram owner acceptance, connected Business account acceptance and physical Windows/Android device acceptance remain separate gates.
+5. **Branch protection:** all four GitHub `main` branches were last observed unprotected. The connected GitHub integration cannot configure repository rulesets; the owner must set PR-required merges and required current-head checks in GitHub Settings.
+
+No production data was inspected beyond migration metadata. No secret values were accessed.
+
+---
+
 # Current source and release checkpoint — 2026-12-03 UTC
 
 This checkpoint supersedes the older main/source/Cloudflare status sections below. It distinguishes deployed Preview evidence from Production state and records the exact accepted source version.
