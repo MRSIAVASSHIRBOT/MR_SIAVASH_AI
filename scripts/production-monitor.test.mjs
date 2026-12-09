@@ -18,7 +18,7 @@ test("production monitor runs on a bounded schedule and manual dispatch", () => 
   assert.match(workflow, /pull_request:\s*\n\s*branches: \["main"\]/);
   assert.match(workflow, /timeout-minutes: 8/);
   assert.match(workflow, /permissions:\s*\n\s*contents: read/);
-  assert.match(workflow, /actions\\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+  assert.ok(workflow.includes("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"));
   assert.match(workflow, /persist-credentials: false/);
 });
 
