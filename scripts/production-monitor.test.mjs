@@ -6,6 +6,10 @@ const workflow = await readFile(
   new URL("../.github/workflows/production-monitor.yml", import.meta.url),
   "utf8",
 );
+const probes = await readFile(
+  new URL("./check-production-gateway-monitor.mjs", import.meta.url),
+  "utf8",
+);
 
 test("production monitor runs on a bounded schedule and manual dispatch", () => {
   assert.match(workflow, /schedule:\s*\n\s*- cron: ["']\*\/15 \* \* \* \*["']/);
@@ -28,13 +32,16 @@ test("production monitor checks Pages routes and the separate Gateway origin", (
 test("production monitor enforces public content, admin authorization and consent contracts", () => {
   assert.match(workflow, /item\.status !== 'published'/);
   assert.match(workflow, /Object\.hasOwn\(item, 'body'\)/);
-  assert.match(workflow, /admin_auth_required/);
-  assert.match(workflow, /consent_required/);
-  assert.match(workflow, /\/v1\/admin\/analytics\/daily/);
+  assert.match(workflow, /check-production-gateway-monitor\.mjs/);
+  assert.match(probes, /admin_auth_required/);
+  assert.match(probes, /consent_required/);
+  assert.match(probes, /\/v1\/admin\/analytics\/daily/);
 });
 
 test("monitor is read-only and does not invoke AI, mutations, or destructive operations", () => {
   assert.doesNotMatch(workflow, /\/v1\/assistant\/chat/);
-  assert.doesNotMatch(workflow, /confirm_publish|DROP TABLE|DELETE FROM|wrangler deploy/i);
-  assert.match(workflow, /must not create a ticket/);
+  assert.doesNotMatch(probes, /\/v1\/assistant\/chat/);
+  assert.doesNotMatch(probes, /confirm_publish|DROP TABLE|DELETE FROM|wrangler deploy/i);
+  assert.match(probes, /must not create a ticket/);
+  assert.match(probes, /consent: false/);
 });
