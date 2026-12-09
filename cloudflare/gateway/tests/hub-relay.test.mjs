@@ -468,6 +468,13 @@ test("public relay requires the exact origin, explicit consent and only public r
     body: JSON.stringify({ message: "Hello", consent: { public_query_processing: true } }),
   }), bindings, "trace-wrong-origin", "/v1/assistant/relay");
   assert.equal(wrongOrigin.status, 403);
+
+  const oversized = await handleHubRelayPublic(new Request("https://gateway.example.test/v1/assistant/relay", {
+    method: "POST",
+    headers: { "content-type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ message: "x".repeat(13000), consent: { public_query_processing: true } }),
+  }), bindings, "trace-oversized", "/v1/assistant/relay");
+  assert.equal(oversized.status, 413);
 });
 
 test("pairing challenges are single use and connector signatures reject a replayed nonce", async () => {
