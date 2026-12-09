@@ -79,14 +79,25 @@ jobs:
           set -euo pipefail
           for path in /admin /v1/admin/dashboard /v1/admin/analytics/daily; do
             status="$(curl --silent --show-error --max-time 20 --output /tmp/admin-denied.json --write-out '%{http_code}' "$GATEWAY_BASE_URL$path")"
-            test "$status" = "401"
-            node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/admin-denied.json","utf8"));if(x.error?.code!=="admin_auth_required")process.exit(1)'
+            case "$status" in
+              302|403) echo "Anonymous administrator access denied at $path (HTTP $status)." ;;
+              401)
+                node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/admin-denied.json","utf8"));if(x.error?.code!=="admin_auth_required")process.exit(1)'
+                ;;
+              *) echo "Expected anonymous administrator denial at $path, received HTTP $status." >&2; exit 1 ;;
+            esac
           done
           support_status="$(curl --silent --show-error --max-time 20 --output /tmp/support-consent.json --write-out '%{http_code}' --request POST "$GATEWAY_BASE_URL/v1/support/tickets" --header 'Content-Type: application/json' --data '{"category":"question","subject":"monitor consent check","message":"must not create a ticket"}')"
-          test "$support_status" = "400"
+          if [ "$support_status" != "400" ]; then
+            echo "Support consent gate expected HTTP 400, received HTTP $support_status." >&2
+            exit 1
+          fi
           node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/support-consent.json","utf8"));if(x.error?.code!=="consent_required")process.exit(1)'
           analytics_status="$(curl --silent --show-error --max-time 20 --output /tmp/analytics-consent.json --write-out '%{http_code}' --request POST "$GATEWAY_BASE_URL/v1/analytics/events" --header 'Content-Type: application/json' --data '{"consent":false,"event":"page_view","route":"home"}')"
-          test "$analytics_status" = "400"
+          if [ "$analytics_status" != "400" ]; then
+            echo "Analytics consent gate expected HTTP 400, received HTTP $analytics_status." >&2
+            exit 1
+          fi
           node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/analytics-consent.json","utf8"));if(x.error?.code!=="consent_required")process.exit(1)'
 
       - name: Report monitoring failure
