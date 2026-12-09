@@ -708,13 +708,22 @@ def main():
         (110, challenge_id),
     )
     db.execute(
-        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND used_at IS NULL",
-        (500,),
+        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND (used_at IS NULL OR used_at<=?)",
+        (500, 500 - 86400),
     )
     require(
         db.execute("SELECT count(*) FROM hub_connector_challenges WHERE challenge_id=?", (challenge_id,)).fetchone()[0] == 1
         and db.execute("SELECT count(*) FROM hub_connectors WHERE connector_id=?", (connector_id,)).fetchone()[0] == 1,
-        "used pairing challenge was deleted while its connector still referenced it",
+        "recently used pairing challenge was deleted too early",
+    )
+    db.execute(
+        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND (used_at IS NULL OR used_at<=?)",
+        (90000, 90000 - 86400),
+    )
+    require(
+        db.execute("SELECT count(*) FROM hub_connector_challenges WHERE challenge_id=?", (challenge_id,)).fetchone()[0] == 0
+        and db.execute("SELECT challenge_id FROM hub_connectors WHERE connector_id=?", (connector_id,)).fetchone()[0] is None,
+        "expired pairing metadata was not purged without deleting its connector",
     )
     db.execute(
         "INSERT INTO hub_connector_nonces VALUES (?, ?, ?, ?)",
