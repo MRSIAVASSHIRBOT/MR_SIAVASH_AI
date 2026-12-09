@@ -28,7 +28,7 @@ async function readBytes(req,max=MAX_BODY){
   while(true){
    const part=await reader.read();if(part.done)break;
    size+=part.value.byteLength;
-   if(size>max){try{await reader.cancel();}catch{}return{ok:false,status:413};}
+   if(size>max){try{void reader.cancel().catch(()=>{});}catch{}return{ok:false,status:413};}
    chunks.push(part.value);
   }
  }catch{return{ok:false,status:400};}
