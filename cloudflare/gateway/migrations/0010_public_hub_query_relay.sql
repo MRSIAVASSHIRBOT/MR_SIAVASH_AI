@@ -48,7 +48,7 @@ CREATE TABLE hub_assistant_relay_requests (
     site_origin TEXT NOT NULL CHECK(length(site_origin) BETWEEN 9 AND 255),
     message TEXT NOT NULL CHECK(length(message) BETWEEN 1 AND 2000),
     public_context_json TEXT NOT NULL CHECK(length(public_context_json) <= 8192),
-    poll_credential_hash TEXT NOT NULL CHECK(length(poll_credential_hash) = 64 AND poll_credential_hash NOT GLOB '*[^0-9a-f]*'),
+    poll_credential_hash TEXT CHECK(poll_credential_hash IS NULL OR (length(poll_credential_hash) = 64 AND poll_credential_hash NOT GLOB '*[^0-9a-f]*')),
     poll_credential_expires_at INTEGER NOT NULL,
     status TEXT NOT NULL CHECK(status IN ('pending', 'leased', 'completed', 'expired', 'failed')),
     request_expires_at INTEGER NOT NULL,
