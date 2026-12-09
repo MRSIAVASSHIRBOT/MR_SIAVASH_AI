@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/production-monitor.yml"
+      - "scripts/check-production-gateway-monitor.mjs"
+      - "scripts/check-production-gateway-monitor.test.mjs"
 
 permissions:
   contents: read
