@@ -14,12 +14,14 @@ function navigation(){
   ["محتوا","./content.html","content"],
   ["AI Workspace","./ai-workspace.html","ai-workspace"],
   ["UAI / عامل‌ها","./agent.html","agent"],
+  ["دستیار تلگرام","https://t.me/MR_SIAVASH_EL_AI","telegram"],
   ["ارتباط","./contact.html","contact"]
  ];
  n.replaceChildren(...items.map(([label,href,key])=>{
   const a=document.createElement("a");
   a.className="nav-link";
   a.href=href;
+  if(key==="telegram") { a.target="_blank"; a.rel="noopener noreferrer"; }
   a.textContent=label;
   if(page===key)a.setAttribute("aria-current","page");
   return a;
