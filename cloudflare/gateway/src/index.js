@@ -1217,7 +1217,7 @@ async function cleanupExpiredRecords(env,scheduledTime){
   env.DB.prepare("DELETE FROM privacy_safe_analytics_daily WHERE event_date < date('now', '-90 days')"),
   ...(env.HUB_RELAY_ENABLED==="true"?[
    env.DB.prepare("DELETE FROM hub_connector_nonces WHERE expires_at <= ?").bind(nowSeconds),
-   env.DB.prepare("DELETE FROM hub_connector_challenges WHERE expires_at <= ? OR (used_at IS NOT NULL AND used_at <= ?)").bind(nowSeconds,nowSeconds-86400),
+   env.DB.prepare("DELETE FROM hub_connector_challenges WHERE expires_at <= ? AND used_at IS NULL").bind(nowSeconds),
    env.DB.prepare("DELETE FROM hub_connector_pull_batches WHERE expires_at <= ?").bind(nowSeconds),
    env.DB.prepare("DELETE FROM hub_assistant_relay_requests WHERE purge_after <= ?").bind(nowSeconds)
   ]:[])
