@@ -14,6 +14,8 @@ const probes = await readFile(
 test("production monitor runs on a bounded schedule and manual dispatch", () => {
   assert.match(workflow, /schedule:\s*\n\s*- cron: ["']\*\/15 \* \* \* \*["']/);
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /push:\s*\n\s*branches: \["main"\]/);
+  assert.match(workflow, /pull_request:\s*\n\s*branches: \["main"\]/);
   assert.match(workflow, /timeout-minutes: 8/);
   assert.match(workflow, /permissions:\s*\n\s*contents: read/);
 });
