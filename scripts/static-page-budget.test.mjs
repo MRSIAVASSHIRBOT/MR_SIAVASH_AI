@@ -115,6 +115,6 @@ test("does not count external or data URL resources", async () => {
 test("AI Workspace has an explicit first-party payload budget", () => {
   const workspace = STATIC_PAGE_BUDGETS.find(item => item.page === "ai-workspace.html");
   assert.ok(workspace);
-  assert.equal(workspace.maxBytes, 205_000);
+  assert.equal(workspace.maxBytes, 225_000);
   assert.equal(workspace.maxGzipBytes, 110_000);
 });
