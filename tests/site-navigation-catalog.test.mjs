@@ -91,7 +91,7 @@ test("EL_AI portfolio wording distinguishes active bot from last verified deploy
   assert.match(elai, /نسخهٔ ۶۴/);
   assert.match(elai, /۱۰۰٪ ترافیک/);
   assert.match(elai, /6bbe1a1/);
-  assert.match(elai, /fcc19c4/);
+  assert.match(elai, /3418f20/);
   assert.match(elai, /بدون read-back تازه/);
   assert.doesNotMatch(elai, /هیچ توکن ربات تلگرام پیکربندی نشده|اتصال زندهٔ ربات انجام نشده/);
 });
