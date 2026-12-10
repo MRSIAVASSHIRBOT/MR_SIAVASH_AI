@@ -83,14 +83,40 @@
     </section>
 
     <section class="section" aria-labelledby="projects-title">
-      <div class="section-heading"><div><span class="eyebrow">Projects</span><h2 id="projects-title">پروژه‌ها</h2></div><a class="text-link" href="./projects.html">فهرست پروژه‌ها ←</a></div>
-      <div class="card-grid">
-        <article class="card" data-reveal><h3>MR_SIAVASH_AI</h3><p>وب‌سایت عمومی فارسی برای یادگیری، معرفی پروژه‌ها، دستیار سایت و مستندسازی.</p><a class="card-link" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI" target="_blank" rel="noopener noreferrer">مخزن عمومی ↗</a></article>
-        <article class="card" data-reveal><h3>MR_SIAVASH_HUB_AI</h3><p>پروژه‌ای مستقل و local-first برای توسعه عامل‌ها و گردش‌کارها؛ به Gateway این سایت اتصال زنده ندارد.</p><a class="card-link" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI" target="_blank" rel="noopener noreferrer">مخزن عمومی ↗</a></article>
-        <article class="card" data-reveal><h3>MR_SIAVASH_EL_AGENT</h3><p>عامل مستقل اجرای محلی روی Windows و Android؛ سیاست و مجوزهای دستگاه در خود محصول کنترل می‌شوند و اتصال به HUB برای کارکرد پایه اجباری نیست.</p><a class="card-link" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT" target="_blank" rel="noopener noreferrer">مخزن عمومی ↗</a></article>
-        <article class="card" data-reveal><h3>MR_SIAVASH_EL_AI</h3><p>پروژهٔ جداگانه در اکوسیستم؛ وضعیت و قابلیت‌های آن باید در مخزن خودش بررسی شود.</p><a class="card-link" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI" target="_blank" rel="noopener noreferrer">مخزن عمومی ↗</a></article>
-      </div>
-    </section>
+ <div class="section-heading"><div><span class="eyebrow">Four-product ecosystem</span><h2 id="projects-title">چهار محصول اصلی</h2><p class="section-lead">هر محصول مرز اجرایی و مخزن مستقل دارد؛ پروژه‌های جانبی در این فهرست ادغام نمی‌شوند.</p></div></div>
+ <div class="card-grid home-project-catalog"><article class="card project-overview-card" data-reveal data-project-id="site">
+  <span class="status status-active" data-project-status="site" data-status-tone="active">نسخهٔ عمومی</span>
+  <h3>MR_SIAVASH_AI</h3>
+  <p data-project-summary="site">وب‌سایت عمومی فارسی برای آموزش، پروژه‌ها، محتوای فنی، فضای کار و شواهد توسعه.</p>
+  <small class="project-runtime-note" data-project-runtime-note="site">نسخهٔ عمومی در GitHub Pages منتشر است.</small>
+  <a class="project-evidence-link" data-project-evidence="site" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/82c49e757976dc3602bd731628642704c68b84d7" target="_blank" rel="noopener noreferrer">آخرین انتشار GitHub Pages · 82c49e7</a>
+  <a class="card-link" data-project-repository="site" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI" target="_blank" rel="noopener noreferrer">مخزن GitHub ↗</a>
+ </article>
+<article class="card project-overview-card" data-reveal data-project-id="hub">
+  <span class="status status-experimental" data-project-status="hub" data-status-tone="development">در حال توسعه</span>
+  <h3>MR_SIAVASH_HUB_AI</h3>
+  <p data-project-summary="hub">هستهٔ local-first برای هماهنگی عامل‌ها، حافظه، وظایف، سیاست‌ها، تأییدها و گردش‌کارهای قابل ممیزی.</p>
+  <small class="project-runtime-note" data-project-runtime-note="hub">اجرای اصلی local-first است؛ این سایت سلامت runtime محلی Hub را بررسی نمی‌کند.</small>
+  <a class="project-evidence-link" data-project-evidence="hub" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/459ca8ec286ef5d4ee81f56ec8f35a2fcf107a49" target="_blank" rel="noopener noreferrer">آخرین commit main · 459ca8e</a>
+  <a class="card-link" data-project-repository="hub" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI" target="_blank" rel="noopener noreferrer">مخزن GitHub ↗</a>
+ </article>
+<article class="card project-overview-card" data-reveal data-project-id="telegram">
+  <span class="status status-active" data-project-status="telegram" data-status-tone="active">ربات فعال · توسعه در جریان</span>
+  <h3>MR_SIAVASH_EL_AI</h3>
+  <p data-project-summary="telegram">رابط تلگرام برای هویت و گفتگو، دستیار عمومی سایت و اتصال opt-in و محدود به Hub.</p>
+  <small class="project-runtime-note" data-project-runtime-note="telegram">ربات تلگرام: @MR_SIAVASH_EL_AI_BOT</small>
+  <a class="project-evidence-link" data-project-evidence="telegram" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/fcc19c4b0b5a5c4658e38d89e4267abc9e6d2c97" target="_blank" rel="noopener noreferrer">آخرین commit main · fcc19c4</a>
+  <a class="card-link" data-project-repository="telegram" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI" target="_blank" rel="noopener noreferrer">مخزن GitHub ↗</a>
+ </article>
+<article class="card project-overview-card" data-reveal data-project-id="agent">
+  <span class="status status-experimental" data-project-status="agent" data-status-tone="development">در حال توسعه</span>
+  <h3>MR_SIAVASH_EL_AGENT</h3>
+  <p data-project-summary="agent">عامل محلی Windows و Android با عملیات محدود، مجوزهای دستگاه و تأیید مالک.</p>
+  <small class="project-runtime-note" data-project-runtime-note="agent">پذیرش فیزیکی Windows و آزمون زندهٔ اتصال به Hub هنوز نیازمند تأیید جداگانه‌اند.</small>
+  <a class="project-evidence-link" data-project-evidence="agent" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/59db30bc49cb7f70a3c10aa133938d6aa8215902" target="_blank" rel="noopener noreferrer">آخرین commit main · 59db30b</a>
+  <a class="card-link" data-project-repository="agent" href="https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT" target="_blank" rel="noopener noreferrer">مخزن GitHub ↗</a>
+ </article></div>
+ </section>
 
     <section class="section" aria-labelledby="activity-title">
       <div class="about-panel" data-reveal>
