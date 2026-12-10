@@ -1,4 +1,7 @@
 function projectCatalog(){
+ const style=document.createElement("link");
+ style.rel="stylesheet";style.href="./assets/css/project-catalog.css";style.dataset.projectCatalogCss="1";
+ document.head.append(style);
  const nodes=[...document.querySelectorAll("[data-project-status]")];
  if(!nodes.length)return;
  const apply=payload=>{
