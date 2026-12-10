@@ -45,7 +45,7 @@ test("EL_AI evidence distinguishes the last known production Worker from newer m
   assert.match(primary, /نسخهٔ ۶۴/);
   assert.match(primary, /۱۰۰٪ ترافیک/);
   assert.match(primary, /6bbe1a1/);
-  assert.match(primary, /fcc19c4/);
+  assert.match(primary, /3418f20/);
   assert.match(primary, /بدون read-back تازه/);
   assert.match(primary, /@MR_SIAVASH_EL_AI_BOT/);
   assert.doesNotMatch(primary, /هیچ توکن ربات تلگرام پیکربندی نشده/);
@@ -56,7 +56,7 @@ test("all four product cards provide a source repository and current evidence", 
   for (const [id, sha] of [
     ["hub", "459ca8e"],
     ["site", "82c49e7"],
-    ["telegram", "fcc19c4"],
+    ["telegram", "3418f20"],
     ["agent", "59db30b"]
   ]) {
     const card = primary.slice(primary.indexOf('data-project="' + id + '"'));
