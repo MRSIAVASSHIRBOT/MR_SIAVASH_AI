@@ -22,6 +22,7 @@ const [
   content,
   css,
   js,
+  navJs,
   sw,
   publication,
   favicon,
@@ -48,6 +49,7 @@ const [
   "content.html",
   "assets/css/public-design-system.css",
   "assets/js/main.js",
+  "assets/js/site-navigation.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
   "favicon.svg",
@@ -232,7 +234,7 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(projects, /id="ecosystemStatusGrid"/);
   assert.match(projects, /assets\/js\/ecosystem-status\.js/);
   assert.match(projects, /وضعیت چهار مخزن/);
-  assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
+  assert.match(projects, /این پنل سلامت اجرای زنده/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
   assert.ok(ecosystemStatusJs.includes("data.version !== 2"));
   assert.match(ecosystemStatusJs, /id: "agent"/);
