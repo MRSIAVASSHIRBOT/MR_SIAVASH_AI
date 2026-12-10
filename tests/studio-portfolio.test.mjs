@@ -94,6 +94,13 @@ test("studio bookmarks preserve the old EL_AI key while storing the canonical Te
   assert.match(js, /mr-siavash-ai\.studio\.saved\.v1/);
   assert.match(js, /"hub","site","gshop","telegram","agent","elai"/);
   assert.match(js, /x==="elai"\?"telegram":x/);
+  assert.match(js, /async function loadProjectCatalog\(\)/);
+  assert.match(js, /fetch\("\.\/project-catalog\.json"/);
+  assert.match(js, /credentials:"same-origin"/);
+  assert.match(js, /textContent=item\.status\.label/);
+  assert.match(js, /textContent=item\.summary/);
+  assert.match(js, /textContent=item\.evidence\.label/);
+
   assert.match(html, /data-save-project="telegram"/);
   assert.match(html, /data-save-project="agent"/);
   assert.match(html, /data-save-project="gshop"/);
