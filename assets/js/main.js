@@ -4,20 +4,18 @@ function navigation(){
  const toggle=$("#menuToggle");
  if(!toggle)return;
  let pending,initialized=false;
- const load=()=>pending||(pending=Promise.all([
-  new Promise((resolve,reject)=>{
-   if(document.querySelector('link[data-site-navigation-css]'))return resolve();
+ const load=()=>pending||(pending=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-site-navigation-css]')){
    const link=document.createElement("link");
    link.rel="stylesheet";link.href="./assets/css/site-navigation.css";link.dataset.siteNavigationCss="1";
-   link.onload=resolve;link.onerror=reject;document.head.append(link);
-  }),
-  new Promise((resolve,reject)=>{
-   if(window.initSiteNavigation)return resolve();
-   const script=document.createElement("script");
-   script.src="./assets/js/site-navigation.js";script.async=true;
-   script.onload=resolve;script.onerror=reject;document.head.append(script);
-  })
- ]).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(error=>{pending=null;console.error("Site navigation bootstrap failed",error)}));
+   link.onerror=()=>console.error("Site navigation stylesheet failed to load");
+   document.head.append(link);
+  }
+  if(window.initSiteNavigation)return resolve();
+  const script=document.createElement("script");
+  script.src="./assets/js/site-navigation.js";script.async=true;
+  script.onload=resolve;script.onerror=reject;document.head.append(script);
+ }).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(error=>{pending=null;console.error("Site navigation bootstrap failed",error)}));
  const warm=()=>{void load()};
  toggle.addEventListener("pointerenter",warm,{once:true});
  toggle.addEventListener("focus",warm,{once:true});
