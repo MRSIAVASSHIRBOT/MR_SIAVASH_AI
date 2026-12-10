@@ -124,6 +124,8 @@ test("studio keeps accessible search, filter, bookmark and print controls", () =
   assert.match(js, /window\.print\(\)/);
   assert.match(css, /@media print/);
   assert.match(css, /@media\(max-width:640px\)/);
+  assert.ok(css.includes(".project-card-head{align-items:flex-start;flex-wrap:wrap}"));
+  assert.ok(css.includes(".project-card-foot{align-items:flex-start;flex-wrap:wrap}"));
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /forced-colors:active/);
 });
