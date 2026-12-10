@@ -1,0 +1,120 @@
+/* Grouped navigation drawer: progressive enhancement with a usable no-JS fallback. */
+body[data-page] .menu-toggle{display:none}
+html.site-navigation-ready body[data-page] .menu-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:auto;min-width:106px;height:42px;padding-inline:12px;
+  border-radius:12px;font-size:12px;font-weight:800;
+}
+html.site-navigation-ready body[data-page] .menu-toggle-icon{font-size:18px;line-height:1}
+html.site-navigation-ready body[data-page] .menu-toggle-label{white-space:nowrap}
+html.site-navigation-ready body[data-page] .nav-link[aria-current="page"]{
+  border-color:color-mix(in srgb,var(--accent) 32%,var(--line));
+}
+body[data-page] .site-nav-scrim[hidden]{display:none}
+body[data-page] .site-nav-scrim{
+  position:fixed;z-index:180;inset:78px 0 0;
+  width:100%;height:auto;padding:0;border:0;border-radius:0;
+  background:rgba(5,10,15,.58);backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);cursor:pointer;
+}
+body[data-page] .site-nav-drawer{
+  position:fixed;z-index:190;inset-block:88px 14px;inset-inline-start:14px;
+  display:flex;flex-direction:column;gap:18px;
+  width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 102px);
+  overflow:auto;overscroll-behavior:contain;
+  padding:22px;border:1px solid var(--line-strong);border-radius:22px;
+  color:var(--text);background:color-mix(in srgb,var(--surface) 97%,var(--bg));
+  box-shadow:0 28px 90px rgba(0,0,0,.42);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(14px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+body[data-page] .site-nav-drawer.is-open{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);
+}
+body[data-page] .site-nav-drawer-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+  padding-block-end:15px;border-block-end:1px solid var(--line);
+}
+body[data-page] .site-nav-drawer-eyebrow{
+  display:block;margin-block-end:4px;color:var(--copper);
+  direction:ltr;text-align:right;font:800 9px/1.5 Arial,sans-serif;letter-spacing:.14em;
+}
+body[data-page] .site-nav-drawer-header h2{margin:0;font-size:22px;line-height:1.55}
+body[data-page] .site-nav-close{
+  display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+  border:1px solid var(--line-strong);border-radius:12px;
+  color:var(--text);background:var(--surface-2);font-size:26px;line-height:1;cursor:pointer;
+}
+body[data-page] .site-nav-drawer-intro{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+body[data-page] .site-nav-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body[data-page] .site-nav-group{
+  min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;
+  background:color-mix(in srgb,var(--surface-2) 54%,transparent);
+}
+body[data-page] .site-nav-group h3{
+  display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;font-weight:800;
+}
+body[data-page] .site-nav-group h3::before{
+  content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--copper);
+}
+body[data-page] .site-nav-group-links{display:grid;gap:4px}
+body[data-page] .site-nav-drawer .nav-link{
+  display:flex;justify-content:flex-start;align-items:center;
+  min-height:42px;padding:8px 10px;border:1px solid transparent;
+  border-radius:10px;font-size:12px;white-space:normal;line-height:1.65;
+}
+body[data-page] .site-nav-drawer .nav-link[aria-current="page"]{
+  border-color:color-mix(in srgb,var(--accent) 28%,var(--line));
+  background:var(--accent-soft);box-shadow:inset -2px 0 var(--accent);
+}
+body[data-page] .site-nav-drawer-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-block-start:auto;padding-block-start:12px;border-block-start:1px solid var(--line);
+  color:var(--dim);font-size:10px;
+}
+body[data-page] .site-nav-drawer-footer .site-nav-telegram{
+  min-height:36px;padding:6px 10px;border-color:var(--line-strong);background:var(--surface);
+}
+body[data-page] [data-status-tone="active"]{color:var(--green)}
+body[data-page] [data-status-tone="development"]{color:var(--amber)}
+body[data-page] .project-runtime-note{display:block;margin-block-start:8px;color:var(--dim);font-size:10px;line-height:1.8}
+body[data-page] .project-evidence-link{display:block;margin-block-start:8px;color:var(--accent);font-size:10px;font-weight:750}
+html:not(.site-navigation-ready) body[data-page] .menu-toggle{display:none}
+html:not(.site-navigation-ready) body[data-page] .main-nav{display:flex}
+body.site-menu-open{overflow:hidden}
+@media (max-width:1060px){
+  html.site-navigation-ready body[data-page] .main-nav{display:none!important}
+  html.site-navigation-ready body[data-page] .menu-toggle{display:inline-flex}
+  html:not(.site-navigation-ready) body[data-page] .main-nav{
+    position:static;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;justify-content:stretch;gap:5px;width:100%;max-height:none;overflow:visible;
+    padding:9px 0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  }
+  html:not(.site-navigation-ready) body[data-page] .header-inner{flex-wrap:wrap}
+  html:not(.site-navigation-ready) body[data-page] .main-nav .nav-link{min-width:0;white-space:normal}
+}
+@media (max-width:720px){
+  body[data-page] .site-nav-scrim{inset-block-start:68px}
+  body[data-page] .site-nav-drawer{
+    inset-block:76px 8px;inset-inline-start:8px;width:calc(100vw - 16px);
+    max-height:calc(100dvh - 84px);padding:17px;border-radius:19px;
+  }
+  body[data-page] .site-nav-drawer-header h2{font-size:19px}
+  body[data-page] .site-nav-groups{gap:9px}
+  body[data-page] .site-nav-group{padding:11px}
+  body[data-page] .site-nav-group h3{font-size:11px}
+  body[data-page] .site-nav-drawer .nav-link{min-height:44px;font-size:11px}
+  body[data-page] .site-nav-drawer-footer{align-items:flex-start;flex-direction:column}
+}
+@media (max-width:380px){
+  body[data-page] .site-nav-groups{grid-template-columns:1fr}
+  html.site-navigation-ready body[data-page] .menu-toggle{min-width:94px;padding-inline:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  body[data-page] .site-nav-drawer{transition:none}
+}
+@media (forced-colors:active){
+  body[data-page] .site-nav-drawer,body[data-page] .site-nav-group,body[data-page] .site-nav-close{border:1px solid CanvasText}
+}
+
+
