@@ -74,3 +74,7 @@
 
 .project-state[data-status-tone="active"]{color:var(--green,#83b9a2)}
 .project-state[data-status-tone="development"]{color:var(--amber,#d7b27c)}
+
+#projectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.side-project-grid{grid-template-columns:minmax(0,520px)}
+@media(max-width:640px){#projectGrid,.side-project-grid{grid-template-columns:1fr}}
