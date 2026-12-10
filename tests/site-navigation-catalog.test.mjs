@@ -115,7 +115,7 @@ test("responsive drawer is grouped, keyboard-operable and preserves a no-JavaScr
     assert.ok(navJs.includes(token), "missing navigation contract: " + token);
   }
   assert.match(mainJs, /assets\\/js\\/site-navigation\\.js/);
-  assert.match(mainJs, /if\\(window\\.openSiteNavigation\\)return/);
+  assert.match(mainJs, /if\\(initialized\\)return/);
   assert.doesNotMatch(navJs, /window\\.initSiteNavigation\\(\\)/);
   assert.match(navJs, /event\\.key==="Escape"/);
   assert.match(navJs, /event\\.key!=="Tab"/);
