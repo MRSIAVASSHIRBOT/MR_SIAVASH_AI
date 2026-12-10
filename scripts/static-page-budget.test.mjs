@@ -33,9 +33,9 @@ test("measures a page and recursively follows only local first-party assets", as
     );
     await writeFile(path.join(root, "assets", "js", "helper.mjs"), "export const run = () => true;");
     await writeFile(path.join(root, "assets", "js", "lazy.mjs"), "export const lazy = true;");
-    await writeFile(path.join(root, "assets", "js", "runtime.js"), "console.log(\"runtime\");");
-    await writeFile(path.join(root, "assets", "js", "runtime.css"), "body{color:inherit}");
-    await writeFile(path.join(root, "assets", "js", "catalog.json"), "{\"ok\":true}");
+    await writeFile(path.join(root, "runtime.js"), "console.log(\"runtime\");");
+    await writeFile(path.join(root, "runtime.css"), "body{color:inherit}");
+    await writeFile(path.join(root, "catalog.json"), "{\"ok\":true}");
 
     const result = await measureStaticPagePayload(root, "index.html");
     const expected = [
@@ -46,9 +46,9 @@ test("measures a page and recursively follows only local first-party assets", as
       "assets/js/app.js",
       "assets/js/helper.mjs",
       "assets/js/lazy.mjs",
-      "assets/js/runtime.js",
-      "assets/js/runtime.css",
-      "assets/js/catalog.json",
+      "runtime.js",
+      "runtime.css",
+      "catalog.json",
     ];
     assert.deepEqual(new Set(result.assets.map((asset) => asset.path)), new Set(expected));
     assert.equal(result.assetCount, expected.length - 1);
