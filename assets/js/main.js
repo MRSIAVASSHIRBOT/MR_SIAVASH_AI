@@ -14,7 +14,7 @@ function navigation(){
   ["محتوا","./content.html","content"],
   ["AI Workspace","./ai-workspace.html","ai-workspace"],
   ["UAI / عامل‌ها","./agent.html","agent"],
-  ["دستیار تلگرام","https://t.me/MR_SIAVASH_EL_AI","telegram"],
+  ["دستیار تلگرام","https://t.me/MR_SIAVASH_EL_AI_BOT","telegram"],
   ["ارتباط","./contact.html","contact"]
  ];
  n.replaceChildren(...items.map(([label,href,key])=>{
