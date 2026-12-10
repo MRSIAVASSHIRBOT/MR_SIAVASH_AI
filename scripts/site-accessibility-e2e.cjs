@@ -366,10 +366,29 @@ async function auditPage(page, route) {
           position: style.position
         };
       };
+      const internalOverflowElements = [...document.querySelectorAll(".studio-shell *")]
+        .map(element => {
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 100) : "",
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            rect: (() => { const rect = element.getBoundingClientRect(); return { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) }; })(),
+            minWidth: style.minWidth,
+            whiteSpace: style.whiteSpace,
+            text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 90)
+          };
+        })
+        .filter(item => item.scrollWidth > item.clientWidth + 2)
+        .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+        .slice(0, 12);
       return {
         viewport: window.innerWidth,
         height: window.innerHeight,
         document: document.documentElement.scrollWidth,
+        internalOverflowElements,
         rootMetrics: {
           html: metrics(document.documentElement),
           body: metrics(document.body),
