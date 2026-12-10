@@ -119,7 +119,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(js, /mrsiavash-progress-/);
   assert.match(js, /IntersectionObserver/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(js, /e\.key==="Escape"/);
+  assert.match(navJs, /event\.key==="Escape"/);
   assert.match(js, /navigator\.serviceWorker\.register\("\.\/sw\.js"/);
   assert.match(learn, /data-progress-group="python"/);
   assert.match(js, /done===0\?"شروع نشده"/);
