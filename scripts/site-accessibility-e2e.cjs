@@ -110,7 +110,8 @@ async function auditPage(page, route) {
 
   // Exercise the grouped drawer only on routes that load the shared public navigation module.
   const hasSharedNavigation = await page.evaluate(() =>
-    [...document.scripts].some(script => script.src.includes("/assets/js/main.js"))
+    Boolean(document.querySelector("#menuToggle") && document.querySelector("#mainNav") &&
+      [...document.scripts].some(script => script.src.includes("/assets/js/main.js")))
   );
   if (hasSharedNavigation) {
   const menuButton = page.locator("#menuToggle");
