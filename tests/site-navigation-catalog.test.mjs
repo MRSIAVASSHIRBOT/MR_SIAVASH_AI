@@ -3,13 +3,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [home, projects, identity, studio, mainJs, css, worker, catalogText, searchText] = await Promise.all([
+const [home, projects, identity, studio, mainJs, navJs, css, navCss, catalogJs, catalogCss, worker, catalogText, searchText] = await Promise.all([
   read("index.html"),
   read("projects.html"),
   read("identity.html"),
   read("studio.html"),
   read("assets/js/main.js"),
+  read("assets/js/site-navigation.js"),
   read("assets/css/public-design-system.css"),
+  read("assets/css/site-navigation.css"),
+  read("assets/js/project-catalog.js"),
+  read("assets/css/project-catalog.css"),
   read("sw.js"),
   read("project-catalog.json"),
   read("search-index.json")
@@ -53,18 +57,19 @@ test("project catalog validates and documents four distinct product boundaries",
   assert.match(catalog.projects.find(item => item.id === "agent").runtime_note, /پذیرش فیزیکی Windows/);
 });
 
-test("project catalog client uses bounded same-origin JSON and text-only DOM updates", () => {
-  assert.match(mainJs, /function projectCatalog\(\)/);
-  assert.match(mainJs, /fetch\("\.\/project-catalog\.json"/);
-  assert.match(mainJs, /credentials:"same-origin"/);
-  assert.match(mainJs, /cache:"no-cache"/);
-  assert.match(mainJs, /24\*1024/);
-  assert.match(mainJs, /textContent=item\.summary/);
-  assert.match(mainJs, /textContent=item\.runtime_note/);
-  assert.match(mainJs, /new Set\(\["site","hub","telegram","agent"\]\)/);
-  assert.doesNotMatch(mainJs, /innerHTML|insertAdjacentHTML/);
+test("project catalog validates through an on-demand module with bounded same-origin JSON", () => {
+  assert.match(mainJs, /assets\\/js\\/project-catalog\\.js/);
+  assert.match(catalogJs, /function projectCatalog\\(\\)/);
+  assert.match(catalogJs, /fetch\\("\\\.\\/project-catalog\\.json"/);
+  assert.match(catalogJs, /credentials:"same-origin"/);
+  assert.match(catalogJs, /cache:"no-cache"/);
+  assert.match(catalogJs, /24\\*1024/);
+  assert.match(catalogJs, /textContent=item\\.summary/);
+  assert.match(catalogJs, /textContent=item\\.runtime_note/);
+  assert.match(catalogJs, /new Set\\(\\["site","hub","telegram","agent"\\]\\)/);
+  assert.match(catalogJs, /project-catalog\\.css/);
+  assert.doesNotMatch(catalogJs, /innerHTML|insertAdjacentHTML/);
 });
-
 test("homepage and projects page keep clear fallback status, summary and evidence text without JavaScript", () => {
   for (const html of [home, projects, identity]) {
     for (const id of ids) {
@@ -104,35 +109,36 @@ test("studio portfolio separates Gshop as a side project and includes EL_AGENT a
 });
 
 test("responsive drawer is grouped, keyboard-operable and preserves a no-JavaScript navigation fallback", () => {
-  for (const token of [
-    "مسیرهای اصلی",
-    "پژوهش و مهندسی",
-    "محیط‌ها و ابزارها",
-    "پروفایل و ارتباط",
+  for (const token of ["مسیرهای اصلی","پژوهش و مهندسی","محیط‌ها و ابزارها","پروفایل و ارتباط",
     "role","dialog","aria-modal","aria-hidden","siteNavScrim","siteNavDrawer",
-    "site-nav-group","site-nav-drawer-footer","site-nav-close"
-  ]) assert.ok(mainJs.includes(token), "missing navigation contract: " + token);
-  assert.match(mainJs, /event\.key==="Escape"/);
-  assert.match(mainJs, /event\.key!=="Tab"/);
-  assert.match(mainJs, /document\.activeElement===last/);
-  assert.match(mainJs, /document\.activeElement===first/);
-  assert.match(mainJs, /drawer\.inert=true/);
-  assert.match(mainJs, /drawer\.inert=false/);
-  assert.match(mainJs, /document\.body\.classList\.add\("site-menu-open"\)/);
-  assert.match(mainJs, /document\.documentElement\.classList\.add\("site-navigation-ready"\)/);
-  assert.match(css, /\.site-nav-drawer\.is-open/);
-  assert.match(css, /\.site-nav-scrim/);
-  assert.match(css, /html:not\(\.site-navigation-ready\)/);
-  assert.match(css, /@media \(max-width:1060px\)/);
-  assert.match(css, /@media \(max-width:720px\)/);
-  assert.match(css, /@media \(max-width:380px\)/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(css, /forced-colors:active/);
+    "site-nav-group","site-nav-drawer-footer","site-nav-close"]) {
+    assert.ok(navJs.includes(token), "missing navigation contract: " + token);
+  }
+  assert.match(mainJs, /assets\\/js\\/site-navigation\\.js/);
+  assert.match(navJs, /event\\.key==="Escape"/);
+  assert.match(navJs, /event\\.key!=="Tab"/);
+  assert.match(navJs, /document\\.activeElement===last/);
+  assert.match(navJs, /document\\.activeElement===first/);
+  assert.match(navJs, /drawer\\.inert=true/);
+  assert.match(navJs, /drawer\\.inert=false/);
+  assert.match(navJs, /document\\.body\\.classList\\.add\\("site-menu-open"\\)/);
+  assert.match(navJs, /document\\.documentElement\\.classList\\.add\\("site-navigation-ready"\\)/);
+  assert.match(navCss, /\\.site-nav-drawer\\.is-open/);
+  assert.match(navCss, /\\.site-nav-scrim/);
+  assert.match(navCss, /html:not\\(\\.site-navigation-ready\\)/);
+  assert.match(navCss, /@media \\(max-width:1060px\\)/);
+  assert.match(navCss, /@media \\(max-width:720px\\)/);
+  assert.match(navCss, /@media \\(max-width:380px\\)/);
+  assert.match(navCss, /prefers-reduced-motion:reduce/);
+  assert.match(navCss, /forced-colors:active/);
 });
-
 test("project catalog is available offline and the PWA shell version is advanced", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v86"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
   assert.ok(worker.includes('"./project-catalog.json"'));
+  assert.ok(worker.includes('"./assets/js/site-navigation.js"'));
+  assert.ok(worker.includes('"./assets/js/project-catalog.js"'));
+  assert.ok(worker.includes('"./assets/css/site-navigation.css"'));
+  assert.ok(worker.includes('"./assets/css/project-catalog.css"'));
   assert.ok(worker.includes('new URL("./projects.html", scopeUrl)'));
   assert.ok(search.items.some(item => item.href === "./studio.html#side-projects"));
   const projectsEntry = search.items.find(item => item.id === "page-projects");
