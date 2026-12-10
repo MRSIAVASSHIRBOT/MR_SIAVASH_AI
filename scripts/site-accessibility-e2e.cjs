@@ -108,6 +108,59 @@ async function auditPage(page, route) {
   });
   await page.waitForTimeout(350);
 
+  // Exercise the new grouped drawer on routes using the shared public navigation.
+  const navigationReady = await page.evaluate(() =>
+    document.documentElement.classList.contains("site-navigation-ready")
+  );
+  if (navigationReady) {
+    const menuButton = page.locator("#menuToggle");
+    await menuButton.click();
+    const opened = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const links = drawer ? [...drawer.querySelectorAll("a[href]")] : [];
+      return {
+        visible: Boolean(drawer && drawer.classList.contains("is-open")),
+        modal: drawer?.getAttribute("aria-modal") === "true",
+        expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded") === "true",
+        hidden: drawer?.getAttribute("aria-hidden") === "true",
+        linkCount: links.length,
+        focusClose: document.activeElement?.classList.contains("site-nav-close") === true,
+        groupedSections: drawer?.querySelectorAll(".site-nav-group").length || 0
+      };
+    });
+    if (!opened.visible || !opened.modal || !opened.expanded || opened.hidden ||
+        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose) {
+      throw new Error(route + ": grouped navigation did not open with the expected accessible state: " +
+        JSON.stringify(opened));
+    }
+    await page.keyboard.press("Shift+Tab");
+    const wrapsToLast = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const last = [...drawer.querySelectorAll("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])")]
+        .filter(element => !element.hidden).at(-1);
+      return document.activeElement === last;
+    });
+    if (!wrapsToLast) throw new Error(route + ": Shift+Tab escaped the navigation drawer focus trap");
+    await page.keyboard.press("Tab");
+    const wrapsToFirst = await page.evaluate(() =>
+      document.activeElement?.classList.contains("site-nav-close") === true
+    );
+    if (!wrapsToFirst) throw new Error(route + ": Tab escaped the navigation drawer focus trap");
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => ({
+      expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded") === "true",
+      ariaHidden: document.querySelector("#siteNavDrawer")?.getAttribute("aria-hidden"),
+      scrimHidden: document.querySelector("#siteNavScrim")?.hidden === true,
+      focusRestored: document.activeElement?.id === "menuToggle",
+      bodyUnlocked: !document.body.classList.contains("site-menu-open")
+    }));
+    if (closed.expanded || closed.ariaHidden !== "true" || !closed.scrimHidden ||
+        !closed.focusRestored || !closed.bodyUnlocked) {
+      throw new Error(route + ": navigation drawer did not close and restore focus cleanly: " +
+        JSON.stringify(closed));
+    }
+  }
+
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
   let axeAudit;
@@ -303,6 +356,7 @@ async function auditPage(page, route) {
       contentHtmlCached: await cached("content.html"),
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
+      projectCatalogCached: await cached("project-catalog.json"),
       sharedCssCached: await cached("assets/css/style.css"),
       publicDesignCssCached: await cached("assets/css/public-design-system.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
@@ -316,7 +370,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v85") {
+  if (serviceWorkerState.declaredCacheVersion !== "v86") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -324,8 +378,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v85") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v85: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v86") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v86: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -333,6 +387,7 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentHtmlCached ||
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
+      !serviceWorkerState.projectCatalogCached ||
       !serviceWorkerState.sharedCssCached ||
       !serviceWorkerState.publicDesignCssCached ||
       !serviceWorkerState.siteVisualCssCached ||
