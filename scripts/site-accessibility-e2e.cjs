@@ -125,9 +125,15 @@ async function auditPage(page, route) {
       drawer: Boolean(document.querySelector("#siteNavDrawer")),
       initialized: document.documentElement.classList.contains("site-navigation-ready"),
       toggleExpanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
-      navVisible: Boolean(document.querySelector("#mainNav"))
+      navVisible: Boolean(document.querySelector("#mainNav")),
+      bootstrap: typeof window.initSiteNavigation,
+      opener: typeof window.openSiteNavigation,
+      scripts: [...document.scripts].map(script => script.src).filter(Boolean),
+      navigationStyles: [...document.querySelectorAll("link[rel=stylesheet]")].map(link => link.href).filter(url => url.includes("site-navigation"))
     }));
-    throw new Error(route + ": grouped navigation did not open: " + JSON.stringify(state));
+    throw new Error(route + ": grouped navigation did not open: " + JSON.stringify({
+      state, pageErrors, consoleErrors, failedRequests, failedResponses, stylesheetResponses
+    }));
   }
     const opened = await page.evaluate(() => {
       const drawer = document.querySelector("#siteNavDrawer");
