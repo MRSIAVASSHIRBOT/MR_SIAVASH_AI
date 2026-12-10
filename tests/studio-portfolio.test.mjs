@@ -27,7 +27,7 @@ const print = section(html, '<section id="resumePrint"', "</body>");
 test("portfolio disclosure controls meet contrast on the light editorial surface and avoid mobile shadow overflow", () => {
   assert.ok(editorialCss.includes(".project-card .project-details summary{color:#315f9a!important}"));
   assert.ok(editorialCss.includes(".project-card .project-details p"));
-  assert.ok(css.includes("@media(max-width:640px){.studio-hero-art{box-shadow:none}}"));
+  assert.ok(editorialCss.includes('@media(max-width:640px){body[data-route-family="studio"] .studio-hero-art{box-shadow:none!important}}'));
 });
 
 test("portfolio lists exactly the four canonical products in its primary project grid", () => {
