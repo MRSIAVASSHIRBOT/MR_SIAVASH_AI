@@ -234,3 +234,4 @@ article p,article h3,article small{color:#4f5967!important}
 .project-card .project-details summary{color:#315f9a!important}
 .project-card .project-details strong{color:#172536!important}
 .project-card .project-details code{color:#244b72!important}
+@media(max-width:640px){body[data-route-family="studio"] .studio-hero-art{box-shadow:none!important}}
