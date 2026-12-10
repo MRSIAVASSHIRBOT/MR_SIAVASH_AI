@@ -116,9 +116,19 @@ async function auditPage(page, route) {
   if (hasSharedNavigation) {
   const menuButton = page.locator("#menuToggle");
   await menuButton.click();
-  await page.waitForFunction(() =>
-    document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
-  , null, { timeout: 8000 });
+  try {
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
+    , null, { timeout: 8000 });
+  } catch {
+    const state = await page.evaluate(() => ({
+      drawer: Boolean(document.querySelector("#siteNavDrawer")),
+      initialized: document.documentElement.classList.contains("site-navigation-ready"),
+      toggleExpanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+      navVisible: Boolean(document.querySelector("#mainNav"))
+    }));
+    throw new Error(route + ": grouped navigation did not open: " + JSON.stringify(state));
+  }
     const opened = await page.evaluate(() => {
       const drawer = document.querySelector("#siteNavDrawer");
       const links = drawer ? [...drawer.querySelectorAll("a[href]")] : [];
