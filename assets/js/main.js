@@ -184,7 +184,7 @@ function projectCatalog(){
   const validIds=new Set(["site","hub","telegram","agent"]);
   const seen=new Set();
   for(const item of payload.projects){
-   if(!item||!validIds.has(item.id)||seen.has(item.id)||typeof item.name!=="string"||typeof item.repository_url!=="string"||!item.repository_url.startsWith("https://github.com/MRSIAVASSHIRBOT/")||!item.status||typeof item.status.label!=="string"||!["active","development"].includes(item.status.tone)||typeof item.summary!=="string"||!item.evidence||typeof item.evidence.short_sha!=="string"||typeof item.evidence.url!=="string"||!item.evidence.url.startsWith(item.repository_url+"/commit/"))throw new Error("Invalid project entry");
+   if(!item||!validIds.has(item.id)||seen.has(item.id)||typeof item.name!=="string"||typeof item.repository_url!=="string"||!item.repository_url.startsWith("https://github.com/MRSIAVASSHIRBOT/")||!item.status||typeof item.status.label!=="string"||!["active","development"].includes(item.status.tone)||typeof item.summary!=="string"||!item.evidence||typeof item.evidence.label!=="string"||typeof item.evidence.short_sha!=="string"||typeof item.evidence.url!=="string"||!item.evidence.url.startsWith(item.repository_url+"/commit/")||typeof item.runtime_note!=="string")throw new Error("Invalid project entry");
    seen.add(item.id);
   }
   if(seen.size!==4)throw new Error("Incomplete project catalog");
