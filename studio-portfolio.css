@@ -71,3 +71,6 @@
 .hub-status-actions button:disabled{opacity:.55;cursor:wait}
 .hub-public-status[data-state="unavailable"] .hub-status-source{color:#d4b99a;border-color:rgba(212,185,154,.35)}
 @media(max-width:640px){.hub-public-status{padding:17px}.hub-status-header{display:grid}.hub-status-grid{grid-template-columns:1fr}.hub-status-actions{align-items:stretch}.hub-status-actions button,.hub-status-actions a{text-align:center;flex:1}}
+
+.project-state[data-status-tone="active"]{color:var(--green,#83b9a2)}
+.project-state[data-status-tone="development"]{color:var(--amber,#d7b27c)}
