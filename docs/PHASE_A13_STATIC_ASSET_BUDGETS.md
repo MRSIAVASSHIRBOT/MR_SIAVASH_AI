@@ -29,11 +29,11 @@ CI reports two deterministic measurements:
 | Tools | 100,000 bytes | 40,000 bytes |
 | Content | 100,000 bytes | 40,000 bytes |
 | JSON Workbench | 100,000 bytes | 40,000 bytes |
-| AI Workspace | 205,000 bytes | 110,000 bytes |
+| AI Workspace | 225,000 bytes | 110,000 bytes |
 | Academy | 450,000 bytes | 220,000 bytes |
 | Python course | 330,000 bytes | 160,000 bytes |
 
-The raw ceilings keep source growth bounded; gzip ceilings provide a separate compression-aware regression check. The ceilings are explicit engineering guardrails, not performance scores. A page must pass both limits, and missing first-party assets fail the check.
+The AI Workspace raw ceiling was recalibrated after the dependency graph began counting literal runtime-loaded JSON and other assets that were previously omitted; the measured complete graph is approximately 216,000 raw bytes. The raw ceilings keep source growth bounded; gzip ceilings provide a separate compression-aware regression check. The ceilings are explicit engineering guardrails, not performance scores. A page must pass both limits, and missing first-party assets fail the check.
 
 ## What this does not claim
 
