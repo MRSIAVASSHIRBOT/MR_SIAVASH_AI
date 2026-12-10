@@ -108,7 +108,10 @@ export async function measureStaticPagePayload(root, page) {
     .map(([path, bytes]) => ({ path, bytes }))
     .sort((left, right) => right.bytes - left.bytes || left.path.localeCompare(right.path));
   const totalBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
-  const gzipBytes = [...visited.keys()].reduce((sum, path) => sum + gzipSync(await readFile(resolve(repositoryRoot, path)), { level: 9 }).byteLength, 0);
+  let gzipBytes = 0;
+  for (const assetPath of visited.keys()) {
+    gzipBytes += gzipSync(await readFile(resolve(repositoryRoot, assetPath)), { level: 9 }).byteLength;
+  }
   return {
     page,
     totalBytes,
