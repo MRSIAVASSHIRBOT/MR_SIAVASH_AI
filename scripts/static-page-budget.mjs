@@ -48,19 +48,19 @@ function collectReferences(source, extension) {
   const references = [];
   if (extension === ".html") {
     for (const match of source.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi)) {
-      references.push(match[2]);
+      references.push({ value: match[2], base: "page" });
     }
     for (const match of source.matchAll(/<link\b[^>]*\bhref\s*=\s*(["'])([^"']+\.css(?:[?#][^"']*)?)\1[^>]*>/gi)) {
-      references.push(match[2]);
+      references.push({ value: match[2], base: "page" });
     }
   } else if (extension === ".js" || extension === ".mjs") {
-    const patterns = [
+    const importPatterns = [
       /\bimport\s+(?:[^;"']*?\s+from\s+)?["']([^"']+)["']/g,
       /\bexport\s+[^;"']*?\s+from\s+["']([^"']+)["']/g,
       /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
     ];
-    for (const pattern of patterns) {
-      for (const match of source.matchAll(pattern)) references.push(match[1]);
+    for (const pattern of importPatterns) {
+      for (const match of source.matchAll(pattern)) references.push({ value: match[1], base: "source" });
     }
     const runtimePatterns = [
       /\b(?:script|link|style)\.src\s*=\s*["']([^"']+)["']/g,
@@ -68,7 +68,11 @@ function collectReferences(source, extension) {
       /\bfetch\s*\(\s*["']([^"']+)["']/g,
     ];
     for (const pattern of runtimePatterns) {
-      for (const match of source.matchAll(pattern)) references.push(match[1]);
+      for (const match of source.matchAll(pattern)) {
+        if (/\.[a-z0-9]{1,8}(?:[?#]|$)/i.test(match[1])) {
+          references.push({ value: match[1], base: "page" });
+        }
+      }
     }
   } else if (extension === ".css") {
     const patterns = [
@@ -76,7 +80,7 @@ function collectReferences(source, extension) {
       /url\(\s*["']?([^"')\s]+)["']?\s*\)/gi,
     ];
     for (const pattern of patterns) {
-      for (const match of source.matchAll(pattern)) references.push(match[1]);
+      for (const match of source.matchAll(pattern)) references.push({ value: match[1], base: "source" });
     }
   }
   return references;
@@ -105,8 +109,9 @@ export async function measureStaticPagePayload(root, page) {
     if (![".html", ".js", ".mjs", ".css"].includes(extension)) return;
 
     const content = bytes.toString("utf8");
-    for (const reference of collectReferences(content, extension)) {
-      const dependency = resolveLocalReference(repositoryRoot, relativePath, reference);
+    for (const item of collectReferences(content, extension)) {
+      const basePath = item.base === "page" ? pagePath : relativePath;
+      const dependency = resolveLocalReference(repositoryRoot, basePath, item.value);
       if (dependency) await visit(dependency);
     }
   }
