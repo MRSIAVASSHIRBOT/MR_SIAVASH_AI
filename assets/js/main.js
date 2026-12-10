@@ -3,7 +3,7 @@ function theme(){const b=$("#themeToggle"),saved=store.get("mrsiavash-theme","da
 function navigation(){
  const toggle=$("#menuToggle");
  if(!toggle)return;
- let pending;
+ let pending,initialized=false;
  const load=()=>pending||(pending=Promise.all([
   new Promise((resolve,reject)=>{
    if(document.querySelector('link[data-site-navigation-css]'))return resolve();
@@ -17,7 +17,7 @@ function navigation(){
    script.src="./assets/js/site-navigation.js";script.async=true;
    script.onload=resolve;script.onerror=reject;document.head.append(script);
   })
- ]).then(()=>window.initSiteNavigation?.()).catch(()=>{pending=null}));
+ ]).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(()=>{pending=null}));
  const warm=()=>{void load()};
  toggle.addEventListener("pointerenter",warm,{once:true});
  toggle.addEventListener("focus",warm,{once:true});
