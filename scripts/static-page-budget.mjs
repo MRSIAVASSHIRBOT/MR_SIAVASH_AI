@@ -63,8 +63,8 @@ function collectReferences(source, extension) {
       for (const match of source.matchAll(pattern)) references.push(match[1]);
     }
     const runtimePatterns = [
-      /\b(?:script|link)\.src\s*=\s*["']([^"']+)["']/g,
-      /\b(?:script|link)\.href\s*=\s*["']([^"']+)["']/g,
+      /\b(?:script|link|style)\.src\s*=\s*["']([^"']+)["']/g,
+      /\b(?:script|link|style)\.href\s*=\s*["']([^"']+)["']/g,
       /\bfetch\s*\(\s*["']([^"']+)["']/g,
     ];
     for (const pattern of runtimePatterns) {
