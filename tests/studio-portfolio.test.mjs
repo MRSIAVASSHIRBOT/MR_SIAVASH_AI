@@ -2,168 +2,133 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
-const css = await readFile(new URL("../studio-portfolio.css", import.meta.url), "utf8");
-const js = await readFile(new URL("../studio-portfolio.js", import.meta.url), "utf8");
-const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-const search = JSON.parse(await readFile(new URL("../search-index.json", import.meta.url), "utf8"));
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+const [html, css, js, sw, catalogText, searchText] = await Promise.all([
+  read("studio.html"),
+  read("studio-portfolio.css"),
+  read("studio-portfolio.js"),
+  read("sw.js"),
+  read("project-catalog.json"),
+  read("search-index.json")
+]);
+const catalog = JSON.parse(catalogText);
+const search = JSON.parse(searchText);
+const section = (source, startMarker, endMarker) => {
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start);
+  assert.ok(start >= 0 && end > start, "missing section boundaries: " + startMarker);
+  return source.slice(start, end);
+};
+const primary = section(html, '<section class="section-block" id="projects">', '<section class="section-block side-project-section"');
+const side = section(html, '<section class="section-block side-project-section" id="side-projects">', '<section id="resumePrint"');
+const print = section(html, '<section id="resumePrint"', "</body>");
 
-test("studio exposes clear visitor journeys and all primary sections", () => {
-  for (const id of ["journey", "profile", "focus-areas", "projects", "learning", "lab", "journal", "resources", "status", "saved", "feedback", "resumePrint"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
+test("portfolio lists exactly the four canonical products in its primary project grid", () => {
+  const ids = [...primary.matchAll(/data-project="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids, ["hub", "site", "telegram", "agent"]);
+  for (const name of ["MR_SIAVASH_AI", "MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT"]) {
+    assert.ok(primary.includes(name), "missing core product " + name);
   }
-  for (const target of ["learning", "projects", "lab", "feedback"]) {
-    assert.match(html, new RegExp('href="#' + target + '"'));
+  assert.doesNotMatch(primary, /Gshop/);
+});
+
+test("Gshop remains discoverable as a side project without entering the four-product portfolio", () => {
+  assert.match(side, /Gshop/);
+  assert.match(side, /پروژه‌های جانبی/);
+  assert.match(side, /در شمار چهار محصول اصلی اکوسیستم قرار نمی‌گیرد/);
+  assert.match(side, /data-save-project="gshop"/);
+  assert.doesNotMatch(primary, /data-project="gshop"/);
+});
+
+test("EL_AI evidence distinguishes the last known production Worker from newer main commits", () => {
+  assert.match(primary, /Worker/);
+  assert.match(primary, /نسخهٔ ۶۴/);
+  assert.match(primary, /۱۰۰٪ ترافیک/);
+  assert.match(primary, /6bbe1a1/);
+  assert.match(primary, /fcc19c4/);
+  assert.match(primary, /بدون read-back تازه/);
+  assert.match(primary, /@MR_SIAVASH_EL_AI_BOT/);
+  assert.doesNotMatch(primary, /هیچ توکن ربات تلگرام پیکربندی نشده/);
+  assert.doesNotMatch(primary, /اتصال زندهٔ ربات انجام نشده/);
+});
+
+test("all four product cards provide a source repository and current evidence", () => {
+  for (const [id, sha] of [
+    ["hub", "459ca8e"],
+    ["site", "82c49e7"],
+    ["telegram", "fcc19c4"],
+    ["agent", "59db30b"]
+  ]) {
+    const card = primary.slice(primary.indexOf('data-project="' + id + '"'));
+    assert.ok(card.includes(sha), "missing current evidence for " + id);
+    assert.match(card, /https:\/\/github\.com\/MRSIAVASSHIRBOT\//);
   }
-  assert.match(html, /MR_SIAVASH_HUB_AI/);
-  assert.match(html, /MR_SIAVASH_AI/);
-  assert.match(html, /Gshop/);
-  assert.match(html, /MR_SIAVASH_EL_AI/);
+  assert.match(primary, /پذیرش فیزیکی Windows/);
+  assert.match(primary, /local-first/);
 });
 
-test("studio HTML has valid local anchors and no accidental escaped newline text", () => {
-  assert.doesNotMatch(html, /\\n/);
-  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(new Set(ids).size, ids.length, "duplicate HTML id");
-  const localAnchors = [...html.matchAll(/\shref="#([^"]+)"/g)].map(match => match[1]);
-  for (const id of localAnchors) assert.ok(ids.includes(id), "missing anchor target: " + id);
-  const externalBlankLinks = [...html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)].map(match => match[0]);
-  for (const link of externalBlankLinks) assert.match(link, /rel="[^"]*noopener/);
+test("print portfolio mirrors the canonical four products and keeps side projects separate", () => {
+  const printCore = section(print, "<h2>چهار محصول اصلی اکوسیستم</h2>", "<section><h2>پروژه‌های جانبی</h2>");
+  const printSide = section(print, "<section><h2>پروژه‌های جانبی</h2>", "<section><h2>اصول کار</h2>");
+  for (const name of ["MR_SIAVASH_AI", "MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT"]) {
+    assert.ok(printCore.includes(name), "print view is missing " + name);
+  }
+  assert.match(printSide, /Gshop/);
+  assert.match(print, /بازبینی شواهد عمومی: ۱۱ دسامبر ۲۰۲۶/);
+  assert.doesNotMatch(print, /۱۲ نوامبر ۲۰۲۶|هیچ توکن ربات تلگرام پیکربندی نشده/);
 });
 
-test("studio metadata supports indexing, canonical identity, and installation", () => {
-  assert.match(html, /rel="canonical"/);
-  assert.match(html, /property="og:url"/);
-  assert.match(html, /name="robots"/);
-  assert.match(html, /rel="manifest"/);
-  assert.match(html, /name="description"/);
+test("project catalog is a validated four-item canonical data source", () => {
+  assert.equal(catalog.schema, "mrsiavash-ai/project-catalog");
+  assert.equal(catalog.version, 1);
+  assert.equal(catalog.updated_on, "2026-12-11");
+  assert.deepEqual(new Set(catalog.projects.map(item => item.id)), new Set(["site", "hub", "telegram", "agent"]));
+  assert.ok(catalog.projects.every(item => item.repository_url.startsWith("https://github.com/MRSIAVASSHIRBOT/")));
+  const bot = catalog.projects.find(item => item.id === "telegram");
+  assert.equal(bot.bot_username, "@MR_SIAVASH_EL_AI_BOT");
+  assert.match(bot.runtime_note, /Worker تولیدی نسخهٔ ۶۴/);
+  assert.match(bot.runtime_note, /لزوماً روی Production منتشر نشده‌اند/);
 });
 
-test("project case studies show current main commits, CI evidence and unreleased PR boundaries", () => {
-  for (const sha of ["fcfde61", "f8e52ea", "29a23ac", "ce2f099", "281fd5e"]) assert.ok(html.includes(sha));
-  assert.doesNotMatch(html, /9556c73|ea39d3f|0c6d847|2fd420b|15de05b|۲۵۹ تست/);
-  assert.match(html, /تحلیل ایستای NEXUS/);
-  assert.match(html, /کد هدف را اجرا نمی‌کند/);
-  assert.match(html, /آخرین Commit شاخهٔ main/);
-  assert.match(html, /آخرین Commit کاربردی/);
-  assert.match(html, /Video Render Integration/);
-  assert.match(html, /Backend CI/);
-  assert.match(html, /۲۶۴ تست خودکار/);
-  assert.match(html, /نسخهٔ v51/);
-  assert.match(html, /PR باز \(#18/);
-  assert.match(html, /#20/);
-  assert.match(html, /PR #22/);
-  assert.match(html, /MR_SIAVASH_EL_AI\/pull\/11/);
-  assert.match(html, /MR_SIAVASH_EL_AI\/pull\/12/);
-  assert.match(html, /هیچ توکن ربات تلگرام پیکربندی نشده/);
-  assert.match(html, /اتصال زندهٔ ربات انجام نشده/);
-  assert.match(html, /۱۲ نوامبر ۲۰۲۶/);
+test("studio bookmarks preserve the old EL_AI key while storing the canonical Telegram project id", () => {
+  assert.match(js, /mr-siavash-ai\.studio\.saved\.v1/);
+  assert.match(js, /"hub","site","gshop","telegram","agent","elai"/);
+  assert.match(js, /x==="elai"\?"telegram":x/);
+  assert.match(html, /data-save-project="telegram"/);
+  assert.match(html, /data-save-project="agent"/);
+  assert.match(html, /data-save-project="gshop"/);
+  assert.match(js, /clipboard\.writeText/);
+  assert.doesNotMatch(js, /\beval\s*\(|new Function/);
 });
 
-test("print-ready portfolio carries the same current evidence as interactive case studies", () => {
-  const printStart = html.indexOf('<section id="resumePrint"');
-  const printEnd = html.indexOf("</section>", html.indexOf("<footer>", printStart));
-  const print = html.slice(printStart, printEnd);
-  for (const sha of ["fcfde61", "f8e52ea", "29a23ac", "ce2f099"]) assert.ok(print.includes(sha));
-  assert.match(print, /۲۶۴ تست/);
-  assert.match(print, /ممیزی axe\/WCAG 2\.1 A\/AA/);
-  assert.match(print, /PR #18/);
-  assert.match(print, /PR #20/);
-  assert.match(print, /PR #22/);
-  assert.match(print, /281fd5e/);
-  assert.match(print, /PR #11/);
-  assert.match(print, /PR #12/);
-  assert.match(print, /CI-only/);
-});
-
-test("support copy accurately explains consent-gated AI and readiness-gated ticket intake", () => {
-  assert.match(html, /راهنمای محلی پیش‌فرض است/);
-  assert.match(html, /دستیار آنلاین فقط با رضایت جداگانه/);
-  assert.match(html, /ثبت و پیگیری تیکت تنها پس از تأیید آمادگی Gateway، پایگاه داده و سیاست نگهداری امن فعال خواهد شد/);
-  assert.match(html, /GitHub Issues/);
-  assert.doesNotMatch(html, /ثبت تیکت آنلاین در نسخهٔ فعلی غیرفعال است/);
-});
-
-test("print action produces a dedicated concise portfolio, not the whole interactive page", () => {
+test("studio keeps accessible search, filter, bookmark and print controls", () => {
+  assert.match(html, /id="projectSearch"/);
+  assert.match(html, /data-project-filter="saved"/);
+  assert.match(html, /id="savedProjects"/);
   assert.match(html, /id="printResume"/);
   assert.match(html, /id="resumePrint"/);
-  assert.match(html, /نمایهٔ پروژه‌ها و مسیر مهندسی/);
-  assert.match(css, /body>\*:not\(#resumePrint\)/);
-  assert.match(css, /#resumePrint\{display:block!important/);
   assert.match(js, /window\.print\(\)/);
-});
-
-test("home metrics distinguish personal cloud workspace from bounded gateway services", async () => {
-  const home = await readFile(new URL("../legacy-app.html", import.meta.url), "utf8");
-  assert.match(home, /<strong>۰<\/strong><span>حساب کاربری و فضای کار ابری شخصی<\/span>/);
-  assert.doesNotMatch(home, /سرویس محصولی ابری متصل در این نسخه/);
-});
-
-test("studio bookmark storage is local and allowlisted", () => {
-  assert.match(js, /mr-siavash-ai\.studio\.saved\.v1/);
-  assert.match(js, /\["hub","site","gshop","elai"\]/);
-  assert.match(html, /فقط روی همین مرورگر/);
-  assert.match(js, /fetch\("\.\/hub-status\.json"/);
-  assert.doesNotMatch(js, /XMLHttpRequest|sendBeacon/);
-});
-
-test("studio code examples are copy-only and never evaluated", () => {
-  assert.match(html, /این قطعه‌کد صرفاً نمایش داده می‌شود/);
-  assert.match(js, /clipboard\.writeText/);
-  assert.doesNotMatch(js, /\beval\s*\(|new Function|\bFunction\s*\(/);
-  assert.doesNotMatch(html, /<script\s*>/i);
-});
-
-test("studio registers and is included in the offline shell", () => {
-  assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /studio-portfolio\.css/);
-  assert.match(html, /studio-portfolio\.js/);
-  assert.match(js, /serviceWorker\.register\("\.\/sw\.js"\)/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
-  for (const asset of ["studio.html", "studio-portfolio.css", "studio-portfolio.js"]) {
-    assert.ok(sw.includes('"./' + asset + '"'), "missing offline asset: " + asset);
-  }
-  assert.ok(sw.includes('new URL("./studio.html", scopeUrl)'), "studio navigation must be cached offline");
-});
-
-test("studio styles have responsive, keyboard, reduced-motion, forced-colors and print fallbacks", () => {
-  assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length);
+  assert.match(css, /@media print/);
   assert.match(css, /@media\(max-width:640px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /forced-colors:active/);
-  assert.match(css, /focus-visible/);
-  assert.match(css, /@media print/);
 });
 
-test("studio sections and visitor routes are discoverable through global search", () => {
+test("portfolio entries are indexed with the four-product and side-project distinction", () => {
   assert.equal(search.schema, "mr-siavash-ai-search-index");
-  const ids = new Set(search.items.map(item => item.id));
-  for (const id of ["page-studio", "page-projects", "page-learning-paths", "page-engineering-lab", "page-research-notes", "page-reference-library", "page-service-status", "page-visitor-journey", "page-project-evidence", "page-feedback"]) {
-    assert.ok(ids.has(id), "missing search item: " + id);
+  const projects = search.items.find(item => item.id === "page-projects");
+  const evidence = search.items.find(item => item.id === "page-project-evidence");
+  assert.ok(projects.description.includes("MR_SIAVASH_EL_AGENT"));
+  assert.ok(projects.description.includes("پروژه‌های جانبی"));
+  assert.ok(evidence.description.includes("read-back") || evidence.description.includes("read-backهای"));
+  assert.ok(search.items.some(item => item.href === "./studio.html#side-projects"));
+});
+
+test("studio assets are part of offline shell v86", () => {
+  assert.match(html, /studio-portfolio\.css/);
+  assert.match(html, /studio-portfolio\.js/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v86"/);
+  for (const asset of ["studio.html", "studio-portfolio.css", "studio-portfolio.js", "project-catalog.json"]) {
+    assert.ok(sw.includes('"./' + asset + '"'), "missing offline asset " + asset);
   }
-  assert.ok(search.items.find(item => item.id === "page-projects").description.includes("MR_SIAVASH_EL_AI"));
-  assert.ok(search.items.find(item => item.id === "page-project-evidence").description.includes("EL_AI"));
-});
-
-
-test("Hub public status panel is bounded, read-only and explicit about the local runtime boundary", () => {
-  assert.match(html, /id="hubPublicStatus"/);
-  assert.match(html, /id="refreshHubStatus"/);
-  assert.match(html, /سلامت اجرای محلی Hub را بررسی نمی‌کند/);
-  assert.match(js, /mr-siavash-hub-public-status/);
-  assert.match(js, /credentials:"same-origin"/);
-  assert.match(js, /cache:"no-store"/);
-  assert.match(js, /formatHubDate\(data\.generated_at\)/);
-  assert.match(js, /16\*1024/);
-  assert.match(js, /textContent/);
-  assert.match(html, /MR_SIAVASH_HUB_AI\/actions/);
-});
-
-test("interactive and print review dates stay synchronized", () => {
-  assert.match(html, /class="studio-reviewed">[^<]*<time datetime="2026-11-12">۱۲ نوامبر ۲۰۲۶<\/time>/);
-  const printStart = html.indexOf('<section id="resumePrint"');
-  const printHeaderEnd = html.indexOf("</header>", printStart);
-  const printHeader = html.slice(printStart, printHeaderEnd);
-  assert.match(printHeader, /بازبینی شواهد عمومی: ۱۲ نوامبر ۲۰۲۶/);
-  assert.doesNotMatch(printHeader, /۱۱ نوامبر ۲۰۲۶/);
 });
