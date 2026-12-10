@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [html, css, js, sw, catalogText, searchText] = await Promise.all([
+const [html, css, editorialCss, js, sw, catalogText, searchText] = await Promise.all([
   read("studio.html"),
   read("studio-portfolio.css"),
+  read("editorial-rebuild.css"),
   read("studio-portfolio.js"),
   read("sw.js"),
   read("project-catalog.json"),
@@ -22,6 +23,12 @@ const section = (source, startMarker, endMarker) => {
 const primary = section(html, '<section class="section-block" id="projects">', '<section class="section-block side-project-section"');
 const side = section(html, '<section class="section-block side-project-section" id="side-projects">', '<section id="resumePrint"');
 const print = section(html, '<section id="resumePrint"', "</body>");
+
+test("portfolio disclosure controls meet contrast on the light editorial surface and avoid mobile shadow overflow", () => {
+  assert.ok(editorialCss.includes(".project-card .project-details summary{color:#315f9a!important}"));
+  assert.ok(editorialCss.includes(".project-card .project-details p"));
+  assert.ok(css.includes("@media(max-width:640px){.studio-hero-art{box-shadow:none}}"));
+});
 
 test("portfolio lists exactly the four canonical products in its primary project grid", () => {
   const ids = [...primary.matchAll(/data-project="([^"]+)"/g)].map(match => match[1]);
