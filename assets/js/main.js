@@ -21,7 +21,7 @@ function navigation(){
  const warm=()=>{void load()};
  toggle.addEventListener("pointerenter",warm,{once:true});
  toggle.addEventListener("focus",warm,{once:true});
- toggle.addEventListener("click",async()=>{await load();window.openSiteNavigation?.()});
+ toggle.addEventListener("click",async()=>{if(window.openSiteNavigation)return;await load();window.openSiteNavigation?.()});
 }
 function projectCatalog(){
  if(!document.querySelector("[data-project-status]"))return;
