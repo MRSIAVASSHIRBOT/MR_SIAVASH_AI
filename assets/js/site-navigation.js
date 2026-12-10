@@ -178,4 +178,3 @@ function navigation(){
 }
 
 window.initSiteNavigation=navigation;
-window.initSiteNavigation();
