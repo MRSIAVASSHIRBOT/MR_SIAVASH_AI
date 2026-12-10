@@ -108,7 +108,11 @@ async function auditPage(page, route) {
   });
   await page.waitForTimeout(350);
 
-  // Exercise the new grouped drawer on routes using the shared public navigation.
+  // Exercise the grouped drawer only on routes that load the shared public navigation module.
+  const hasSharedNavigation = await page.evaluate(() =>
+    [...document.scripts].some(script => script.src.includes("/assets/js/main.js"))
+  );
+  if (hasSharedNavigation) {
   const menuButton = page.locator("#menuToggle");
   await menuButton.click();
   await page.waitForFunction(() =>
@@ -177,6 +181,7 @@ async function auditPage(page, route) {
       throw new Error(route + ": menu trigger did not toggle the drawer closed: " +
         JSON.stringify(toggleClosed));
     }
+  }
 
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
