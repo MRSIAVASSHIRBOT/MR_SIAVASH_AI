@@ -49,9 +49,9 @@
       "summary": "رابط تلگرام برای هویت و گفتگو، دستیار عمومی سایت و اتصال opt-in و محدود به Hub.",
       "evidence": {
         "label": "آخرین commit شاخهٔ main",
-        "short_sha": "fcc19c4",
+        "short_sha": "3418f20",
         "date": "2026-12-10",
-        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/fcc19c4b0b5a5c4658e38d89e4267abc9e6d2c97"
+        "url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/3418f20bf77b8cb4aa45a6cc53349194d97465c0"
       },
       "runtime_note": "در آخرین read-back ثبت‌شده در ۱۰ دسامبر، Worker تولیدی نسخهٔ ۶۴ با ۱۰۰٪ ترافیک فعال بود؛ تغییرات main پس از source آن نسخه لزوماً روی Production منتشر نشده‌اند."
     },
