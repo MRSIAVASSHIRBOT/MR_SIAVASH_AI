@@ -1,3 +1,5 @@
+const $=(selector,root=document)=>root.querySelector(selector);
+
 function navigation(){
  const nav=$("#mainNav");
  const header=$(".site-header");
