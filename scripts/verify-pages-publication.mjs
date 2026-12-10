@@ -44,6 +44,7 @@ export const PAGES_PUBLIC_ASSETS = Object.freeze([
   "assets/css/workspace-visual-system.css",
   "assets/css/privacy.css",
   "assets/js/main.js",
+  "project-catalog.json",
   "assets/js/ecosystem-status.js",
   "ai-workspace.html",
   "assets/css/ai-workspace.css",
