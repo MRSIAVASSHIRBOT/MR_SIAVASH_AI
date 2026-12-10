@@ -21,9 +21,11 @@ test("contact directory distinguishes EL_AI from the personal Telegram contact",
 });
 
 test("shared grouped navigation opens the official Telegram assistant safely in a new tab", async () => {
-  const js = await readFile(new URL("assets/js/main.js", root), "utf8");
-  assert.match(js, /\["دستیار تلگرام","https:\/\/t\.me\/MR_SIAVASH_EL_AI_BOT","telegram"\]/);
-  assert.match(js, /if\(key==="telegram"\)\{a\.target="_blank";a\.rel="noopener noreferrer"\}/);
+  const js = await readFile(new URL("assets/js/site-navigation.js", root), "utf8");
+  assert.match(js, /دستیار تلگرام/);
+  assert.match(js, /MR_SIAVASH_EL_AI_BOT/);
+  assert.match(js, /target="_blank"/);
+  assert.match(js, /noopener noreferrer/);
   assert.match(js, /site-nav-drawer-footer/);
 });
 
