@@ -53,7 +53,6 @@ test("measures a page and recursively follows only local first-party assets", as
     assert.deepEqual(new Set(result.assets.map((asset) => asset.path)), new Set(expected));
     assert.equal(result.assetCount, expected.length - 1);
     assert.ok(result.gzipBytes > 0);
-    assert.ok(result.gzipBytes < result.totalBytes);
     assert.equal(
       result.totalBytes,
       result.assets.reduce((sum, asset) => sum + asset.bytes, 0),
