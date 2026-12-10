@@ -49,6 +49,8 @@ jobs:
           node --check academy.js
           node --check studio-portfolio.js
           node --check assets/js/main.js
+          node --check assets/js/site-navigation.js
+          node --check assets/js/project-catalog.js
           node --input-type=module --check < assets/js/ai-workspace.js
           node --input-type=module --check < assets/js/workspace-studio.js
           node --check assets/js/provider-vault-core.mjs
