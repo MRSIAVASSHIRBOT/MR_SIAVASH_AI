@@ -108,7 +108,7 @@ test("studio portfolio separates Gshop as a side project and includes EL_AGENT a
   assert.match(side, /در شمار چهار محصول اصلی اکوسیستم قرار نمی‌گیرد/);
 });
 
-test("responsive drawer is grouped, keyboard-operable and preserves a no-JavaScript navigation fallback", () => {
+test("responsive drawer is grouped, keyboard-operable and progressively enhanced from the existing navigation", () => {
   for (const token of ["مسیرهای اصلی","پژوهش و مهندسی","محیط‌ها و ابزارها","پروفایل و ارتباط",
     "role","dialog","aria-modal","aria-hidden","siteNavScrim","siteNavDrawer",
     "site-nav-group","site-nav-drawer-footer","site-nav-close"]) {
