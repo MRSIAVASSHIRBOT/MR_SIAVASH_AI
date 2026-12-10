@@ -159,6 +159,25 @@ async function auditPage(page, route) {
         JSON.stringify(closed));
     }
 
+    // The trigger itself must also close the drawer after lazy loading has completed.
+    await menuButton.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
+    , null, { timeout: 5000 });
+    await menuButton.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === false
+    , null, { timeout: 5000 });
+    const toggleClosed = await page.evaluate(() => ({
+      expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+      focusRestored: document.activeElement?.id === "menuToggle",
+      bodyUnlocked: !document.body.classList.contains("site-menu-open")
+    }));
+    if (toggleClosed.expanded !== "false" || !toggleClosed.focusRestored || !toggleClosed.bodyUnlocked) {
+      throw new Error(route + ": menu trigger did not toggle the drawer closed: " +
+        JSON.stringify(toggleClosed));
+    }
+
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
   let axeAudit;
