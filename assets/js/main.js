@@ -196,6 +196,7 @@ function projectCatalog(){
     node.classList.toggle("status-experimental",item.status.tone==="development");
    }
    for(const node of document.querySelectorAll('[data-project-summary="'+item.id+'"]'))node.textContent=item.summary;
+   for(const node of document.querySelectorAll('[data-project-runtime-note="'+item.id+'"]'))node.textContent=item.runtime_note;
    for(const node of document.querySelectorAll('[data-project-repository="'+item.id+'"]')){
     node.href=item.repository_url;
     node.textContent="مخزن GitHub ↗";
