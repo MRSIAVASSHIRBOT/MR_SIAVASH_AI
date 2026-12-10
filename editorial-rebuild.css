@@ -227,3 +227,9 @@ button[data-project-filter][aria-pressed=true]{
 article p,article h3,article small{color:#4f5967!important}
 
 .code-output small{color:#d5dfeb!important}
+
+/* Studio project cards use the light editorial surface; keep disclosure controls readable on it. */
+.project-card .project-details{color:#526071!important;border-top-color:var(--line)!important}
+.project-card .project-details summary{color:#315f9a!important}
+.project-card .project-details strong{color:#172536!important}
+.project-card .project-details code{color:#244b72!important}
