@@ -379,10 +379,14 @@ async function auditPage(page, route) {
           heroArt: metrics(document.querySelector(".studio-hero-art")),
           topbar: metrics(document.querySelector(".studio-topbar")),
           directChildren: [...document.body.children].map(element => metrics(element)),
-          heroArtPseudo: ["::before","::after"].map(pseudo => {
-            const style = getComputedStyle(document.querySelector(".studio-hero-art"), pseudo);
-            return { pseudo, content: style.content, position: style.position, width: style.width, left: style.left, right: style.right, boxShadow: style.boxShadow, transform: style.transform };
-          })
+          heroArtPseudo: (() => {
+            const heroArt = document.querySelector(".studio-hero-art");
+            if (!heroArt) return [];
+            return ["::before","::after"].map(pseudo => {
+              const style = getComputedStyle(heroArt, pseudo);
+              return { pseudo, content: style.content, position: style.position, width: style.width, left: style.left, right: style.right, boxShadow: style.boxShadow, transform: style.transform };
+            });
+          })()
         },
         contentOverflowElements
       };
