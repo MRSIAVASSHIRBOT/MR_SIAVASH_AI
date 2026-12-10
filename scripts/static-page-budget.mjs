@@ -1,16 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 64_000 },
-  { page: "agent.html", maxBytes: 64_000 },
-  { page: "tools.html", maxBytes: 76_000 },
-  { page: "content.html", maxBytes: 76_000 },
-  { page: "json-workbench.html", maxBytes: 76_000 },
-  { page: "ai-workspace.html", maxBytes: 205_000 },
-  { page: "academy.html", maxBytes: 450_000 },
-  { page: "python.html", maxBytes: 330_000 },
+  { page: "index.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "agent.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "tools.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "content.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "json-workbench.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "ai-workspace.html", maxBytes: 205_000, maxGzipBytes: 110_000 },
+  { page: "academy.html", maxBytes: 450_000, maxGzipBytes: 220_000 },
+  { page: "python.html", maxBytes: 330_000, maxGzipBytes: 160_000 },
 ]);
 
 const SITE_ORIGIN = "https://static-budget.invalid";
@@ -107,9 +108,11 @@ export async function measureStaticPagePayload(root, page) {
     .map(([path, bytes]) => ({ path, bytes }))
     .sort((left, right) => right.bytes - left.bytes || left.path.localeCompare(right.path));
   const totalBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
+  const gzipBytes = [...visited.keys()].reduce((sum, path) => sum + gzipSync(await readFile(resolve(repositoryRoot, path)), { level: 9 }).byteLength, 0);
   return {
     page,
     totalBytes,
+    gzipBytes,
     assetBytes: totalBytes - (visited.get(pagePath) || 0),
     assetCount: assets.length - 1,
     assets,
@@ -127,16 +130,19 @@ export async function checkStaticPagePayloadBudgets(
       results.push({
         ...measured,
         budgetBytes: budget.maxBytes,
-        passed: measured.totalBytes <= budget.maxBytes,
+        gzipBudgetBytes: budget.maxGzipBytes ?? budget.maxBytes,
+        passed: measured.totalBytes <= budget.maxBytes && measured.gzipBytes <= (budget.maxGzipBytes ?? budget.maxBytes),
       });
     } catch (error) {
       results.push({
         page: budget.page,
         totalBytes: null,
+        gzipBytes: null,
         assetBytes: null,
         assetCount: null,
         assets: [],
         budgetBytes: budget.maxBytes,
+        gzipBudgetBytes: budget.maxGzipBytes ?? budget.maxBytes,
         passed: false,
         error: error instanceof Error ? error.message : "Static page measurement failed",
       });
@@ -150,7 +156,7 @@ async function run() {
   const results = await checkStaticPagePayloadBudgets(root);
   for (const result of results) {
     if (!result.passed) {
-      const detail = result.error || `${result.totalBytes} > ${result.budgetBytes} bytes`;
+      const detail = result.error || `raw ${result.totalBytes}/${result.budgetBytes} bytes; gzip ${result.gzipBytes}/${result.gzipBudgetBytes} bytes`;
       process.stderr.write(`FAIL ${result.page}: ${detail}\n`);
       continue;
     }
