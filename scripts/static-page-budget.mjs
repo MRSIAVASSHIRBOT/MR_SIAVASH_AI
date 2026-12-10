@@ -172,7 +172,7 @@ async function run() {
       continue;
     }
     process.stdout.write(
-      `PASS ${result.page}: ${result.totalBytes}/${result.budgetBytes} bytes across ${result.assetCount} linked assets\n`,
+      `PASS ${result.page}: raw ${result.totalBytes}/${result.budgetBytes} bytes; gzip ${result.gzipBytes}/${result.gzipBudgetBytes} bytes across ${result.assetCount} linked assets\n`,
     );
   }
   if (results.some((result) => !result.passed)) process.exitCode = 1;
