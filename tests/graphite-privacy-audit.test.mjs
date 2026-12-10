@@ -73,7 +73,7 @@ test("privacy CSP remains restrictive and all page styling is self-hosted", asyn
   assert.doesNotMatch(privacy, /<style\b|\sstyle=/i);
 });
 
-test("PWA metadata, active theme controller, and offline shell use the graphite v85 release", async () => {
+test("PWA metadata, active theme controller, and offline shell use the graphite v86 release", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const index = await read("index.html");
   const privacy = await read("privacy.html");
@@ -84,7 +84,7 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.match(index, /name="theme-color" content="#111820"/);
   assert.match(privacy, /name="theme-color" content="#111820"/);
   assert.match(mainJs, /light\?"#f1eee8":"#111820"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v86"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/public-design-system.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
   }
@@ -110,12 +110,12 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /pageErrors/);
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
-  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v85"/);
+  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v86"/);
   assert.match(audit, /serviceWorkers: "allow"/);
   assert.match(audit, /registration\?\.active/);
   assert.match(audit, /privacyHtmlCached/);
   assert.match(audit, /privacyCssCached/);
-  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v85"/);
+  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v86"/);
   assert.match(audit, /Mobile 390x844/);
   assert.match(audit, /Desktop 1440x900/);
 });
