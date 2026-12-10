@@ -344,10 +344,39 @@ async function auditPage(page, route) {
         .filter(item => item.visible && !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
         .sort((a, b) => b.right - a.right)
         .slice(0, 8);
+      const metrics = element => {
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || "",
+          className: typeof element.className === "string" ? element.className : "",
+          rect: { left: rect.left, right: rect.right, width: rect.width },
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          offsetWidth: element.offsetWidth,
+          boxSizing: style.boxSizing,
+          width: style.width,
+          minWidth: style.minWidth,
+          paddingInline: style.paddingInline,
+          marginInline: style.marginInline,
+          overflowX: style.overflowX
+        };
+      };
       return {
         viewport: window.innerWidth,
         height: window.innerHeight,
         document: document.documentElement.scrollWidth,
+        rootMetrics: {
+          html: metrics(document.documentElement),
+          body: metrics(document.body),
+          shell: metrics(document.querySelector(".studio-shell")),
+          main: metrics(document.querySelector("#studio-main")),
+          hero: metrics(document.querySelector(".studio-hero")),
+          heroArt: metrics(document.querySelector(".studio-hero-art")),
+          topbar: metrics(document.querySelector(".studio-topbar"))
+        },
         contentOverflowElements
       };
     });
