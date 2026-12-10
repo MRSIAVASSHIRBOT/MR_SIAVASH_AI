@@ -202,6 +202,7 @@ test("published-content verification covers every public route and shared asset"
     "assets/css/style.css","assets/css/public-design-system.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
+    "project-catalog.json",
     "content.html",
     "assets/css/content.css",
     "assets/js/content.js",
