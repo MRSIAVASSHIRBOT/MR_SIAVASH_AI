@@ -17,7 +17,7 @@ function navigation(){
    script.src="./assets/js/site-navigation.js";script.async=true;
    script.onload=resolve;script.onerror=reject;document.head.append(script);
   })
- ]).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(()=>{pending=null}));
+ ]).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(error=>{pending=null;console.error("Site navigation bootstrap failed",error)}));
  const warm=()=>{void load()};
  toggle.addEventListener("pointerenter",warm,{once:true});
  toggle.addEventListener("focus",warm,{once:true});
