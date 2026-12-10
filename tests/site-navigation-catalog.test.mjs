@@ -128,6 +128,8 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.match(navCss, /\\.site-nav-drawer\\.is-open/);
   assert.match(navCss, /\\.site-nav-scrim/);
   assert.match(navCss, /html:not\\(\\.site-navigation-ready\\)/);
+  assert.match(css, /html:not\\(\\.site-navigation-ready\\)/);
+  assert.match(css, /grid-template-columns: repeat\\(2,minmax\\(0,1fr\\)\\)/);
   assert.match(navCss, /@media \\(max-width:1060px\\)/);
   assert.match(navCss, /@media \\(max-width:720px\\)/);
   assert.match(navCss, /@media \\(max-width:380px\\)/);
