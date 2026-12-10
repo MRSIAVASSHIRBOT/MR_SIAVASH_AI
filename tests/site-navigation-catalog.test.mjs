@@ -123,6 +123,7 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   }
   assert.ok(mainJs.includes('script.src="./assets/js/site-navigation.js"'));
   assert.ok(mainJs.includes("if(initialized)return"));
+  assert.ok(navJs.includes("const $=(selector,root=document)=>root.querySelector(selector);"));
   assert.ok(navJs.includes("window.initSiteNavigation=navigation;"));
   assert.ok(!navJs.includes("window.initSiteNavigation();"));
   assert.ok(navJs.includes('event.key==="Escape"'));
