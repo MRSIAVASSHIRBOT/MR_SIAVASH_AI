@@ -44,7 +44,7 @@ test("Digital Identity profile links to source-backed work and public technical 
   assert.match(identity, /شش مسیر و ۳۰ فصل/);
   assert.match(identity, /ادعای مهارت تأییدنشده/);
   assert.match(identity, /آمار زنده یا شمارندهٔ ساختگی نمایش نمی‌دهد/);
-  assert.match(identity, /اتصال زنده ندارد/);
+  assert.match(identity, /این سایت سلامت runtime محلی Hub را بررسی نمی‌کند/);
 });
 
 test("Digital Identity pages are discoverable and publication-verified", () => {
