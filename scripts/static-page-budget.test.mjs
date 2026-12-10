@@ -97,13 +97,16 @@ test("reports over-budget pages and missing first-party assets as failures", asy
 test("does not count external or data URL resources", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "static-budget-external-"));
   try {
+    await mkdir(path.join(root, "assets", "js"), { recursive: true });
     await writeFile(
       path.join(root, "index.html"),
-      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css"><script src="data:text/javascript,1"></script>',
+      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css"><script src="data:text/javascript,1"></script><script src="./assets/js/app.js"></script>',
     );
+    await writeFile(path.join(root, "assets", "js", "app.js"), 'fetch("/api/items"); fetch("https://api.example.invalid/data.json");');
     const result = await measureStaticPagePayload(root, "index.html");
-    assert.equal(result.assetCount, 0);
-    assert.equal(result.assets.length, 1);
+    assert.equal(result.assetCount, 1);
+    assert.equal(result.assets.length, 2);
+    assert.ok(result.assets.some(asset => asset.path === "assets/js/app.js"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
