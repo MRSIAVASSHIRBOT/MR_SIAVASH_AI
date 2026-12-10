@@ -20,10 +20,11 @@ test("contact directory distinguishes EL_AI from the personal Telegram contact",
   assert.match(html, /تلگرام؛ حساب ارتباطی/);
 });
 
-test("shared navigation opens the official Telegram assistant safely in a new tab", async () => {
+test("shared grouped navigation opens the official Telegram assistant safely in a new tab", async () => {
   const js = await readFile(new URL("assets/js/main.js", root), "utf8");
-  assert.match(js, /\\["دستیار تلگرام","https:\\/\\/t\\.me\\/MR_SIAVASH_EL_AI_BOT","telegram"\\]/);
-  assert.match(js, /if\\(key==="telegram"\\)\\{a\\.target="_blank";a\\.rel="noopener noreferrer"\\}/);
+  assert.match(js, /\["دستیار تلگرام","https:\/\/t\.me\/MR_SIAVASH_EL_AI_BOT","telegram"\]/);
+  assert.match(js, /if\(key==="telegram"\)\{a\.target="_blank";a\.rel="noopener noreferrer"\}/);
+  assert.match(js, /site-nav-drawer-footer/);
 });
 
 test("public site entry points do not claim a shared website account or Hub session", async () => {
