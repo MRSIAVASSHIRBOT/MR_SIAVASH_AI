@@ -62,6 +62,14 @@ function collectReferences(source, extension) {
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) references.push(match[1]);
     }
+    const runtimePatterns = [
+      /\b(?:script|link)\.src\s*=\s*["']([^"']+)["']/g,
+      /\b(?:script|link)\.href\s*=\s*["']([^"']+)["']/g,
+      /\bfetch\s*\(\s*["']([^"']+)["']/g,
+    ];
+    for (const pattern of runtimePatterns) {
+      for (const match of source.matchAll(pattern)) references.push(match[1]);
+    }
   } else if (extension === ".css") {
     const patterns = [
       /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;/gi,
