@@ -15,7 +15,7 @@ The quality workflow measures representative first-party entry pages:
 - Academy: `academy.html`
 - Python course: `python.html`
 
-For each page, the check counts the HTML document, linked local JavaScript and stylesheets, literal static/dynamic JavaScript imports, CSS `@import` references, and local CSS `url(...)` assets. Shared files are counted once per page. External CDN resources and non-literal dynamic imports are intentionally outside this first-party measurement.
+For each page, the check counts the HTML document, linked local JavaScript and stylesheets, literal JavaScript imports, runtime-created script/style URLs, literal same-origin `fetch()` requests that point to file-like assets, CSS `@import` references, and local CSS `url(...)` assets. Browser-relative runtime URLs are resolved from the document URL; module imports and CSS dependencies are resolved from their source file. API routes without a static-file extension, external CDN resources, and non-literal dynamic references are intentionally outside this first-party measurement. Shared files are counted once per page.
 
 CI reports two deterministic measurements:
 
