@@ -109,12 +109,11 @@ async function auditPage(page, route) {
   await page.waitForTimeout(350);
 
   // Exercise the new grouped drawer on routes using the shared public navigation.
-  const navigationReady = await page.evaluate(() =>
-    document.documentElement.classList.contains("site-navigation-ready")
-  );
-  if (navigationReady) {
-    const menuButton = page.locator("#menuToggle");
-    await menuButton.click();
+  const menuButton = page.locator("#menuToggle");
+  await menuButton.click();
+  await page.waitForFunction(() =>
+    document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
+  , null, { timeout: 8000 });
     const opened = await page.evaluate(() => {
       const drawer = document.querySelector("#siteNavDrawer");
       const links = drawer ? [...drawer.querySelectorAll("a[href]")] : [];
@@ -159,7 +158,6 @@ async function auditPage(page, route) {
       throw new Error(route + ": navigation drawer did not close and restore focus cleanly: " +
         JSON.stringify(closed));
     }
-  }
 
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
@@ -357,6 +355,10 @@ async function auditPage(page, route) {
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
       projectCatalogCached: await cached("project-catalog.json"),
+      navigationJsCached: await cached("assets/js/site-navigation.js"),
+      navigationCssCached: await cached("assets/css/site-navigation.css"),
+      catalogJsCached: await cached("assets/js/project-catalog.js"),
+      catalogCssCached: await cached("assets/css/project-catalog.css"),
       sharedCssCached: await cached("assets/css/style.css"),
       publicDesignCssCached: await cached("assets/css/public-design-system.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
@@ -370,7 +372,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v86") {
+  if (serviceWorkerState.declaredCacheVersion !== "v88") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -378,8 +380,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v86") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v86: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v88") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v88: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -388,6 +390,10 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
       !serviceWorkerState.projectCatalogCached ||
+      !serviceWorkerState.navigationJsCached ||
+      !serviceWorkerState.navigationCssCached ||
+      !serviceWorkerState.catalogJsCached ||
+      !serviceWorkerState.catalogCssCached ||
       !serviceWorkerState.sharedCssCached ||
       !serviceWorkerState.publicDesignCssCached ||
       !serviceWorkerState.siteVisualCssCached ||
