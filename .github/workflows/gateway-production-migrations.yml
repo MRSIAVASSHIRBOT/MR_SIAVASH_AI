@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       apply_migrations:
-        description: "Apply additive migrations 0006-0009 after the isolated backup/restore rehearsal"
+        description: "Apply additive migrations 0006-0010 after the isolated backup/restore rehearsal"
         required: true
         type: boolean
         default: false
@@ -174,7 +174,7 @@ jobs:
           console.log("Production D1 baseline verified: migrations 0001-0005 only.");
           NODE
 
-      - name: Apply additive Production D1 migrations 0006-0009
+      - name: Apply additive Production D1 migrations 0006-0010
         if: ${{ inputs.apply_migrations }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
