@@ -218,7 +218,7 @@ test("web manifest is valid and scoped to the deployment path", () => {
 });
 
 test("service worker caches the static shell and ignores non-GET requests", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
   assert.match(sw, /SHELL_FILES/);
   assert.match(sw, /"\.\/modules\.json"/);
   assert.match(sw, /"\.\/python\.html"/);
@@ -304,7 +304,7 @@ test("workspace task controls are wired to accessible UI elements", () => {
 });
 
 test("service worker cache is versioned after front-end asset changes", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 test("workspace import rejects oversized backups and malformed task records", () => {
@@ -465,7 +465,7 @@ test("service worker caches only exact allowlisted static shell URLs", () => {
   assert.match(sw, /if \(!shellUrls\.has\(requestUrl\.href\)\) return/);
   assert.match(sw, /request\.method !== "GET"/);
   assert.match(sw, /contentType\.includes\("text\/html"\)/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 
@@ -1324,7 +1324,7 @@ test("flagship styles and interface audio are loaded on both entry points and of
   assert.match(sw, /"\.\/experience\.css"/);
   assert.match(sw, /"\.\/studio\.css"/);
   assert.match(sw, /"\.\/ui-sounds\.js"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 test("homepage foundation experience is present and versioned", () => {
@@ -1385,7 +1385,7 @@ test("multi-course academy is linked from the home page and cached offline", asy
   assert.match(academyCss, /#a8e2b7/);
   assert.doesNotMatch(academyCss, /#9c8cff|#68dff5|#b7aaff/);
   assert.match(sw, /"\.\/academy\.js"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 
@@ -1446,7 +1446,7 @@ test("local support guide stays private and ticket APIs fail closed behind reten
   assert.match(supportTickets, /consent: \$\("#supportConsent"\)\.checked/);
   assert.doesNotMatch(supportTickets, /localStorage|sessionStorage|innerHTML\s*=/);
   assert.match(sw, /"\.\/support-tickets\.mjs"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 test("local support guide retries loading its index after an initial offline failure", async () => {
@@ -1904,7 +1904,7 @@ test("public pages expose unique canonical URLs and social metadata", async () =
     assert.equal(canonicals[0], expected, path + " canonical URL must match its public URL");
     assert.match(source, /<meta\s+name="robots"\s+content="index,follow/i, path + " must declare indexability");
     assert.match(source, /<meta\s+property="og:url"\s+content=/i, path + " must expose its Open Graph URL");
-    assert.match(source, /<meta\s+name="twitter:card"\s+content="summary"/i, path + " must declare a social card type");
+    assert.match(source, /<meta\s+name="twitter:card"\s+content="summary(?:_large_image)?"/i, path + " must declare a social card type");
     assert.doesNotMatch(source, /\\n\s*<(?:meta|link)\b/i, path + " must not contain escaped newline text in the document head");
     canonicalUrls.push(canonicals[0]);
   }
@@ -1980,7 +1980,7 @@ test("all local assets referenced by public HTML pages exist and core routes are
     if (["legacy-app.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "privacy.html"].includes(asset)) continue;
     assert.ok(shell.has(asset), asset + " is referenced by a public page but missing from the offline shell");
   }
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
 });
 
 
@@ -1997,7 +1997,7 @@ test("curated knowledge library is searchable and included in the offline shell"
     assert.equal(item.type, "page");
     assert.ok(item.href.startsWith("./legacy-app.html#"));
   }
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v88"'));
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v89"'));
 });
 
 test("Hub integration is documented as separate until the security gates pass", async () => {

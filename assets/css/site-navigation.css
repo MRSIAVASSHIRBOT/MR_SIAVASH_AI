@@ -98,6 +98,8 @@ body.site-menu-open{overflow:hidden}
   body[data-page] .site-nav-drawer{
     inset-block:76px 8px;inset-inline-start:8px;width:calc(100vw - 16px);
     max-height:calc(100dvh - 84px);padding:17px;border-radius:19px;
+    /* Keep the closed RTL drawer inside the viewport; larger transforms create document overflow. */
+    transform:translateX(6px);
   }
   body[data-page] .site-nav-drawer-header h2{font-size:19px}
   body[data-page] .site-nav-groups{gap:9px}
@@ -106,6 +108,20 @@ body.site-menu-open{overflow:hidden}
   body[data-page] .site-nav-drawer .nav-link{min-height:44px;font-size:11px}
   body[data-page] .site-nav-drawer-footer{align-items:flex-start;flex-direction:column}
 }
+@media (max-width:430px){
+  /* Compact the header before its brand and actions compete for the same row. */
+  body[data-page] .header-inner{gap:8px}
+  body[data-page] .brand{gap:7px;min-width:0;flex:1 1 auto}
+  body[data-page] .brand-copy{min-width:0}
+  body[data-page] .brand-name{font-size:10px;letter-spacing:0}
+  body[data-page] .brand-caption{display:none}
+  body[data-page] .header-actions{gap:5px}
+  body[data-page] .icon-button{width:36px;height:36px}
+  html.site-navigation-ready body[data-page] .menu-toggle{
+    min-width:78px;height:36px;gap:6px;padding-inline:7px;font-size:10px
+  }
+}
+
 @media (max-width:380px){
   body[data-page] .site-nav-groups{grid-template-columns:1fr}
   html.site-navigation-ready body[data-page] .menu-toggle{min-width:94px;padding-inline:9px}

@@ -8,6 +8,7 @@ function navigation(){
  const groups=[
   {title:"مسیرهای اصلی",items:[
    ["خانه","./index.html","home"],
+   ["نقشهٔ سایت","./site-map.html","site-map"],
    ["یادگیری","./learn.html","learn"],
    ["پروژه‌ها","./projects.html","projects"],
    ["دانش‌نامه","./knowledge.html","knowledge"]

@@ -81,7 +81,7 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
   }
-  assert.match(index, /از اولین خط کد تا/);
+  assert.match(index, /یادگیری فنی را به/);
   assert.match(index, /مسیرهای یادگیری/);
   assert.match(index, /پروژه‌های در جریان/);
   assert.match(privacy, /حریم خصوصی/);
@@ -91,25 +91,25 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
 
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
-    [index, 9],
-    [learn, 6],
-    [projects, 8],
-    [knowledge, 7],
-    [contact, 6],
-    [privacy, 6],
-    [notFound, 6],
-    [identity, 8],
-    [research, 8],
-    [aiEngineering, 8],
-    [softwareEngineering, 8],
-    [cybersecurity, 8],
-    [lab, 8],
-    [tools, 8],
-    [content, 9]
+    [index, 5],
+    [learn, 5],
+    [projects, 5],
+    [knowledge, 5],
+    [contact, 5],
+    [privacy, 5],
+    [notFound, 5],
+    [identity, 5],
+    [research, 5],
+    [aiEngineering, 5],
+    [softwareEngineering, 5],
+    [cybersecurity, 5],
+    [lab, 5],
+    [tools, 5],
+    [content, 5]
   ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
     assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
-    assert.match(nav, /href="\.\/privacy\.html"/);
+    assert.ok(navJs.includes("./privacy.html"), "secondary privacy route remains in grouped navigation");
     assert.doesNotMatch(nav, /ادمین|مدیریت|داشبورد|نسخه توسعه|بررسی اتصال/);
   }
 });
@@ -136,7 +136,7 @@ test("active public design tokens and responsive controls use the graphite miner
     "--surface-2:#22313f",
     "--line:rgba(195,209,224,.15)",
     "--text:#edf1f4",
-    "--muted:#a7b3bf",
+    "--muted:#b7c3cf",
     "--accent:#9eb9d2",
     "--accent-strong:#d3e1ed",
     "--copper:#bd8c6b",
@@ -146,8 +146,8 @@ test("active public design tokens and responsive controls use the graphite miner
   assert.match(css, /min-height:\s*45px/);
 });
 
-test("service worker v88 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+test("service worker v89 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
   for (const path of [
     "learn.html",
     "projects.html",

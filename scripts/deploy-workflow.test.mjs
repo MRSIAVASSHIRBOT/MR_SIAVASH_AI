@@ -395,7 +395,7 @@ test("manual Pages deployment verifies every public asset against the checked-ou
   assert.match(verifyStep, /PAGES_URL:\s*\$\{\{\s*steps\.deployment\.outputs\.page_url\s*\}\}/);
   assert.match(verifyStep, /PAGES_SOURCE_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/);
   assert.match(verifyStep, /node scripts\/verify-pages-publication\.mjs/);
-  assert.deepEqual(PAGES_PUBLIC_ASSETS, ["support.js", "search-index.json", "agent.html", "agent-index.json", ".well-known/agent-interface.json", "llms.txt", "assets/css/public-design-system.css", "site-search.js", "sw.js", "identity.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "tools.html", "json-workbench.html", "content.html", "assets/css/content.css", "assets/js/content.js", "assets/css/tools.css", "assets/js/tools.js", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "favicon.svg", "manifest.webmanifest", "privacy.html", "assets/css/style.css", "assets/css/site-visual-system.css", "assets/css/site-visual-compact.css", "assets/css/workspace-visual-system.css", "assets/css/privacy.css", "assets/js/main.js", "assets/js/site-navigation.js", "assets/js/project-catalog.js", "assets/css/site-navigation.css", "assets/css/project-catalog.css", "project-catalog.json", "assets/js/ecosystem-status.js", "ai-workspace.html", "assets/css/ai-workspace.css", "assets/js/ai-workspace.js", "assets/js/provider-vault-core.mjs", "assets/js/workspace-studio-core.mjs", "assets/js/workspace-studio.js"]);
+  assert.deepEqual(PAGES_PUBLIC_ASSETS, ["support.js", "site-map.html", "og-image.svg", "assets/js/site-experience.js", "search-index.json", "agent.html", "agent-index.json", ".well-known/agent-interface.json", "llms.txt", "assets/css/public-design-system.css", "site-search.js", "sw.js", "identity.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "tools.html", "json-workbench.html", "content.html", "assets/css/content.css", "assets/js/content.js", "assets/css/tools.css", "assets/js/tools.js", "assets/css/json-workbench.css", "assets/js/json-workbench.js", "assets/js/json-workbench-core.mjs", "index.html", "learn.html", "projects.html", "knowledge.html", "contact.html", "404.html", "favicon.svg", "manifest.webmanifest", "privacy.html", "assets/css/style.css", "assets/css/site-visual-system.css", "assets/css/site-visual-compact.css", "assets/css/workspace-visual-system.css", "assets/css/privacy.css", "assets/js/main.js", "assets/js/site-navigation.js", "assets/js/project-catalog.js", "assets/css/site-navigation.css", "assets/css/project-catalog.css", "project-catalog.json", "assets/js/ecosystem-status.js", "ai-workspace.html", "assets/css/ai-workspace.css", "assets/js/ai-workspace.js", "assets/js/provider-vault-core.mjs", "assets/js/workspace-studio-core.mjs", "assets/js/workspace-studio.js"]);
 });
 
 test("Pages URL normalization requires HTTPS and preserves a project subpath", () => {
@@ -425,7 +425,7 @@ test("Pages publication verification checks no-store responses against exact sou
     },
   });
 
-  assert.equal(results.length, 52);
+  assert.equal(results.length, 55);
   assert.ok(results.every(result => result.status === 200 && /^[a-f0-9]{64}$/.test(result.sha256)));
   assert.deepEqual(requests.map(request => request.asset).sort(), [...PAGES_PUBLIC_ASSETS].sort());
   assert.ok(requests.every(request => request.cache === "no-store" && request.verify === expectedSha));
@@ -454,7 +454,7 @@ test("Pages publication verification retries stale CDN content and accepts the m
   });
 
   assert.equal(waits, 1);
-  assert.equal(results.length, 52);
+  assert.equal(results.length, 55);
 });
 
 test("Pages publication verification fails closed when a public asset remains stale", async () => {
