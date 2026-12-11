@@ -22,6 +22,7 @@ const [
   content,
   css,
   js,
+  navJs,
   sw,
   publication,
   favicon,
@@ -48,6 +49,7 @@ const [
   "content.html",
   "assets/css/public-design-system.css",
   "assets/js/main.js",
+  "assets/js/site-navigation.js",
   "sw.js",
   "scripts/verify-pages-publication.mjs",
   "favicon.svg",
@@ -117,7 +119,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
   assert.match(js, /mrsiavash-progress-/);
   assert.match(js, /IntersectionObserver/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(js, /e\.key==="Escape"/);
+  assert.match(navJs, /event\.key==="Escape"/);
   assert.match(js, /navigator\.serviceWorker\.register\("\.\/sw\.js"/);
   assert.match(learn, /data-progress-group="python"/);
   assert.match(js, /done===0\?"شروع نشده"/);
@@ -144,8 +146,8 @@ test("active public design tokens and responsive controls use the graphite miner
   assert.match(css, /min-height:\s*45px/);
 });
 
-test("service worker v85 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
+test("service worker v88 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -202,6 +204,7 @@ test("published-content verification covers every public route and shared asset"
     "assets/css/style.css","assets/css/public-design-system.css","assets/css/site-visual-system.css","assets/css/site-visual-compact.css","assets/css/workspace-visual-system.css",
     "assets/css/privacy.css",
     "assets/js/main.js",
+    "project-catalog.json",
     "content.html",
     "assets/css/content.css",
     "assets/js/content.js",
@@ -231,7 +234,7 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
   assert.match(projects, /id="ecosystemStatusGrid"/);
   assert.match(projects, /assets\/js\/ecosystem-status\.js/);
   assert.match(projects, /وضعیت چهار مخزن/);
-  assert.match(projects, /اتصال و استقرار زنده جداگانه باید تأیید شود/);
+  assert.match(projects, /این پنل سلامت اجرای زنده/);
   assert.match(ecosystemStatusJs, /mr-siavash-ecosystem-public-status/);
   assert.ok(ecosystemStatusJs.includes("data.version !== 2"));
   assert.match(ecosystemStatusJs, /id: "agent"/);

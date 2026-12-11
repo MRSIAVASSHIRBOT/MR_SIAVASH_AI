@@ -6,7 +6,7 @@ const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const pages = ["research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "identity.html"];
 
 test("Digital Identity pages have static shell entries and offline navigation fallbacks", () => {
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v85"/);
+  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
   for (const page of pages) {
     assert.ok(worker.includes('"./' + page + '"'), "missing shell entry for " + page);
     assert.ok(worker.includes('requestUrl: new URL("./' + page + '", scopeUrl).href, cacheUrl: new URL("./' + page + '", scopeUrl).href'), "missing offline navigation target for " + page);
@@ -44,7 +44,7 @@ test("Digital Identity profile links to source-backed work and public technical 
   assert.match(identity, /شش مسیر و ۳۰ فصل/);
   assert.match(identity, /ادعای مهارت تأییدنشده/);
   assert.match(identity, /آمار زنده یا شمارندهٔ ساختگی نمایش نمی‌دهد/);
-  assert.match(identity, /اتصال زنده ندارد/);
+  assert.match(identity, /این سایت سلامت runtime محلی Hub را بررسی نمی‌کند/);
 });
 
 test("Digital Identity pages are discoverable and publication-verified", () => {

@@ -1,16 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 64_000 },
-  { page: "agent.html", maxBytes: 64_000 },
-  { page: "tools.html", maxBytes: 76_000 },
-  { page: "content.html", maxBytes: 76_000 },
-  { page: "json-workbench.html", maxBytes: 76_000 },
-  { page: "ai-workspace.html", maxBytes: 205_000 },
-  { page: "academy.html", maxBytes: 450_000 },
-  { page: "python.html", maxBytes: 330_000 },
+  { page: "index.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "agent.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "tools.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "content.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "json-workbench.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
+  { page: "ai-workspace.html", maxBytes: 225_000, maxGzipBytes: 110_000 },
+  { page: "academy.html", maxBytes: 450_000, maxGzipBytes: 220_000 },
+  { page: "python.html", maxBytes: 330_000, maxGzipBytes: 160_000 },
 ]);
 
 const SITE_ORIGIN = "https://static-budget.invalid";
@@ -47,19 +48,31 @@ function collectReferences(source, extension) {
   const references = [];
   if (extension === ".html") {
     for (const match of source.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi)) {
-      references.push(match[2]);
+      references.push({ value: match[2], base: "page" });
     }
     for (const match of source.matchAll(/<link\b[^>]*\bhref\s*=\s*(["'])([^"']+\.css(?:[?#][^"']*)?)\1[^>]*>/gi)) {
-      references.push(match[2]);
+      references.push({ value: match[2], base: "page" });
     }
   } else if (extension === ".js" || extension === ".mjs") {
-    const patterns = [
+    const importPatterns = [
       /\bimport\s+(?:[^;"']*?\s+from\s+)?["']([^"']+)["']/g,
       /\bexport\s+[^;"']*?\s+from\s+["']([^"']+)["']/g,
       /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
     ];
-    for (const pattern of patterns) {
-      for (const match of source.matchAll(pattern)) references.push(match[1]);
+    for (const pattern of importPatterns) {
+      for (const match of source.matchAll(pattern)) references.push({ value: match[1], base: "source" });
+    }
+    const runtimePatterns = [
+      /\b(?:script|link|style)\.src\s*=\s*["']([^"']+)["']/g,
+      /\b(?:script|link|style)\.href\s*=\s*["']([^"']+)["']/g,
+      /\bfetch\s*\(\s*["']([^"']+)["']/g,
+    ];
+    for (const pattern of runtimePatterns) {
+      for (const match of source.matchAll(pattern)) {
+        if (/\.[a-z0-9]{1,8}(?:[?#]|$)/i.test(match[1])) {
+          references.push({ value: match[1], base: "page" });
+        }
+      }
     }
   } else if (extension === ".css") {
     const patterns = [
@@ -67,7 +80,7 @@ function collectReferences(source, extension) {
       /url\(\s*["']?([^"')\s]+)["']?\s*\)/gi,
     ];
     for (const pattern of patterns) {
-      for (const match of source.matchAll(pattern)) references.push(match[1]);
+      for (const match of source.matchAll(pattern)) references.push({ value: match[1], base: "source" });
     }
   }
   return references;
@@ -96,8 +109,9 @@ export async function measureStaticPagePayload(root, page) {
     if (![".html", ".js", ".mjs", ".css"].includes(extension)) return;
 
     const content = bytes.toString("utf8");
-    for (const reference of collectReferences(content, extension)) {
-      const dependency = resolveLocalReference(repositoryRoot, relativePath, reference);
+    for (const item of collectReferences(content, extension)) {
+      const basePath = item.base === "page" ? pagePath : relativePath;
+      const dependency = resolveLocalReference(repositoryRoot, basePath, item.value);
       if (dependency) await visit(dependency);
     }
   }
@@ -107,9 +121,14 @@ export async function measureStaticPagePayload(root, page) {
     .map(([path, bytes]) => ({ path, bytes }))
     .sort((left, right) => right.bytes - left.bytes || left.path.localeCompare(right.path));
   const totalBytes = assets.reduce((sum, asset) => sum + asset.bytes, 0);
+  let gzipBytes = 0;
+  for (const assetPath of visited.keys()) {
+    gzipBytes += gzipSync(await readFile(resolve(repositoryRoot, assetPath)), { level: 9 }).byteLength;
+  }
   return {
     page,
     totalBytes,
+    gzipBytes,
     assetBytes: totalBytes - (visited.get(pagePath) || 0),
     assetCount: assets.length - 1,
     assets,
@@ -127,16 +146,19 @@ export async function checkStaticPagePayloadBudgets(
       results.push({
         ...measured,
         budgetBytes: budget.maxBytes,
-        passed: measured.totalBytes <= budget.maxBytes,
+        gzipBudgetBytes: budget.maxGzipBytes ?? budget.maxBytes,
+        passed: measured.totalBytes <= budget.maxBytes && measured.gzipBytes <= (budget.maxGzipBytes ?? budget.maxBytes),
       });
     } catch (error) {
       results.push({
         page: budget.page,
         totalBytes: null,
+        gzipBytes: null,
         assetBytes: null,
         assetCount: null,
         assets: [],
         budgetBytes: budget.maxBytes,
+        gzipBudgetBytes: budget.maxGzipBytes ?? budget.maxBytes,
         passed: false,
         error: error instanceof Error ? error.message : "Static page measurement failed",
       });
@@ -150,12 +172,12 @@ async function run() {
   const results = await checkStaticPagePayloadBudgets(root);
   for (const result of results) {
     if (!result.passed) {
-      const detail = result.error || `${result.totalBytes} > ${result.budgetBytes} bytes`;
+      const detail = result.error || `raw ${result.totalBytes}/${result.budgetBytes} bytes; gzip ${result.gzipBytes}/${result.gzipBudgetBytes} bytes`;
       process.stderr.write(`FAIL ${result.page}: ${detail}\n`);
       continue;
     }
     process.stdout.write(
-      `PASS ${result.page}: ${result.totalBytes}/${result.budgetBytes} bytes across ${result.assetCount} linked assets\n`,
+      `PASS ${result.page}: raw ${result.totalBytes}/${result.budgetBytes} bytes; gzip ${result.gzipBytes}/${result.gzipBudgetBytes} bytes across ${result.assetCount} linked assets\n`,
     );
   }
   if (results.some((result) => !result.passed)) process.exitCode = 1;

@@ -747,7 +747,7 @@
       "id": "page-projects",
       "type": "page",
       "title": "پروژه‌های منتخب",
-      "description": "MR_SIAVASH_HUB_AI، MR_SIAVASH_AI، Gshop و MR_SIAVASH_EL_AI با پیوند به مخزن‌های اصلی.",
+      "description": "MR_SIAVASH_AI، MR_SIAVASH_HUB_AI، MR_SIAVASH_EL_AI و MR_SIAVASH_EL_AGENT چهار محصول اصلی اکوسیستم‌اند؛ Gshop در پروژه‌های جانبی قرار دارد.",
       "href": "./studio.html#projects",
       "terms": [
         "github",
@@ -758,7 +758,12 @@
         "Telegram",
         "تلگرام",
         "دستیار عمومی",
-        "Hub opt-in"
+        "Hub opt-in",
+        "MR_SIAVASH_EL_AGENT",
+        "عامل محلی",
+        "چهار محصول اصلی",
+        "پروژه جانبی",
+        "Gshop"
       ]
     },
     {
@@ -860,7 +865,7 @@
       "id": "page-project-evidence",
       "type": "page",
       "title": "شواهد و وضعیت پروژه‌ها",
-      "description": "شواهد به‌روز Hub، سایت، Gshop و EL_AI؛ Commitهای main، نتایج CI و مرز روشن میان قابلیت منتشرشده و PR ادغام‌نشده.",
+      "description": "وضعیت و شواهد چهار محصول اصلی: آخرین commit، انتشار GitHub Pages، read-back تولید Worker و محدودیت پذیرش دستگاه؛ پروژه‌های جانبی جداگانه معرفی می‌شوند.",
       "href": "./studio.html#projects",
       "terms": [
         "شواهد",
@@ -875,7 +880,16 @@
         "Telegram",
         "Gateway",
         "opt-in",
-        "MR_SIAVASH_EL_AI"
+        "MR_SIAVASH_EL_AI",
+        "MR_SIAVASH_EL_AGENT",
+        "fcc19c4",
+        "459ca8e",
+        "59db30b",
+        "82c49e7",
+        "وضعیت Worker",
+        "انتشار",
+        "پذیرش فیزیکی",
+        "پروژه جانبی"
       ]
     },
     {
@@ -992,6 +1006,20 @@
         "شغل",
         "پروژه",
         "مهارت فنی"
+      ]
+    },
+    {
+      "id": "page-side-projects",
+      "type": "page",
+      "title": "پروژه‌های جانبی",
+      "description": "نمونه‌کارها و پروژه‌های مستقل خارج از چهار محصول اصلی اکوسیستم؛ از جمله Gshop.",
+      "href": "./studio.html#side-projects",
+      "terms": [
+        "Gshop",
+        "پروژه جانبی",
+        "فروشگاه",
+        "تجارت الکترونیک",
+        "نمونه‌کار مستقل"
       ]
     }
   ]

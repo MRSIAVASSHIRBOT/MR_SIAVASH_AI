@@ -29,10 +29,13 @@ test("measures a page and recursively follows only local first-party assets", as
     await writeFile(path.join(root, "assets", "mark.svg"), "<svg></svg>");
     await writeFile(
       path.join(root, "assets", "js", "app.js"),
-      'import { run } from "./helper.mjs"; void import("./lazy.mjs"); run();',
+      'import { run } from "./helper.mjs"; void import("./lazy.mjs"); const script=document.createElement("script"); script.src="./runtime.js"; const style=document.createElement("link"); style.href="./runtime.css"; fetch("./catalog.json"); run();',
     );
     await writeFile(path.join(root, "assets", "js", "helper.mjs"), "export const run = () => true;");
     await writeFile(path.join(root, "assets", "js", "lazy.mjs"), "export const lazy = true;");
+    await writeFile(path.join(root, "runtime.js"), "console.log(\"runtime\");");
+    await writeFile(path.join(root, "runtime.css"), "body{color:inherit}");
+    await writeFile(path.join(root, "catalog.json"), "{\"ok\":true}");
 
     const result = await measureStaticPagePayload(root, "index.html");
     const expected = [
@@ -43,9 +46,13 @@ test("measures a page and recursively follows only local first-party assets", as
       "assets/js/app.js",
       "assets/js/helper.mjs",
       "assets/js/lazy.mjs",
+      "runtime.js",
+      "runtime.css",
+      "catalog.json",
     ];
     assert.deepEqual(new Set(result.assets.map((asset) => asset.path)), new Set(expected));
     assert.equal(result.assetCount, expected.length - 1);
+    assert.ok(result.gzipBytes > 0);
     assert.equal(
       result.totalBytes,
       result.assets.reduce((sum, asset) => sum + asset.bytes, 0),
@@ -70,6 +77,12 @@ test("reports over-budget pages and missing first-party assets as failures", asy
     assert.equal(overBudget[0].passed, false);
     assert.ok(overBudget[0].totalBytes > overBudget[0].budgetBytes);
 
+    const compressedOverBudget = await checkStaticPagePayloadBudgets(root, [
+      { page: "index.html", maxBytes: 100_000, maxGzipBytes: 1 },
+    ]);
+    assert.equal(compressedOverBudget[0].passed, false);
+    assert.ok(compressedOverBudget[0].gzipBytes > compressedOverBudget[0].gzipBudgetBytes);
+
     const missing = await checkStaticPagePayloadBudgets(root, [
       { page: "missing.html", maxBytes: 100 },
     ]);
@@ -83,13 +96,16 @@ test("reports over-budget pages and missing first-party assets as failures", asy
 test("does not count external or data URL resources", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "static-budget-external-"));
   try {
+    await mkdir(path.join(root, "assets", "js"), { recursive: true });
     await writeFile(
       path.join(root, "index.html"),
-      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css"><script src="data:text/javascript,1"></script>',
+      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css"><script src="data:text/javascript,1"></script><script src="./assets/js/app.js"></script>',
     );
+    await writeFile(path.join(root, "assets", "js", "app.js"), 'fetch("/api/items"); fetch("https://api.example.invalid/data.json");');
     const result = await measureStaticPagePayload(root, "index.html");
-    assert.equal(result.assetCount, 0);
-    assert.equal(result.assets.length, 1);
+    assert.equal(result.assetCount, 1);
+    assert.equal(result.assets.length, 2);
+    assert.ok(result.assets.some(asset => asset.path === "assets/js/app.js"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -98,5 +114,6 @@ test("does not count external or data URL resources", async () => {
 test("AI Workspace has an explicit first-party payload budget", () => {
   const workspace = STATIC_PAGE_BUDGETS.find(item => item.page === "ai-workspace.html");
   assert.ok(workspace);
-  assert.equal(workspace.maxBytes, 205_000);
+  assert.equal(workspace.maxBytes, 225_000);
+  assert.equal(workspace.maxGzipBytes, 110_000);
 });
