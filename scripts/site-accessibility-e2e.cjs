@@ -108,6 +108,98 @@ async function auditPage(page, route) {
   });
   await page.waitForTimeout(350);
 
+  // Exercise the grouped drawer only on routes that load the shared public navigation module.
+  const hasSharedNavigation = await page.evaluate(() =>
+    Boolean(document.querySelector("#menuToggle") && document.querySelector("#mainNav") &&
+      [...document.scripts].some(script => script.src.includes("/assets/js/main.js")))
+  );
+  if (hasSharedNavigation) {
+  const menuButton = page.locator("#menuToggle");
+  await menuButton.click();
+  try {
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
+    , null, { timeout: 8000 });
+  } catch {
+    const state = await page.evaluate(() => ({
+      drawer: Boolean(document.querySelector("#siteNavDrawer")),
+      initialized: document.documentElement.classList.contains("site-navigation-ready"),
+      toggleExpanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+      navVisible: Boolean(document.querySelector("#mainNav")),
+      bootstrap: typeof window.initSiteNavigation,
+      opener: typeof window.openSiteNavigation,
+      scripts: [...document.scripts].map(script => script.src).filter(Boolean),
+      navigationStyles: [...document.querySelectorAll("link[rel=stylesheet]")].map(link => link.href).filter(url => url.includes("site-navigation"))
+    }));
+    throw new Error(route + ": grouped navigation did not open: " + JSON.stringify({
+      state, pageErrors, consoleErrors, failedRequests, failedResponses, stylesheetResponses
+    }));
+  }
+    const opened = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const links = drawer ? [...drawer.querySelectorAll("a[href]")] : [];
+      return {
+        visible: Boolean(drawer && drawer.classList.contains("is-open")),
+        modal: drawer?.getAttribute("aria-modal") === "true",
+        expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded") === "true",
+        hidden: drawer?.getAttribute("aria-hidden") === "true",
+        linkCount: links.length,
+        focusClose: document.activeElement?.classList.contains("site-nav-close") === true,
+        groupedSections: drawer?.querySelectorAll(".site-nav-group").length || 0
+      };
+    });
+    if (!opened.visible || !opened.modal || !opened.expanded || opened.hidden ||
+        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose) {
+      throw new Error(route + ": grouped navigation did not open with the expected accessible state: " +
+        JSON.stringify(opened));
+    }
+    await page.keyboard.press("Shift+Tab");
+    const wrapsToLast = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const last = [...drawer.querySelectorAll("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])")]
+        .filter(element => !element.hidden).at(-1);
+      return document.activeElement === last;
+    });
+    if (!wrapsToLast) throw new Error(route + ": Shift+Tab escaped the navigation drawer focus trap");
+    await page.keyboard.press("Tab");
+    const wrapsToFirst = await page.evaluate(() =>
+      document.activeElement?.classList.contains("site-nav-close") === true
+    );
+    if (!wrapsToFirst) throw new Error(route + ": Tab escaped the navigation drawer focus trap");
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => ({
+      expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded") === "true",
+      ariaHidden: document.querySelector("#siteNavDrawer")?.getAttribute("aria-hidden"),
+      scrimHidden: document.querySelector("#siteNavScrim")?.hidden === true,
+      focusRestored: document.activeElement?.id === "menuToggle",
+      bodyUnlocked: !document.body.classList.contains("site-menu-open")
+    }));
+    if (closed.expanded || closed.ariaHidden !== "true" || !closed.scrimHidden ||
+        !closed.focusRestored || !closed.bodyUnlocked) {
+      throw new Error(route + ": navigation drawer did not close and restore focus cleanly: " +
+        JSON.stringify(closed));
+    }
+
+    // The trigger itself must also close the drawer after lazy loading has completed.
+    await menuButton.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === true
+    , null, { timeout: 5000 });
+    await menuButton.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#siteNavDrawer")?.classList.contains("is-open") === false
+    , null, { timeout: 5000 });
+    const toggleClosed = await page.evaluate(() => ({
+      expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+      focusRestored: document.activeElement?.id === "menuToggle",
+      bodyUnlocked: !document.body.classList.contains("site-menu-open")
+    }));
+    if (toggleClosed.expanded !== "false" || !toggleClosed.focusRestored || !toggleClosed.bodyUnlocked) {
+      throw new Error(route + ": menu trigger did not toggle the drawer closed: " +
+        JSON.stringify(toggleClosed));
+    }
+  }
+
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
   await page.addScriptTag({ url: "http://127.0.0.1:4174/__axe.min.js" });
   let axeAudit;
@@ -252,10 +344,69 @@ async function auditPage(page, route) {
         .filter(item => item.visible && !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
         .sort((a, b) => b.right - a.right)
         .slice(0, 8);
+      const metrics = element => {
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || "",
+          className: typeof element.className === "string" ? element.className : "",
+          rect: { left: rect.left, right: rect.right, width: rect.width },
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          offsetWidth: element.offsetWidth,
+          boxSizing: style.boxSizing,
+          width: style.width,
+          minWidth: style.minWidth,
+          paddingInline: style.paddingInline,
+          marginInline: style.marginInline,
+          overflowX: style.overflowX,
+          boxShadow: style.boxShadow,
+          position: style.position
+        };
+      };
+      const internalOverflowElements = [...document.querySelectorAll(".studio-shell *")]
+        .map(element => {
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 100) : "",
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            rect: (() => { const rect = element.getBoundingClientRect(); return { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) }; })(),
+            minWidth: style.minWidth,
+            whiteSpace: style.whiteSpace,
+            text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 90)
+          };
+        })
+        .filter(item => item.scrollWidth > item.clientWidth + 2)
+        .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+        .slice(0, 12);
       return {
         viewport: window.innerWidth,
         height: window.innerHeight,
         document: document.documentElement.scrollWidth,
+        internalOverflowElements,
+        rootMetrics: {
+          html: metrics(document.documentElement),
+          body: metrics(document.body),
+          shell: metrics(document.querySelector(".studio-shell")),
+          main: metrics(document.querySelector("#studio-main")),
+          hero: metrics(document.querySelector(".studio-hero")),
+          heroArt: metrics(document.querySelector(".studio-hero-art")),
+          topbar: metrics(document.querySelector(".studio-topbar")),
+          directChildren: [...document.body.children].map(element => metrics(element)),
+          heroArtPseudo: (() => {
+            const heroArt = document.querySelector(".studio-hero-art");
+            if (!heroArt) return [];
+            return ["::before","::after"].map(pseudo => {
+              const style = getComputedStyle(heroArt, pseudo);
+              return { pseudo, content: style.content, position: style.position, width: style.width, left: style.left, right: style.right, boxShadow: style.boxShadow, transform: style.transform };
+            });
+          })()
+        },
         contentOverflowElements
       };
     });
@@ -303,6 +454,11 @@ async function auditPage(page, route) {
       contentHtmlCached: await cached("content.html"),
       contentCssCached: await cached("assets/css/content.css"),
       contentJsCached: await cached("assets/js/content.js"),
+      projectCatalogCached: await cached("project-catalog.json"),
+      navigationJsCached: await cached("assets/js/site-navigation.js"),
+      navigationCssCached: await cached("assets/css/site-navigation.css"),
+      catalogJsCached: await cached("assets/js/project-catalog.js"),
+      catalogCssCached: await cached("assets/css/project-catalog.css"),
       sharedCssCached: await cached("assets/css/style.css"),
       publicDesignCssCached: await cached("assets/css/public-design-system.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
@@ -316,7 +472,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v85") {
+  if (serviceWorkerState.declaredCacheVersion !== "v88") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -324,8 +480,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v85") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v85: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v88") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v88: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -333,6 +489,11 @@ async function auditPage(page, route) {
       !serviceWorkerState.contentHtmlCached ||
       !serviceWorkerState.contentCssCached ||
       !serviceWorkerState.contentJsCached ||
+      !serviceWorkerState.projectCatalogCached ||
+      !serviceWorkerState.navigationJsCached ||
+      !serviceWorkerState.navigationCssCached ||
+      !serviceWorkerState.catalogJsCached ||
+      !serviceWorkerState.catalogCssCached ||
       !serviceWorkerState.sharedCssCached ||
       !serviceWorkerState.publicDesignCssCached ||
       !serviceWorkerState.siteVisualCssCached ||

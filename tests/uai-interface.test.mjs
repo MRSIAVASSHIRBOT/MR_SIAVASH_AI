@@ -69,16 +69,16 @@ test("human UAI page links the machine interfaces and has one primary heading", 
 });
 
 test("llms guide, sitemap, navigation, and service worker expose the same UAI entrypoint", async () => {
-  const [guide, sitemap, home, main, worker] = await Promise.all([
+  const [guide, sitemap, home, main, navigation, worker] = await Promise.all([
     read("llms.txt"), read("sitemap.xml"), read("index.html"),
-    read("assets/js/main.js"), read("sw.js")
+    read("assets/js/main.js"), read("assets/js/site-navigation.js"), read("sw.js")
   ]);
   assert.match(guide, /\.well-known\/agent-interface\.json/);
   assert.match(guide, /agent-index\.json/);
   assert.match(sitemap, /\/agent\.html/);
   assert.match(home, /agent\.html/);
-  assert.match(main, /UAI \/ عامل‌ها/);
-  assert.match(worker, /CACHE_PREFIX \+ "v85"/);
+  assert.ok(navigation.includes("رابط عامل‌ها UAI"));
+  assert.match(worker, /CACHE_PREFIX \+ "v88"/);
   assert.match(worker, /\.well-known\/agent-interface\.json/);
   assert.match(worker, /new URL\("\.\/agent\.html"/);
 });

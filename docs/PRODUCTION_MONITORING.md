@@ -6,7 +6,7 @@ The public website is a static GitHub Pages deployment. Its API is a separate Cl
 
 ## Automated monitor
 
-`.github/workflows/production-monitor.yml` runs every 15 minutes and supports manual dispatch. It checks:
+`.github/workflows/production-monitor.yml` runs every 15 minutes, after relevant monitor changes are pushed to `main`, and on manual dispatch. The pull-request path filter runs the diagnostic test contract before merge. It checks:
 - Persian homepage metadata and the primary published static routes.
 - Gateway liveness and readiness, including the D1 readiness dependency.
 - Module directory and published-only content list contract (no draft rows and no body in list responses).
@@ -15,6 +15,18 @@ The public website is a static GitHub Pages deployment. Its API is a separate Cl
 - Any failure exits non-zero and raises a GitHub Actions workflow failure notification. No third-party webhook or external alert destination is configured.
 
 The monitor intentionally does not send an AI inference request, create a support ticket, publish content, read private records, or mutate infrastructure. AI inference is checked by the protected release workflow when the Workers AI smoke option is explicitly enabled.
+
+## Verified infrastructure snapshot — 2026-12-10
+
+This read-back supersedes the older Worker version/monitor status below where they conflict.
+
+- Production Worker `mr-siavash-ai-gateway`: active version **v15**, ID `baaa89bf-d25f-4710-996f-2f2d670b4111`, deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, 100% traffic.
+- The Worker annotation is `380aeeb3e61e65e172d178bf254669c95a805ab0`. The current `main` versions of `cloudflare/gateway/src/index.js` and `cloudflare/gateway/src/assistant-provider.js` have identical blob SHAs/content to that annotated source commit. The annotation is old, but the inspected runtime files are unchanged.
+- Production D1 read-only query confirms migration ledger 0001–0009, including 0006–0009. The source migration directory also contains exactly 0001–0009. No SQL write, migration or export was run.
+- Worker compatibility date is `2026-11-06`; observability is enabled, query-string redaction is enabled, logs/traces are enabled, and the expected D1/Workers AI/public settings binding names and types are present. Secret values were not requested or read.
+- Production Availability Monitor main run [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451) passed on main `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662`. Pages routes and Gateway health/readiness/modules/published content passed.
+- All three anonymous admin routes returned 302 to the configured Cloudflare Access login path. The no-consent support-ticket probe and `consent:false` analytics probe returned 400 with `consent_required`. These are expected security responses, not monitor failures.
+- PR #364 added the main-push trigger and credential-free pinned checkout; exact-head and post-merge monitor workflows passed.
 
 ## Verified infrastructure snapshot — 2026-12-04
 
