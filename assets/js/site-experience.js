@@ -83,6 +83,7 @@ function semantics(){
  document.querySelectorAll("pre code[class]").forEach(x=>{if(!x.hasAttribute("dir"))x.dir="ltr"});
  document.querySelectorAll("img").forEach(img=>{if(!img.hasAttribute("decoding"))img.decoding="async";if(!img.hasAttribute("loading")&&!img.closest(".hero,.hero-art"))img.loading="lazy"});
  const empty=$("#contentEmpty");if(empty&&!$("a",empty)){const p=make("p","","کتابخانه فقط مطالب منتشرشده و تأییدشده را نشان می‌دهد. ممکن است هنوز محتوایی برای این فیلتر منتشر نشده باشد.");const a=make("a","content-empty-action","بازگشت به صفحهٔ اصلی");a.href="./index.html";empty.append(p,a)}
+ const toolsEmpty=$("#toolsEmpty");if(toolsEmpty){toolsEmpty.classList.add("empty-state");if(!$(".tools-empty-action",toolsEmpty)){const p=make("p","","ابزاری با این عبارت یا دسته‌بندی پیدا نشد. فهرست را پاک کن تا همهٔ ابزارهای موجود دوباره نمایش داده شوند.");const reset=make("button","content-empty-action tools-empty-action","نمایش همهٔ ابزارها");reset.type="button";reset.addEventListener("click",()=>{const input=$("#toolsSearch");if(input){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}))}const all=$('[data-tool-filter="all"]');all?.click()});toolsEmpty.append(p,reset)}}
 }
 function init(){compactFallbackNav();breadcrumb();search();footer();backToTop();semantics()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
