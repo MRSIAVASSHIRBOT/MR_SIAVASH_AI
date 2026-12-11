@@ -142,10 +142,10 @@ test("portfolio entries are indexed with the four-product and side-project disti
   assert.ok(search.items.some(item => item.href === "./studio.html#side-projects"));
 });
 
-test("studio and lazy project assets are part of offline shell v88", () => {
+test("studio and lazy project assets are part of offline shell v89", () => {
   assert.match(html, /studio-portfolio\.css/);
   assert.match(html, /studio-portfolio\.js/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v88"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
   for (const asset of ["studio.html", "studio-portfolio.css", "studio-portfolio.js", "project-catalog.json", "assets/js/project-catalog.js", "assets/css/project-catalog.css"]) {
     assert.ok(sw.includes('"./' + asset + '"'), "missing offline asset " + asset);
   }
