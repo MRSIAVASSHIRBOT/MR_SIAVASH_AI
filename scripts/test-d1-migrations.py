@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily", "hub_connector_challenges", "hub_connectors", "hub_connector_nonces", "hub_assistant_relay_requests", "hub_connector_pull_batches", "hub_connector_audit_events"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -102,6 +102,14 @@ def main():
         "idx_admin_content_audit_events_created",
         "idx_admin_content_audit_events_target",
         "idx_privacy_safe_analytics_date",
+        "idx_hub_connector_challenges_expiry",
+        "idx_hub_connectors_environment_status",
+        "idx_hub_connector_nonces_expiry",
+        "idx_hub_assistant_relay_queue",
+        "idx_hub_assistant_relay_purge",
+        "idx_hub_connector_pull_batches_expiry",
+        "idx_hub_connector_audit_connector",
+        "idx_hub_connector_audit_created",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -637,6 +645,204 @@ def main():
     require(
         db.execute("SELECT count(*) FROM privacy_safe_analytics_daily WHERE event_date=?", (analytics_date,)).fetchone()[0] == 1,
         "analytics retention cleanup removed a current aggregate",
+    )
+
+
+    # Public-only HUB relay: exact scope, expiring pairing, replay protection,
+    # one-use poll credentials, bounded leases and short-lived retention.
+    challenge_id = "11111111-1111-4111-8111-111111111111"
+    connector_id = "22222222-2222-4222-8222-222222222222"
+    relay_request_id = "33333333-3333-4333-8333-333333333333"
+    challenge = (
+        challenge_id, "a" * 64, connector_id, "preview",
+        "https://app.example.test", '["public_assistant:process"]',
+        "admin@example.test", 100, 400, None,
+    )
+    db.execute(
+        """INSERT INTO hub_connector_challenges
+        (challenge_id,challenge_hash,connector_id,environment,site_origin,
+         requested_scopes_json,created_by,created_at,expires_at,used_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        challenge,
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_connector_challenges
+        (challenge_id,challenge_hash,connector_id,environment,site_origin,
+         requested_scopes_json,created_by,created_at,expires_at,used_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        ("44444444-4444-4444-8444-444444444444", "b" * 64,
+         "55555555-5555-4555-8555-555555555555", "preview",
+         "https://app.example.test", '["tasks:create"]',
+         "admin@example.test", 100, 400, None),
+        "non-public relay pairing scope",
+    )
+    connector = (
+        connector_id, challenge_id, "preview", "https://app.example.test",
+        "A" * 43, '["public_assistant:process"]', "1", "0.1.0",
+        "healthy", "active", 100, 100, None,
+    )
+    db.execute(
+        """INSERT INTO hub_connectors
+        (connector_id,challenge_id,environment,site_origin,public_key,
+         scopes_json,protocol_version,connector_version,health_state,status,
+         created_at,last_seen_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        connector,
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_connectors
+        (connector_id,challenge_id,environment,site_origin,public_key,
+         scopes_json,protocol_version,connector_version,health_state,status,
+         created_at,last_seen_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("66666666-6666-4666-8666-666666666666", challenge_id, "preview",
+         "https://app.example.test", "A" * 43, '["memory:read"]',
+         "1", "0.1.0", "healthy", "active", 100, 100, None),
+        "connector scope outside the public assistant contract",
+    )
+
+    db.execute(
+        "UPDATE hub_connector_challenges SET used_at=? WHERE challenge_id=?",
+        (110, challenge_id),
+    )
+    db.execute(
+        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND (used_at IS NULL OR used_at<=?)",
+        (500, 500 - 86400),
+    )
+    require(
+        db.execute("SELECT count(*) FROM hub_connector_challenges WHERE challenge_id=?", (challenge_id,)).fetchone()[0] == 1
+        and db.execute("SELECT count(*) FROM hub_connectors WHERE connector_id=?", (connector_id,)).fetchone()[0] == 1,
+        "recently used pairing challenge was deleted too early",
+    )
+    db.execute(
+        "DELETE FROM hub_connector_challenges WHERE expires_at<=? AND (used_at IS NULL OR used_at<=?)",
+        (90000, 90000 - 86400),
+    )
+    require(
+        db.execute("SELECT count(*) FROM hub_connector_challenges WHERE challenge_id=?", (challenge_id,)).fetchone()[0] == 0
+        and db.execute("SELECT challenge_id FROM hub_connectors WHERE connector_id=?", (connector_id,)).fetchone()[0] is None,
+        "expired pairing metadata was not purged without deleting its connector",
+    )
+    db.execute(
+        "INSERT INTO hub_connector_nonces VALUES (?, ?, ?, ?)",
+        (connector_id, "c" * 64, 100, 220),
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO hub_connector_nonces VALUES (?, ?, ?, ?)",
+        (connector_id, "c" * 64, 101, 221),
+        "replayed connector nonce",
+    )
+    db.execute(
+        """INSERT INTO hub_assistant_relay_requests
+        (request_id,connector_id,environment,site_origin,message,
+         public_context_json,poll_credential_hash,poll_credential_expires_at,
+         status,request_expires_at,lease_batch_id,lease_token_hash,lease_until,
+         attempt_count,response_text,response_sources_json,completion_digest,
+         created_at,completed_at,purge_after)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (relay_request_id, connector_id, "preview", "https://app.example.test",
+         "A public question", "[]", "d" * 64, 220, "pending", 190,
+         None, None, None, 0, None, None, None, 100, None, 400),
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_assistant_relay_requests
+        (request_id,connector_id,environment,site_origin,message,
+         public_context_json,poll_credential_hash,poll_credential_expires_at,
+         status,request_expires_at,lease_batch_id,lease_token_hash,lease_until,
+         attempt_count,response_text,response_sources_json,completion_digest,
+         created_at,completed_at,purge_after)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("77777777-7777-4777-8777-777777777777", connector_id,
+         "preview", "https://app.example.test", "Private memory",
+         "[]", "e" * 64, 220, "pending", 190, None, "not-a-hash",
+         None, 0, None, None, None, 100, None, 400),
+        "malformed lease credential hash",
+    )
+
+    db.execute(
+        "UPDATE hub_assistant_relay_requests SET poll_credential_hash=NULL WHERE request_id=?",
+        (relay_request_id,),
+    )
+    require(
+        db.execute("SELECT poll_credential_hash FROM hub_assistant_relay_requests WHERE request_id=?", (relay_request_id,)).fetchone()[0] is None,
+        "one-time poll credential could not be consumed",
+    )
+    db.execute(
+        """INSERT INTO hub_connector_pull_batches
+        (batch_id,connector_id,input_cursor_hash,output_cursor,items_json,
+         created_at,expires_at) VALUES (?,?,?,?,?,?,?)""",
+        ("88888888-8888-4888-8888-888888888888", connector_id,
+         "f" * 64, "opaque-cursor", '[{"request_id":"' + relay_request_id +
+         '","lease_until":160}]', 100, 160),
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_connector_pull_batches
+        (batch_id,connector_id,input_cursor_hash,output_cursor,items_json,
+         created_at,expires_at) VALUES (?,?,?,?,?,?,?)""",
+        ("99999999-9999-4999-8999-999999999999", connector_id,
+         "f" * 64, "another-cursor", "[]", 101, 161),
+        "duplicate connector pull cursor",
+    )
+    require(
+        db.execute(
+            "SELECT status,attempt_count,message FROM hub_assistant_relay_requests WHERE request_id=?",
+            (relay_request_id,),
+        ).fetchone() == ("pending", 0, "A public question"),
+        "public relay request was not stored in its isolated queue",
+    )
+    require(
+        not db.execute("PRAGMA foreign_key_check").fetchall(),
+        "public relay foreign key integrity failed",
+    )
+
+
+    audit_event = (
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "hub_connector.challenge_created",
+        connector_id,
+        "preview",
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "/v1/admin/hub-connectors/challenges",
+        "accepted",
+        201,
+        2,
+        101,
+    )
+    db.execute(
+        """INSERT INTO hub_connector_audit_events
+        (event_id,event_type,connector_id,environment,request_id,route_template,
+         outcome,status_code,elapsed_ms,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        audit_event,
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO hub_connector_audit_events
+        (event_id,event_type,connector_id,environment,request_id,route_template,
+         outcome,status_code,elapsed_ms,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        ("cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+         "hub_connector.private_memory_read", connector_id, "preview",
+         "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+         "/v1/hub-connectors/requests/pull", "accepted", 200, 1, 102),
+        "unknown audit event type",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE hub_connector_audit_events SET outcome='rejected' WHERE event_id=?",
+        (audit_event[0],),
+        "audit event update must be rejected",
+    )
+    expect_integrity_error(
+        db,
+        "DELETE FROM hub_connector_audit_events WHERE event_id=?",
+        (audit_event[0],),
+        "audit event deletion must be rejected",
     )
 
     print(
