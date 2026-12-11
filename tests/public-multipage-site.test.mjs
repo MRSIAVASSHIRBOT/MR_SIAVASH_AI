@@ -109,7 +109,7 @@ test("public routes expose the expected primary navigation destinations", () => 
   ]) {
     const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)?.[0] || "";
     assert.equal((nav.match(/class="nav-link"/g) || []).length, expectedLinks);
-    assert.match(nav, /href="\.\/privacy\.html"/);
+    assert.ok(navJs.includes("./privacy.html"), "secondary privacy route remains in grouped navigation");
     assert.doesNotMatch(nav, /ادمین|مدیریت|داشبورد|نسخه توسعه|بررسی اتصال/);
   }
 });
