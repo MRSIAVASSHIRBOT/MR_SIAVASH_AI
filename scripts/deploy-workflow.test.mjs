@@ -425,7 +425,7 @@ test("Pages publication verification checks no-store responses against exact sou
     },
   });
 
-  assert.equal(results.length, 52);
+  assert.equal(results.length, 55);
   assert.ok(results.every(result => result.status === 200 && /^[a-f0-9]{64}$/.test(result.sha256)));
   assert.deepEqual(requests.map(request => request.asset).sort(), [...PAGES_PUBLIC_ASSETS].sort());
   assert.ok(requests.every(request => request.cache === "no-store" && request.verify === expectedSha));
