@@ -78,7 +78,7 @@ test("llms guide, sitemap, navigation, and service worker expose the same UAI en
   assert.match(sitemap, /\/agent\.html/);
   assert.match(home, /agent\.html/);
   assert.ok(navigation.includes("رابط عامل‌ها UAI"));
-  assert.match(worker, /CACHE_PREFIX \+ "v88"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v89"/);
   assert.match(worker, /\.well-known\/agent-interface\.json/);
   assert.match(worker, /new URL\("\.\/agent\.html"/);
 });
