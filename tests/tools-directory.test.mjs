@@ -29,7 +29,7 @@ test("tool cards distinguish existing tools and their actual availability bounda
     "./academy.html",
     "./subtitle-studio.html",
     "./academy-content-studio.html",
-    "./ai-workspace.html",
+    "./index.html",
     "./studio.html",
     "./learn.html#security-ai",
     "./json-workbench.html"

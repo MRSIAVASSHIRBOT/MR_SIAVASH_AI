@@ -50,6 +50,7 @@ jobs:
           node --check studio-portfolio.js
           node --check assets/js/main.js
           node --check assets/js/site-navigation.js
+          node --check assets/js/site-experience.js
           node --check assets/js/project-catalog.js
           node --input-type=module --check < assets/js/ai-workspace.js
           node --input-type=module --check < assets/js/workspace-studio.js

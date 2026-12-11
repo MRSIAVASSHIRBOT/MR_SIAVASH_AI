@@ -636,6 +636,7 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
     throw new Error("زمان انتظار برای HUB به پایان رسید. پیام به سرویس دیگری منتقل نشده است.");
   }
 
+
   function setupChat() {
     updateChatModeUI();
     $("#chatMode").addEventListener("change", () => {

@@ -11,7 +11,8 @@ export const REQUIRED_PRODUCTION_MIGRATIONS = Object.freeze([
   "0006_support_message_idempotency.sql",
   "0007_admin_audit_events.sql",
   "0008_content_publishing.sql",
-  "0009_privacy_safe_analytics.sql"
+  "0009_privacy_safe_analytics.sql",
+  "0010_public_hub_query_relay.sql"
 ]);
 export const REQUIRED_PRODUCTION_TABLES = Object.freeze([
   "support_message_idempotency",
@@ -19,7 +20,13 @@ export const REQUIRED_PRODUCTION_TABLES = Object.freeze([
   "content_entries",
   "content_revisions",
   "admin_content_audit_events",
-  "privacy_safe_analytics_daily"
+  "privacy_safe_analytics_daily",
+  "hub_connector_challenges",
+  "hub_connectors",
+  "hub_connector_nonces",
+  "hub_assistant_relay_requests",
+  "hub_connector_pull_batches",
+  "hub_connector_audit_events"
 ]);
 
 export function assertRequiredMigrations(rows, required = REQUIRED_PRODUCTION_MIGRATIONS) {
@@ -83,7 +90,7 @@ export async function verifyProductionMigrationLedger({
     required
   );
   const tables = assertRequiredTables(
-    await query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events','content_entries','content_revisions','admin_content_audit_events','privacy_safe_analytics_daily') ORDER BY name"),
+    await query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('support_message_idempotency','admin_audit_events','content_entries','content_revisions','admin_content_audit_events','privacy_safe_analytics_daily','hub_connector_challenges','hub_connectors','hub_connector_nonces','hub_assistant_relay_requests','hub_connector_pull_batches','hub_connector_audit_events') ORDER BY name"),
     requiredTables
   );
   return { verified: true, applied: migrations.applied, tables: tables.tables };

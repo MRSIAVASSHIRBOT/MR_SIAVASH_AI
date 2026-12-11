@@ -168,6 +168,9 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/ui-sounds.js"));
   assert.ok(precache.precache.includes("https://example.test/app/python-course.js"));
   assert.ok(precache.precache.includes("https://example.test/app/support.js"));
+  assert.ok(precache.precache.includes("https://example.test/app/site-map.html"));
+  assert.ok(precache.precache.includes("https://example.test/app/og-image.svg"));
+  assert.ok(precache.precache.includes("https://example.test/app/assets/js/site-experience.js"));
   assert.ok(precache.precache.includes("https://example.test/app/support-tickets.mjs"));
   assert.ok(precache.precache.includes("https://example.test/app/privacy.html"));
   assert.ok(precache.precache.includes("https://example.test/app/support.css"));
@@ -187,7 +190,7 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/json-workbench.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench.js"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench-core.mjs"));
-  assert.equal(precache.precache.length, 99);
+  assert.equal(precache.precache.length, 102);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/site-visual-compact.css"));

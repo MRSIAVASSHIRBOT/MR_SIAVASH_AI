@@ -3,6 +3,20 @@
   "version": 1,
   "items": [
     {
+      "id": "page-site-map",
+      "type": "page",
+      "title": "نقشهٔ کامل سایت",
+      "description": "فهرست دسته‌بندی‌شدهٔ همهٔ صفحات عمومی، آموزش‌ها، ابزارها و پروژه‌ها.",
+      "href": "./site-map.html",
+      "terms": [
+        "نقشه سایت",
+        "همه صفحات",
+        "فهرست",
+        "راهنمای سایت",
+        "navigation"
+      ]
+    },
+    {
       "id": "published-content-library",
       "type": "page",
       "title": "کتابخانه محتوای منتشرشده",

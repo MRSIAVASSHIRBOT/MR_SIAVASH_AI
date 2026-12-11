@@ -2,7 +2,7 @@
   "schema": "mr-siavash-ai/public-content-index",
   "version": "1.0.0",
   "language": "fa-IR",
-  "generated_at": "2026-12-05",
+  "generated_at": "2026-12-11",
   "access": "public_read_only",
   "pages": [
     {
@@ -231,6 +231,17 @@
       "summary": "قرارداد و فهرست منابع عمومی برای کشف و مطالعه توسط عامل‌ها.",
       "category": "agent-interface",
       "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/agent.html",
+      "content_type": "text/html",
+      "language": "fa-IR",
+      "visibility": "public",
+      "access": "read_only"
+    },
+    {
+      "id": "site-map",
+      "title": "نقشهٔ کامل سایت",
+      "summary": "فهرست انسانی و دسته‌بندی‌شدهٔ صفحات عمومی، مسیرهای آموزشی و ابزارها.",
+      "category": "navigation",
+      "url": "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/site-map.html",
       "content_type": "text/html",
       "language": "fa-IR",
       "visibility": "public",
