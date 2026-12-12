@@ -1,4 +1,4 @@
-**AI Workspace:** [Dedicated workspace, BYOK provider connections, Prompt Studio and local sessions](./docs/AI_WORKSPACE_STATUS.md). The static route and its assets were included in the verified GitHub Pages deployment for source `0fb25c1` (Quality/Pages run [48976142720](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48976142720)). This confirms publication of the shell, not that every menu capability has a connected backend.
+**AI Workspace:** [Dedicated workspace, BYOK provider connections, Prompt Studio and local sessions](./docs/AI_WORKSPACE_STATUS.md). The static route and its assets were included in the verified GitHub Pages deployment for source `f21aba5` (Quality/Pages run [48991146188](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146188), including exact published-asset SHA-256 verification). This confirms publication of the shell, not that every menu capability has a connected backend.
 
 # MR_SIAVASH_AI
 
