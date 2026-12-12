@@ -16,6 +16,14 @@ The public website is a static GitHub Pages deployment. Its API is a separate Cl
 
 The monitor intentionally does not send an AI inference request, create a support ticket, publish content, read private records, or mutate infrastructure. AI inference is checked by the protected release workflow when the Workers AI smoke option is explicitly enabled.
 
+## Verified infrastructure snapshot — 2026-12-12
+
+- Current Website main is `ed27c232dfec817498856e74951a5efcb524b4bc`; Pages deployment passed in run [48975002153](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002153).
+- Production Gateway Worker remains version 15 with 100% traffic. The active deployment/source annotation are unchanged from the 2026-12-10 read-back; the checked runtime source files remain identical to current main.
+- Production D1 migration ledger remains 0001–0009; this refresh used SELECT-only reads.
+- The last full endpoint monitor remains run [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451) on the 2026-12-10 mainline. The 2026-12-12 workflow refresh did not run the monitor again, so this is not a new endpoint probe.
+- PR #367 changed only pinned `actions/setup-node` references and did not deploy or alter the Gateway Worker, D1, secrets, Access policies or traffic.
+
 ## Verified infrastructure snapshot — 2026-12-10
 
 This read-back supersedes the older Worker version/monitor status below where they conflict.

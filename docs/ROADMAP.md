@@ -1,6 +1,6 @@
-# Current project and release checkpoint — 2026-12-10
+# Current project and release checkpoint — 2026-12-12
 
-> **Latest evidence snapshot:** see [2026-12-10 release and migration status](RELEASE_STATUS.md) for the exact main SHA, Pages deployment, production Worker version, source annotation comparison, D1 migration ledger, production monitor results and remaining owner/Preview/Hub gates. Historical sections below are preserved as history, not current pointers.
+> **Latest evidence snapshot:** see [2026-12-12 release and migration status](RELEASE_STATUS.md) for the exact main SHA, Pages deployment, production Worker version, source annotation comparison, D1 migration ledger, production monitor results and remaining owner/Preview/Hub gates. Historical sections below are preserved as history, not current pointers.
 
 > **Portfolio alignment — 2026-11-27:** MR_SIAVASH_AI is the public-facing product (A0–A14). Public Gateway and static-site evidence must remain distinct from private HUB runtime and EL_AGENT device health. The canonical four-product phase gates are maintained in the [HUB portfolio inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md); portfolio authority is [ADR-0051](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md).
 
@@ -9,7 +9,7 @@ This section is the current source/control-plane snapshot. Earlier deployment an
 
 ## Source mainline
 
-- Current GitHub `main`: `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662` (post-merge Production Availability Monitor trigger and credential-free checkout).
+- Current GitHub `main`: `ed27c232dfec817498856e74951a5efcb524b4bc` (post-merge setup-node v7.2.0 update and Pages deployment).
 - A5 server-backed content publishing and editorial CMS merged in [PR #296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/296).
 - A1 responsive/accessibility matrix, A3 private Hub boundary contract, and A4 Access-protected read-only service status merged in [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300).
 - Exact-head PR #300 validation passed: 432/432 repository tests; 78/78 Gateway tests; OpenAPI validation; isolated D1 validation (8 migrations, 15 tables, 33 indexes); Academy Chromium E2E; WCAG/accessibility audit; and 18 routes × 7 viewport sizes with no reported horizontal overflow.
