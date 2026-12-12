@@ -2,7 +2,7 @@
 
 **Product:** \`MR_SIAVASH_AI\`  
 **Date:** 2026-12-12  
-**Delivery state:** merged into `main` and included in the verified GitHub Pages deployment for source `0fb25c1f4f31b4be61ca241e7cb579f6f698e4d5` (Quality/Pages run [48976142720](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48976142720)). The deployment job runs `scripts/verify-pages-publication.mjs` to compare published asset SHA-256 hashes with the source checkout. This verifies the static shell and listed files; it does not mean every menu item has a connected backend or completed user acceptance.
+**Delivery state:** merged into `main` and included in the verified GitHub Pages deployment for source `f21aba5f542be04f4cb58e72451f39f2ab5e1be4` (Quality/Pages run [48991146188](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146188)). The deployment job's published-asset SHA-256 verification passed against this exact source checkout. This verifies the static shell and listed files; it does not mean every menu item has a connected backend or completed user acceptance.
 
 ## Product surface
 
