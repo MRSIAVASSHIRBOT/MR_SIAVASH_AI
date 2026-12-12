@@ -4,6 +4,9 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const API = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/chat";
+  const RELAY_API = "https://mr-siavash-ai-gateway.mrsiavashirbot.workers.dev/v1/assistant/relay";
+  const RELAY_POLL_INTERVAL_MS = 2000;
+  const RELAY_MAX_WAIT_MS = 85000;
   const MAX_DOCUMENT_BYTES = 1024 * 1024;
   const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
   const planned = {
@@ -271,18 +274,24 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
   }
 
   function updateChatModeUI() {
-    const personal = $("#chatMode")?.value === "personal";
+    const mode = $("#chatMode")?.value || "site";
+    const personal = mode === "personal";
+    const hub = mode === "hub";
     $("#chatProviderRow").hidden = !personal;
     $("#chatConsentText").textContent = personal
       ? "می‌پذیرم متن این پیام مستقیماً به ارائه‌دهنده مدل انتخابی فرستاده شود و ممکن است از سهمیه یا اعتبار حسابم مصرف کند."
-      : "می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس دانش سایت ارسال شود.";
+      : hub
+        ? "می‌پذیرم فقط همین پرسش عمومی برای پردازش محلی به HUB جفت‌شده ارسال شود؛ بدون حافظه خصوصی، فایل‌ها، وظایف یا ابزارها."
+        : "می‌پذیرم فقط همین پرسش برای پاسخ‌گویی به سرویس دانش سایت ارسال شود.";
     const noticeTitle = $(".chat-notice b");
     const noticeText = $(".chat-notice span");
     if (noticeTitle && noticeText) {
-      noticeTitle.textContent = personal ? "اتصال شخصی" : "دستیار دانش سایت";
+      noticeTitle.textContent = personal ? "اتصال شخصی" : hub ? "HUB محلی" : "دستیار دانش سایت";
       noticeText.textContent = personal
         ? "متن پیام مستقیماً و بدون عبور از Gateway پروژه به ارائه‌دهنده انتخابی ارسال می‌شود. کلید فقط از خزانه محلی باز می‌شود."
-        : "فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.";
+        : hub
+          ? "فقط پیام فعلی و رضایت صریح تو به Gateway می‌رود و از صف محدود به HUB محلیِ جفت‌شده تحویل می‌شود. HUB فقط همین Scope عمومی را دارد و به حافظه خصوصی، فایل‌ها، وظایف، ابزارها یا دستگاه‌ها دسترسی نمی‌گیرد. اگر HUB آفلاین یا غیرفعال باشد، پیام خودکار به سرویس دیگری فرستاده نمی‌شود."
+          : "فقط پرسش جاری، پس از تأیید جداگانه، به Gateway ارسال می‌شود. از ارسال اطلاعات خصوصی خودداری کن.";
     }
   }
 
@@ -554,14 +563,94 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
     $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
   }
 
+  async function askHubRelay(message) {
+    const response = await fetch(RELAY_API, {
+      method: "POST",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        message,
+        consent: { public_query_processing: true }
+      })
+    });
+    let payload = {};
+    try { payload = await response.json(); } catch {}
+    if (!response.ok) {
+      if (response.status === 404 || response.status === 503 || payload.fallback_available === true) {
+        throw new Error("اتصال HUB محلی در این لحظه در دسترس نیست یا هنوز در این محیط فعال نشده است. برای ارسال به دستیار عمومی سایت، موتور پاسخ‌گویی را خودت تغییر بده و این پرسش را دوباره با تأیید جداگانه بفرست.");
+      }
+      throw new Error(payload.error?.message || "ارسال پرسش به HUB ناموفق بود.");
+    }
+    const requestId = payload.request_id;
+    const pollCredential = payload.poll_credential;
+    if (response.status !== 202 ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId || "") ||
+        typeof pollCredential !== "string" ||
+        !/^[A-Za-z0-9_-]{40,64}$/.test(pollCredential)) {
+      throw new Error("پاسخ اولیه اتصال HUB معتبر نیست.");
+    }
+
+    const deadline = Date.now() + RELAY_MAX_WAIT_MS;
+    while (Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, RELAY_POLL_INTERVAL_MS));
+      const pollResponse = await fetch(RELAY_API + "/" + encodeURIComponent(requestId), {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+        headers: {
+          "Accept": "application/json",
+          "X-Relay-Poll-Credential": pollCredential
+        }
+      });
+      let result = {};
+      try { result = await pollResponse.json(); } catch {}
+      if (!pollResponse.ok || result.request_id !== requestId) {
+        throw new Error("وضعیت درخواست HUB قابل تأیید نیست؛ برای حفظ امنیت، پردازش متوقف شد.");
+      }
+      if (result.status === "completed") {
+        if (typeof result.response_text !== "string" || !result.response_text.trim()) {
+          throw new Error("HUB پاسخ متنی معتبری برنگرداند.");
+        }
+        const sources = Array.isArray(result.sources)
+          ? result.sources.slice(0, 5).map(source => ({
+              title: source?.title,
+              href: source?.url
+            }))
+          : [];
+        return { text: result.response_text, sources };
+      }
+      if (result.status === "expired") {
+        throw new Error("مهلت پردازش درخواست در HUB تمام شد. پیام به سرویس دیگری منتقل نشده است.");
+      }
+      if (result.status !== "pending") {
+        throw new Error("وضعیت بازگشتی HUB شناخته‌شده نیست.");
+      }
+    }
+    throw new Error("زمان انتظار برای HUB به پایان رسید. پیام به سرویس دیگری منتقل نشده است.");
+  }
+
+
   function setupChat() {
     updateChatModeUI();
+    $("#chatMode").addEventListener("change", () => {
+      $("#chatConsent").checked = false;
+      updateChatModeUI();
+    });
     $("#chatForm").addEventListener("submit", async event => {
       event.preventDefault();
       const input = $("#chatInput");
       const message = input.value.trim();
       const submit = $('button[type="submit"]', event.currentTarget);
-      const personal = $("#chatMode").value === "personal";
+      const mode = $("#chatMode").value;
+      const personal = mode === "personal";
+      const hub = mode === "hub";
       const selectedProfile = personal ? profileById($("#chatProviderSelect").value) : null;
       if (!message || !$("#chatConsent").checked || submit.disabled) {
         setStatus("chatStatus", "برای ارسال پیام، متن و تأیید مقصد داده لازم است.");
@@ -573,7 +662,11 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
         return;
       }
       submit.disabled = true;
-      setStatus("chatStatus", personal ? "در حال ارسال مستقیم به مدل شخصی..." : "در حال دریافت پاسخ مستند...");
+      setStatus("chatStatus", personal
+        ? "در حال ارسال مستقیم به مدل شخصی..."
+        : hub
+          ? "در حال ارسال پرسش عمومی به HUB محلی..."
+          : "در حال دریافت پاسخ مستند...");
       addMessage(message, "user");
       try {
         if (personal) {
@@ -584,6 +677,10 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
           addMessage(result.text, "assistant");
           setStatus("chatStatus", "پاسخ از " + selectedProfile.label + " دریافت شد · " + result.latencyMs.toLocaleString("fa-IR") + " میلی‌ثانیه. درخواست مستقیماً به ارائه‌دهنده فرستاده شد.");
           refreshVaultTimer();
+        } else if (hub) {
+          const result = await askHubRelay(message);
+          addMessage(result.text, "assistant", result.sources);
+          setStatus("chatStatus", "پاسخ از HUB محلی دریافت شد. فقط همین پرسش پردازش شد و تاریخچه به HUB ارسال نشد.");
         } else {
           const response = await fetch(API, {
             method: "POST",
@@ -602,11 +699,11 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
           setStatus("chatStatus", "پاسخ دریافت شد. تاریخچه گفتگو در سرور ذخیره نمی‌شود.");
         }
         input.value = "";
-        $("#chatConsent").checked = false;
       } catch (error) {
         addMessage("در حال حاضر پاسخ دریافت نشد. " + (error instanceof Error ? error.message : "اتصال را بررسی کن."), "assistant");
         setStatus("chatStatus", error instanceof Error ? error.message : "درخواست ناموفق بود؛ دوباره تلاش کن.");
       } finally {
+        $("#chatConsent").checked = false;
         submit.disabled = false;
       }
     });

@@ -53,6 +53,19 @@ test("chat sends only the current question after explicit consent", () => {
   assert.match(html, /فقط همین پرسش/);
 });
 
+test("HUB relay is a separate consent-gated mode and keeps the poll credential in memory only", () => {
+  assert.match(html, /<option value="hub">HUB محلی/);
+  assert.match(js, /public_query_processing: true/);
+  assert.match(js, /X-Relay-Poll-Credential/);
+  assert.match(js, /credentials: "omit"/);
+  assert.match(js, /redirect: "error"/);
+  assert.match(js, /RELAY_MAX_WAIT_MS = 85000/);
+  assert.match(js, /HUB آفلاین یا غیرفعال باشد، پیام خودکار به سرویس دیگری فرستاده نمی‌شود/);
+  assert.match(js, /اتصال HUB محلی در این لحظه در دسترس نیست/);
+  assert.match(js, /\$\("#chatConsent"\)\.checked = false/);
+  assert.doesNotMatch(js, /pollCredential[^\n]*localStorage|localStorage[^\n]*pollCredential/i);
+});
+
 test("local search validates and bounds the same-origin knowledge index", () => {
   assert.match(js, /search-index\.json/);
   assert.match(js, /160 \* 1024/);
