@@ -1,40 +1,25 @@
 # Current project and release checkpoint — 2026-12-12
 
-> **Latest evidence snapshot:** see [2026-12-12 release and migration status](RELEASE_STATUS.md) for the exact main SHA, Pages deployment, production Worker version, source annotation comparison, D1 migration ledger, production monitor results and remaining owner/Preview/Hub gates. Historical sections below are preserved as history, not current pointers.
+> **Single source of current release evidence:** [2026-12-12 release and migration status](RELEASE_STATUS.md). This summary is intentionally compact; historical sections below must not be used as current operational state.
 
-> **Portfolio alignment — 2026-11-27:** MR_SIAVASH_AI is the public-facing product (A0–A14). Public Gateway and static-site evidence must remain distinct from private HUB runtime and EL_AGENT device health. The canonical four-product phase gates are maintained in the [HUB portfolio inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md); portfolio authority is [ADR-0051](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md).
+> **Portfolio alignment — 2026-11-27:** MR_SIAVASH_AI is the public-facing product (A0–A14). Public Gateway and static-site evidence remain distinct from private HUB runtime and EL_AGENT device health. The canonical four-product phase gates are maintained in the [HUB portfolio inventory](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md); portfolio authority is [ADR-0051](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md).
 
+## Current source state
 
-This section is the current source/control-plane snapshot. Earlier deployment and test summaries below are historical and must not be used as a live release pointer.
+- Audit baseline `main`: `f21aba5f542be04f4cb58e72451f39f2ab5e1be4`. Security action update PR #373 was merged; duplicate PR #354 was closed. The exact-main Gateway, Preview/Production smoke, Workflow Security and Scorecard checks passed; the Pages job was still running when the checkpoint was recorded.
+- The paired Website Gateway relay PR #361 and HUB outbound connector PR #716 were merged on 2026-12-11. The source relay is public-query-only and owner-paired; its merge does not prove a live paired connector.
+- The Workspace static shell is included in the successfully published Pages build for source `0fb25c1` (run [48976142720](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48976142720)). See the Workspace status page for its actual connected and unconnected features.
 
-## Source mainline
+## Current Production and integration gates
 
-- Current GitHub `main`: `ed27c232dfec817498856e74951a5efcb524b4bc` (post-merge setup-node v7.2.0 update and Pages deployment).
-- A5 server-backed content publishing and editorial CMS merged in [PR #296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/296).
-- A1 responsive/accessibility matrix, A3 private Hub boundary contract, and A4 Access-protected read-only service status merged in [PR #300](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/300).
-- Exact-head PR #300 validation passed: 432/432 repository tests; 78/78 Gateway tests; OpenAPI validation; isolated D1 validation (8 migrations, 15 tables, 33 indexes); Academy Chromium E2E; WCAG/accessibility audit; and 18 routes × 7 viewport sizes with no reported horizontal overflow.
-- All six post-merge workflows succeeded on exact `main` SHA `d0e33d046bd1f3ab90d4fba29fa084bda5443256`: Quality/Pages, Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Preview Runtime Smoke and Production Runtime Smoke. The Quality/Pages run also verified published static assets against this commit.
-- [PR #303](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/303) carries the documentation-only reconciliation of live release evidence and manual runbooks; it does not change Worker code or live services.
+- Latest recorded Production Worker: v15, 100% traffic, source annotation `380aeeb3e61e65e172d178bf254669c95a805ab0`. Current Gateway `index.js` differs; `hub-relay.js` and migration 0010 are absent from that annotated source.
+- Last recorded Production D1 ledger: migrations 0001–0009. Current source contains migration 0010; the Production Worker release preflight requires 0001–0010 and twelve tables. Do not treat the HUB relay as live in Production.
+- The Production migration workflow and backup rehearsal were still assuming a 0001–0005 baseline and migrations 0006–0009, conflicting with the recorded 0001–0009 ledger. A correction is staged in the audit PR; do not dispatch the migration workflow until that change merges and passes CI.
+- Preview's direct Worker/D1/configuration read-back is older than this audit. The 2026-12-12 Preview Runtime Smoke passed, but does not prove relay pairing, migration 0010 or authenticated owner acceptance.
+- This repository's `main` is unprotected; branch-protection enforcement and required checks need owner/admin configuration in GitHub Settings. See the release checkpoint for exact API read-back and limits.
+- Telegram link tests pass at source level, but bot-side owner acceptance and physical Windows/Android acceptance remain separate gates.
 
-## Live Cloudflare readback (read-only)
-
-- Production Worker `mr-siavash-ai-gateway`: active v14 at 100% traffic, source annotation `1616545a2e204cb378e2c824299412ca20ef598b`. Current main is 169 commits ahead / 0 behind that source commit.
-- Preview Worker `mr-siavash-ai-gateway-preview`: active v10 at 100% traffic, with no repository commit annotation; exact source provenance is unverified.
-- Production query-string redaction is enabled; Preview query-string redaction is disabled. Preview logs persist; Preview traces are disabled.
-- Both Production and Preview D1 ledgers contain only migrations 0001–0005. Migrations 0006–0008 are not recorded as applied in either live database. Isolated SQLite CI success is not evidence of remote D1 migration.
-- GitHub reports `main.protected=false` and no active repository rulesets. The detailed branch-protection API returned 403 to the connected integration, so reviewer and required-check settings could not be independently inspected.
-
-## Release gates still open
-
-1. Run the approved manual Preview release from reviewed main; apply and verify Preview D1 migrations 0006–0008 and their required tables; deploy the reviewed Worker; verify exact source annotation and 100% traffic.
-2. Confirm Preview query-string redaction becomes enabled through the release path; current live readback is false.
-3. Complete authenticated Preview acceptance for the new Admin service-status endpoint, A5 editorial workflow, published-content reads and grounded SSE.
-4. Complete and record a backup/restore rehearsal and rollback review before any Production mutation.
-5. Separately review and authorize additive Production migrations 0006–0008, run the SELECT-only preflight (which requires all 0001–0008 migrations and five feature tables), and require explicit owner authorization before any Production Worker release.
-6. Configure and verify repository branch protection/rulesets with required review and status checks.
-
-No Worker upload/deployment, traffic change, D1 write/migration, secret or Access-policy change, DNS edit, or production-data mutation is claimed by the source/CI integration or the read-only audit above.
-
+Production Worker deployment, D1 migration, traffic/configuration changes, secrets, Access policies, DNS and production-data writes remain separate owner-approved release actions.
 ---
 
 # Product roadmap — parallel workstreams
