@@ -191,7 +191,7 @@ def verify_rehearsal(sql_dump: str) -> dict[str, int]:
             "Rehearsed database failed SQLite integrity_check.",
         )
         return {
-            "baseline_migrations": len(baseline_ledger),
+            "applied_migrations_before": len(baseline_ledger),
             "new_migrations": int(applied_now),
             "preserved_tables": len(before),
             "verified_relay_tables": len(EXPECTED_NEW_TABLES),
