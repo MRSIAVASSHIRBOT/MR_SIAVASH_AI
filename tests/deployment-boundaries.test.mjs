@@ -53,8 +53,9 @@ test("production documentation distinguishes deployed routes from current source
   assert.ok(releaseStatus.includes("redact_query_string=false"));
   assert.ok(releaseStatus.includes("rows_written=0"));
   assert.ok(roadmap.includes("Current project and release checkpoint — 2026-12-12"));
-  assert.ok(roadmap.includes("ed27c232dfec817498856e74951a5efcb524b4bc"));
-  assert.ok(roadmap.includes("Live Cloudflare readback (read-only)"));
+  assert.ok(roadmap.includes("Audit baseline `main`: `f21aba5f542be04f4cb58e72451f39f2ab5e1be4`"));
+  assert.ok(roadmap.includes("Current Gateway `index.js` differs; `hub-relay.js` and migration 0010 are absent"));
+  assert.ok(roadmap.includes("This repository's `main` is unprotected"));
 
 });
 
