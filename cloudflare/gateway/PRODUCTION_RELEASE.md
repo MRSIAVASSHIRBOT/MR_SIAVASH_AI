@@ -37,7 +37,7 @@ The SQL export contains private Production data while it is being rehearsed. The
 - Migrations 0004 and 0005 were then applied to Production D1 on 2026-11-20. They add retention-run telemetry and ticket-status history with indexes/triggers; 0005 created two baseline events for the two pre-existing open tickets. No ticket/message rows were deleted or edited.
 - A D1 Time Travel bookmark was captured immediately before the Production schema writes. It is a point-in-time recovery reference, not an independent exported backup. No restore was performed.
 - The upload uses the Cloudflare Workers Versions API and a separate deployment operation. After deployment, route, D1 readiness, support validation, and CORS smoke checks run. If a check fails, the workflow restores the previous 100% Worker version and the prior Cron schedule.
-- The dispatch input for Workers AI defaults to false as a fail-safe. Production version 14 already has the AI binding active. A deployment that would remove active Workers AI is rejected unless `allow_feature_removal=true`; for an ordinary code release, set `enable_workers_ai=true` so the binding and grounded smoke request are preserved.
+- The dispatch input for Workers AI defaults to false as a fail-safe. The latest recorded Production version v15 has the AI binding active. A deployment that would remove active Workers AI is rejected unless `allow_feature_removal=true`; for an ordinary code release, set `enable_workers_ai=true` so the binding and grounded smoke request are preserved.
 
 ## Required GitHub configuration
 
