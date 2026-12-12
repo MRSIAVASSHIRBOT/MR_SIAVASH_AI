@@ -2,14 +2,13 @@
 
 This release path is deliberately separate from GitHub Pages and the isolated preview pipeline.
 
-## Latest Production release gate — 2026-12-04
+## Current Production release gate — 2026-12-12
 
-- Active Production Worker `mr-siavash-ai-gateway`: version **v14** (`62e8a337-d804-4748-8bb2-d5e0180ee2f8`), serving **100%** of Production traffic. Its query-string redaction is enabled; persistent invocation logs and traces remain enabled.
-- The current reviewed `main` source is `42aa79b06627b70f16de2860edaa0ac7276b60bc`. Preview v17 was accepted from that exact source, but Production has not yet been updated to it.
-- The live Production D1 ledger contains migrations **0001–0005** only. Migrations **0006–0009** are pending.
-- The read-only Production preflight requires migrations **0001–0009** and six tables: `support_message_idempotency`, `admin_audit_events`, `content_entries`, `content_revisions`, `admin_content_audit_events`, and `privacy_safe_analytics_daily`.
-- Production D1 contains existing support and workspace records. Do not inspect, export to public artifacts, reset, or alter those records as part of this release. The protected migration workflow uses an ephemeral SQL export only for local restore rehearsal and removes the export from the runner afterward.
-- Production release remains blocked until the backup rehearsal, migrations 0006–0009, read-only preflight, and protected Worker release workflow all succeed. The migration and Worker steps are separate; a successful migration run does not deploy Worker traffic.
+- Latest recorded Production Worker read-back: `mr-siavash-ai-gateway` active version **v15** (`baaa89bf-d25f-4710-996f-2f2d670b4111`), deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, serving **100%** of Production traffic. Query-string redaction and observability were enabled in that read-back.
+- The active version's source annotation is `380aeeb3e61e65e172d178bf254669c95a805ab0`. Current `main` has a different Gateway `src/index.js`, and `hub-relay.js` plus migration `0010_public_hub_query_relay.sql` are absent at that annotation. The public HUB relay is not established as deployed in Production.
+- The latest recorded Production D1 read-back contains migrations **0001–0009**. Current source includes migration **0010** and the Production release preflight requires migrations **0001–0010** plus all twelve required feature/relay tables. Production release remains blocked until migration 0010 is safely applied and verified.
+- The migration workflow must treat 0001–0009 as the existing baseline and migrate only 0010. The audit has identified and staged a fix for the former 0001–0005 / 0006–0009 rehearsal assumptions; do not dispatch the Production migration workflow until the accompanying audit PR has merged and its CI passes.
+- Production D1 contains existing support and workspace records. Never publish its SQL export or row data. The manual migration workflow performs an ephemeral backup/restore rehearsal only; applying 0010 still requires the separate `apply_migrations=true` input and the configured protected `cloudflare-production` environment reviewer. A migration does not deploy Worker traffic.
 
 
 
@@ -17,9 +16,9 @@ This release path is deliberately separate from GitHub Pages and the isolated pr
 
 The new manual-only workflow is `.github/workflows/gateway-production-migrations.yml`. It runs from `main` inside the protected `cloudflare-production` GitHub environment and uses the existing narrowly scoped `CLOUDFLARE_API_TOKEN` secret.
 
-Before applying anything, it captures the current Worker traffic split, Cron schedule, and a D1 Time Travel bookmark; exports the Production D1 database to the ephemeral runner; restores that SQL into an isolated in-memory SQLite database; verifies the existing 0001–0005 migration ledger and integrity; applies migrations 0006–0009 to the clone; and fingerprints all pre-existing user tables to prove their records did not change. The synthetic version of this rehearsal is also run in repository CI.
+Before applying anything, it captures the current Worker traffic split, Cron schedule, and a D1 Time Travel bookmark; exports the Production D1 database to the ephemeral runner; restores that SQL into an isolated in-memory SQLite database; verifies the existing 0001–0009 migration ledger and integrity; applies migration 0010 to the clone only if it is not already recorded; and fingerprints all pre-existing user tables to prove their records did not change. The synthetic version of this rehearsal is also run in repository CI.
 
-Only when dispatched with `apply_migrations=true` does the workflow run Wrangler against the pinned Production D1 database. It then verifies the complete 0001–0009 ledger and all six new tables, and confirms the Production Worker version allocation and Cron schedules did not change. It never uploads or deploys a Worker, changes secrets or Access settings, edits DNS, or publishes the exported SQL as an artifact. The temporary export is removed from the runner at the end of the backup/rehearsal step.
+Only when dispatched with `apply_migrations=true` does the workflow run Wrangler against the pinned Production D1 database; Wrangler applies only migration 0010 when it is not already recorded. The follow-up preflight verifies migrations 0001–0010 and all twelve required tables, and confirms the Production Worker version allocation and Cron schedules did not change. It never uploads or deploys a Worker, changes secrets or Access settings, edits DNS, or publishes the exported SQL as an artifact. The temporary export is removed from the runner at the end of the backup/rehearsal step.
 
 The SQL export contains private Production data while it is being rehearsed. The runner is therefore ephemeral, logs are limited to aggregate verification results, and the SQL dump must never be attached to a workflow artifact or copied into a public repository. The Time Travel bookmark is a recovery point, not a substitute for the exported SQL rehearsal.
 
@@ -31,7 +30,7 @@ The SQL export contains private Production data while it is being rehearsed. The
 - A production deployment requires a manual dispatch with `deploy=true` from the repository's `main` branch. The workflow rejects deployment dispatches from any other ref, and the release script requires the exact 40-character `GITHUB_SHA` before making any Cloudflare API request.
 - Configure the GitHub environment `cloudflare-production` with a required reviewer before using the deployment option.
 - The workflow pins the target Worker name and validates the existing `DB` binding against the dedicated production D1 ID. It refuses a GShop or unknown database.
-- The read-only D1 preflight in this source candidate requires every migration from 0001 through 0009 and the six tables used by support idempotency, administrator audit, content publishing and privacy-safe aggregate analytics. It must pass before any Worker upload, even when deployment is requested.
+- The read-only D1 preflight requires every migration from 0001 through 0010 and all twelve required tables used by support idempotency, administrator audit, content publishing, privacy-safe aggregate analytics and the public HUB relay. It must pass before any Worker upload, even when deployment is requested.
 - Existing Access bindings, allowlisted origin, compatibility settings, and hidden secret binding types are preserved. It refuses to release if the Access audience, team domain, or administrator allowlist is missing.
 - The Worker release workflow never applies D1 migrations automatically. Production schema migration remains a separate, reviewed operation.
 - Production D1's existing schema was reconciled against migrations 0001–0003 on 2026-11-20. Because no migration ledger existed, a standard `d1_migrations` ledger was created from the verified existing schema. The timestamps for entries 1–3 are reconciliation timestamps, not original migration dates.
@@ -56,11 +55,12 @@ The `enable_support_retention` dispatch input defaults to false for safety. The 
 
 ## Manual release procedure
 
-1. Run **Cloudflare Gateway Production D1 Migrations** from `main` with `apply_migrations=true`. The protected job must pass the real SQL export/restore rehearsal before applying only migrations 0006–0009; it then independently verifies the Production ledger and six feature tables. This workflow does not deploy the Worker.
+1. After the migration workflow correction has merged and passed CI, run **Cloudflare Gateway Production D1 Migrations** from `main` with `apply_migrations=false` first. Confirm the backup/restore rehearsal accepts the existing 0001–0009 ledger and validates migration 0010 in the isolated clone. This first run performs no D1 migration.
 2. Review the backup/rehearsal result and confirm the Worker version allocation and Cron schedule were unchanged.
 3. Confirm the `cloudflare-production` environment reviewer approved the run and its `CLOUDFLARE_API_TOKEN` secret was available.
-4. Run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. The read-only preflight must pass and validate the current Worker bindings. This repeats the read-only migration/table preflight and validates the current Worker bindings; it must pass before a deployment is considered.
-5. After reviewing the validation result and exact candidate SHA, dispatch again from `main` with `deploy=true`.
+4. Only after explicit owner authorization, dispatch the migration workflow again with `apply_migrations=true`; it applies migration 0010 only when absent and verifies the 0001–0010 ledger plus twelve tables. This is a D1 write and is not part of this audit.
+5. Run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. The read-only preflight must pass and validate the current Worker bindings. This does not deploy the Worker.
+6. After reviewing the validation result and exact candidate SHA, obtain explicit owner authorization before dispatching again from `main` with `deploy=true`.
 6. For a routine release, set `enable_workers_ai=true` to preserve the active Workers AI binding and run one grounded smoke inference using `@cf/zai-org/glm-4.7-flash`.
 7. For a routine release, set `enable_support_retention=true` and `retention_days=90` to preserve the active 90-day policy and daily schedule. Keep `allow_feature_removal=false`.
 8. Confirm the workflow's post-deployment readiness, support-consent, grounded AI and CORS smoke checks. Inspect Cloudflare logs; if a check fails, the workflow restores the previous Worker version and schedules.
