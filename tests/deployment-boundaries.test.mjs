@@ -52,8 +52,8 @@ test("production documentation distinguishes deployed routes from current source
   assert.ok(releaseStatus.includes("104 commits after that source commit"));
   assert.ok(releaseStatus.includes("redact_query_string=false"));
   assert.ok(releaseStatus.includes("rows_written=0"));
-  assert.ok(roadmap.includes("Current project and release checkpoint — 2026-12-10"));
-  assert.ok(roadmap.includes("1d62ffc6e1c98e1c76b32c656c34e6d4d961e662"));
+  assert.ok(roadmap.includes("Current project and release checkpoint — 2026-12-12"));
+  assert.ok(roadmap.includes("ed27c232dfec817498856e74951a5efcb524b4bc"));
   assert.ok(roadmap.includes("Live Cloudflare readback (read-only)"));
 
 });
