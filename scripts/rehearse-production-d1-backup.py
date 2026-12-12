@@ -200,7 +200,7 @@ def verify_rehearsal(sql_dump: str) -> dict[str, int]:
         connection.close()
 
 
-def synthetic_backup() -> str:
+def synthetic_backup(already_applied: bool = False) -> str:
     connection = sqlite3.connect(":memory:")
     connection.execute("PRAGMA foreign_keys = ON")
     connection.execute(
@@ -251,6 +251,10 @@ def synthetic_backup() -> str:
                     SYNTHETIC_TIME,
                 ),
             )
+    if already_applied:
+        migration_path = MIGRATIONS_DIR / TARGET_MIGRATION
+        connection.executescript(migration_path.read_text(encoding="utf-8"))
+        connection.execute("INSERT INTO d1_migrations (name) VALUES (?)", (TARGET_MIGRATION,))
     connection.commit()
     dump = "\n".join(connection.iterdump())
     connection.close()
@@ -264,10 +268,14 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.self_test:
-        result = verify_rehearsal(synthetic_backup())
+        first_application = verify_rehearsal(synthetic_backup())
+        repeat_application = verify_rehearsal(synthetic_backup(already_applied=True))
         print(
-            "Synthetic Production D1 backup rehearsal passed: "
-            + json.dumps(result, sort_keys=True)
+            "Synthetic Production D1 backup rehearsal passed for pending and already-applied 0010 states: "
+            + json.dumps({
+                "pending_0010": first_application,
+                "already_applied_0010": repeat_application,
+            }, sort_keys=True)
         )
         return 0
 
