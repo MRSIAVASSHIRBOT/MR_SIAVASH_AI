@@ -2,9 +2,9 @@
 """Rehearse a Production D1 SQL export without exposing or mutating live data.
 
 The SQL dump is restored into an isolated in-memory SQLite database. The script
-checks the existing ledger, fingerprints every user table, applies only the
-pending migrations 0006-0009 to the clone, and proves existing records remain
-byte-for-byte equivalent at the SQLite value level.
+checks the existing 0001-0009 ledger, fingerprints every user table, applies
+migration 0010 to the clone only when it is not already applied, and proves
+existing records remain byte-for-byte equivalent at the SQLite value level.
 """
 
 from __future__ import annotations
@@ -27,25 +27,21 @@ EXPECTED_BASELINE = tuple(
         (3, "support_inbox"),
         (4, "support_retention_runs"),
         (5, "support_ticket_status_history"),
-    )
-)
-PENDING_MIGRATIONS = tuple(
-    f"{number:04d}_{name}.sql"
-    for number, name in (
         (6, "support_message_idempotency"),
         (7, "admin_audit_events"),
         (8, "content_publishing"),
         (9, "privacy_safe_analytics"),
     )
 )
+TARGET_MIGRATION = "0010_public_hub_query_relay.sql"
 EXPECTED_NEW_TABLES = frozenset(
     {
-        "support_message_idempotency",
-        "admin_audit_events",
-        "content_entries",
-        "content_revisions",
-        "admin_content_audit_events",
-        "privacy_safe_analytics_daily",
+        "hub_connector_challenges",
+        "hub_connectors",
+        "hub_connector_nonces",
+        "hub_assistant_relay_requests",
+        "hub_connector_pull_batches",
+        "hub_connector_audit_events",
     }
 )
 SYNTHETIC_TIME = "2026-12-04T10:00:00.000Z"
@@ -101,18 +97,13 @@ def assert_baseline_ledger(connection: sqlite3.Connection) -> None:
     applied = set(migration_ledger(connection))
     missing = [name for name in EXPECTED_BASELINE if name not in applied]
     require(not missing, "Production backup is missing expected applied migrations: " + ", ".join(missing))
-    unexpected_future = [
+    unexpected = [
         name for name in applied
-        if name not in EXPECTED_BASELINE and name not in PENDING_MIGRATIONS
+        if name not in EXPECTED_BASELINE and name != TARGET_MIGRATION
     ]
     require(
-        not unexpected_future,
+        not unexpected,
         "Production backup contains unrecognized migration entries; stop for review.",
-    )
-    already_pending = [name for name in PENDING_MIGRATIONS if name in applied]
-    require(
-        not already_pending,
-        "Production backup already records migrations intended for this release: " + ", ".join(already_pending),
     )
 
 
@@ -142,12 +133,14 @@ def table_fingerprints(connection: sqlite3.Connection) -> dict[str, str]:
     return fingerprints
 
 
-def apply_pending_migrations_to_clone(connection: sqlite3.Connection) -> None:
-    for filename in PENDING_MIGRATIONS:
-        migration_path = MIGRATIONS_DIR / filename
-        require(migration_path.is_file(), "Migration file is missing from reviewed source: " + filename)
-        connection.executescript(migration_path.read_text(encoding="utf-8"))
-        connection.execute("INSERT INTO d1_migrations (name) VALUES (?)", (filename,))
+def apply_target_migration_to_clone(connection: sqlite3.Connection) -> bool:
+    if TARGET_MIGRATION in migration_ledger(connection):
+        return False
+    migration_path = MIGRATIONS_DIR / TARGET_MIGRATION
+    require(migration_path.is_file(), "Migration file is missing from reviewed source: " + TARGET_MIGRATION)
+    connection.executescript(migration_path.read_text(encoding="utf-8"))
+    connection.execute("INSERT INTO d1_migrations (name) VALUES (?)", (TARGET_MIGRATION,))
+    return True
 
 
 def verify_rehearsal(sql_dump: str) -> dict[str, int]:
@@ -155,21 +148,29 @@ def verify_rehearsal(sql_dump: str) -> dict[str, int]:
     try:
         assert_baseline_ledger(connection)
         baseline_ledger = migration_ledger(connection)
+        target_was_applied = TARGET_MIGRATION in baseline_ledger
         before = table_fingerprints(connection)
         before_tables = table_names(connection)
 
-        apply_pending_migrations_to_clone(connection)
+        applied_now = apply_target_migration_to_clone(connection)
 
         after_ledger = set(migration_ledger(connection))
-        expected_all = set(EXPECTED_BASELINE + PENDING_MIGRATIONS)
+        expected_all = set(EXPECTED_BASELINE) | {TARGET_MIGRATION}
         require(
             expected_all.issubset(after_ledger),
-            "Rehearsed clone does not contain migration ledger entries 0001-0009.",
+            "Rehearsed clone does not contain migration ledger entries 0001-0010.",
         )
-        require(
-            table_names(connection) - before_tables >= EXPECTED_NEW_TABLES,
-            "Rehearsed clone is missing one or more migration 0006-0009 tables.",
-        )
+        after_tables = table_names(connection)
+        if not target_was_applied:
+            require(
+                after_tables - before_tables >= EXPECTED_NEW_TABLES,
+                "Rehearsed clone did not create all migration 0010 relay tables.",
+            )
+        else:
+            require(
+                EXPECTED_NEW_TABLES <= after_tables,
+                "Backup records migration 0010 but is missing one or more relay tables.",
+            )
         after = table_fingerprints(connection)
         changed = [
             table for table, digest in before.items()
@@ -190,16 +191,16 @@ def verify_rehearsal(sql_dump: str) -> dict[str, int]:
             "Rehearsed database failed SQLite integrity_check.",
         )
         return {
-            "baseline_migrations": len(baseline_ledger),
-            "new_migrations": len(PENDING_MIGRATIONS),
+            "applied_migrations_before": len(baseline_ledger),
+            "new_migrations": int(applied_now),
             "preserved_tables": len(before),
-            "created_feature_tables": len(EXPECTED_NEW_TABLES),
+            "verified_relay_tables": len(EXPECTED_NEW_TABLES),
         }
     finally:
         connection.close()
 
 
-def synthetic_backup() -> str:
+def synthetic_backup(already_applied: bool = False) -> str:
     connection = sqlite3.connect(":memory:")
     connection.execute("PRAGMA foreign_keys = ON")
     connection.execute(
@@ -250,6 +251,10 @@ def synthetic_backup() -> str:
                     SYNTHETIC_TIME,
                 ),
             )
+    if already_applied:
+        migration_path = MIGRATIONS_DIR / TARGET_MIGRATION
+        connection.executescript(migration_path.read_text(encoding="utf-8"))
+        connection.execute("INSERT INTO d1_migrations (name) VALUES (?)", (TARGET_MIGRATION,))
     connection.commit()
     dump = "\n".join(connection.iterdump())
     connection.close()
@@ -263,10 +268,14 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.self_test:
-        result = verify_rehearsal(synthetic_backup())
+        first_application = verify_rehearsal(synthetic_backup())
+        repeat_application = verify_rehearsal(synthetic_backup(already_applied=True))
         print(
-            "Synthetic Production D1 backup rehearsal passed: "
-            + json.dumps(result, sort_keys=True)
+            "Synthetic Production D1 backup rehearsal passed for pending and already-applied 0010 states: "
+            + json.dumps({
+                "pending_0010": first_application,
+                "already_applied_0010": repeat_application,
+            }, sort_keys=True)
         )
         return 0
 

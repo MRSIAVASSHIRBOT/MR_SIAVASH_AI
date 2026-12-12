@@ -2000,13 +2000,15 @@ test("curated knowledge library is searchable and included in the offline shell"
   assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v89"'));
 });
 
-test("Hub integration is documented as separate until the security gates pass", async () => {
+test("Hub public-query relay is documented separately from private runtime acceptance", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const architecture = await readFile(new URL("../docs/ARCHITECTURE.md", import.meta.url), "utf8");
   const contracts = await readFile(new URL("../docs/PLATFORM_CONTRACTS.md", import.meta.url), "utf8");
   const decision = await readFile(new URL("../docs/decisions/0004-hub-integration-boundary.md", import.meta.url), "utf8");
 
-  assert.match(readme, /no direct API connection to the Hub runtime, shared identity, private-data sync/i);
+  assert.match(readme, /consent-gated, public-question-only Website Gateway.*relay is now present in source/i);
+  assert.match(readme, /not yet proven active in Production/i);
+  assert.match(readme, /Shared identity, private-data sync and remote agent sessions remain disconnected/i);
   assert.match(architecture, /no shared identity, database, API session or live runtime connection/i);
   assert.match(contracts, /Exact-origin CORS is necessary but is not authentication/i);
   assert.match(decision, /public tunnel to a developer machine/i);

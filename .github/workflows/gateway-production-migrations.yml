@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       apply_migrations:
-        description: "Apply additive migrations 0006-0010 after the isolated backup/restore rehearsal"
+        description: "Apply migration 0010 after the 0001-0009 baseline and isolated backup/restore rehearsal"
         required: true
         type: boolean
         default: false
@@ -141,7 +141,7 @@ jobs:
           test -s "$backup"
           python3 scripts/rehearse-production-d1-backup.py --backup-sql "$backup"
 
-      - name: Confirm Production is exactly at migrations 0001-0005 before applying
+      - name: Verify the Production 0001-0009 baseline and optional 0010 state
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ae50292f7e60c0d6d0052727e61c4033
@@ -160,21 +160,28 @@ jobs:
           if (!response.ok || payload.success !== true) throw new Error("Production D1 pre-migration ledger query failed.");
           const result = Array.isArray(payload.result) ? payload.result[0] : payload.result;
           if (!result?.success || !Array.isArray(result.results)) throw new Error("Production D1 migration ledger response is invalid.");
-          const expected = [
+          const expectedBaseline = [
             "0001_workspace_tasks.sql",
             "0002_principal_identity_foreign_keys.sql",
             "0003_support_inbox.sql",
             "0004_support_retention_runs.sql",
-            "0005_support_ticket_status_history.sql"
+            "0005_support_ticket_status_history.sql",
+            "0006_support_message_idempotency.sql",
+            "0007_admin_audit_events.sql",
+            "0008_content_publishing.sql",
+            "0009_privacy_safe_analytics.sql"
           ];
+          const optionalTarget = "0010_public_hub_query_relay.sql";
           const applied = result.results.map(x => x.name).sort();
-          if (JSON.stringify(applied) !== JSON.stringify(expected)) {
-            throw new Error("Production D1 is not at the reviewed 0001-0005 baseline; stop and reconcile before applying.");
+          const missing = expectedBaseline.filter(name => !applied.includes(name));
+          const unexpected = applied.filter(name => !expectedBaseline.includes(name) && name !== optionalTarget);
+          if (missing.length || unexpected.length) {
+            throw new Error("Production D1 must contain exactly migrations 0001-0009, with optional 0010; stop and reconcile before applying.");
           }
-          console.log("Production D1 baseline verified: migrations 0001-0005 only.");
+          console.log("Production D1 baseline verified: 0001-0009 present; migration 0010 " + (applied.includes(optionalTarget) ? "already applied." : "is the only pending migration."));
           NODE
 
-      - name: Apply additive Production D1 migrations 0006-0010
+      - name: Apply additive Production D1 migration 0010 only
         if: ${{ inputs.apply_migrations }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
