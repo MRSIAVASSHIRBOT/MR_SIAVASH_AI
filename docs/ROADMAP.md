@@ -14,7 +14,7 @@
 
 - Latest recorded Production Worker: v15, 100% traffic, source annotation `380aeeb3e61e65e172d178bf254669c95a805ab0`. Current Gateway `index.js` differs; `hub-relay.js` and migration 0010 are absent from that annotated source.
 - Last recorded Production D1 ledger: migrations 0001–0009. Current source contains migration 0010; the Production Worker release preflight requires 0001–0010 and twelve tables. Do not treat the HUB relay as live in Production.
-- The Production migration workflow and backup rehearsal were still assuming a 0001–0005 baseline and migrations 0006–0009, conflicting with the recorded 0001–0009 ledger. A correction is staged in the audit PR; do not dispatch the migration workflow until that change merges and passes CI.
+- The Production migration workflow and backup rehearsal were still assuming a 0001–0005 baseline and migrations 0006–0009, conflicting with the recorded 0001–0009 ledger. A correction is staged in [audit PR #374](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/374); do not dispatch the migration workflow until that change merges and passes CI.
 - Preview's direct Worker/D1/configuration read-back is older than this audit. The 2026-12-12 Preview Runtime Smoke passed, but does not prove relay pairing, migration 0010 or authenticated owner acceptance.
 - This repository's `main` is unprotected; branch-protection enforcement and required checks need owner/admin configuration in GitHub Settings. See the release checkpoint for exact API read-back and limits.
 - Telegram link tests pass at source level, but bot-side owner acceptance and physical Windows/Android acceptance remain separate gates.
