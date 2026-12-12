@@ -61,8 +61,8 @@ The `enable_support_retention` dispatch input defaults to false for safety. The 
 4. Only after explicit owner authorization, dispatch the migration workflow again with `apply_migrations=true`; it applies migration 0010 only when absent and verifies the 0001–0010 ledger plus twelve tables. This is a D1 write and is not part of this audit.
 5. Run **Cloudflare Gateway Production Release** from `main` with `deploy=false` first. The read-only preflight must pass and validate the current Worker bindings. This does not deploy the Worker.
 6. After reviewing the validation result and exact candidate SHA, obtain explicit owner authorization before dispatching again from `main` with `deploy=true`.
-6. For a routine release, set `enable_workers_ai=true` to preserve the active Workers AI binding and run one grounded smoke inference using `@cf/zai-org/glm-4.7-flash`.
-7. For a routine release, set `enable_support_retention=true` and `retention_days=90` to preserve the active 90-day policy and daily schedule. Keep `allow_feature_removal=false`.
-8. Confirm the workflow's post-deployment readiness, support-consent, grounded AI and CORS smoke checks. Inspect Cloudflare logs; if a check fails, the workflow restores the previous Worker version and schedules.
+7. For a routine release, set `enable_workers_ai=true` to preserve the active Workers AI binding and run one grounded smoke inference using `@cf/zai-org/glm-4.7-flash`.
+8. For a routine release, set `enable_support_retention=true` and `retention_days=90` to preserve the active 90-day policy and daily schedule. Keep `allow_feature_removal=false`.
+9. Confirm the workflow's post-deployment readiness, support-consent, grounded AI and CORS smoke checks. Inspect Cloudflare logs; if a check fails, the workflow restores the previous Worker version and schedules.
 
 A successful preview is necessary but does not replace production approval. The production workflow must never be triggered automatically by a push or Pages deployment.
