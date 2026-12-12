@@ -1,33 +1,34 @@
 # Current source and production checkpoint — 2026-12-12 UTC
 
-This checkpoint supersedes the 2026-12-10 source/CI snapshot below where it conflicts.
+This checkpoint records the state observed during the 2026-12-12 audit. Historical sections below are preserved; do not treat them as current when they conflict with this section.
 
-## Current GitHub main and deployment evidence
+## Current GitHub main and validation evidence
 
-- Current `main`: `ed27c232dfec817498856e74951a5efcb524b4bc`.
-- PR #367 updated `actions/setup-node` from v7.1.0 to v7.2.0 using the verified immutable commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`. The update was merged and the exact-main CI, Gateway CI, Preview/Production runtime smoke, security audit and OpenSSF checks passed.
-- GitHub Pages deployment completed successfully in run [48975002153](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002153). Gateway CI [48975002106](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002106), Preview runtime smoke [48975002105](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002105), Production runtime smoke [48975002296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002296), Workflow Security Audit [48975002195](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002195), and OpenSSF Scorecard [48975002108](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002108) all passed on this exact main SHA.
-- No Gateway source code, Worker binding, secret, route, D1 schema or traffic split changed in PR #367.
+- Audit baseline `main`: `f21aba5f542be04f4cb58e72451f39f2ab5e1be4`. This is the squash merge of website PR [#373](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/373), which pins `zizmorcore/zizmor-action` to immutable commit `1b4550e929643b8b26a62303c6bd64814271a4f1` (v0.9.2). The duplicate PR [#354](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/354) was closed after #373 merged.
+- PR #373's exact-head Gateway CI, Quality syntax checks and Workflow Security Audit passed. The Codex review attempt did not complete because of the review usage limit; this is not recorded as a successful Codex review.
+- Exact-main runs on `f21aba5`: Gateway CI [48991146208](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146208), Preview Runtime Smoke [48991146187](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146187), Production Runtime Smoke [48991146143](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146143), Workflow Security Audit [48991146163](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146163), and OpenSSF Scorecard [48991146186](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146186) completed successfully.
+- Quality checks and GitHub Pages deployment [48991146188](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48991146188) was still in progress when this audit snapshot was written. Do not claim that run passed until its final status is read back.
+- The previous main SHA `0fb25c1f4f31b4be61ca241e7cb579f6f698e4d5` did pass Quality/Pages run [48976142720](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48976142720). That deployment job runs `scripts/verify-pages-publication.mjs`, which compares the SHA-256 of listed published assets—including `ai-workspace.html`, its CSS and JavaScript—to the source checkout. This is the verified Pages publication evidence for the Workspace static shell.
 
-## Current Production Gateway and D1 read-back
+## Production Gateway and D1 — source/runtime mismatch
 
-A direct Cloudflare API GET read-back on 2026-12-12 confirms:
+The latest recorded read-back on 2026-12-12 reports:
 
-- Worker `mr-siavash-ai-gateway`: active version **v15**, ID `baaa89bf-d25f-4710-996f-2f2d670b4111`, deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, 100% traffic.
-- Deployment annotation still names source commit `380aeeb3e61e65e172d178bf254669c95a805ab0`. The inspected runtime files `cloudflare/gateway/src/index.js` and `cloudflare/gateway/src/assistant-provider.js` remain byte-identical between that annotated source and current main; the newer main commits since the annotation changed documentation/workflows, not these runtime files.
-- Worker compatibility date is `2026-11-06`; observability and query-string redaction are enabled. The expected D1, Workers AI and public/admin binding names/types are present. Secret values were not requested or read.
-- Production D1 ledger still contains migrations 0001–0009, and the source migration directory also contains exactly 0001–0009. Only SELECT queries were used.
-- The last full Production Availability Monitor run remains [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451) on the 2026-12-10 mainline. PR #367 did not change Gateway runtime code or the monitor workflow, so it did not create a new monitor run. Do not describe that run as a 2026-12-12 probe.
+- Production Worker `mr-siavash-ai-gateway`: active version **v15**, ID `baaa89bf-d25f-4710-996f-2f2d670b4111`, deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, 100% traffic.
+- The active version's source annotation is `380aeeb3e61e65e172d178bf254669c95a805ab0`. A fresh source comparison in this audit found that current `main`'s `cloudflare/gateway/src/index.js` differs from that annotated source. `assistant-provider.js` is byte-identical, but this does not establish parity for the Gateway entry point.
+- The current source contains `cloudflare/gateway/src/hub-relay.js` and migration `0010_public_hub_query_relay.sql`. Both files are absent at the active Worker source annotation (GitHub contents lookup returned 404 there). The relay route therefore must not be described as deployed or production-active.
+- The last recorded Production D1 read-back lists migrations **0001–0009**. Current source now also contains migration **0010**. No evidence in this audit establishes that migration 0010 has been applied to Production.
+- Worker observability and query-string redaction were enabled in the last recorded read-back. Secret values were not requested or read.
+- The latest full Production Availability Monitor run recorded in the source checkpoint is [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451), on the 2026-12-10 mainline. It is not a 2026-12-12 monitor result.
 
 ## Remaining release and integration gates
 
-1. **Hub relay:** Website PR #361 and HUB PR #716 remain a paired draft contract. Do not merge either side alone. The local-first HUB route must be deployed to the configured owner runtime and pass owner pairing, scope, public-only data-boundary and negative tests first.
-2. **Preview:** the older 2026-12-03 snapshot reported Preview D1 migrations 0006–0008 outstanding and query-string redaction disabled. Preview has not been re-read or changed in this refresh; run the approved Preview release and authenticated acceptance before treating it as current.
-3. **Owner acceptance:** live HUB staging pairing, Telegram owner acceptance, connected Business account acceptance and physical Windows/Android acceptance remain separate gates.
-4. **Branch protection:** all four GitHub `main` branches were last observed unprotected. The connected GitHub integration cannot configure repository rulesets; the owner must set PR-required merges and required current-head checks in GitHub Settings.
+1. **HUB relay rollout:** Website PR #361 and paired HUB PR #716 were merged on 2026-12-11; they are no longer draft PRs. The source implementation exists, but live owner pairing and end-to-end acceptance remain open. The production Worker annotation lacks the relay module/updated entry point, and the last recorded Production D1 ledger lacks migration 0010. Keep the rollout gated until current Preview state is read back, pairing and negative tests pass on the same candidate, and the separate Production migration/deployment approval path is completed.
+2. **Preview:** the previous documented direct Preview read-back is older than this audit. The successful 2026-12-12 Preview Runtime Smoke run is evidence for its tested API probes only; it is not proof of relay pairing, migration 0010, or authenticated owner acceptance. Re-read Preview Worker version, source annotation, D1 ledger and query-string redaction before treating those as current.
+3. **Owner acceptance:** live HUB staging pairing, Telegram owner acceptance, connected Business account acceptance and physical Windows/Android acceptance remain separate gates. The website's Telegram links are not evidence of bot-side end-to-end acceptance.
+4. **Branch protection:** this repository's current `main` branch metadata reports `protected=false`; required-status-check enforcement is off and the required check list is empty. The repository rulesets endpoint returned an empty list. The detailed branch-protection endpoint returned 403 to the connected integration, and the available GitHub connector has no ruleset/branch-protection write action. An owner/admin must configure PR-required merges and current-head required checks in GitHub Settings, then verify enforcement with a test PR.
 
-No production Worker deployment, D1 migration, traffic change, setting, secret, Access policy, DNS, retention or production-data mutation was performed in this refresh.
-
+No Production Worker deployment, D1 migration, traffic change, setting, secret, Access policy, DNS, retention or production-data mutation was performed during this audit.
 ---
 
 # Current source and production checkpoint — 2026-12-10 UTC
