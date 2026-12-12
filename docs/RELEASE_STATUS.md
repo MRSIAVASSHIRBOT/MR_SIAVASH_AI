@@ -1,3 +1,35 @@
+# Current source and production checkpoint — 2026-12-12 UTC
+
+This checkpoint supersedes the 2026-12-10 source/CI snapshot below where it conflicts.
+
+## Current GitHub main and deployment evidence
+
+- Current `main`: `ed27c232dfec817498856e74951a5efcb524b4bc`.
+- PR #367 updated `actions/setup-node` from v7.1.0 to v7.2.0 using the verified immutable commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`. The update was merged and the exact-main CI, Gateway CI, Preview/Production runtime smoke, security audit and OpenSSF checks passed.
+- GitHub Pages deployment completed successfully in run [48975002153](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002153). Gateway CI [48975002106](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002106), Preview runtime smoke [48975002105](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002105), Production runtime smoke [48975002296](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002296), Workflow Security Audit [48975002195](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002195), and OpenSSF Scorecard [48975002108](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48975002108) all passed on this exact main SHA.
+- No Gateway source code, Worker binding, secret, route, D1 schema or traffic split changed in PR #367.
+
+## Current Production Gateway and D1 read-back
+
+A direct Cloudflare API GET read-back on 2026-12-12 confirms:
+
+- Worker `mr-siavash-ai-gateway`: active version **v15**, ID `baaa89bf-d25f-4710-996f-2f2d670b4111`, deployment `90387cec-a350-40a5-9ed2-80a5e5c53d2e`, 100% traffic.
+- Deployment annotation still names source commit `380aeeb3e61e65e172d178bf254669c95a805ab0`. The inspected runtime files `cloudflare/gateway/src/index.js` and `cloudflare/gateway/src/assistant-provider.js` remain byte-identical between that annotated source and current main; the newer main commits since the annotation changed documentation/workflows, not these runtime files.
+- Worker compatibility date is `2026-11-06`; observability and query-string redaction are enabled. The expected D1, Workers AI and public/admin binding names/types are present. Secret values were not requested or read.
+- Production D1 ledger still contains migrations 0001–0009, and the source migration directory also contains exactly 0001–0009. Only SELECT queries were used.
+- The last full Production Availability Monitor run remains [48405756451](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48405756451) on the 2026-12-10 mainline. PR #367 did not change Gateway runtime code or the monitor workflow, so it did not create a new monitor run. Do not describe that run as a 2026-12-12 probe.
+
+## Remaining release and integration gates
+
+1. **Hub relay:** Website PR #361 and HUB PR #716 remain a paired draft contract. Do not merge either side alone. The local-first HUB route must be deployed to the configured owner runtime and pass owner pairing, scope, public-only data-boundary and negative tests first.
+2. **Preview:** the older 2026-12-03 snapshot reported Preview D1 migrations 0006–0008 outstanding and query-string redaction disabled. Preview has not been re-read or changed in this refresh; run the approved Preview release and authenticated acceptance before treating it as current.
+3. **Owner acceptance:** live HUB staging pairing, Telegram owner acceptance, connected Business account acceptance and physical Windows/Android acceptance remain separate gates.
+4. **Branch protection:** all four GitHub `main` branches were last observed unprotected. The connected GitHub integration cannot configure repository rulesets; the owner must set PR-required merges and required current-head checks in GitHub Settings.
+
+No production Worker deployment, D1 migration, traffic change, setting, secret, Access policy, DNS, retention or production-data mutation was performed in this refresh.
+
+---
+
 # Current source and production checkpoint — 2026-12-10 UTC
 
 This checkpoint supersedes older main/source/Cloudflare status sections below. It distinguishes GitHub source, static Pages publication, active Production Worker, remote D1 migration state, and live acceptance. No secrets or row-level customer data were read.
