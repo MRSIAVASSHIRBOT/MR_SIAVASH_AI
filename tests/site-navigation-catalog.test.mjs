@@ -116,7 +116,7 @@ test("studio portfolio separates Gshop as a side project and includes EL_AGENT a
 });
 
 test("responsive drawer is grouped, keyboard-operable and progressively enhanced", () => {
-  for (const token of ["مسیرهای اصلی","پژوهش و مهندسی","محیط‌ها و ابزارها","پروفایل و ارتباط",
+  for (const token of ["شروع و کشف","یادگیری و مهندسی","ساخت و خلق","ابزار و آزمایش","پروژه، پروفایل و ارتباط",
     "role","dialog","aria-modal","aria-hidden","siteNavScrim","siteNavDrawer",
     "site-nav-group","site-nav-drawer-footer","site-nav-close"]) {
     assert.ok(navJs.includes(token), "missing navigation contract: " + token);
