@@ -125,6 +125,13 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(mainJs.includes("if(initialized)return"));
   assert.ok(navJs.includes("const $=(selector,root=document)=>root.querySelector(selector);"));
   assert.ok(navJs.includes("window.initSiteNavigation=navigation;"));
+  const groupOrder = ["مسیرهای اصلی","محیط‌ها و ابزارها","پژوهش و مهندسی","پروفایل و ارتباط"]
+    .map(title => navJs.indexOf('title:"' + title + '"'));
+  assert.ok(groupOrder.every(index => index >= 0), "all navigation groups must exist");
+  assert.deepEqual(groupOrder, [...groupOrder].sort((a,b) => a-b), "navigation groups follow the visitor journey");
+  assert.ok(mainJs.includes("void load()"), "shared navigation initializes before the first tap");
+  assert.ok(mainJs.includes("site-navigation-loading"));
+
   assert.ok(!navJs.includes("window.initSiteNavigation();"));
   assert.ok(navJs.includes('event.key==="Escape"'));
   assert.ok(navJs.includes('event.key!=="Tab"'));
