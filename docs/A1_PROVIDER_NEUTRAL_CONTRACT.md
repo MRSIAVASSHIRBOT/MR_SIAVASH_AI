@@ -11,13 +11,14 @@ Status: design contract only. No identity provider is selected, no consumer auth
 
 ## Authentication and session contract
 
-1. A future implementation must use OIDC Authorization Code + PKCE, with one approved provider selected only after the eligibility, privacy, cost and operational review.
-2. The server generates one-time state, nonce and PKCE verifier; callback validation checks all three plus issuer, audience, signature, expiry, not-before and key rotation.
+1. A future implementation must use OIDC Authorization Code + PKCE with S256 only; plain PKCE is not acceptable. One provider and one expected issuer are configured server-side after eligibility, privacy, cost and operational review.
+2. The server generates transaction-specific, one-time state, nonce and PKCE verifier, securely binds them to the initiating browser transaction, and consumes them once. Callback validation checks state, nonce, PKCE verifier, exact configured issuer, audience, signature, expiry, not-before and signing-key rotation before using any token. Validate the ID Token nonce before using any token or creating a session.
 3. The server maps the verified `(issuer, subject)` pair to an immutable internal principal. Client-supplied user IDs are never accepted as ownership inputs.
 4. The browser receives only an opaque random session cookie named `__Host-mr_session`. It must be Secure, HttpOnly, SameSite=Lax (or stricter), Path=/, and omit Domain. Session records and provider tokens remain server-side.
 5. Rotate session identifiers after authentication and privilege changes. Enforce idle and absolute expiry, revocation, logout and account-disabled checks on every protected request.
 6. State-changing cookie-authenticated requests require a synchronizer CSRF token, strict Origin validation and an explicit content type. The CSRF token may be held in memory; it is not an authentication credential.
-7. Identity/session responses use `Cache-Control: no-store`. Callback query values, cookies, CSRF values and provider tokens must be excluded from application logs, analytics and error reports.
+7. Identity/session responses use `Cache-Control: no-store`. Callback query values, cookies, CSRF values and provider tokens must be excluded from application logs, analytics and error reports. Reject open redirects and use a fixed same-origin post-login path allowlist.
+8. The initial release supports one fixed authorization server. If multi-provider or multi-issuer support is later introduced, implement an explicit authorization-server mix-up defense (for example, validate the authorization response issuer parameter as specified by RFC 9207, or use distinct redirect URIs) before enabling it.
 
 Bearer tokens in browser JavaScript, localStorage, IndexedDB, URLs, service-worker caches or analytics are prohibited for this BFF design.
 
@@ -62,6 +63,11 @@ No consumer account data is to be collected until a privacy notice and retention
 - Apply same-origin allowlists; do not use wildcard credentialed CORS.
 - Avoid open redirects: post-login destinations must be relative same-origin paths from a fixed allowlist.
 - Recovery and account linking are not specified as live capabilities; do not expose them until separately reviewed and tested.
+
+## Normative security reference
+
+- IETF [RFC 9700 — Best Current Practice for OAuth 2.0 Security](https://www.rfc-editor.org/rfc/rfc9700.html), especially Sections 2.1.1, 4.5, 4.7 and 4.8. It requires PKCE for public clients, recommends it for confidential clients, specifies S256 as the non-disclosing challenge method, and requires transaction-specific binding and CSRF protections. The implementation must follow the RFC rather than treating this summary as a substitute for it.
+- IETF [RFC 9207 — OAuth 2.0 Authorization Server Issuer Identification](https://www.rfc-editor.org/rfc/rfc9207.html) if multiple authorization servers are ever supported.
 
 ## Release gates
 
