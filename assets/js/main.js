@@ -1,5 +1,37 @@
 (()=>{"use strict";const root=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-function theme(){if(document.querySelector("script[data-visual-themes]"))return;const script=document.createElement("script");script.src="./assets/js/visual-themes.js";script.async=true;script.dataset.visualThemes="1";document.head.append(script)}
+function theme(){
+ const b=$("#themeToggle"),palette=store.get("mrsiavash-palette","classic");
+ const colors={classic:{dark:"#111820",light:"#f1eee8"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
+ root.dataset.palette=["classic","boy","girl"].includes(palette)?palette:"classic";
+ if(root.dataset.palette!=="classic"&&!document.querySelector('link[data-visual-themes-css]')){
+  const link=document.createElement("link");link.rel="stylesheet";link.href="./assets/css/"+"visual-themes.css";link.dataset.visualThemesCss="1";document.head.append(link);
+ }
+ const syncBrowser=()=>{const meta=$('meta[name="theme-color"]');if(meta)meta.content=(colors[root.dataset.palette]||colors.classic)[root.dataset.theme==="light"?"light":"dark"]};
+ const applyMode=mode=>{
+  const light=mode==="light";root.dataset.theme=light?"light":"dark";
+  if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const icon=$("[data-theme-icon]",b);if(icon)icon.textContent=light?"☾":"☼"}
+  syncBrowser();
+ };
+ applyMode(store.get("mrsiavash-theme","dark")==="light"?"light":"dark");
+ b?.addEventListener("click",()=>{const mode=root.dataset.theme==="dark"?"light":"dark";applyMode(mode);store.set("mrsiavash-theme",mode)});
+ const actions=$(".header-actions");
+ if(!actions||$("#visualThemeLoad"))return;
+ const trigger=document.createElement("button");trigger.type="button";trigger.id="visualThemeLoad";trigger.className="icon-button";trigger.setAttribute("aria-label","انتخاب تم سایت");trigger.title="انتخاب تم";
+ const glyph=document.createElement("span");glyph.setAttribute("aria-hidden","true");glyph.textContent="◈";trigger.append(glyph);
+ actions.insertBefore(trigger,b||actions.firstChild);
+ trigger.addEventListener("click",()=>{
+  if(trigger.disabled)return;
+  trigger.disabled=true;
+  const script=document.createElement("script");script.src="./assets/js/"+"visual-themes.js";script.async=true;script.dataset.visualThemes="1";
+  script.onload=()=>{
+   const picker=$("#visualThemePicker");
+   if(picker){trigger.remove();picker.open=true;picker.querySelector("summary")?.focus()}
+   else{trigger.disabled=false;script.remove()}
+  };
+  script.onerror=()=>{trigger.disabled=false;script.remove()};
+  document.head.append(script);
+ });
+}
 function navigation(){
  const toggle=$("#menuToggle");
  if(!toggle)return;
