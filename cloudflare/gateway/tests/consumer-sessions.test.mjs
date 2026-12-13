@@ -13,13 +13,13 @@ const IDENTITY={issuer:"https://identity.example.test",subject:"subject-123"};
 const NOW=Date.parse("2026-12-14T12:00:00.000Z")/1000;
 
 class SessionD1 {
- constructor(){this.user={id:USER,status:"active"};this.session=null;this.identityExists=true;}
+ constructor(){this.user={id:USER,status:"active"};this.session=null;this.identityExists=true;this.identity={issuer:"https://identity.example.test",subject:"subject-123"};}
  prepare(sql){
   const db=this;let params=[];
   return {
    bind(...values){params=values;return this;},
    async first(){
-    if(sql.includes("FROM auth_identities i JOIN users u"))return db.identityExists&&db.user.status==="active"?{id:db.user.id}:null;
+    if(sql.includes("FROM auth_identities i JOIN users u")){const [issuer,subject]=params;return db.identityExists&&issuer===db.identity.issuer&&subject===db.identity.subject&&db.user.status==="active"?{id:db.user.id}:null;}
     if(sql.includes("FROM consumer_sessions s JOIN users u")){
      const [hash,idle,absolute]=params,row=db.session;
      if(!row||row.session_hash!==hash||row.revoked_at!==null||row.idle_expires_at<=idle||row.absolute_expires_at<=absolute||db.user.status!=="active")return null;
@@ -29,8 +29,8 @@ class SessionD1 {
    },
    async run(){
     if(sql.startsWith("INSERT INTO consumer_sessions")){
-     const [session_hash,user_id,csrf_token_hash,created_at,last_seen_at,idle_expires_at,absolute_expires_at,revoked_at]=params;
-     db.session={session_hash,user_id,csrf_token_hash,created_at,last_seen_at,idle_expires_at,absolute_expires_at,revoked_at};
+     const [session_hash,user_id,csrf_token_hash,created_at,last_seen_at,idle_expires_at,absolute_expires_at]=params;
+     db.session={session_hash,user_id,csrf_token_hash,created_at,last_seen_at,idle_expires_at,absolute_expires_at,revoked_at:null};
      return {meta:{changes:1}};
     }
     if(sql.startsWith("UPDATE consumer_sessions SET last_seen_at")){
