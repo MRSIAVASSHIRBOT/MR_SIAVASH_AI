@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
-const [home,map,css,js,nav,sitemap,index,worker,manifest]=await Promise.all([
+const [home,map,css,js,nav,sitemap,index,worker,manifest,mapCss]=await Promise.all([
 "index.html","site-map.html","assets/css/public-design-system.css","assets/js/site-experience.js",
-"assets/js/site-navigation.js","sitemap.xml","agent-index.json","sw.js","scripts/verify-pages-publication.mjs"
+"assets/js/site-navigation.js","sitemap.xml","agent-index.json","sw.js","scripts/verify-pages-publication.mjs","assets/css/site-map.css"
 ].map(read));
 test("home page has one primary action and evidence-based trust links",()=>{
 const hero=home.slice(home.indexOf('<section class="hero"'),home.indexOf("</section>"));
@@ -43,6 +43,9 @@ for(const [href,key] of [
  assert.ok(map.includes('href="'+href+'"'), "site map missing "+href);
 }
 assert.ok(nav.includes("group.description"));
-assert.ok(css.includes(".site-sitemap-group p"));
+assert.ok(map.includes("assets/css/site-map.css"));
+assert.ok(manifest.includes("assets/css/site-map.css"));
+assert.ok(worker.includes('"./assets/css/site-map.css"'));
+assert.ok(mapCss.includes(".site-sitemap-group p"));
 assert.ok(nav.includes("site-nav-group-description"));
 });
