@@ -10,14 +10,14 @@ test("active site stylesheet defines the graphite and mineral-blue system for da
   assert.match(css, /--bg:\s*#111820/);
   assert.match(css, /--surface:\s*#192532/);
   assert.match(css, /--text:\s*#edf1f4/);
-  assert.match(css, /--accent:\s*#9eb9d2/);
-  assert.match(css, /--accent-strong:\s*#d3e1ed/);
+  assert.match(css, /--accent:\s*#82b99a/);
+  assert.match(css, /--accent-strong:\s*#b7dfc8/);
   assert.match(css, /--bg:\s*#f1eee8/);
-  assert.match(css, /--accent:\s*#3e5e7d/);
+  assert.match(css, /--accent:\s*#477a67/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /forced-colors:\s*active/);
-  assert.match(css, /--copper:\s*#bd8c6b/);
+  assert.match(css, /--copper:\s*#82b99a/);
 });
 
 test("privacy page uses the same application shell, theme control, navigation and footer", async () => {
