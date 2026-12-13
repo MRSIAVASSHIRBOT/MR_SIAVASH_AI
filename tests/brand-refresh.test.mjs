@@ -44,7 +44,7 @@ test("global favicon and 404 route use the graphite and restrained green identit
   const notFound = await readFile(new URL("../404.html", import.meta.url), "utf8");
   assert.match(favicon, /fill="#111820"/);
   assert.match(favicon, /fill="#edf1f4"/);
-  assert.match(favicon, /stroke="#bd8c6b"/);
+  assert.match(favicon, /stroke="#82b99a"/);
   assert.match(notFound, /name="theme-color" content="#111820"/);
   assert.match(notFound, /href="\.\/privacy\.html">حریم خصوصی<\/a>/);
 });
