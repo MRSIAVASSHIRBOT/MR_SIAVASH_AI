@@ -145,11 +145,22 @@ async function auditPage(page, route) {
         hidden: drawer?.getAttribute("aria-hidden") === "true",
         linkCount: links.length,
         focusClose: document.activeElement?.classList.contains("site-nav-close") === true,
-        groupedSections: drawer?.querySelectorAll(".site-nav-group").length || 0
+        groupedSections: drawer?.querySelectorAll(".site-nav-group").length || 0,
+        drawerBounds: (() => {
+          if (!drawer) return null;
+          const rect = drawer.getBoundingClientRect();
+          return { left: Math.round(rect.left), right: Math.round(rect.right), top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
+        })(),
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        documentWidth: document.documentElement.scrollWidth
       };
     });
     if (!opened.visible || !opened.modal || !opened.expanded || opened.hidden ||
-        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose) {
+        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose ||
+        !opened.drawerBounds || opened.drawerBounds.left < -1 ||
+        opened.drawerBounds.right > opened.viewport.width + 1 ||
+        opened.drawerBounds.top < -1 || opened.drawerBounds.bottom > opened.viewport.height + 1 ||
+        opened.documentWidth > opened.viewport.width + 1) {
       throw new Error(route + ": grouped navigation did not open with the expected accessible state: " +
         JSON.stringify(opened));
     }
@@ -198,6 +209,78 @@ async function auditPage(page, route) {
       throw new Error(route + ": menu trigger did not toggle the drawer closed: " +
         JSON.stringify(toggleClosed));
     }
+  }
+
+  // Verify the on-demand theme chooser is complete, viewport-contained and persistent.
+  if (route === "index.html") {
+    const originalTheme = await page.evaluate(() => ({
+      palette: localStorage.getItem("mrsiavash-palette"),
+      mode: localStorage.getItem("mrsiavash-theme")
+    }));
+    const themeLoader = page.locator("#visualThemeLoad");
+    if (await themeLoader.count() !== 1) {
+      throw new Error("homepage is missing the visual theme chooser trigger");
+    }
+    await themeLoader.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#visualThemePicker")?.open === true
+    , null, { timeout: 8000 });
+    const themeChoices = await page.evaluate(() => {
+      const picker = document.querySelector("#visualThemePicker");
+      const menu = picker?.querySelector(".visual-theme-menu");
+      const rect = menu?.getBoundingClientRect();
+      return {
+        options: [...(picker?.querySelectorAll("[data-theme-choice]") || [])].map(item => item.dataset.themeChoice),
+        menuBounds: rect ? { left: Math.round(rect.left), right: Math.round(rect.right) } : null,
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth
+      };
+    });
+    if (JSON.stringify(themeChoices.options) !== JSON.stringify(["classic","boy","girl"]) ||
+        !themeChoices.menuBounds || themeChoices.menuBounds.left < -1 ||
+        themeChoices.menuBounds.right > themeChoices.viewport + 1 ||
+        themeChoices.documentWidth > themeChoices.viewport + 1) {
+      throw new Error("visual theme chooser is clipped or incomplete: " + JSON.stringify(themeChoices));
+    }
+    await page.locator('[data-theme-choice="boy"]').click();
+    const selectedBoy = await page.evaluate(() => ({
+      palette: document.documentElement.dataset.palette,
+      saved: localStorage.getItem("mrsiavash-palette")
+    }));
+    if (selectedBoy.palette !== "boy" || selectedBoy.saved !== "boy") {
+      throw new Error("boy palette did not persist: " + JSON.stringify(selectedBoy));
+    }
+    await page.locator("#themeToggle").click();
+    const independentMode = await page.evaluate(() => ({
+      palette: document.documentElement.dataset.palette,
+      mode: document.documentElement.dataset.theme,
+      savedMode: localStorage.getItem("mrsiavash-theme")
+    }));
+    if (independentMode.palette !== "boy" || !["light","dark"].includes(independentMode.mode) ||
+        independentMode.savedMode !== independentMode.mode) {
+      throw new Error("light/dark toggle changed or failed to preserve the selected palette: " +
+        JSON.stringify(independentMode));
+    }
+    await page.reload({ waitUntil: "load" });
+    await page.waitForFunction(() => document.documentElement.dataset.palette === "boy", null, { timeout: 8000 });
+    const persisted = await page.evaluate(() => ({
+      palette: document.documentElement.dataset.palette,
+      saved: localStorage.getItem("mrsiavash-palette")
+    }));
+    if (persisted.palette !== "boy" || persisted.saved !== "boy") {
+      throw new Error("visual theme was not restored after reload: " + JSON.stringify(persisted));
+    }
+    await page.evaluate(original => {
+      if (original.palette === null) localStorage.removeItem("mrsiavash-palette");
+      else localStorage.setItem("mrsiavash-palette", original.palette);
+      if (original.mode === null) localStorage.removeItem("mrsiavash-theme");
+      else localStorage.setItem("mrsiavash-theme", original.mode);
+      document.documentElement.dataset.palette = original.palette || "classic";
+      document.documentElement.dataset.theme = original.mode || "dark";
+    }, originalTheme);
+    await page.locator("#visualThemeLoad").click();
+    await page.waitForFunction(() => document.querySelector("#visualThemePicker")?.open === true, null, { timeout: 8000 });
+    await page.locator("#visualThemePicker > summary").click();
   }
 
   // Serve axe from the same origin so the site's strict script-src 'self' policy remains enforced.
@@ -388,6 +471,25 @@ async function auditPage(page, route) {
         viewport: window.innerWidth,
         height: window.innerHeight,
         document: document.documentElement.scrollWidth,
+        header: (() => {
+          const brand = document.querySelector(".brand");
+          const actions = document.querySelector(".header-actions");
+          const nav = document.querySelector(".main-nav");
+          const toggle = document.querySelector("#menuToggle");
+          const rect = element => {
+            if (!element) return null;
+            const box = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return { left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), bottom: Math.round(box.bottom), visible: style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0 };
+          };
+          return {
+            ready: document.documentElement.classList.contains("site-navigation-ready"),
+            loading: document.documentElement.classList.contains("site-navigation-loading"),
+            brand: rect(brand), actions: rect(actions), nav: rect(nav), toggle: rect(toggle),
+            headerScrollWidth: document.querySelector(".header-inner")?.scrollWidth || 0,
+            headerClientWidth: document.querySelector(".header-inner")?.clientWidth || 0
+          };
+        })(),
         internalOverflowElements,
         rootMetrics: {
           html: metrics(document.documentElement),
@@ -414,6 +516,42 @@ async function auditPage(page, route) {
     if (measurement.document > measurement.viewport || measurement.contentOverflowElements.length) {
       findings.push("responsive overflow at " + viewport.width + "x" + viewport.height +
         " (" + viewport.label + "): " + JSON.stringify(measurement));
+    }
+    if (measurement.header?.ready) {
+      if (viewport.width <= 1060) {
+        if (measurement.header.nav?.visible) {
+          findings.push("mobile/tablet primary links should be collapsed into the grouped drawer at " + viewport.width + "px");
+        }
+        if (!measurement.header.toggle?.visible) {
+          findings.push("mobile/tablet navigation trigger is not visible at " + viewport.width + "px");
+        }
+        if (measurement.header.brand && measurement.header.actions &&
+            Math.abs(measurement.header.brand.top - measurement.header.actions.top) > 4) {
+          findings.push("mobile header brand and controls wrapped onto separate rows at " + viewport.width + "px: " +
+            JSON.stringify(measurement.header));
+        }
+      } else {
+        if (!measurement.header.nav?.visible || measurement.header.toggle?.visible) {
+          findings.push("desktop navigation layout is not in its expanded state at " + viewport.width + "px: " +
+            JSON.stringify(measurement.header));
+        }
+      }
+    }
+    if (route === "index.html" && await page.locator("#visualThemePicker").count()) {
+      const summary = page.locator("#visualThemePicker > summary");
+      await summary.click();
+      const bounds = await page.locator(".visual-theme-menu").evaluate(menu => {
+        const rect = menu.getBoundingClientRect();
+        return {
+          left: Math.round(rect.left), right: Math.round(rect.right),
+          viewport: window.innerWidth, documentWidth: document.documentElement.scrollWidth
+        };
+      });
+      if (bounds.left < -1 || bounds.right > bounds.viewport + 1 ||
+          bounds.documentWidth > bounds.viewport + 1) {
+        findings.push("visual theme menu leaves the viewport at " + viewport.width + "px: " + JSON.stringify(bounds));
+      }
+      await summary.click();
     }
   }
   const mobileWidth = responsiveMeasurements.find(item => item.viewport === 390);
