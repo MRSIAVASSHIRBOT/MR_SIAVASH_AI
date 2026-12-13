@@ -25,3 +25,23 @@ assert.ok(css.includes("font-size:clamp(16px"));assert.ok(css.includes("@media(m
 test("new shared routes are cached offline in service worker v94",()=>{
 assert.match(worker,/CACHE_NAME = CACHE_PREFIX \+ "v94"/);for(const p of ["./site-map.html","./og-image.svg","./assets/js/site-experience.js"])assert.ok(worker.includes('"'+p+'"'),p);assert.match(nav,/site-map\.html/);
 });
+test("navigation and human sitemap use the same five task-oriented journeys",()=>{
+assert.equal((nav.match(/title:"/g)||[]).length,5);
+assert.equal((map.match(/class="site-sitemap-group"/g)||[]).length,5);
+for(const [href,key] of [
+["./site-map.html","site-map"],["./academy.html","academy"],["./python.html","python"],
+["./ai-engineering.html","ai-engineering"],["./software-engineering.html","software-engineering"],
+["./cybersecurity.html","cybersecurity"],["./ai-workspace.html","ai-workspace"],
+["./content.html","content"],["./studio.html","studio"],["./subtitle-studio.html","subtitle-studio"],
+["./academy-content-studio.html","academy-content-studio"],["./tools.html","tools"],
+["./json-workbench.html","json-workbench"],["./lab.html","lab"],["./agent.html","agent"],
+["./projects.html","projects"],["./identity.html","identity"],["./contact.html","contact"],
+["./privacy.html","privacy"]
+]){
+ assert.ok(nav.includes(href), "navigation missing "+href);
+ assert.ok(nav.includes('"'+key+'"'), "navigation key missing "+key);
+ assert.ok(map.includes('href="'+href+'"'), "site map missing "+href);
+}
+assert.ok(nav.includes("group.description"));
+assert.ok(nav.includes("site-nav-group-description"));
+});
