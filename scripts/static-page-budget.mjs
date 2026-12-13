@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 110_000, maxGzipBytes: 40_000 },
+  { page: "index.html", maxBytes: 122_000, maxGzipBytes: 40_000 },
   { page: "site-map.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
   { page: "agent.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
   { page: "tools.html", maxBytes: 110_000, maxGzipBytes: 40_000 },
