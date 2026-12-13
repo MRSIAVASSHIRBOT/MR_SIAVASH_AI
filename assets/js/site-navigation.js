@@ -164,7 +164,6 @@ function navigation(){
  };
  window.openSiteNavigation=open;
  window.closeSiteNavigation=close;
- toggle.addEventListener("click",()=>drawer.classList.contains("is-open")?close():open());
  closeButton.addEventListener("click",()=>close());
  scrim.addEventListener("click",()=>close());
  drawer.addEventListener("click",event=>{
