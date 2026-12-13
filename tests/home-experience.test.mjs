@@ -50,10 +50,10 @@ test("visual theme picker offers three saved palettes and two custom light/dark 
   for (const id of ["classic", "boy", "girl"]) {
     assert.ok(mainJs.includes('id:"' + id + '"'), "missing theme option: " + id);
   }
-  assert.match(css, /:root\\[data-palette="boy"\\]/);
-  assert.match(css, /:root\\[data-palette="girl"\\]/);
-  assert.match(css, /:root\\[data-theme="light"\\]\\[data-palette="boy"\\]/);
-  assert.match(css, /:root\\[data-theme="light"\\]\\[data-palette="girl"\\]/);
-  assert.match(css, /visual-theme-option\\[aria-pressed="true"\\]/);
-  assert.match(css, /@media\\(max-width:560px\\)/);
+  assert.match(css, /:root\[data-palette="boy"\]/);
+  assert.match(css, /:root\[data-palette="girl"\]/);
+  assert.match(css, /:root\[data-theme="light"\]\[data-palette="boy"\]/);
+  assert.match(css, /:root\[data-theme="light"\]\[data-palette="girl"\]/);
+  assert.match(css, /visual-theme-option\[aria-pressed="true"\]/);
+  assert.match(css, /@media\(max-width:560px\)/);
 });
