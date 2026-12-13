@@ -18,8 +18,8 @@ test("homepage uses the same self-contained site visual system as public routes"
 test("site visual system has dark and light mineral palettes with a restrained copper accent", () => {
   assert.match(css, /--bg:\s*#111820/);
   assert.match(css, /--surface:\s*#192532/);
-  assert.match(css, /--accent:\s*#9eb9d2/);
-  assert.match(css, /--copper:\s*#bd8c6b/);
+  assert.match(css, /--accent:\s*#82b99a/);
+  assert.match(css, /--copper:\s*#82b99a/);
   assert.match(css, /:root\[data-theme="light"\]/);
   assert.match(css, /--bg:\s*#f1eee8/);
 });
