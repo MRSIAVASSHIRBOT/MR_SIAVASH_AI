@@ -144,7 +144,7 @@ function navigation(){
   toggle.setAttribute("aria-expanded","false");
   toggle.setAttribute("aria-label","بازکردن فهرست بخش‌ها");
   document.body.classList.remove("site-menu-open");
-  if(restoreFocus)toggle.focus();
+  if(restoreFocus)toggle.focus({preventScroll:true});
  };
  const open=()=>{
   drawer.inert=false;
@@ -154,7 +154,9 @@ function navigation(){
   toggle.setAttribute("aria-expanded","true");
   toggle.setAttribute("aria-label","بستن فهرست بخش‌ها");
   document.body.classList.add("site-menu-open");
-  closeButton.focus();
+  // Flush visibility before moving focus into the newly opened drawer.
+  void drawer.offsetWidth;
+  closeButton.focus({preventScroll:true});
  };
  window.openSiteNavigation=open;
  window.closeSiteNavigation=close;
@@ -169,7 +171,7 @@ function navigation(){
   if(event.key==="Escape"){event.preventDefault();close();return}
   if(event.key!=="Tab")return;
   const items=focusable();
-  if(!items.length){event.preventDefault();closeButton.focus();return}
+  if(!items.length){event.preventDefault();closeButton.focus({preventScroll:true});return}
   const first=items[0],last=items[items.length-1];
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
