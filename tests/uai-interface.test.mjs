@@ -78,7 +78,7 @@ test("llms guide, sitemap, navigation, and service worker expose the same UAI en
   assert.match(sitemap, /\/agent\.html/);
   assert.match(home, /agent\.html/);
   assert.ok(navigation.includes("رابط عامل‌ها UAI"));
-  assert.match(worker, /CACHE_PREFIX \+ "v89"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v90"/);
   assert.match(worker, /\.well-known\/agent-interface\.json/);
   assert.match(worker, /new URL\("\.\/agent\.html"/);
 });
@@ -92,7 +92,7 @@ test("public pages share one canonical design stylesheet and UAI is in quality c
   ]);
   assert.match(agent, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(agent, /site-visual-system\.css|site-visual-compact\.css/);
-  assert.match(visual, /--bg: #111820/);
+  assert.match(visual, /--bg:\s*#07131a/);
   assert.match(visual, /body\[data-page="agent"\]/);
   assert.match(budget, /page: "agent\.html"/);
   assert.match(audit, /"agent\.html"/);

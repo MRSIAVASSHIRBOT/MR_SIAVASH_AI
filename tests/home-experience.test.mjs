@@ -16,12 +16,12 @@ test("homepage uses the same self-contained site visual system as public routes"
   assert.match(css, /map-center/);
 });
 test("site visual system has dark and light graphite palettes with a restrained green accent", () => {
-  assert.match(css, /--bg:\s*#111820/);
-  assert.match(css, /--surface:\s*#192532/);
-  assert.match(css, /--accent:\s*#82b99a/);
-  assert.match(css, /--copper:\s*#82b99a/);
+  assert.match(css, /--bg:\s*#07131a/);
+  assert.match(css, /--surface:\s*#102630/);
+  assert.match(css, /--accent:\s*#42c8d8/);
+  assert.match(css, /--copper:\s*#70dce7/);
   assert.match(css, /:root\[data-theme="light"\]/);
-  assert.match(css, /--bg:\s*#f1eee8/);
+  assert.match(css, /--bg:\s*#f2f8f9/);
 });
 test("site visual system respects reduced motion, focus and high contrast settings", () => {
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
@@ -29,8 +29,8 @@ test("site visual system respects reduced motion, focus and high contrast settin
   assert.match(css, /focus-visible/);
   assert.match(css, /transition-duration:\s*\.01ms/);
 });
-test("both visual layers are included in offline shell v89", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+test("both visual layers are included in offline shell v90", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-compact\.css"/);

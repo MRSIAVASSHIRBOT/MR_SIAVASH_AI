@@ -32,30 +32,30 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v89", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+test("offline shell precaches the shared stylesheet and advances to cache v90", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });
 
 
-test("global favicon and 404 route use the graphite and restrained green identity", async () => {
+test("global favicon and 404 route use the adaptive cyan identity", async () => {
   const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
   const notFound = await readFile(new URL("../404.html", import.meta.url), "utf8");
-  assert.match(favicon, /fill="#111820"/);
-  assert.match(favicon, /fill="#edf1f4"/);
-  assert.match(favicon, /stroke="#82b99a"/);
-  assert.match(notFound, /name="theme-color" content="#111820"/);
+  assert.match(favicon, /fill="#07131a"/);
+  assert.match(favicon, /fill="#eaf5f7"/);
+  assert.match(favicon, /stroke="#42c8d8"/);
+  assert.match(notFound, /name="theme-color" content="#07131a"/);
   assert.match(notFound, /href="\.\/privacy\.html">حریم خصوصی<\/a>/);
 });
 
 test("all page families use the graphite browser chrome with restrained green accent", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
-  assert.equal(manifest.theme_color, "#111820");
-  assert.equal(manifest.background_color, "#111820");
+  assert.equal(manifest.theme_color, "#07131a");
+  assert.equal(manifest.background_color, "#07131a");
   for (const file of ["index.html", "404.html", "privacy.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-    assert.match(html, /<meta\s+name="theme-color"\s+content="#111820"/i);
+    assert.match(html, /<meta\s+name="theme-color"\s+content="#07131a"/i);
     assert.match(html, /<meta\s+name="color-scheme"\s+content="dark light"/i);
   }
 });

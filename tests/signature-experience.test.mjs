@@ -25,10 +25,10 @@ test("active homepage uses the unified mineral-blue layer while workspace routes
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.doesNotMatch(home, /href="\.\/foundation\.css"|href="\.\/brand-refresh\.css"/);
-  assert.match(home, /name="theme-color" content="#111820"/);
+  assert.match(home, /name="theme-color" content="#07131a"/);
   assert.match(index, /href="\.\/foundation\.css"/);
   assert.ok(index.indexOf("foundation.css") > index.indexOf("studio.css"));
-  assert.match(index, /name="theme-color" content="#111820"/);
+  assert.match(index, /name="theme-color" content="#07131a"/);
   for (const html of [python, academy]) {
     assert.match(html, /href="\.\/atelier\.css"/);
     assert.ok(html.indexOf("studio.css") < html.indexOf("experience-next.css"));
@@ -56,7 +56,7 @@ test("atelier respects mobile, touch, keyboard, reduced motion and forced colors
 });
 
 test("offline shell retains subpage atelier styles with cache version 67", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   assert.match(sw, /"\.\/atelier\.css"/);
   assert.doesNotMatch(sw, /"\.\/experience-signature\.css"/);
 });

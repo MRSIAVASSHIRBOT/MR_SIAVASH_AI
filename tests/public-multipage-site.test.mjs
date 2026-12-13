@@ -131,23 +131,23 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
 test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
   const normalizedCss = css.replace(/\s+/g, "");
   for (const token of [
-    "--bg:#111820",
+    "--bg:#07131a",
     "--surface:#192532",
     "--surface-2:#22313f",
     "--line:rgba(195,209,224,.15)",
     "--text:#edf1f4",
     "--muted:#b7c3cf",
-    "--accent:#82b99a",
-    "--accent-strong:#b7dfc8",
-    "--copper:#82b99a",
+    "--accent:#42c8d8",
+    "--accent-strong:#91edf2",
+    "--copper:#70dce7",
   ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\s*\(\s*max-width:\s*720px\s*\)/);
   assert.match(css, /min-height:\s*45px/);
 });
 
-test("service worker v89 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+test("service worker v90 precaches all active public pages and privacy assets", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   for (const path of [
     "learn.html",
     "projects.html",
@@ -216,8 +216,8 @@ test("PWA manifest opens the active homepage with Persian RTL metadata", () => {
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
-  assert.equal(manifest.theme_color, "#111820");
-  assert.equal(manifest.background_color, "#111820");
+  assert.equal(manifest.theme_color, "#07131a");
+  assert.equal(manifest.background_color, "#07131a");
 });
 
 test("learning paths link to practical courses and use inline SVG icons", () => {
