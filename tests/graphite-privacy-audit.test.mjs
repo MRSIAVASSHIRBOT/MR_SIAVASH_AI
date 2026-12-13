@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
-test("active site stylesheet defines the graphite and mineral-blue system for dark and light themes", async () => {
+test("active site stylesheet defines the graphite and restrained-green system for dark and light themes", async () => {
   const css = await read("assets/css/public-design-system.css");
   assert.match(css, /--bg:\s*#111820/);
   assert.match(css, /--surface:\s*#192532/);
