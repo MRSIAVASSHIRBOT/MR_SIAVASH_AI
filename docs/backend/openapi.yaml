@@ -15,6 +15,7 @@ tags:
   - name: System
   - name: Modules
   - name: Workspace
+  - name: Identity
   - name: AI
   - name: Support
   - name: Admin
@@ -722,13 +723,175 @@ paths:
                 $ref: "#/components/schemas/ModuleCollection"
         "400":
           $ref: "#/components/responses/BadRequest"
+  /auth/login:
+    get:
+      tags: [Identity]
+      operationId: beginConsumerLogin
+      summary: Begin the configured identity-provider authorization flow
+      description: |
+        PLANNED ONLY — not implemented or deployed. The Worker selects a single
+        approved provider and exact issuer from server configuration, creates
+        transaction-bound one-time state and nonce values, uses Authorization
+        Code with PKCE S256, and redirects to that provider. No provider is
+        currently selected. Never accept a callback-selected issuer.
+      x-implementation-status: planned-not-live
+      security: []
+      responses:
+        "302":
+          description: Redirect to the configured identity provider.
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /auth/callback:
+    get:
+      tags: [Identity]
+      operationId: completeConsumerLogin
+      summary: Validate the identity-provider callback
+      description: |
+        PLANNED ONLY — not implemented or deployed. Validate one-time state,
+        nonce, PKCE S256 exchange, exact configured issuer, audience, signature,
+        expiry, not-before and subject. Validate nonce before using any token.
+        Consume the transaction once and reject replay. Create or resolve an
+        internal principal only after full verification; never accept an owner
+        ID from browser input. Callback parameters and provider tokens must
+        not be logged. Follow IETF RFC 9700; if multiple issuers are introduced,
+        implement RFC 9207 issuer identification or distinct redirect URIs.
+      x-implementation-status: planned-not-live
+      security: []
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      responses:
+        "302":
+          description: Redirect to a same-origin post-login destination after successful validation.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /auth/session:
+    get:
+      tags: [Identity]
+      operationId: getConsumerSession
+      summary: Read the current consumer session state
+      description: |
+        PLANNED ONLY — not implemented or deployed. Reads an opaque server-side
+        session identified only by the Secure, HttpOnly cookie. Responses are
+        no-store. The CSRF token is short-lived and held in memory by the client;
+        it is not an authentication credential.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      responses:
+        "200":
+          description: Current authenticated principal and session metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerSession"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/logout:
+    post:
+      tags: [Identity]
+      operationId: endConsumerSession
+      summary: Revoke the current consumer session
+      description: |
+        PLANNED ONLY — not implemented or deployed. Requires same-origin
+        cookie authentication and a synchronizer CSRF token. Revokes the
+        server-side session and expires the session cookie.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyRequest"
+      responses:
+        "204":
+          description: Session revoked and cookie expired.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: CSRF validation failed.
+  /me/profile:
+    get:
+      tags: [Identity]
+      operationId: getMyProfile
+      summary: Read the authenticated user's minimal private profile
+      description: |
+        PLANNED ONLY — not implemented or deployed. The principal is derived
+        from the verified server-side session. The response contains only
+        user-selected display preferences, not provider tokens or unnecessary
+        identity claims.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      responses:
+        "200":
+          description: Minimal private profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Identity]
+      operationId: updateMyProfile
+      summary: Update allowed fields in the authenticated user's profile
+      description: |
+        PLANNED ONLY — not implemented or deployed. Only explicitly allowlisted
+        fields may be changed. Unknown fields and client-supplied principal IDs
+        are rejected. Requires same-origin CSRF validation.
+      x-implementation-status: planned-not-live
+      security:
+        - cookieSession: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string, minLength: 32, maxLength: 512 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsumerProfilePatch"
+      responses:
+        "200":
+          description: Updated minimal private profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsumerProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: CSRF validation failed.
   /me/tasks:
     get:
       tags: [Workspace]
       operationId: listMyTasks
+      x-implementation-status: planned-not-live
       summary: List tasks belonging to the authenticated user
       security:
-        - bearerAuth: []
+        - cookieSession: []
       parameters:
         - in: query
           name: cursor
@@ -757,8 +920,9 @@ paths:
       tags: [Workspace]
       operationId: createMyTask
       summary: Create a task for the authenticated user
+      x-implementation-status: planned-not-live
       security:
-        - bearerAuth: []
+        - cookieSession: []
       parameters:
         - in: header
           name: Idempotency-Key
@@ -804,8 +968,9 @@ paths:
       tags: [Workspace]
       operationId: updateMyTask
       summary: Update a task owned by the authenticated user
+      x-implementation-status: planned-not-live
       security:
-        - bearerAuth: []
+        - cookieSession: []
       requestBody:
         required: true
         content:
@@ -829,8 +994,9 @@ paths:
       tags: [Workspace]
       operationId: deleteMyTask
       summary: Delete a task owned by the authenticated user
+      x-implementation-status: planned-not-live
       security:
-        - bearerAuth: []
+        - cookieSession: []
       responses:
         "204":
           description: Task deleted.
@@ -939,13 +1105,15 @@ components:
       description: |
         Cloudflare Access JWT assertion. The Worker independently verifies the
         signature, issuer, audience, expiry and configured administrator allowlist.
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
+    cookieSession:
+      type: apiKey
+      in: cookie
+      name: __Host-mr_session
       description: |
-        Placeholder user-session scheme. Validate signature, issuer, audience, expiry,
-        not-before, and key rotation server-side. Never trust client-supplied user IDs.
+        PLANNED ONLY — opaque random session identifier backed by server-side state.
+        The cookie must be Secure, HttpOnly, SameSite=Lax (or stricter), Path=/, and
+        omit Domain to satisfy the __Host- prefix. Never place provider tokens or
+        session credentials in browser storage, URLs, analytics, or logs.
     ticketToken:
       type: http
       scheme: bearer
@@ -954,6 +1122,49 @@ components:
         Ticket-specific random secret returned once at creation. Store only its hash;
         send it in the Authorization header and never in a URL or browser storage.
   schemas:
+    EmptyRequest:
+      type: object
+      additionalProperties: false
+      maxProperties: 0
+    ConsumerSession:
+      type: object
+      additionalProperties: false
+      required: [authenticated, principal, expires_at, csrf_token, request_id]
+      properties:
+        authenticated:
+          type: boolean
+          const: true
+        principal:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+        expires_at: { type: string, format: date-time }
+        csrf_token: { type: string, minLength: 32, maxLength: 512 }
+        request_id: { type: string, format: uuid }
+    ConsumerProfile:
+      type: object
+      additionalProperties: false
+      required: [profile, request_id]
+      properties:
+        profile:
+          type: object
+          additionalProperties: false
+          required: [display_name, locale, created_at, updated_at]
+          properties:
+            display_name: { type: [string, "null"], maxLength: 48 }
+            locale: { type: string, enum: [fa, en] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+        request_id: { type: string, format: uuid }
+    ConsumerProfilePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { type: [string, "null"], maxLength: 48 }
+        locale: { type: string, enum: [fa, en] }
     CreateSupportTicketRequest:
       type: object
       additionalProperties: false

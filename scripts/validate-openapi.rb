@@ -42,8 +42,10 @@ components = document["components"] || {}
 schemas = components["schemas"] || {}
 responses = components["responses"] || {}
 security_schemes = components["securitySchemes"] || {}
-fail_contract("bearerAuth security scheme is required") unless security_schemes.dig("bearerAuth", "type") == "http" &&
-  security_schemes.dig("bearerAuth", "scheme") == "bearer"
+fail_contract("cookieSession security scheme must use the opaque __Host cookie") unless
+  security_schemes.dig("cookieSession", "type") == "apiKey" &&
+  security_schemes.dig("cookieSession", "in") == "cookie" &&
+  security_schemes.dig("cookieSession", "name") == "__Host-mr_session"
 
 inspect_refs(document, document)
 
@@ -68,7 +70,7 @@ paths.each do |path, path_item|
     operation_security = operation.key?("security") ? operation["security"] : document["security"]
     if path.start_with?("/me/")
       fail_contract("#{method.upcase} #{path} must require bearerAuth") unless
-        operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("bearerAuth") }
+        operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("cookieSession") }
     elsif path.start_with?("/admin/")
       fail_contract("#{method.upcase} #{path} must require cloudflareAccess") unless
         operation_security.is_a?(Array) && operation_security.any? { |entry| entry.is_a?(Hash) && entry.key?("cloudflareAccess") }
@@ -104,6 +106,22 @@ fail_contract("public content catalog and slug routes must be documented") unles
 fail_contract("editorial mutation routes must be Access-protected") unless
   paths.dig("/admin/content", "post", "security").is_a?(Array) &&
   paths.dig("/admin/content", "post", "security").any? { |entry| entry.key?("cloudflareAccess") }
+%w[/auth/login /auth/callback /auth/session /auth/logout /me/profile].each do |path|
+  fail_contract("#{path} must be documented as planned, not live") unless
+    paths.dig(path, "get", "x-implementation-status") == "planned-not-live" ||
+    paths.dig(path, "post", "x-implementation-status") == "planned-not-live" ||
+    paths.dig(path, "patch", "x-implementation-status") == "planned-not-live"
+end
+fail_contract("profile patch must reject unknown fields and empty updates") unless
+  schemas.dig("ConsumerProfilePatch", "additionalProperties") == false &&
+  schemas.dig("ConsumerProfilePatch", "minProperties").to_i >= 1
+fail_contract("profile contract must not collect unnecessary identity fields") unless
+  (schemas.dig("ConsumerProfile", "properties", "profile", "properties") || {}).keys.sort ==
+    %w[created_at display_name locale updated_at].sort
+fail_contract("session contract must use no browser-readable session secret") unless
+  security_schemes.dig("cookieSession", "name") == "__Host-mr_session" &&
+  schemas.dig("ConsumerSession", "properties", "csrf_token", "type") == "string"
+
 assistant_request = schemas["AssistantChatRequest"] || {}
 fail_contract("assistant message must be bounded to 1200 characters") unless
   assistant_request.dig("properties", "message", "maxLength").to_i == 1200
