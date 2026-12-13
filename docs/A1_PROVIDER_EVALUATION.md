@@ -28,6 +28,8 @@ No candidate is approved by this snapshot. Public documentation alone is insuffi
 - Firebase Terms for Firebase Services: https://firebase.google.com/terms
 - Logto Cloud Terms: https://logto.io/terms/of-service
 - Logto Privacy Policy: https://logto.io/terms/privacy-policy
+- IETF RFC 9700 — OAuth 2.0 Security Best Current Practice: https://www.rfc-editor.org/rfc/rfc9700.html
+- IETF RFC 9207 — OAuth 2.0 Authorization Server Issuer Identification: https://www.rfc-editor.org/rfc/rfc9207.html
 
 ## Evaluation still required
 
