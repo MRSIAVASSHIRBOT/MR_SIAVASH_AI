@@ -17,7 +17,7 @@ Unavailable capabilities remain visible in the navigation but route to an explic
 
 ## Working in this revision
 
-The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v89** and pre-caches the Workspace HTML/CSS/JS, provider-vault core module and its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
+The page registers the existing Service Worker on secure origins. The offline shell is advanced to **v91** and pre-caches the Workspace HTML/CSS/JS, provider-vault core module and its same-origin search index; the navigation document is cached for later offline entry. Gateway chat remains online-only.
 
 | Capability | Implementation | Boundary |
 |---|---|---|
@@ -50,7 +50,7 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 ## Release and acceptance status — 2026-12-12
 
 - The static workspace route, stylesheet, script and provider-vault core are included in the Pages publication asset allowlist. The deployed bytes for the prior mainline source `0fb25c1` were checked against the repository with the successful Quality/Pages run [48976142720](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions/runs/48976142720).
-- The current service-worker cache is **v89** (source: `sw.js`; the repository test asserts this cache version). Older version references in this document have been reconciled to v89.
+- The current service-worker cache is **v91** (source: `sw.js`; the repository test asserts this cache version). Older version references in this document have been reconciled to v91.
 - Static publication is separate from product acceptance. The BYOK integrations remain experimental browser-direct calls; AI image/video/music generation, consumer accounts, cloud sync, remote agent execution and microphone input remain disconnected as described above.
 - The HUB public-query relay is merged in source, but the latest recorded Production Worker annotation does not contain its module or updated Gateway entry point, and migration 0010 is not present in the last recorded Production D1 ledger. The Workspace must not claim a live Production HUB connection; see [the release checkpoint](./RELEASE_STATUS.md).
 - This route remains experimental and `noindex,nofollow`. Direct browser/device acceptance and any future connected-service acceptance remain separate from the verified static Pages deployment.
@@ -72,5 +72,5 @@ The existing administrator Cloudflare Access boundary is not reused for consumer
 - **Local session shelf:** conversations are saved only after an explicit user action, can be restored, exported as Markdown, or deleted individually/all at once. The limit is 20 sessions and 40 messages per session.
 - **Command palette:** keyboard shortcut `Ctrl/⌘ + K`, searchable navigation and quick actions, arrow-key navigation, Enter to execute, Escape to close.
 - Prompt templates and saved session contents use versioned browser-local storage keys. They are not encrypted or synchronized. The Privacy Notice states this explicitly; users should not store secrets in saved sessions on shared devices.
-- The new route has a dedicated graphite/slate-violet design stylesheet and is included in the offline shell as **Service Worker v89**. The Prompt Studio and session tools run locally without introducing new external API calls.
+- The new route has a dedicated graphite/slate-violet design stylesheet and is included in the offline shell as **Service Worker v91**. The Prompt Studio and session tools run locally without introducing new external API calls.
 - UI data is created with DOM text nodes/textContent; imported prompt text is not interpreted as HTML. Prompts are capped at 60, imports at 100 KiB, sessions at 20, and each session at 40 messages.
