@@ -144,7 +144,7 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(navCss.includes("@media (max-width:720px)"));
   assert.ok(navCss.includes("@media (max-width:380px)"));
   assert.ok(css.includes("html:not(.site-navigation-ready)"));
-  assert.ok(css.includes("grid-template-columns: repeat(2,minmax(0,1fr))"));
+  assert.ok(navCss.includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
 });
 
 test("all deferred navigation and catalog assets are included in offline shell v93", () => {
