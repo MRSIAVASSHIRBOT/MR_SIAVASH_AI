@@ -43,5 +43,6 @@ for(const [href,key] of [
  assert.ok(map.includes('href="'+href+'"'), "site map missing "+href);
 }
 assert.ok(nav.includes("group.description"));
+assert.ok(css.includes(".site-sitemap-group p"));
 assert.ok(nav.includes("site-nav-group-description"));
 });
