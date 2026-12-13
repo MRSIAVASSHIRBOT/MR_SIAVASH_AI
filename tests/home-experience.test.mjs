@@ -46,7 +46,7 @@ test("homepage keeps Persian RTL identity and introduces no remote CSS dependenc
 test("visual theme picker offers three saved palettes and two custom light/dark designs", () => {
   assert.match(mainJs, /mrsiavash-palette/);
   assert.match(mainJs, /visualThemePicker/);
-  assert.match(mainJs, /data-theme-choice/);
+  assert.match(mainJs, /dataset\.themeChoice/);
   for (const id of ["classic", "boy", "girl"]) {
     assert.ok(mainJs.includes('id:"' + id + '"'), "missing theme option: " + id);
   }
