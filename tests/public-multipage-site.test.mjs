@@ -139,7 +139,7 @@ test("active public design tokens and responsive controls use the graphite miner
     "--muted:#b7c3cf",
     "--accent:#42c8d8",
     "--accent-strong:#91edf2",
-    "--copper:#42c8d8",
+    "--copper:#70dce7",
   ]) assert.ok(normalizedCss.includes(token), token);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\s*\(\s*max-width:\s*720px\s*\)/);
