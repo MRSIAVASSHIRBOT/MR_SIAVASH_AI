@@ -13,18 +13,18 @@ function navigation(){
    ["پروژه‌ها","./projects.html","projects"],
    ["دانش‌نامه","./knowledge.html","knowledge"]
   ]},
+  {title:"محیط‌ها و ابزارها",items:[
+   ["ابزارها","./tools.html","tools"],
+   ["محتوا و استودیو","./content.html","content"],
+   ["AI Workspace","./ai-workspace.html","ai-workspace"],
+   ["رابط عامل‌ها UAI","./agent.html","agent"]
+  ]},
   {title:"پژوهش و مهندسی",items:[
    ["پژوهش","./research.html","research"],
    ["مهندسی هوش مصنوعی","./ai-engineering.html","ai-engineering"],
    ["مهندسی نرم‌افزار","./software-engineering.html","software-engineering"],
    ["امنیت سایبری","./cybersecurity.html","cybersecurity"],
    ["آزمایشگاه فنی","./lab.html","lab"]
-  ]},
-  {title:"محیط‌ها و ابزارها",items:[
-   ["ابزارها","./tools.html","tools"],
-   ["محتوا و استودیو","./content.html","content"],
-   ["AI Workspace","./ai-workspace.html","ai-workspace"],
-   ["رابط عامل‌ها UAI","./agent.html","agent"]
   ]},
   {title:"پروفایل و ارتباط",items:[
    ["پروفایل دیجیتال","./identity.html","identity"],
@@ -144,7 +144,7 @@ function navigation(){
   toggle.setAttribute("aria-expanded","false");
   toggle.setAttribute("aria-label","بازکردن فهرست بخش‌ها");
   document.body.classList.remove("site-menu-open");
-  if(restoreFocus)toggle.focus();
+  if(restoreFocus)toggle.focus({preventScroll:true});
  };
  const open=()=>{
   drawer.inert=false;
@@ -154,7 +154,13 @@ function navigation(){
   toggle.setAttribute("aria-expanded","true");
   toggle.setAttribute("aria-label","بستن فهرست بخش‌ها");
   document.body.classList.add("site-menu-open");
-  setTimeout(()=>closeButton.focus(),0);
+  // Flush visibility, then retry after the browser has committed the opening frame.
+  void drawer.offsetWidth;
+  const focusCloseControl=()=>{
+   if(drawer.classList.contains("is-open"))closeButton.focus({preventScroll:true});
+  };
+  focusCloseControl();
+  if(document.activeElement!==closeButton)requestAnimationFrame(focusCloseControl);
  };
  window.openSiteNavigation=open;
  window.closeSiteNavigation=close;
@@ -169,7 +175,7 @@ function navigation(){
   if(event.key==="Escape"){event.preventDefault();close();return}
   if(event.key!=="Tab")return;
   const items=focusable();
-  if(!items.length){event.preventDefault();closeButton.focus();return}
+  if(!items.length){event.preventDefault();closeButton.focus({preventScroll:true});return}
   const first=items[0],last=items[items.length-1];
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
