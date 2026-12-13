@@ -6,31 +6,20 @@ function navigation(){
  if(!nav||!header)return;
  const page=document.body?.dataset.page||"";
  const groups=[
-  {title:"مسیرهای اصلی",items:[
-   ["خانه","./index.html","home"],
-   ["نقشهٔ سایت","./site-map.html","site-map"],
-   ["یادگیری","./learn.html","learn"],
-   ["پروژه‌ها","./projects.html","projects"],
-   ["دانش‌نامه","./knowledge.html","knowledge"]
+  {title:"شروع و کشف",description:"از صفحهٔ اصلی شروع کن یا موضوعی تازه برای کاوش پیدا کن.",items:[
+   ["خانه","./index.html","home"],["نقشهٔ کامل سایت","./site-map.html","site-map"],["دانش‌نامه","./knowledge.html","knowledge"],["پژوهش و یادداشت‌ها","./research.html","research"]
   ]},
-  {title:"پژوهش و مهندسی",items:[
-   ["پژوهش","./research.html","research"],
-   ["مهندسی هوش مصنوعی","./ai-engineering.html","ai-engineering"],
-   ["مهندسی نرم‌افزار","./software-engineering.html","software-engineering"],
-   ["امنیت سایبری","./cybersecurity.html","cybersecurity"],
-   ["آزمایشگاه فنی","./lab.html","lab"]
+  {title:"یادگیری و مهندسی",description:"مسیرهای آموزشی و شاخه‌های اصلی دانش فنی.",items:[
+   ["مسیرهای یادگیری","./learn.html","learn"],["آکادمی یادگیری","./academy.html","academy"],["دورهٔ Python","./python.html","python"],["مهندسی هوش مصنوعی","./ai-engineering.html","ai-engineering"],["مهندسی نرم‌افزار","./software-engineering.html","software-engineering"],["امنیت سایبری","./cybersecurity.html","cybersecurity"]
   ]},
-  {title:"محیط‌ها و ابزارها",items:[
-   ["ابزارها","./tools.html","tools"],
-   ["محتوا و استودیو","./content.html","content"],
-   ["AI Workspace","./ai-workspace.html","ai-workspace"],
-   ["رابط عامل‌ها UAI","./agent.html","agent"]
+  {title:"ساخت و خلق",description:"از ایده و گفت‌وگو تا محتوا، نمونه‌کار و خروجی.",items:[
+   ["AI Workspace","./ai-workspace.html","ai-workspace"],["محتوای منتشرشده","./content.html","content"],["استودیو و نمونه‌کارها","./studio.html","studio"],["استودیوی زیرنویس","./subtitle-studio.html","subtitle-studio"],["استودیوی محتوای آموزشی","./academy-content-studio.html","academy-content-studio"]
   ]},
-  {title:"پروفایل و ارتباط",items:[
-   ["پروفایل دیجیتال","./identity.html","identity"],
-   ["دستیار تلگرام","https://t.me/MR_SIAVASH_EL_AI_BOT","telegram"],
-   ["ارتباط","./contact.html","contact"],
-   ["حریم خصوصی","./privacy.html","privacy"]
+  {title:"ابزار و آزمایش",description:"ابزارهای فنی، محیط آزمایش و رابط عامل‌ها.",items:[
+   ["فهرست ابزارها","./tools.html","tools"],["کارگاه JSON","./json-workbench.html","json-workbench"],["آزمایشگاه فنی","./lab.html","lab"],["رابط عامل‌ها UAI","./agent.html","agent"]
+  ]},
+  {title:"پروژه، پروفایل و ارتباط",description:"محصولات در حال ساخت، هویت عمومی و راه‌های ارتباط.",items:[
+   ["پروژه‌ها","./projects.html","projects"],["پروفایل دیجیتال","./identity.html","identity"],["دستیار تلگرام","https://t.me/MR_SIAVASH_EL_AI_BOT","telegram"],["ارتباط","./contact.html","contact"],["حریم خصوصی","./privacy.html","privacy"]
   ]}
  ];
  const makeLink=([label,href,key])=>{
@@ -117,11 +106,14 @@ function navigation(){
   section.className="site-nav-group";
   const title=document.createElement("h3");
   title.textContent=group.title;
+  const description=document.createElement("p");
+  description.className="site-nav-group-description";
+  description.textContent=group.description;
   const list=document.createElement("nav");
   list.setAttribute("aria-label",group.title);
   list.className="site-nav-group-links";
   list.replaceChildren(...group.items.map(makeLink));
-  section.append(title,list);
+  section.append(title,description,list);
   groupGrid.append(section);
  }
  const drawerFooter=document.createElement("div");

@@ -116,7 +116,7 @@ test("studio portfolio separates Gshop as a side project and includes EL_AGENT a
 });
 
 test("responsive drawer is grouped, keyboard-operable and progressively enhanced", () => {
-  for (const token of ["مسیرهای اصلی","پژوهش و مهندسی","محیط‌ها و ابزارها","پروفایل و ارتباط",
+  for (const token of ["شروع و کشف","یادگیری و مهندسی","ساخت و خلق","ابزار و آزمایش","پروژه، پروفایل و ارتباط",
     "role","dialog","aria-modal","aria-hidden","siteNavScrim","siteNavDrawer",
     "site-nav-group","site-nav-drawer-footer","site-nav-close"]) {
     assert.ok(navJs.includes(token), "missing navigation contract: " + token);
@@ -145,8 +145,8 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(css.includes("grid-template-columns: repeat(2,minmax(0,1fr))"));
 });
 
-test("all deferred navigation and catalog assets are included in offline shell v93", () => {
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v93"'));
+test("all deferred navigation and catalog assets are included in offline shell v94", () => {
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v94"'));
   for (const asset of [
     "./project-catalog.json",
     "./assets/js/site-navigation.js",

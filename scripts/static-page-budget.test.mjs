@@ -124,3 +124,10 @@ test("homepage raw budget allows the measured immersive experience while preserv
   assert.equal(homepage.maxBytes, 122_000);
   assert.equal(homepage.maxGzipBytes, 40_000);
 });
+
+test("JSON Workbench raw budget accommodates the grouped navigation while retaining the gzip guard", () => {
+  const page = STATIC_PAGE_BUDGETS.find(item => item.page === "json-workbench.html");
+  assert.ok(page);
+  assert.equal(page.maxBytes, 113_000);
+  assert.equal(page.maxGzipBytes, 40_000);
+});

@@ -149,7 +149,7 @@ async function auditPage(page, route) {
       };
     });
     if (!opened.visible || !opened.modal || !opened.expanded || opened.hidden ||
-        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose) {
+        opened.linkCount < 15 || opened.groupedSections !== 5 || !opened.focusClose) {
       throw new Error(route + ": grouped navigation did not open with the expected accessible state: " +
         JSON.stringify(opened));
     }
@@ -472,7 +472,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v93") {
+  if (serviceWorkerState.declaredCacheVersion !== "v94") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -480,8 +480,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v93") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v93: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v94") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v94: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
