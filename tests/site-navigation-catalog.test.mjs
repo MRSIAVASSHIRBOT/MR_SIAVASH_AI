@@ -127,6 +127,7 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(mainJs.includes("if(initialized){window.openSiteNavigation?.();return}"));
   assert.ok(navJs.includes("const $=(selector,root=document)=>root.querySelector(selector);"));
   assert.ok(navJs.includes("window.initSiteNavigation=navigation;"));
+  assert.ok(!navJs.includes('toggle.addEventListener("click"'), "main bootstrap is the single owner of toggle clicks");
   assert.ok(!navJs.includes("window.initSiteNavigation();"));
   assert.ok(navJs.includes('event.key==="Escape"'));
   assert.ok(navJs.includes('event.key!=="Tab"'));
