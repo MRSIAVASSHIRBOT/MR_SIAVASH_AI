@@ -142,7 +142,12 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(navCss.includes("@media (max-width:720px)"));
   assert.ok(navCss.includes("@media (max-width:380px)"));
   assert.ok(css.includes("html:not(.site-navigation-ready)"));
-  assert.ok(css.includes("grid-template-columns: repeat(2,minmax(0,1fr))"));
+  assert.ok(css.includes("overscroll-behavior-inline:contain"));
+  assert.ok(css.includes("html.site-navigation-loading"));
+  assert.ok(navCss.includes("void load()") === false); // eager boot is owned by main.js
+  assert.ok(mainJs.includes("void load()"));
+  assert.ok(mainJs.includes("site-navigation-loading"));
+  assert.ok(navCss.includes("html.site-navigation-ready body[data-page] .menu-toggle"));
 });
 
 test("all deferred navigation and catalog assets are included in offline shell v92", () => {
