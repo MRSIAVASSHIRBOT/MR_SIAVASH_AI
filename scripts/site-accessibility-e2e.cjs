@@ -149,7 +149,7 @@ async function auditPage(page, route) {
       };
     });
     if (!opened.visible || !opened.modal || !opened.expanded || opened.hidden ||
-        opened.linkCount < 15 || opened.groupedSections !== 4 || !opened.focusClose) {
+        opened.linkCount < 15 || opened.groupedSections !== 5 || !opened.focusClose) {
       throw new Error(route + ": grouped navigation did not open with the expected accessible state: " +
         JSON.stringify(opened));
     }
