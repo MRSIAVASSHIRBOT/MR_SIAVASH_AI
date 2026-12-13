@@ -31,8 +31,8 @@ test("site visual system respects reduced motion, focus and high contrast settin
   assert.match(css, /focus-visible/);
   assert.match(css, /transition-duration:\s*\.01ms/);
 });
-test("both visual layers are included in offline shell v91", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v91"/);
+test("both visual layers are included in offline shell v92", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v92"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/visual-themes\.css"/);
   assert.match(sw, /"\.\/assets\/js\/visual-themes\.js"/);
