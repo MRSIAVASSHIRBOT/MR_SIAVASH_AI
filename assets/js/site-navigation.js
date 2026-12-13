@@ -13,18 +13,18 @@ function navigation(){
    ["پروژه‌ها","./projects.html","projects"],
    ["دانش‌نامه","./knowledge.html","knowledge"]
   ]},
+  {title:"محیط‌ها و ابزارها",items:[
+   ["ابزارها","./tools.html","tools"],
+   ["محتوا و استودیو","./content.html","content"],
+   ["AI Workspace","./ai-workspace.html","ai-workspace"],
+   ["رابط عامل‌ها UAI","./agent.html","agent"]
+  ]},
   {title:"پژوهش و مهندسی",items:[
    ["پژوهش","./research.html","research"],
    ["مهندسی هوش مصنوعی","./ai-engineering.html","ai-engineering"],
    ["مهندسی نرم‌افزار","./software-engineering.html","software-engineering"],
    ["امنیت سایبری","./cybersecurity.html","cybersecurity"],
    ["آزمایشگاه فنی","./lab.html","lab"]
-  ]},
-  {title:"محیط‌ها و ابزارها",items:[
-   ["ابزارها","./tools.html","tools"],
-   ["محتوا و استودیو","./content.html","content"],
-   ["AI Workspace","./ai-workspace.html","ai-workspace"],
-   ["رابط عامل‌ها UAI","./agent.html","agent"]
   ]},
   {title:"پروفایل و ارتباط",items:[
    ["پروفایل دیجیتال","./identity.html","identity"],
