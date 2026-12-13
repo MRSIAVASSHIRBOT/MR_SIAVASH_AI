@@ -147,3 +147,7 @@ body.site-menu-open{overflow:hidden}
     min-width:78px;height:36px;gap:6px;padding-inline:7px;font-size:10px
   }
 }
+
+body[data-page] .site-nav-group-description{margin:-3px 0 10px;color:var(--dim);font-size:10px;line-height:1.75}
+body[data-page] .site-nav-group-links .nav-link{position:relative}
+body[data-page] .site-nav-group-links .nav-link:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);border-color:var(--line)}
