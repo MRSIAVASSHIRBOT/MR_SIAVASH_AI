@@ -37,21 +37,59 @@ function navigation(){
  if(!toggle)return;
  let pending,initialized=false;
  const load=()=>pending||(pending=new Promise((resolve,reject)=>{
-  if(!document.querySelector('link[data-site-navigation-css]')){
-   const link=document.createElement("link");
-   link.rel="stylesheet";link.href="./assets/css/site-navigation.css";link.dataset.siteNavigationCss="1";
-   link.onerror=()=>console.error("Site navigation stylesheet failed to load");
+  root.classList.add("site-navigation-loading");
+  const ensureScript=()=>{
+   if(window.initSiteNavigation)return resolve();
+   let script=document.querySelector('script[data-site-navigation-script]');
+   if(script){
+    script.addEventListener("load",resolve,{once:true});
+    script.addEventListener("error",reject,{once:true});
+    return;
+   }
+   script=document.createElement("script");
+   script.src="./assets/js/site-navigation.js";
+   script.async=true;
+   script.dataset.siteNavigationScript="1";
+   script.onload=resolve;
+   script.onerror=reject;
+   document.head.append(script);
+  };
+  let link=document.querySelector('link[data-site-navigation-css]');
+  if(link?.sheet){ensureScript();return}
+  if(!link){
+   link=document.createElement("link");
+   link.rel="stylesheet";
+   link.href="./assets/css/site-navigation.css";
+   link.dataset.siteNavigationCss="1";
+   link.onload=ensureScript;
+   link.onerror=ensureScript;
    document.head.append(link);
+  }else{
+   link.addEventListener("load",ensureScript,{once:true});
+   link.addEventListener("error",ensureScript,{once:true});
   }
-  if(window.initSiteNavigation)return resolve();
-  const script=document.createElement("script");
-  script.src="./assets/js/site-navigation.js";script.async=true;
-  script.onload=resolve;script.onerror=reject;document.head.append(script);
- }).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(error=>{pending=null;console.error("Site navigation bootstrap failed",error)}));
+ }).then(()=>{
+  if(!initialized&&window.initSiteNavigation){
+   window.initSiteNavigation();
+   initialized=true;
+  }
+  root.classList.remove("site-navigation-loading");
+ }).catch(error=>{
+  root.classList.remove("site-navigation-loading");
+  pending=null;
+  console.error("Site navigation bootstrap failed",error);
+ }));
  const warm=()=>{void load()};
  toggle.addEventListener("pointerenter",warm,{once:true});
  toggle.addEventListener("focus",warm,{once:true});
- toggle.addEventListener("click",async()=>{if(initialized)return;await load();window.openSiteNavigation?.()});
+ toggle.addEventListener("click",async()=>{
+  if(initialized)return;
+  await load();
+  window.openSiteNavigation?.();
+ });
+ // Initialize the shared navigation immediately so mobile never displays
+ // the unenhanced multi-row fallback while waiting for the first tap.
+ void load();
 }
 function projectCatalog(){
  if(!document.querySelector("[data-project-status]"))return;
