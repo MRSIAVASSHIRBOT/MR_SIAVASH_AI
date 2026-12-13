@@ -105,6 +105,12 @@ body[data-page] .project-evidence-link{display:block;margin-block-start:8px;colo
  html.site-navigation-ready body[data-page] .menu-toggle{display:none!important}
 }
 @media (max-width:720px){
+ html.site-navigation-ready body[data-page] .menu-toggle{
+  flex:0 0 34px;width:34px;min-width:34px;height:36px;min-height:36px;
+  padding:0;gap:0;border-radius:10px;font-size:0;
+ }
+ html.site-navigation-ready body[data-page] .menu-toggle-label{display:none}
+ html.site-navigation-ready body[data-page] .menu-toggle-icon{font-size:18px}
  body[data-page] .site-nav-scrim{inset-block-start:68px}
  body[data-page] .site-nav-drawer{
   inset-block:76px 8px;inset-inline-start:8px;width:calc(100vw - 16px);
