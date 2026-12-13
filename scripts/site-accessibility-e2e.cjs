@@ -472,7 +472,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v91") {
+  if (serviceWorkerState.declaredCacheVersion !== "v92") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -480,8 +480,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v91") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v91: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v92") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v92: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
