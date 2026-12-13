@@ -75,7 +75,7 @@ def main():
         )
     }
     require({
-        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily", "hub_connector_challenges", "hub_connectors", "hub_connector_nonces", "hub_assistant_relay_requests", "hub_connector_pull_batches", "hub_connector_audit_events"
+        "users", "auth_identities", "workspace_tasks", "workspace_idempotency", "support_tickets", "support_messages", "api_rate_limits", "support_retention_runs", "support_ticket_status_events", "support_message_idempotency", "admin_audit_events", "content_entries", "content_revisions", "admin_content_audit_events", "privacy_safe_analytics_daily", "hub_connector_challenges", "hub_connectors", "hub_connector_nonces", "hub_assistant_relay_requests", "hub_connector_pull_batches", "hub_connector_audit_events", "consumer_sessions"
     } <= tables, "identity, workspace and support tables were not created")
 
     indexes = {
@@ -110,6 +110,8 @@ def main():
         "idx_hub_connector_pull_batches_expiry",
         "idx_hub_connector_audit_connector",
         "idx_hub_connector_audit_created",
+        "idx_consumer_sessions_user_active",
+        "idx_consumer_sessions_expiry",
     ):
         require(index in indexes, f"required index is missing: {index}")
 
@@ -843,6 +845,70 @@ def main():
         "DELETE FROM hub_connector_audit_events WHERE event_id=?",
         (audit_event[0],),
         "audit event deletion must be rejected",
+    )
+
+    session_values = (
+        "a" * 64, owner_legacy, "b" * 64,
+        now, now, later, "2026-11-08T10:00:00.000Z", None,
+    )
+    db.execute(
+        """INSERT INTO consumer_sessions
+        (session_hash,user_id,csrf_token_hash,created_at,last_seen_at,
+         idle_expires_at,absolute_expires_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?)""",
+        session_values,
+    )
+    require(
+        db.execute(
+            "SELECT user_id,revoked_at FROM consumer_sessions WHERE session_hash=?",
+            ("a" * 64,),
+        ).fetchone() == (owner_legacy, None),
+        "hashed consumer session was not stored",
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO consumer_sessions
+        (session_hash,user_id,csrf_token_hash,created_at,last_seen_at,
+         idle_expires_at,absolute_expires_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?)""",
+        ("not-a-hash", owner_legacy, "b" * 64, now, now, later,
+         "2026-11-08T10:00:00.000Z", None),
+        "malformed session hash",
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO consumer_sessions
+        (session_hash,user_id,csrf_token_hash,created_at,last_seen_at,
+         idle_expires_at,absolute_expires_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?)""",
+        ("c" * 64, owner_legacy, "not-a-hash", now, now, later,
+         "2026-11-08T10:00:00.000Z", None),
+        "malformed CSRF token hash",
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO consumer_sessions
+        (session_hash,user_id,csrf_token_hash,created_at,last_seen_at,
+         idle_expires_at,absolute_expires_at,revoked_at)
+        VALUES (?,?,?,?,?,?,?,?)""",
+        ("d" * 64, "99999999-9999-4999-8999-999999999999", "e" * 64,
+         now, now, later, "2026-11-08T10:00:00.000Z", None),
+        "session for an unknown principal",
+    )
+    db.execute(
+        "UPDATE consumer_sessions SET revoked_at=? WHERE session_hash=?",
+        (later, "a" * 64),
+    )
+    require(
+        db.execute(
+            "SELECT revoked_at FROM consumer_sessions WHERE session_hash=?",
+            ("a" * 64,),
+        ).fetchone()[0] == later,
+        "consumer session revocation was not persisted",
+    )
+    require(
+        not db.execute("PRAGMA foreign_key_check").fetchall(),
+        "consumer session foreign key integrity failed",
     )
 
     print(
