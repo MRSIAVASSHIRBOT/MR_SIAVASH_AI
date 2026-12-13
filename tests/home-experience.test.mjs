@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/public-design-system.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const mainJs = await readFile(new URL("../assets/js/main.js", import.meta.url), "utf8");
 test("homepage uses the same self-contained site visual system as public routes", () => {
   assert.match(html, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(html, /home-experience\.css|design-tokens\.css|assets\/css\/style\.css/);
@@ -29,8 +30,8 @@ test("site visual system respects reduced motion, focus and high contrast settin
   assert.match(css, /focus-visible/);
   assert.match(css, /transition-duration:\s*\.01ms/);
 });
-test("both visual layers are included in offline shell v89", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+test("both visual layers are included in offline shell v90", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/workspace-visual-system\.css"/);
   assert.match(sw, /"\.\/assets\/css\/site-visual-compact\.css"/);
@@ -40,4 +41,19 @@ test("homepage keeps Persian RTL identity and introduces no remote CSS dependenc
   assert.match(html, /Vazirmatn/);
   assert.match(html, /lang="fa" dir="rtl"/);
   assert.doesNotMatch(css, /@import|url\(\s*https?:/i);
+});
+
+test("visual theme picker offers three saved palettes and two custom light/dark designs", () => {
+  assert.match(mainJs, /mrsiavash-palette/);
+  assert.match(mainJs, /visualThemePicker/);
+  assert.match(mainJs, /data-theme-choice/);
+  for (const id of ["classic", "boy", "girl"]) {
+    assert.ok(mainJs.includes('id:"' + id + '"'), "missing theme option: " + id);
+  }
+  assert.match(css, /:root\\[data-palette="boy"\\]/);
+  assert.match(css, /:root\\[data-palette="girl"\\]/);
+  assert.match(css, /:root\\[data-theme="light"\\]\\[data-palette="boy"\\]/);
+  assert.match(css, /:root\\[data-theme="light"\\]\\[data-palette="girl"\\]/);
+  assert.match(css, /visual-theme-option\\[aria-pressed="true"\\]/);
+  assert.match(css, /@media\\(max-width:560px\\)/);
 });
