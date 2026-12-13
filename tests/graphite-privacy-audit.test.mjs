@@ -17,7 +17,7 @@ test("active site stylesheet defines the graphite and restrained-green system fo
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /forced-colors:\s*active/);
-  assert.match(css, /--copper:\s*#42c8d8/);
+  assert.match(css, /--copper:\s*#70dce7/);
 });
 
 test("privacy page uses the same application shell, theme control, navigation and footer", async () => {
