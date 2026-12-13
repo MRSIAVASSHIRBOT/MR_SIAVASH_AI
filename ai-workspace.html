@@ -15,7 +15,9 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/public-design-system.css">
   <link rel="stylesheet" href="./assets/css/ai-workspace.css">
+  <script src="./assets/js/main.js" defer></script>
   <title>AI Workspace | MR_SIAVASH_AI</title>
   <script type="module" src="./assets/js/ai-workspace.js"></script>
   <script type="module" src="./assets/js/workspace-studio.js"></script>
@@ -24,13 +26,14 @@
 <meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/og-image.svg">
 </head>
-<body data-route-family="ai-workspace">
+<body data-page="ai-workspace" data-route-family="ai-workspace">
   <a class="skip-link" href="#workspaceMain">رفتن به محتوای اصلی</a>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="./index.html" aria-label="MR_SIAVASH_AI، خانه"><span class="brand-mark" aria-hidden="true">م</span><span class="brand-copy"><span class="brand-name">MR_SIAVASH_AI</span><span class="brand-caption">یادگیری، ساختن، تجربه‌کردن</span></span></a><nav class="main-nav" id="mainNav" aria-label="ناوبری اصلی"><a class="nav-link" href="./index.html">خانه</a><a class="nav-link" href="./learn.html">آموزش</a><a class="nav-link" href="./projects.html">پروژه‌ها</a><a class="nav-link" href="./knowledge.html">دانش‌نامه</a><a class="nav-link" href="./tools.html">ابزارها</a></nav><div class="header-actions"><button class="icon-button" id="themeToggle" type="button" aria-label="فعال‌کردن تم روشن"><span data-theme-icon aria-hidden="true">☼</span></button><button class="menu-toggle" id="menuToggle" type="button" aria-label="بازکردن منو" aria-controls="mainNav" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div></header>
   <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="بستن منو" hidden></button>
   <div class="workspace-shell">
     <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="منوی فضای کار">
       <div class="sidebar-brand">
-        <a class="brand-mark" href="./index.html" aria-label="بازگشت به سایت">M<span>/</span></a>
+        <a class="brand-mark" href="./index.html" aria-label="MR_SIAVASH_AI، خانه">M<span>/</span></a>
         <div><strong>MR_SIAVASH_AI</strong><small>AI WORKSPACE</small></div>
         <button class="sidebar-close" id="sidebarClose" type="button" aria-controls="workspaceSidebar" aria-label="بستن منو">×</button>
       </div>
@@ -76,24 +79,23 @@
       </nav>
       <div class="sidebar-footer">
         <a href="./privacy.html">حریم خصوصی</a>
-        <a href="./index.html">بازگشت به سایت اصلی ↗</a>
+        <a href="./index.html">خانهٔ MR_SIAVASH_AI ↗</a>
         <small>نسخه آزمایشی فضای کار · ۰۱</small>
       </div>
     </aside>
 
     <main class="workspace-main" id="workspaceMain">
-      <header class="workspace-topbar">
+      <div class="workspace-topbar">
         <div class="topbar-leading">
-          <button class="menu-button" id="sidebarOpen" type="button" aria-controls="workspaceSidebar" aria-label="بازکردن منو" aria-expanded="false">☰</button>
-          <div class="topbar-title"><span>MR_SIAVASH_AI</span><strong id="activeTitle">خانه</strong></div>
+          <button class="menu-button" id="sidebarOpen" type="button" aria-controls="workspaceSidebar" aria-label="بازکردن منوی ابزارها" aria-expanded="false">☰</button>
+          <div class="topbar-title"><span>AI WORKSPACE</span><strong id="activeTitle">خانه</strong></div>
         </div>
         <div class="topbar-actions">
           <span class="connection-pill"><i></i> فضای کار محلی</span>
           <button class="command-trigger" id="commandOpen" type="button" aria-haspopup="dialog" aria-controls="commandDialog"><span>فرمان سریع</span><kbd>Ctrl K</kbd></button>
-          <button class="theme-button" id="themeToggle" type="button" aria-label="تغییر پوسته">◐</button>
-          <a class="profile-chip" href="./identity.html"><span>SI</span><b>مهمان</b></a>
+          <a class="profile-chip" href="./identity.html"><span>SI</span><b>پروفایل</b></a>
         </div>
-      </header>
+      </div>
 
       <div class="workspace-content">
         <section class="view is-active" data-panel="home" aria-labelledby="welcomeTitle">
@@ -330,7 +332,6 @@
           <div class="planned-panel"><span class="planned-symbol">◌</span><div><b class="state-soon">در انتظار اتصال سرویس</b><h2 id="plannedName">قابلیت برنامه‌ریزی‌شده</h2><p id="plannedDetails">رابط کاربری به‌تنهایی تولید خروجی واقعی انجام نمی‌دهد. پس از آماده‌شدن سرویس، قرارداد API، هزینه، حریم خصوصی و کنترل خطا باید بررسی شوند.</p><a class="text-link" href="./projects.html">مشاهده مسیر توسعه ←</a></div></div>
         </section>
       </div>
-      <footer class="workspace-footer"><span>MR_SIAVASH_AI · AI WORKSPACE</span><span>وضعیت قابلیت‌ها بر اساس اتصال واقعی سرویس‌ها</span></footer>
     </main>
 
   <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandDialogTitle">
@@ -340,5 +341,6 @@
     <div class="command-dialog-foot"><span id="commandResultCount">۱۲ فرمان</span><span>پیمایش با ↑ ↓ و اجرا با Enter</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd> برای بازکردن</span></div>
   </dialog>
   </div>
+<footer class="site-footer"><div class="container footer-inner"><nav class="footer-nav" aria-label="پیوندهای پایین صفحه"><a href="./index.html">خانه</a><a href="./learn.html">آموزش</a><a href="./projects.html">پروژه‌ها</a><a href="./knowledge.html">دانش‌نامه</a><a href="./identity.html">پروفایل دیجیتال</a><a href="./contact.html">ارتباط</a><a href="./agent.html">رابط عامل‌ها</a><a href="./privacy.html">حریم خصوصی</a></nav><p class="footer-note">© <span id="currentYear">۱۴۰۵</span> MR_SIAVASH_AI</p></div></footer>
 </body>
 </html>

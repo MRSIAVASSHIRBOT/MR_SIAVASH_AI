@@ -107,20 +107,6 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
     });
   }
 
-  function setupTheme() {
-    const root = document.documentElement;
-    let theme = "dark";
-    try { theme = localStorage.getItem("mrsiavash-ai-workspace-theme") === "light" ? "light" : "dark"; } catch {}
-    root.dataset.theme = theme;
-    $("#themeToggle").addEventListener("click", () => {
-      theme = theme === "dark" ? "light" : "dark";
-      root.dataset.theme = theme;
-      try { localStorage.setItem("mrsiavash-ai-workspace-theme", theme); } catch {}
-      const meta = $('meta[name="theme-color"]');
-      if (meta) meta.content = theme === "dark" ? "#111426" : "#f4f3f9";
-    });
-  }
-
   function openVaultDatabase() {
     if (!("indexedDB" in window)) return Promise.reject(new Error("مرورگر از IndexedDB پشتیبانی نمی‌کند."));
     if (vaultDatabasePromise) return vaultDatabasePromise;
@@ -971,7 +957,6 @@ import { PROVIDERS, MAX_PROFILES, createVault, unlockVault, updateVault, callPro
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
     setupNavigation();
-    setupTheme();
     setupChat();
     setupProviderVault();
     setupSearch();
