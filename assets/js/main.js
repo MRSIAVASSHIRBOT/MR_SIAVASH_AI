@@ -5,21 +5,16 @@ function navigation(){
  if(!toggle)return;
  let pending,initialized=false;
  const load=()=>pending||(pending=new Promise((resolve,reject)=>{
-  if(!document.querySelector('link[data-site-navigation-css]')){
-   const link=document.createElement("link");
-   link.rel="stylesheet";link.href="./assets/css/site-navigation.css";link.dataset.siteNavigationCss="1";
-   link.onerror=()=>console.error("Site navigation stylesheet failed to load");
-   document.head.append(link);
-  }
+  root.classList.add("site-navigation-loading");
+  let link=document.querySelector('link[data-site-navigation-css]');
+  if(!link){link=document.createElement("link");link.rel="stylesheet";link.href="./assets/css/site-navigation.css";link.dataset.siteNavigationCss="1";document.head.append(link)}
   if(window.initSiteNavigation)return resolve();
-  const script=document.createElement("script");
-  script.src="./assets/js/site-navigation.js";script.async=true;
-  script.onload=resolve;script.onerror=reject;document.head.append(script);
- }).then(()=>{if(!initialized){window.initSiteNavigation?.();initialized=true}}).catch(error=>{pending=null;console.error("Site navigation bootstrap failed",error)}));
- const warm=()=>{void load()};
- toggle.addEventListener("pointerenter",warm,{once:true});
- toggle.addEventListener("focus",warm,{once:true});
- toggle.addEventListener("click",async()=>{if(initialized)return;await load();window.openSiteNavigation?.()});
+  let script=document.querySelector('script[data-site-navigation-script]');
+  if(script){if(window.initSiteNavigation)return resolve();script.addEventListener("load",resolve,{once:true});script.addEventListener("error",reject,{once:true});return}
+  script=document.createElement("script");script.src="./assets/js/site-navigation.js";script.async=true;script.dataset.siteNavigationScript="1";script.onload=resolve;script.onerror=reject;document.head.append(script);
+ }).then(()=>{if(!initialized&&window.initSiteNavigation){window.initSiteNavigation();initialized=true}root.classList.remove("site-navigation-loading")}).catch(error=>{root.classList.remove("site-navigation-loading");pending=null;console.error("Site navigation bootstrap failed",error)}));
+ toggle.addEventListener("click",async()=>{if(initialized){window.openSiteNavigation?.();return}await load();window.openSiteNavigation?.()});
+ void load();
 }
 function projectCatalog(){
  if(!document.querySelector("[data-project-status]"))return;
