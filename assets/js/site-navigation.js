@@ -43,7 +43,7 @@ function navigation(){
   if(page===key)a.setAttribute("aria-current","page");
   return a;
  };
- const primaryKeys=new Set(["home","learn","projects","knowledge","tools","ai-workspace"]);
+ const primaryKeys=new Set(["home","learn","projects","knowledge","tools"]);
  const primary=groups.flatMap(group=>group.items).filter(item=>primaryKeys.has(item[2]));
  nav.replaceChildren(...primary.map(makeLink));
  let toggle=$("#menuToggle");
