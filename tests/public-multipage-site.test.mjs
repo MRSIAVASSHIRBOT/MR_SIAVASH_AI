@@ -131,7 +131,7 @@ test("progress, theme, search, keyboard and reduced motion remain implemented", 
 test("active public design tokens and responsive controls use the graphite mineral-blue identity", () => {
   const normalizedCss = css.replace(/\s+/g, "");
   for (const token of [
-    "--bg:#07131a",
+    "--bg:#111820",
     "--surface:#102630",
     "--surface-2:#22313f",
     "--line:rgba(195,209,224,.15)",
@@ -218,8 +218,8 @@ test("PWA manifest opens the active homepage with Persian RTL metadata", () => {
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
-  assert.equal(manifest.theme_color, "#07131a");
-  assert.equal(manifest.background_color, "#07131a");
+  assert.equal(manifest.theme_color, "#111820");
+  assert.equal(manifest.background_color, "#111820");
 });
 
 test("learning paths link to practical courses and use inline SVG icons", () => {

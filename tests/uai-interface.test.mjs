@@ -86,7 +86,7 @@ test("llms guide, sitemap, navigation, and service worker expose the same UAI en
 test("public pages share one canonical design stylesheet and UAI is in quality checks", async () => {
   const [agent, visual, budget, audit] = await Promise.all([
     read("agent.html"),
-    read("assets/css/public-design-system.css"),
+    read("assets/css/public-design-system.source.css"),
     read("scripts/static-page-budget.mjs"),
     read("scripts/site-accessibility-e2e.cjs")
   ]);

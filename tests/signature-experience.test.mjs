@@ -20,15 +20,15 @@ test("foundation homepage replaces the previous layered hero with the focused ec
   assert.doesNotMatch(index, /class="orbit orbit-outer"/);
 });
 
-test("active homepage uses the unified mineral-blue layer while workspace routes retain their own layers", () => {
+test("active homepage uses the unified graphite layer while workspace routes retain their own layers", () => {
   assert.match(home, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/style\.css"/);
   assert.doesNotMatch(home, /href="\.\/assets\/css\/design-tokens\.css"/);
   assert.doesNotMatch(home, /href="\.\/foundation\.css"|href="\.\/brand-refresh\.css"/);
-  assert.match(home, /name="theme-color" content="#07131a"/);
+  assert.match(home, /name="theme-color" content="#111820"/);
   assert.match(index, /href="\.\/foundation\.css"/);
   assert.ok(index.indexOf("foundation.css") > index.indexOf("studio.css"));
-  assert.match(index, /name="theme-color" content="#07131a"/);
+  assert.match(index, /name="theme-color" content="#111820"/);
   for (const html of [python, academy]) {
     assert.match(html, /href="\.\/atelier\.css"/);
     assert.ok(html.indexOf("studio.css") < html.indexOf("experience-next.css"));

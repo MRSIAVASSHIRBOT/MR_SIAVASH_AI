@@ -1933,7 +1933,7 @@ test("public pages keep install metadata and graphite browser chrome consistent"
     assert.ok(source.includes('name="theme-color" content="' + manifest.theme_color + '"'), page + " must use the active graphite browser chrome");
     assert.ok(source.includes('name="color-scheme" content="dark light"'), page + " must support both theme schemes");
   }
-  assert.equal(manifest.theme_color, "#07131a");
+  assert.equal(manifest.theme_color, "#111820");
   assert.equal(manifest.background_color, manifest.theme_color, "installed app launch canvas must match its primary homepage");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
