@@ -1,3 +1,46 @@
+/* Compact shared header; loaded with the navigation enhancement. */
+body[data-page] .header-inner{min-width:0}
+body[data-page] .brand{min-width:0}
+body[data-page] .brand-copy{min-width:0;overflow:hidden}
+body[data-page] .brand-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-page] .header-actions{min-width:0;flex-wrap:nowrap}
+body[data-page] .header-actions :is(.icon-button,.menu-toggle,.site-search-trigger,#visualThemeLoad){
+ flex:0 0 40px;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;
+}
+@media(max-width:1060px){
+ html.site-navigation-ready body[data-page] .main-nav,
+ html.site-navigation-loading body[data-page] .main-nav{display:none!important}
+ html.site-navigation-ready body[data-page] .menu-toggle,
+ html.site-navigation-loading body[data-page] .menu-toggle{display:inline-grid!important}
+ html.site-navigation-ready body[data-page] .header-inner,
+ html.site-navigation-loading body[data-page] .header-inner{flex-wrap:nowrap}
+}
+@media(max-width:720px){
+ body[data-page] .header-inner{gap:6px;min-height:66px}
+ body[data-page] .brand{flex:1 1 auto;gap:6px;min-width:0}
+ body[data-page] .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:11px;font-size:17px}
+ body[data-page] .brand-copy{max-width:112px}
+ body[data-page] .brand-name{font-size:10px;letter-spacing:0;line-height:1.45}
+ body[data-page] .brand-caption{display:none}
+ body[data-page] .header-actions{gap:4px;flex:0 0 auto}
+ body[data-page] .header-actions :is(.icon-button,.menu-toggle,.site-search-trigger,#visualThemeLoad){
+  flex:0 0 34px;width:34px;min-width:34px;height:36px;min-height:36px;padding:0;border-radius:10px
+ }
+ body[data-page] .header-actions .menu-toggle{gap:0;font-size:0}
+ body[data-page] .header-actions .menu-toggle-label{display:none}
+ body[data-page] .header-actions .menu-toggle-icon{font-size:18px}
+}
+@media(max-width:360px){
+ body[data-page] .header-inner{gap:4px}
+ body[data-page] .brand{gap:5px}
+ body[data-page] .brand-copy{max-width:88px}
+ body[data-page] .brand-name{font-size:9px}
+ body[data-page] .header-actions{gap:3px}
+ body[data-page] .header-actions :is(.icon-button,.menu-toggle,.site-search-trigger,#visualThemeLoad){
+  flex-basis:32px;width:32px;min-width:32px;height:34px;min-height:34px
+ }
+}
+
 /* Shared responsive navigation drawer. One header row on mobile; grouped links live in the drawer. */
 body[data-page] .menu-toggle{display:none}
 html.site-navigation-ready body[data-page] .menu-toggle{
