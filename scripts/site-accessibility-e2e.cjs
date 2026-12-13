@@ -371,7 +371,8 @@ async function auditPage(page, route) {
         const style = getComputedStyle(element);
         const decorative = element.closest('[aria-hidden="true"]') ||
           (style.position === "fixed" && style.pointerEvents === "none");
-        return !decorative && rect.width > 0 && rect.right > window.innerWidth + 2;
+        return !decorative && rect.width > 0 &&
+          (rect.left < -2 || rect.right > window.innerWidth + 2);
       }).slice(0, 8).map(element => element.outerHTML.slice(0, 140))
     };
   });
@@ -420,6 +421,7 @@ async function auditPage(page, route) {
             tag: element.tagName.toLowerCase(),
             id: element.id || "",
             className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
+            left: Math.round(rect.left),
             right: Math.round(rect.right),
             width: Math.round(rect.width),
             decorative: Boolean(decorative),
@@ -427,7 +429,8 @@ async function auditPage(page, route) {
             html: element.outerHTML.slice(0, 140)
           };
         })
-        .filter(item => item.visible && !item.decorative && item.width > 0 && item.right > window.innerWidth + 2)
+        .filter(item => item.visible && !item.decorative && item.width > 0 &&
+          (item.left < -2 || item.right > window.innerWidth + 2))
         .sort((a, b) => b.right - a.right)
         .slice(0, 8);
       const metrics = element => {
