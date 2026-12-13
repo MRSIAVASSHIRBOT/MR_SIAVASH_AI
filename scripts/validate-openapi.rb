@@ -42,8 +42,10 @@ components = document["components"] || {}
 schemas = components["schemas"] || {}
 responses = components["responses"] || {}
 security_schemes = components["securitySchemes"] || {}
-fail_contract("bearerAuth security scheme is required") unless security_schemes.dig("bearerAuth", "type") == "http" &&
-  security_schemes.dig("bearerAuth", "scheme") == "bearer"
+fail_contract("cookieSession security scheme must use the opaque __Host cookie") unless
+  security_schemes.dig("cookieSession", "type") == "apiKey" &&
+  security_schemes.dig("cookieSession", "in") == "cookie" &&
+  security_schemes.dig("cookieSession", "name") == "__Host-mr_session"
 
 inspect_refs(document, document)
 
