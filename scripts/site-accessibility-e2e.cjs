@@ -275,9 +275,12 @@ async function auditPage(page, route) {
       else localStorage.setItem("mrsiavash-palette", original.palette);
       if (original.mode === null) localStorage.removeItem("mrsiavash-theme");
       else localStorage.setItem("mrsiavash-theme", original.mode);
-      document.documentElement.dataset.palette = original.palette || "classic";
-      document.documentElement.dataset.theme = original.mode || "dark";
     }, originalTheme);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForFunction(() =>
+      document.documentElement.dataset.palette === (originalTheme.palette || "classic") &&
+      document.documentElement.dataset.theme === (originalTheme.mode || "dark")
+    , null, { timeout: 8000 });
     await page.locator("#visualThemeLoad").click();
     await page.waitForFunction(() => document.querySelector("#visualThemePicker")?.open === true, null, { timeout: 8000 });
     await page.locator("#visualThemePicker > summary").click();
