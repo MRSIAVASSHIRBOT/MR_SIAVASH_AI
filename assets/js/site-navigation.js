@@ -154,9 +154,13 @@ function navigation(){
   toggle.setAttribute("aria-expanded","true");
   toggle.setAttribute("aria-label","بستن فهرست بخش‌ها");
   document.body.classList.add("site-menu-open");
-  // Flush visibility before moving focus into the newly opened drawer.
+  // Flush visibility, then retry after the browser has committed the opening frame.
   void drawer.offsetWidth;
-  closeButton.focus({preventScroll:true});
+  const focusCloseControl=()=>{
+   if(drawer.classList.contains("is-open"))closeButton.focus({preventScroll:true});
+  };
+  focusCloseControl();
+  if(document.activeElement!==closeButton)requestAnimationFrame(focusCloseControl);
  };
  window.openSiteNavigation=open;
  window.closeSiteNavigation=close;
