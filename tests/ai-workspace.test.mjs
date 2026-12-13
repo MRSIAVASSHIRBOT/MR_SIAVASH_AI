@@ -23,6 +23,15 @@ test("AI workspace is Persian RTL, private from indexing, and uses a restrictive
   assert.match(html, /connect-src 'self' https:\/\/mr-siavash-ai-gateway\.mrsiavashirbot\.workers\.dev/);
   assert.match(html, /assets\/css\/ai-workspace\.css/);
   assert.match(html, /assets\/js\/ai-workspace\.js/);
+  assert.match(html, /data-page="ai-workspace"/);
+  assert.match(html, /assets\/css\/public-design-system\.css/);
+  assert.match(html, /assets\/js\/main\.js/);
+  assert.match(html, /class="site-header"/);
+  assert.match(html, /id="mainNav"/);
+  assert.match(html, /id="themeToggle"/);
+  assert.match(html, /class="site-footer"/);
+  assert.doesNotMatch(js, /mrsiavash-ai-workspace-theme/);
+  assert.match(css, /--violet:var\(--accent\)/);
 });
 
 test("workspace navigation includes all requested tool categories", () => {
@@ -139,7 +148,7 @@ test("layout supports mobile navigation, visible focus, and reduced motion", () 
   assert.match(css, /forced-colors:active/);
   assert.match(html, /id="sidebarScrim"/);
   assert.match(html, /aria-hidden="true"><\/span>/);
-  assert.ok(css.includes("inset-inline-start:0;inset-inline-end:auto;width:min(310px,88vw)"));
+  assert.ok(css.includes("inset-inline-start:0;inset-inline-end:auto;inset-block-start:var(--site-header-height);inset-block-end:0;width:min(310px,88vw)"));
   assert.ok(css.includes("transform:none;visibility:hidden;opacity:0;pointer-events:none;"));
   assert.ok(js.includes('sidebar.setAttribute("inert", "")'));
   assert.ok(js.includes('speech.addEventListener("voiceschanged", refresh)'));
