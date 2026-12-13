@@ -48,7 +48,7 @@ test("workspace navigation includes all requested tool categories", () => {
 });
 
 test("workspace entry is linked from the public homepage and tools directory", () => {
-  assert.match(home, /href="\.\/ai-workspace\.html">ورود به AI Workspace<\/a>/);
+  assert.match(home, /href="\.\/ai-workspace\.html">ورود مهمان به AI Workspace/);
   assert.match(tools, /href="\.\/ai-workspace\.html">ورود به AI Workspace/);
   assert.match(tools, /ورود به AI Workspace/);
 });
@@ -122,8 +122,8 @@ test("unavailable capabilities are clearly routed to the not-connected state", (
 });
 
 test("no fake account registration or password collection is shown", () => {
-  assert.match(html, /حساب ابری هنوز فعال نشده است/);
-  assert.match(html, /سامانه ثبت‌نام، ورود، بازیابی حساب/);
+  assert.match(html, /در حال حاضر به‌عنوان مهمان وارد شده‌ای/);
+  assert.match(html, /ورود، ثبت‌نام و بازیابی حساب پس از انتخاب/);
   const accountStart = html.indexOf('data-panel="account"');
   const accountEnd = html.indexOf('data-panel="search"', accountStart);
   const accountPanel = html.slice(accountStart, accountEnd);
