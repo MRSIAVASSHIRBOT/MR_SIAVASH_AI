@@ -1,7 +1,7 @@
 (()=>{"use strict";const root=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 function theme(){
  const b=$("#themeToggle"),palette=store.get("mrsiavash-palette","classic");
- const colors={classic:{dark:"#111820",light:"#f1eee8"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
+ const colors={classic:{dark:"#07131a",light:"#f2f8f9"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
  root.dataset.palette=["classic","boy","girl"].includes(palette)?palette:"classic";
  if(root.dataset.palette!=="classic"&&!document.querySelector('link[data-visual-themes-css]')){
   const link=document.createElement("link");link.rel="stylesheet";link.href="./assets/css/"+"visual-themes.css";link.dataset.visualThemesCss="1";document.head.append(link);
