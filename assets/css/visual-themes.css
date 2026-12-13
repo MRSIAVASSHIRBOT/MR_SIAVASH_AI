@@ -81,7 +81,7 @@
 }
 
 /* Compact palette picker, shared by every page that uses the public header. */
-body[data-page] .visual-theme-picker { position:relative; z-index:230; flex:0 0 auto; }
+body[data-page] .visual-theme-picker { position:static; flex:0 0 auto; }
 body[data-page] .visual-theme-picker > summary {
   display:flex; align-items:center; justify-content:center; gap:6px; min-width:42px; height:40px;
   padding:0 10px; border:1px solid var(--line-strong); border-radius:12px;
