@@ -13,7 +13,7 @@ function navigation(){
   if(script){if(window.initSiteNavigation)return resolve();script.addEventListener("load",resolve,{once:true});script.addEventListener("error",reject,{once:true});return}
   script=document.createElement("script");script.src="./assets/js/site-navigation.js";script.async=true;script.dataset.siteNavigationScript="1";script.onload=resolve;script.onerror=reject;document.head.append(script);
  }).then(()=>{if(!initialized&&window.initSiteNavigation){window.initSiteNavigation();initialized=true}root.classList.remove("site-navigation-loading")}).catch(error=>{root.classList.remove("site-navigation-loading");pending=null;console.error("Site navigation bootstrap failed",error)}));
- toggle.addEventListener("click",async()=>{if(initialized){window.openSiteNavigation?.();return}await load();window.openSiteNavigation?.()});
+ toggle.addEventListener("click",async()=>{if(initialized){if(document.querySelector("#siteNavDrawer")?.classList.contains("is-open"))window.closeSiteNavigation?.();else window.openSiteNavigation?.();return}await load();window.openSiteNavigation?.()});
  void load();
 }
 function projectCatalog(){
