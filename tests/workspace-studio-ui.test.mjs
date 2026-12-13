@@ -85,7 +85,7 @@ test("new visual route is responsive and respects motion preferences", () => {
 });
 
 test("the workspace is discoverable and its interactive modules are available offline", () => {
-  assert.match(home, /href="\.\/ai-workspace\.html">ورود به AI Workspace/);
+  assert.match(home, /href="\.\/ai-workspace\.html">ورود مهمان به AI Workspace/);
   assert.match(tools, /href="\.\/ai-workspace\.html">ورود به AI Workspace/);
   for (const asset of [
     '"./ai-workspace.html"',
