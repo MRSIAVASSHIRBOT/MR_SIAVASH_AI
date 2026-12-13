@@ -63,9 +63,9 @@ export async function resolveConsumerSession(db,request,{now=Math.floor(Date.now
  if(!row)return null;
  const nextIdle=iso(Math.min(now+IDLE_TTL_SECONDS,Math.floor(Date.parse(row.absolute_expires_at)/1000)));
  const update=await db.prepare(
-  "UPDATE consumer_sessions SET last_seen_at=?,idle_expires_at=? WHERE session_hash=? AND revoked_at IS NULL AND idle_expires_at>? AND absolute_expires_at>?"
+  "UPDATE consumer_sessions SET last_seen_at=?,idle_expires_at=? WHERE session_hash=? AND revoked_at IS NULL AND idle_expires_at>? AND absolute_expires_at>? AND EXISTS (SELECT 1 FROM users WHERE users.id=consumer_sessions.user_id AND users.status='active')"
  ).bind(timestamp,nextIdle,sessionHash,timestamp,timestamp).run();
- if(update?.meta?.changes===0)return null;
+ if(update?.meta?.changes!==1)return null;
  return {userId:row.user_id,csrfTokenHash:row.csrf_token_hash};
 }
 
