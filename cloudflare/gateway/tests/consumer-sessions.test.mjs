@@ -35,7 +35,7 @@ class SessionD1 {
     }
     if(sql.startsWith("UPDATE consumer_sessions SET last_seen_at")){
      const [last_seen_at,idle_expires_at,hash,idle,absolute]=params,row=db.session;
-     if(!row||row.session_hash!==hash||row.revoked_at!==null||row.idle_expires_at<=idle||row.absolute_expires_at<=absolute)return {meta:{changes:0}};
+     if(!row||row.session_hash!==hash||row.revoked_at!==null||row.idle_expires_at<=idle||row.absolute_expires_at<=absolute||db.user.status!=="active")return {meta:{changes:0}};
      row.last_seen_at=last_seen_at;row.idle_expires_at=idle_expires_at;return {meta:{changes:1}};
     }
     if(sql.startsWith("UPDATE consumer_sessions SET revoked_at")){
