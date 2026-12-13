@@ -730,9 +730,10 @@ paths:
       summary: Begin the configured identity-provider authorization flow
       description: |
         PLANNED ONLY — not implemented or deployed. The Worker selects a single
-        approved provider from server configuration, creates one-time state and
-        nonce values, uses Authorization Code with PKCE, and redirects to that
-        provider. No provider is currently selected.
+        approved provider and exact issuer from server configuration, creates
+        transaction-bound one-time state and nonce values, uses Authorization
+        Code with PKCE S256, and redirects to that provider. No provider is
+        currently selected. Never accept a callback-selected issuer.
       x-implementation-status: planned-not-live
       security: []
       responses:
@@ -747,10 +748,13 @@ paths:
       summary: Validate the identity-provider callback
       description: |
         PLANNED ONLY — not implemented or deployed. Validate one-time state,
-        nonce, PKCE exchange, issuer, audience, signature, expiry and subject.
-        Create or resolve an internal principal only after full verification;
-        never accept an owner ID from browser input. Callback parameters and
-        provider tokens must not be logged.
+        nonce, PKCE S256 exchange, exact configured issuer, audience, signature,
+        expiry, not-before and subject. Validate nonce before using any token.
+        Consume the transaction once and reject replay. Create or resolve an
+        internal principal only after full verification; never accept an owner
+        ID from browser input. Callback parameters and provider tokens must
+        not be logged. Follow IETF RFC 9700; if multiple issuers are introduced,
+        implement RFC 9207 issuer identification or distinct redirect URIs.
       x-implementation-status: planned-not-live
       security: []
       parameters:
