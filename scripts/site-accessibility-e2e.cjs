@@ -602,6 +602,8 @@ async function auditPage(page, route) {
       catalogCssCached: await cached("assets/css/project-catalog.css"),
       sharedCssCached: await cached("assets/css/style.css"),
       publicDesignCssCached: await cached("assets/css/public-design-system.css"),
+      visualThemeCssCached: await cached("assets/css/visual-themes.css"),
+      visualThemeJsCached: await cached("assets/js/visual-themes.js"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
       compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
       workspaceVisualCssCached: await cached("assets/css/workspace-visual-system.css"),
@@ -637,6 +639,8 @@ async function auditPage(page, route) {
       !serviceWorkerState.catalogCssCached ||
       !serviceWorkerState.sharedCssCached ||
       !serviceWorkerState.publicDesignCssCached ||
+      !serviceWorkerState.visualThemeCssCached ||
+      !serviceWorkerState.visualThemeJsCached ||
       !serviceWorkerState.siteVisualCssCached ||
       !serviceWorkerState.compactVisualCssCached ||
       !serviceWorkerState.workspaceVisualCssCached ||
