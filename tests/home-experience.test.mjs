@@ -5,6 +5,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../assets/css/public-design-system.css", import.meta.url), "utf8");
 const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const themeJs = await readFile(new URL("../assets/js/visual-themes.js", import.meta.url), "utf8");
+const themeCss = await readFile(new URL("../assets/css/visual-themes.css", import.meta.url), "utf8");
 test("homepage uses the same self-contained site visual system as public routes", () => {
   assert.match(html, /href="\.\/assets\/css\/public-design-system\.css"/);
   assert.doesNotMatch(html, /home-experience\.css|design-tokens\.css|assets\/css\/style\.css/);
@@ -52,10 +53,10 @@ test("visual theme picker offers three saved palettes and two custom light/dark 
   for (const id of ["classic", "boy", "girl"]) {
     assert.ok(themeJs.includes('id:"' + id + '"'), "missing theme option: " + id);
   }
-  assert.match(css, /:root\[data-palette="boy"\]/);
-  assert.match(css, /:root\[data-palette="girl"\]/);
-  assert.match(css, /:root\[data-theme="light"\]\[data-palette="boy"\]/);
-  assert.match(css, /:root\[data-theme="light"\]\[data-palette="girl"\]/);
-  assert.match(css, /visual-theme-option\[aria-pressed="true"\]/);
-  assert.match(css, /@media\(max-width:560px\)/);
+  assert.match(themeCss, /:root\[data-palette="boy"\]/);
+  assert.match(themeCss, /:root\[data-palette="girl"\]/);
+  assert.match(themeCss, /:root\[data-theme="light"\]\[data-palette="boy"\]/);
+  assert.match(themeCss, /:root\[data-theme="light"\]\[data-palette="girl"\]/);
+  assert.match(themeCss, /visual-theme-option\[aria-pressed="true"\]/);
+  assert.match(themeCss, /@media\(max-width:560px\)/);
 });
