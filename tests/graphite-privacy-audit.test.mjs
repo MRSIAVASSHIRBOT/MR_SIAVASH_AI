@@ -83,7 +83,9 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.equal(manifest.background_color, "#111820");
   assert.match(index, /name="theme-color" content="#111820"/);
   assert.match(privacy, /name="theme-color" content="#111820"/);
-  assert.match(mainJs, /light\?"#f1eee8":"#111820"/);
+  assert.match(mainJs, /classic:\s*\{\s*dark:\s*"#111820",\s*light:\s*"#f1eee8"/);
+  assert.match(mainJs, /boy:\s*\{\s*dark:\s*"#0d1724",\s*light:\s*"#edf5f9"/);
+  assert.match(mainJs, /girl:\s*\{\s*dark:\s*"#1a1422",\s*light:\s*"#fff2f8"/);
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/public-design-system.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
