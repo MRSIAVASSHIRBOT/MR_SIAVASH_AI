@@ -84,7 +84,7 @@ export function minifyCss(input) {
 
 async function main() {
   const source = await readFile(sourcePath, "utf8");
-  const expected = minifyCss(source);
+  const expected = minifyCss(source) + "\n";
 
   if (process.argv.includes("--check")) {
     const actual = await readFile(outputPath, "utf8");
@@ -97,7 +97,7 @@ async function main() {
     return;
   }
 
-  await writeFile(outputPath, expected + "\n", "utf8");
+  await writeFile(outputPath, expected, "utf8");
   process.stdout.write("Generated public-design-system.css from its readable source.\n");
 }
 
