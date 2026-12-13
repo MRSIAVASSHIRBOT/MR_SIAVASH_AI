@@ -130,6 +130,9 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(groupOrder.every(index => index >= 0), "all navigation groups must exist");
   assert.deepEqual(groupOrder, [...groupOrder].sort((a,b) => a-b), "navigation groups follow the visitor journey");
   assert.ok(mainJs.includes("void load()"), "shared navigation initializes before the first tap");
+  assert.ok(mainJs.includes('document.head.append(link)'), "navigation CSS starts loading immediately");
+  assert.ok(mainJs.includes('document.head.append(script)'), "navigation JS starts loading immediately");
+  assert.doesNotMatch(mainJs, /toggle\.addEventListener\("(?:pointerenter|focus)"/, "hover and focus must not be required to initialize navigation");
   assert.ok(mainJs.includes("site-navigation-loading"));
 
   assert.ok(!navJs.includes("window.initSiteNavigation();"));
