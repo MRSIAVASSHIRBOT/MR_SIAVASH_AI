@@ -59,4 +59,8 @@ test("visual theme picker offers three saved palettes and two custom light/dark 
   assert.match(themeCss, /:root\[data-theme="light"\]\[data-palette="girl"\]/);
   assert.match(themeCss, /visual-theme-option\[aria-pressed="true"\]/);
   assert.match(themeCss, /@media\(max-width:560px\)/);
+  assert.ok(themeCss.includes("inset-inline-start:0"));
+  assert.ok(!themeCss.includes("inset-inline-end:-78px"));
+  assert.ok(!themeCss.includes("inset-inline-end:-70px"));
+  assert.ok(themeCss.includes("max-height:min(72dvh,430px)"));
 });
