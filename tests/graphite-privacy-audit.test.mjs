@@ -73,7 +73,7 @@ test("privacy CSP remains restrictive and all page styling is self-hosted", asyn
   assert.doesNotMatch(privacy, /<style\b|\sstyle=/i);
 });
 
-test("PWA metadata, active theme controller, and offline shell use the graphite v89 release", async () => {
+test("PWA metadata, active theme controller, and offline shell use the graphite v90 release", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const index = await read("index.html");
   const privacy = await read("privacy.html");
@@ -86,7 +86,7 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.match(mainJs, /classic:\s*\{\s*dark:\s*"#111820",\s*light:\s*"#f1eee8"/);
   assert.match(mainJs, /boy:\s*\{\s*dark:\s*"#0d1724",\s*light:\s*"#edf5f9"/);
   assert.match(mainJs, /girl:\s*\{\s*dark:\s*"#1a1422",\s*light:\s*"#fff2f8"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v89"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v90"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/public-design-system.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
   }
@@ -112,12 +112,12 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /pageErrors/);
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
-  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v89"/);
+  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v90"/);
   assert.match(audit, /serviceWorkers: "allow"/);
   assert.match(audit, /registration\?\.active/);
   assert.match(audit, /privacyHtmlCached/);
   assert.match(audit, /privacyCssCached/);
-  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v89"/);
+  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v90"/);
   assert.match(audit, /Mobile 390x844/);
   assert.match(audit, /Desktop 1440x900/);
 });
