@@ -124,7 +124,7 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(mainJs.includes('script.src="./assets/js/site-navigation.js"'));
   assert.ok(mainJs.includes("void load()"), "navigation starts loading immediately");
   assert.doesNotMatch(mainJs, /pointerenter/, "navigation must not wait for hover");
-  assert.ok(mainJs.includes("if(initialized){window.openSiteNavigation?.();return}"));
+  assert.ok(mainJs.includes("if(initialized){if(document.querySelector(\"#siteNavDrawer\")?.classList.contains(\"is-open\"))window.closeSiteNavigation?.();"));
   assert.ok(navJs.includes("const $=(selector,root=document)=>root.querySelector(selector);"));
   assert.ok(navJs.includes("window.initSiteNavigation=navigation;"));
   assert.ok(!navJs.includes('toggle.addEventListener("click"'), "main bootstrap is the single owner of toggle clicks");
