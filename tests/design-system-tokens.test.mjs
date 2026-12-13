@@ -91,9 +91,9 @@ test("legacy route family identity is explicit and does not infer account or run
   }
 });
 
-test("the offline shell precaches the canonical public visual system and legacy aliases in v93", async () => {
+test("the offline shell precaches the canonical public visual system and legacy aliases in v94", async () => {
   const sw = await read("sw.js");
-  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v93"'));
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v94"'));
   assert.ok(sw.includes('"./assets/css/public-design-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
