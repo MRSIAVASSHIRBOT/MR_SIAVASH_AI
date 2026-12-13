@@ -122,6 +122,8 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
     assert.ok(navJs.includes(token), "missing navigation contract: " + token);
   }
   assert.ok(mainJs.includes('script.src="./assets/js/site-navigation.js"'));
+  assert.ok(mainJs.includes("void load()"), "navigation starts loading immediately");
+  assert.doesNotMatch(mainJs, /toggle\\.addEventListener\\("pointerenter"/, "navigation must not wait for hover");
   assert.ok(mainJs.includes("if(initialized)return"));
   assert.ok(navJs.includes("const $=(selector,root=document)=>root.querySelector(selector);"));
   assert.ok(navJs.includes("window.initSiteNavigation=navigation;"));
