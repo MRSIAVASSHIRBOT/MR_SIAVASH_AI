@@ -145,6 +145,20 @@ async function auditPage(page, route) {
         hidden: drawer?.getAttribute("aria-hidden") === "true",
         linkCount: links.length,
         focusClose: document.activeElement?.classList.contains("site-nav-close") === true,
+        activeElement: {
+          tag: document.activeElement?.tagName || null,
+          id: document.activeElement?.id || null,
+          className: document.activeElement?.className?.toString?.() || null
+        },
+        closeControl: (() => {
+          const close = drawer?.querySelector(".site-nav-close");
+          if (!close) return null;
+          const style = getComputedStyle(close);
+          const rect = close.getBoundingClientRect();
+          return { disabled: close.disabled, tabIndex: close.tabIndex, display: style.display,
+            visibility: style.visibility, width: Math.round(rect.width), height: Math.round(rect.height),
+            inert: Boolean(drawer.inert), ariaHidden: drawer.getAttribute("aria-hidden") };
+        })(),
         groupedSections: drawer?.querySelectorAll(".site-nav-group").length || 0,
         drawerBounds: (() => {
           if (!drawer) return null;
