@@ -34,7 +34,7 @@ function theme(){
   root.dataset.palette=palette;
   store.set("mrsiavash-palette",palette);
   if(picker){
-   $("[data-theme-choice]",picker).forEach(button=>{
+   picker.querySelectorAll("[data-theme-choice]").forEach(button=>{
     button.setAttribute("aria-pressed",String(button.dataset.themeChoice===palette));
    });
   }
