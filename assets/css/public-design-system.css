@@ -642,4 +642,3 @@ body[data-page="home"] .map-center{border-color:var(--accent);background:linear-
 body[data-page="home"] .map-node{border-color:var(--line-strong);background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);box-shadow:0 14px 32px rgba(0,0,0,.2)}
 body[data-page="home"] .map-node small{color:var(--muted)}
 
-body.site-experience .site-sitemap-group p{margin:-2px 0 12px;color:var(--muted);font-size:11px;line-height:1.85}
