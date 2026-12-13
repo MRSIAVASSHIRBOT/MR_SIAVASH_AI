@@ -239,7 +239,10 @@ test("proposed backend contract is explicitly design-only and versioned", async 
   assert.match(api, /openapi: 3\.1\.0/);
   assert.match(api, /version: 0\.1\.0/);
   assert.match(api, /API design contract and partial route contract/);
-  assert.match(api, /bearerAuth/);
+  assert.match(api, /cookieSession/);
+  assert.match(api, /__Host-mr_session/);
+  assert.match(api, /x-implementation-status: planned-not-live/);
+  assert.doesNotMatch(api, /bearerAuth/);
   assert.match(api, /Idempotency-Key/);
   assert.match(api, /additionalProperties: false/);
   assert.match(backendGuide, /separate from the static GitHub Pages frontend/);
