@@ -15,6 +15,7 @@ tags:
   - name: System
   - name: Modules
   - name: Workspace
+  - name: Identity
   - name: AI
   - name: Support
   - name: Admin
@@ -883,6 +884,7 @@ paths:
     get:
       tags: [Workspace]
       operationId: listMyTasks
+      x-implementation-status: planned-not-live
       summary: List tasks belonging to the authenticated user
       security:
         - cookieSession: []
@@ -914,6 +916,7 @@ paths:
       tags: [Workspace]
       operationId: createMyTask
       summary: Create a task for the authenticated user
+      x-implementation-status: planned-not-live
       security:
         - cookieSession: []
       parameters:
@@ -961,6 +964,7 @@ paths:
       tags: [Workspace]
       operationId: updateMyTask
       summary: Update a task owned by the authenticated user
+      x-implementation-status: planned-not-live
       security:
         - cookieSession: []
       requestBody:
@@ -986,6 +990,7 @@ paths:
       tags: [Workspace]
       operationId: deleteMyTask
       summary: Delete a task owned by the authenticated user
+      x-implementation-status: planned-not-live
       security:
         - cookieSession: []
       responses:
