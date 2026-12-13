@@ -149,8 +149,8 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(navCss.includes("@media (max-width:720px)"));
   assert.ok(navCss.includes("@media (max-width:380px)"));
   assert.ok(css.includes("html:not(.site-navigation-ready)"));
-  assert.ok(css.includes("overscroll-behavior-inline:contain"));
-  assert.ok(css.includes("html.site-navigation-loading"));
+  assert.ok(navCss.includes("overscroll-behavior-inline:contain"));
+  assert.ok(navCss.includes("html.site-navigation-loading"));
   assert.ok(mainJs.includes("void load()"));
   assert.ok(mainJs.includes("site-navigation-loading"));
   assert.ok(navCss.includes("html.site-navigation-ready body[data-page] .menu-toggle"));
