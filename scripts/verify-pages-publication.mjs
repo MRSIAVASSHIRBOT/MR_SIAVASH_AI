@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 export const PAGES_PUBLIC_ASSETS = Object.freeze([
   "support.js",
   "site-map.html",
+  "assets/css/site-map.css",
   "og-image.svg",
   "assets/js/site-experience.js",
   "search-index.json",
