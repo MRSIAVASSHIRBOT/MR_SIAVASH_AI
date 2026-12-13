@@ -68,7 +68,7 @@ body[data-page] .site-nav-drawer{
  color:var(--text);background:color-mix(in srgb,var(--surface) 97%,var(--bg));
  box-shadow:0 28px 90px rgba(0,0,0,.42);
  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(10px);
- transition:opacity .2s ease,transform .2s ease,visibility .2s;
+ transition:opacity .2s ease,transform .2s ease;
 }
 body[data-page] .site-nav-drawer.is-open{
  opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);
