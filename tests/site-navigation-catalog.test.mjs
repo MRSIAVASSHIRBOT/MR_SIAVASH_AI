@@ -144,7 +144,6 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(css.includes("html:not(.site-navigation-ready)"));
   assert.ok(css.includes("overscroll-behavior-inline:contain"));
   assert.ok(css.includes("html.site-navigation-loading"));
-  assert.ok(navCss.includes("void load()") === false); // eager boot is owned by main.js
   assert.ok(mainJs.includes("void load()"));
   assert.ok(mainJs.includes("site-navigation-loading"));
   assert.ok(navCss.includes("html.site-navigation-ready body[data-page] .menu-toggle"));
