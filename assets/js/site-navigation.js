@@ -154,7 +154,7 @@ function navigation(){
   toggle.setAttribute("aria-expanded","true");
   toggle.setAttribute("aria-label","بستن فهرست بخش‌ها");
   document.body.classList.add("site-menu-open");
-  closeButton.focus();
+  setTimeout(()=>closeButton.focus(),0);
  };
  window.openSiteNavigation=open;
  window.closeSiteNavigation=close;
