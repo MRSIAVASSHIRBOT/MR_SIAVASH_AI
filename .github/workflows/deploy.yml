@@ -62,8 +62,11 @@ jobs:
           node --check scripts/generate-hub-public-status.mjs
           node --check scripts/site-accessibility-e2e.cjs
           node --check scripts/static-page-budget.mjs
+          node --check scripts/build-public-css.mjs
       - name: Validate OpenAPI design contract
         run: ruby scripts/validate-openapi.rb
+      - name: Verify generated public stylesheet is current
+        run: node scripts/build-public-css.mjs --check
       - name: Enforce first-party static page payload budgets
         run: node scripts/static-page-budget.mjs
       - name: Run repository tests
