@@ -1,37 +1,5 @@
 (()=>{"use strict";const root=document.documentElement,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-function theme(){
- const b=$("#themeToggle"),palette=store.get("mrsiavash-palette","classic");
- const colors={classic:{dark:"#07131a",light:"#f2f8f9"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
- root.dataset.palette=["classic","boy","girl"].includes(palette)?palette:"classic";
- if(root.dataset.palette!=="classic"&&!document.querySelector('link[data-visual-themes-css]')){
-  const link=document.createElement("link");link.rel="stylesheet";link.href="./assets/css/"+"visual-themes.css";link.dataset.visualThemesCss="1";document.head.append(link);
- }
- const syncBrowser=()=>{const meta=$('meta[name="theme-color"]');if(meta)meta.content=(colors[root.dataset.palette]||colors.classic)[root.dataset.theme==="light"?"light":"dark"]};
- const applyMode=mode=>{
-  const light=mode==="light";root.dataset.theme=light?"light":"dark";
-  if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const icon=$("[data-theme-icon]",b);if(icon)icon.textContent=light?"☾":"☼"}
-  syncBrowser();
- };
- applyMode(store.get("mrsiavash-theme","dark")==="light"?"light":"dark");
- b?.addEventListener("click",()=>{const mode=root.dataset.theme==="dark"?"light":"dark";applyMode(mode);store.set("mrsiavash-theme",mode)});
- const actions=$(".header-actions");
- if(!actions||$("#visualThemeLoad"))return;
- const trigger=document.createElement("button");trigger.type="button";trigger.id="visualThemeLoad";trigger.className="icon-button";trigger.setAttribute("aria-label","انتخاب تم سایت");trigger.title="انتخاب تم";
- const glyph=document.createElement("span");glyph.setAttribute("aria-hidden","true");glyph.textContent="◈";trigger.append(glyph);
- actions.insertBefore(trigger,b||actions.firstChild);
- trigger.addEventListener("click",()=>{
-  if(trigger.disabled)return;
-  trigger.disabled=true;
-  const script=document.createElement("script");script.src="./assets/js/"+"visual-themes.js";script.async=true;script.dataset.visualThemes="1";
-  script.onload=()=>{
-   const picker=$("#visualThemePicker");
-   if(picker){trigger.remove();picker.open=true;picker.querySelector("summary")?.focus()}
-   else{trigger.disabled=false;script.remove()}
-  };
-  script.onerror=()=>{trigger.disabled=false;script.remove()};
-  document.head.append(script);
- });
-}
+function theme(){const b=$("#themeToggle"),p=store.get("mrsiavash-palette","classic"),colors={classic:["#07131a","#f2f8f9"],boy:["#0d1724","#edf5f9"],girl:["#1a1422","#fff2f8"]};root.dataset.palette=colors[p]?p:"classic";const palette=colors[root.dataset.palette];if(p!=="classic"){const l=document.createElement("link");l.rel="stylesheet";l.href="./assets/css/visual-themes.css";l.dataset.visualThemesCss="1";document.head.append(l)}const meta=$('meta[name="theme-color"]'),apply=t=>{const light=t==="light";root.dataset.theme=light?"light":"dark";if(b){b.setAttribute("aria-label",light?"فعال‌کردن تم تیره":"فعال‌کردن تم روشن");b.setAttribute("aria-pressed",String(light));const i=$("[data-theme-icon]",b);if(i)i.textContent=light?"☾":"☼"}if(meta)meta.content=palette[light?1:0]};apply(store.get("mrsiavash-theme","dark"));b?.addEventListener("click",()=>{const t=root.dataset.theme==="dark"?"light":"dark";apply(t);store.set("mrsiavash-theme",t)});const a=$(".header-actions");if(!a)return;const x=document.createElement("button");x.type="button";x.id="visualThemeLoad";x.className="icon-button";x.setAttribute("aria-label","انتخاب تم سایت");x.textContent="◈";a.insertBefore(x,b||a.firstChild);x.addEventListener("click",()=>{const s=document.createElement("script");s.src="./assets/js/visual-themes.js";s.onload=()=>{const picker=$("#visualThemePicker");if(picker){x.remove();picker.open=true;picker.querySelector("summary")?.focus()}};document.head.append(s)})}
 function navigation(){
  const toggle=$("#menuToggle");
  if(!toggle)return;
