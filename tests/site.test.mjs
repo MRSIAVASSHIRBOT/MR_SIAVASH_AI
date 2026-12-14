@@ -1321,9 +1321,9 @@ test("flagship styles and interface audio are loaded on both entry points and of
   const pythonHtml = await readFile(new URL("../python.html", import.meta.url), "utf8");
   assert.match(html, /href="\.\/studio\.css"/);
   assert.match(html, /src="\.\/ui-sounds\.js"/);
-  assert.match(pythonHtml, /href="\.\/experience\.css"/);
-  assert.match(pythonHtml, /href="\.\/studio\.css"/);
-  assert.match(pythonHtml, /src="\.\/ui-sounds\.js"/);
+  assert.match(pythonHtml, /href="\\.\\/python-course\\.css"/);
+  assert.doesNotMatch(pythonHtml, /href="\\.\\/(?:experience|studio|experience-next|atelier|field-notes|brand-refresh|editorial-rebuild|workspace-visual-system)\\.css"/);
+  assert.match(pythonHtml, /src="\\.\\/ui-sounds\\.js"/);
   assert.match(sw, /"\.\/experience\.css"/);
   assert.match(sw, /"\.\/studio\.css"/);
   assert.match(sw, /"\.\/ui-sounds\.js"/);
