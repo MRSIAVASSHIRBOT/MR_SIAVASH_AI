@@ -366,6 +366,48 @@ async function auditPage(page, route) {
           position: style.position
         };
       };
+      const criticalTextClips = [
+        ...document.querySelectorAll(
+          "main h1, .hero h1, .python-hero h1, .academy-hero h1, .studio-hero h1, " +
+          "main .lead, .python-hero p, .academy-hero p, .studio-lead, .page-intro > p, .welcome-copy > p"
+        )
+      ].filter(element => element.getClientRects().length > 0 && (element.textContent || "").trim())
+        .map(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const textRects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0);
+          const clippedBy = [];
+          for (let ancestor = element; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
+            const style = getComputedStyle(ancestor);
+            const clipsX = style.overflowX === "hidden" || style.overflowX === "clip";
+            const clipsY = style.overflowY === "hidden" || style.overflowY === "clip";
+            if (!clipsX && !clipsY) continue;
+            const rect = ancestor.getBoundingClientRect();
+            const left = rect.left + ancestor.clientLeft;
+            const top = rect.top + ancestor.clientTop;
+            const right = left + ancestor.clientWidth;
+            const bottom = top + ancestor.clientHeight;
+            const clippedX = clipsX && textRects.some(item => item.left < left - 2 || item.right > right + 2);
+            const clippedY = clipsY && textRects.some(item => item.top < top - 2 || item.bottom > bottom + 2);
+            if (clippedX || clippedY) {
+              clippedBy.push({
+                tag: ancestor.tagName.toLowerCase(),
+                id: ancestor.id || "",
+                className: typeof ancestor.className === "string" ? ancestor.className.slice(0, 100) : "",
+                axis: clippedX && clippedY ? "both" : clippedX ? "x" : "y"
+              });
+            }
+          }
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 100) : "",
+            text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100),
+            clippedBy
+          };
+        })
+        .filter(item => item.clippedBy.length)
+        .slice(0, 8);
       const internalOverflowElements = [...document.querySelectorAll(".studio-shell *")]
         .map(element => {
           const style = getComputedStyle(element);
@@ -389,6 +431,7 @@ async function auditPage(page, route) {
         height: window.innerHeight,
         document: document.documentElement.scrollWidth,
         internalOverflowElements,
+        criticalTextClips,
         rootMetrics: {
           html: metrics(document.documentElement),
           body: metrics(document.body),
@@ -414,6 +457,10 @@ async function auditPage(page, route) {
     if (measurement.document > measurement.viewport || measurement.contentOverflowElements.length) {
       findings.push("responsive overflow at " + viewport.width + "x" + viewport.height +
         " (" + viewport.label + "): " + JSON.stringify(measurement));
+    }
+    if (measurement.criticalTextClips.length) {
+      findings.push("critical heading or lead text is clipped at " + viewport.width + "x" + viewport.height +
+        " (" + viewport.label + "): " + JSON.stringify(measurement.criticalTextClips));
     }
   }
   const mobileWidth = responsiveMeasurements.find(item => item.viewport === 390);
