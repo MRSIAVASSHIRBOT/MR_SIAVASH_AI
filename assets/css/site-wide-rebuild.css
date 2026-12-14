@@ -54,7 +54,7 @@ body[data-page] .header-inner {
 body[data-page] .brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 body[data-page] .brand-mark { flex: 0 0 auto; border-radius: 15px; }
 body[data-page] .brand-name { font-weight: 800; letter-spacing: -.025em; }
-body[data-page] .main-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+body[data-page] .main-nav { gap: 6px; }
 body[data-page] .nav-link {
   min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
   padding: 8px 12px; border-radius: 12px; color: var(--muted, #b7c3cf);
@@ -217,7 +217,6 @@ body:has(.app-shell) :where(.module-grid,.featured-grid,.knowledge-grid,.catalog
   body[data-page] .container { width: calc(100% - 32px); }
   body[data-page] .header-inner { min-height: 64px; }
   body[data-page] .brand-caption { display: none; }
-  body[data-page] .main-nav { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding-block: 4px; }
   body[data-page] .nav-link { flex: 0 0 auto; white-space: nowrap; }
   body[data-page] .page-intro { padding: 22px 18px; border-radius: 20px; }
   body[data-page] .page-intro h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); line-height: 1.5; }
