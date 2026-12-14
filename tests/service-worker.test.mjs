@@ -424,10 +424,16 @@ test("network-first shell assets serve the latest network response and refresh t
     headers: { "Content-Type": "text/css" }
   });
   const url = "https://example.test/app/assets/css/style.css";
-  const { listeners, reads, writes } = createHarness(async () => new Response("fresh asset", {
-    status: 200,
-    headers: { "Content-Type": "text/css" }
-  }), cached);
+  const { listeners, reads, writes } = createHarness(async () => {
+    const response = new Response("fresh asset", {
+      status: 200,
+      headers: { "Content-Type": "text/css" }
+    });
+    // Browser same-origin fetch responses use type "basic"; Node's synthetic
+    // Response defaults to "default", so model the browser response explicitly.
+    Object.defineProperty(response, "type", { value: "basic" });
+    return response;
+  }, cached);
   const response = await dispatchFetch(listeners, {
     method: "GET", mode: "cors", url
   });
