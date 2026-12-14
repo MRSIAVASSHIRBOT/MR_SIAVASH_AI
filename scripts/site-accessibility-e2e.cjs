@@ -578,7 +578,7 @@ async function auditPage(page, route) {
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
   const publicDesignRoutes = ["index.html", "agent.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
-  const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
+  const workspaceVisualRoutes = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
   if (publicDesignRoutes.includes(route) &&
       (!publicDesignStylesheet || publicDesignStylesheet.status !== 200)) {
     findings.push("assets/css/public-design-system.css did not load with HTTP 200: " +
@@ -588,6 +588,15 @@ async function auditPage(page, route) {
       (!workspaceVisualStylesheet || workspaceVisualStylesheet.status !== 200)) {
     findings.push("assets/css/workspace-visual-system.css did not load with HTTP 200: " +
       JSON.stringify(workspaceVisualStylesheet || null));
+  }
+  if (route === "python.html") {
+    const pythonStylesheet = stylesheetResponses.find(item =>
+      item.url.endsWith("/python-course.css")
+    );
+    if (!pythonStylesheet || pythonStylesheet.status !== 200) {
+      findings.push("python-course.css did not load with HTTP 200: " +
+        JSON.stringify(pythonStylesheet || null));
+    }
   }
   if (["identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
