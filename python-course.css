@@ -1,14 +1,577 @@
-.python-page{padding:30px 0 65px}.python-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#14251a,#0d130f)}.python-hero h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.python-hero h1 span{color:var(--green-bright)}.python-hero p{max-width:700px;color:var(--muted);line-height:2}.python-mark{display:grid;place-items:center;flex:0 0 130px;aspect-ratio:1;border:1px solid rgba(116,214,154,.25);border-radius:28px;background:#183322}.python-mark strong{font-size:68px;color:var(--green-bright)}.python-mark small{font:9px monospace;color:var(--muted)}.python-progress,.lesson-sidebar,.lesson-panel{border:1px solid var(--line);border-radius:18px;background:rgba(18,27,22,.9)}.python-progress{display:grid;grid-template-columns:1fr 2fr auto;gap:18px;align-items:center;padding:18px;margin:22px 0}.python-progress>div:first-child{display:grid;gap:5px}.python-progress small,.lesson-sidebar>small{color:var(--muted);font-size:10px}.progress-track{height:9px;border-radius:20px;background:#26352b;overflow:hidden}.progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#329b60,var(--green-bright));transition:width .2s}.python-progress button{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}.python-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,2fr);gap:20px;align-items:start}.lesson-sidebar{position:sticky;top:16px;padding:18px 12px}.lesson-sidebar>strong{display:block;margin:5px 10px 12px}.lesson-sidebar ol{display:grid;gap:5px;list-style:none;padding:0;margin:0}.lesson-sidebar button{display:grid;grid-template-columns:28px 1fr 15px;gap:8px;width:100%;padding:10px 8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--muted);text-align:right;font:11px Tahoma,sans-serif;cursor:pointer}.lesson-sidebar button.active{border-color:#315d40;background:#183322;color:var(--green-bright)}.lesson-sidebar button.done{color:#9fdbb0}.lesson-panel{padding:clamp(18px,3vw,32px);min-width:0}.lesson-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.lesson-panel h2{margin:14px 0;font-size:clamp(23px,3vw,32px)}.lesson-body{color:#c1cec4;font-size:13px;line-height:2.2;white-space:pre-line}.code-panel{overflow:hidden;margin:22px 0;border:1px solid rgba(116,214,154,.18);border-radius:14px;background:#080d0a;direction:ltr}.code-head{display:flex;justify-content:space-between;padding:10px 14px;color:var(--green-bright);font:10px monospace;border-bottom:1px solid #26352b}.code-head button{background:#13231a;color:#c9efd4;border:1px solid #315d40;border-radius:7px;padding:5px 10px;cursor:pointer}.code-panel pre{overflow:auto;margin:0;padding:18px;color:#d6eadb;text-align:left;font:13px/1.9 ui-monospace,Consolas,monospace}.code-output{display:grid;gap:6px;padding:12px 16px;border-top:1px solid #26352b;direction:rtl;color:var(--muted)}.code-output code{white-space:pre-wrap;text-align:left;direction:ltr;color:#d9e9dd;font:12px/1.8 monospace}.exercise{padding:20px;border:1px solid var(--line);border-radius:14px}.exercise h3{margin:12px 0}.exercise>p{color:var(--muted);font-size:13px;line-height:2}.exercise-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.exercise-options button{padding:10px;border:1px solid var(--line-strong);border-radius:9px;background:#111b15;color:var(--text);text-align:right;cursor:pointer}.exercise-options button.correct{border-color:#4dbd79;background:#183322}.exercise-options button.wrong{border-color:#b97868}.exercise-options button:disabled{opacity:.85}.lesson-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px}.lesson-actions button:disabled{opacity:.4}.runtime-note{padding:12px;border-right:2px solid var(--amber);background:rgba(216,189,130,.06);color:var(--muted);font-size:11px;line-height:2}.runtime-note code{direction:ltr;color:var(--text)}@media(max-width:820px){.python-layout{grid-template-columns:1fr}.lesson-sidebar{position:static}.lesson-sidebar ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.python-hero{align-items:flex-start}.python-mark{flex-basis:82px}.python-mark strong{font-size:40px}.python-progress{grid-template-columns:1fr auto}.progress-track{grid-column:1/-1;grid-row:2}.lesson-sidebar ol,.exercise-options{grid-template-columns:1fr}.lesson-actions{display:grid}.lesson-actions button{width:100%}}@media(prefers-reduced-motion:reduce){.progress-track span{transition:none}}
-.practice-lab{margin:22px 0;padding:20px;border:1px solid rgba(116,214,154,.24);border-radius:16px;background:linear-gradient(145deg,rgba(20,39,27,.88),rgba(11,18,13,.96))}
-.practice-lab-heading h3{margin:8px 0 12px;font-size:clamp(19px,2.5vw,24px)}
-.practice-prompt{color:#c1cec4;font-size:13px;line-height:2}
-.practice-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
-.practice-columns>div{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(8,14,10,.42)}
-.practice-columns h4{margin:0 0 8px;color:var(--green-bright);font-size:13px}
-.practice-columns ol,.practice-columns ul{margin:0;padding-inline-start:22px;color:#c1cec4;font-size:12px;line-height:2.1}
-.practice-columns li{padding-inline-start:3px;margin:3px 0}
-.practice-example{margin-top:14px;padding:12px 14px;border-right:2px solid var(--green-bright);border-radius:8px;background:rgba(8,13,10,.7)}
-.practice-example small{color:var(--muted);font-size:11px}
-.practice-example pre{overflow:auto;margin:8px 0 0;color:#d9e9dd;text-align:left;white-space:pre-wrap;direction:ltr;font:12px/1.9 ui-monospace,Consolas,monospace}
-@media(max-width:600px){.practice-columns{grid-template-columns:1fr}.practice-lab{padding:16px}}
-@media(forced-colors:active){.practice-lab,.practice-columns>div{border:1px solid CanvasText}}
+/* Python Academy — isolated responsive design system.
+   This route intentionally does not import the site's legacy global CSS layers. */
+:root {
+  color-scheme: dark;
+  --py-bg: #07151a;
+  --py-bg-soft: #0c2027;
+  --py-surface: #10262e;
+  --py-surface-raised: #15323b;
+  --py-border: rgba(159, 222, 222, .16);
+  --py-border-strong: rgba(94, 210, 204, .36);
+  --py-text: #edf7f6;
+  --py-muted: #b4c9c9;
+  --py-dim: #8ca7a9;
+  --py-accent: #50d5c7;
+  --py-accent-strong: #91eee2;
+  --py-accent-ink: #06201f;
+  --py-code: #061116;
+  --py-shadow: 0 24px 64px rgba(0, 0, 0, .24);
+  font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+  accent-color: var(--py-accent);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --py-bg: #f1f7f6;
+  --py-bg-soft: #e7f0ef;
+  --py-surface: #ffffff;
+  --py-surface-raised: #f6fbfa;
+  --py-border: rgba(18, 54, 59, .14);
+  --py-border-strong: rgba(13, 135, 129, .38);
+  --py-text: #142d32;
+  --py-muted: #536d70;
+  --py-dim: #667f81;
+  --py-accent: #087f79;
+  --py-accent-strong: #086c68;
+  --py-accent-ink: #ffffff;
+  --py-code: #10252b;
+  --py-shadow: 0 18px 48px rgba(20, 52, 54, .08);
+}
+* { box-sizing: border-box; }
+html {
+  min-width: 320px;
+  min-height: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  background: var(--py-bg);
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--py-text);
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(80, 213, 199, .10), transparent 34rem),
+    linear-gradient(180deg, var(--py-bg) 0%, var(--py-bg-soft) 100%);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+button, input, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--py-accent);
+  outline-offset: 3px;
+}
+.app-shell {
+  width: min(1180px, calc(100% - 40px));
+  min-width: 0;
+  margin-inline: auto;
+}
+.topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 78px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--py-border);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 1px solid var(--py-border-strong);
+  border-radius: 14px;
+  color: var(--py-accent-strong);
+  background: linear-gradient(145deg, var(--py-surface-raised), var(--py-surface));
+  font-size: 21px;
+  font-weight: 800;
+}
+.brand-mark i { color: var(--py-accent); font-style: normal; }
+.brand-copy { display: grid; min-width: 0; line-height: 1.4; }
+.brand-copy strong { font-size: 14px; letter-spacing: .02em; }
+.brand-copy small { color: var(--py-dim); font-size: 10px; letter-spacing: .12em; }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.button, .sound-toggle, .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid var(--py-border);
+  border-radius: 12px;
+  color: var(--py-text);
+  background: var(--py-surface);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.button:hover, .sound-toggle:hover, .theme-toggle:hover {
+  border-color: var(--py-border-strong);
+  background: var(--py-surface-raised);
+}
+.button:active, .sound-toggle:active, .theme-toggle:active { transform: scale(.98); }
+.button-primary {
+  border-color: transparent;
+  color: var(--py-accent-ink);
+  background: var(--py-accent);
+}
+.button-primary:hover { background: var(--py-accent-strong); }
+.button-quiet { color: var(--py-muted); }
+.theme-toggle { min-width: 44px; }
+.theme-toggle [data-theme-icon] { font-size: 18px; line-height: 1; }
+.python-page {
+  width: 100%;
+  min-width: 0;
+  padding-block: clamp(24px, 4vw, 48px) 72px;
+}
+.python-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 190px);
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  min-width: 0;
+  padding: clamp(24px, 5vw, 58px);
+  border: 1px solid var(--py-border);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 90% 12%, rgba(80, 213, 199, .15), transparent 34%),
+    linear-gradient(135deg, var(--py-surface-raised), var(--py-surface));
+  box-shadow: var(--py-shadow);
+}
+.python-hero > div:first-child { min-width: 0; }
+.eyebrow {
+  color: var(--py-accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.python-hero h1 {
+  max-width: 100%;
+  margin: 16px 0 14px;
+  color: var(--py-text);
+  font-size: clamp(32px, 5.2vw, 58px);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -.045em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.python-hero h1 span {
+  display: inline;
+  color: var(--py-accent-strong);
+}
+.python-hero p {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  color: var(--py-muted);
+  font-size: clamp(14px, 1.5vw, 16px);
+  line-height: 2.15;
+  overflow-wrap: anywhere;
+}
+.python-hero > div:first-child > span:last-child {
+  display: inline-flex;
+  color: var(--py-dim);
+  font-size: 12px;
+}
+.python-mark {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 180px;
+  aspect-ratio: 1;
+  justify-self: center;
+  border: 1px solid var(--py-border-strong);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(80, 213, 199, .12), var(--py-surface));
+}
+.python-mark strong {
+  color: var(--py-accent-strong);
+  font-size: clamp(48px, 7vw, 76px);
+  line-height: 1;
+}
+.python-mark small { color: var(--py-dim); font: 9px/1.5 ui-monospace, monospace; letter-spacing: .12em; }
+.python-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 22px;
+  margin-block: 22px;
+  padding: 18px 22px;
+  border: 1px solid var(--py-border);
+  border-radius: 18px;
+  background: var(--py-surface);
+  box-shadow: var(--py-shadow);
+}
+.python-progress > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.python-progress small { color: var(--py-dim); font-size: 10px; letter-spacing: .08em; }
+.python-progress strong { font-size: 15px; }
+.progress-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--py-bg-soft);
+}
+.progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--py-accent), var(--py-accent-strong));
+  transition: width .22s ease;
+}
+.python-progress button {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--py-border);
+  border-radius: 10px;
+  color: var(--py-muted);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+.python-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, .72fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+.lesson-sidebar, .lesson-panel {
+  min-width: 0;
+  border: 1px solid var(--py-border);
+  border-radius: 20px;
+  background: var(--py-surface);
+  box-shadow: var(--py-shadow);
+}
+.lesson-sidebar {
+  position: sticky;
+  top: 16px;
+  padding: 18px 14px;
+}
+.lesson-sidebar > small {
+  color: var(--py-dim);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+.lesson-sidebar > strong { display: block; margin: 5px 8px 12px; }
+.lesson-sidebar ol {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-sidebar li { min-width: 0; }
+.lesson-sidebar button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--py-muted);
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.lesson-sidebar button.active, .lesson-sidebar button.done {
+  border-color: var(--py-border-strong);
+  color: var(--py-accent-strong);
+  background: color-mix(in srgb, var(--py-accent) 10%, transparent);
+}
+.lesson-sidebar button:disabled { cursor: default; }
+.lesson-panel { padding: clamp(18px, 3vw, 34px); }
+.lesson-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--py-dim);
+  font-size: 11px;
+}
+.lesson-panel h2 {
+  margin: 14px 0;
+  color: var(--py-text);
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1.55;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.lesson-body {
+  color: var(--py-muted);
+  font-size: 14px;
+  line-height: 2.15;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.code-panel {
+  min-width: 0;
+  overflow: hidden;
+  margin-block: 22px;
+  border: 1px solid var(--py-border);
+  border-radius: 15px;
+  background: var(--py-code);
+  direction: ltr;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  color: var(--py-accent-strong);
+  font: 10px ui-monospace, monospace;
+}
+.code-head button {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid rgba(145,238,226,.25);
+  border-radius: 8px;
+  color: #d7fbf6;
+  background: rgba(80,213,199,.09);
+  cursor: pointer;
+}
+.code-panel pre {
+  max-width: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 18px;
+  color: #e2f5f2;
+  text-align: left;
+  white-space: pre;
+  font: 13px/1.9 ui-monospace, Consolas, monospace;
+  -webkit-overflow-scrolling: touch;
+}
+.code-output {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  color: #a9c5c2;
+  direction: rtl;
+}
+.code-output code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+  direction: ltr;
+  color: #d9efeb;
+  font: 12px/1.8 ui-monospace, monospace;
+}
+.exercise, .practice-lab {
+  min-width: 0;
+  margin-block: 20px;
+  padding: clamp(16px, 3vw, 22px);
+  border: 1px solid var(--py-border);
+  border-radius: 16px;
+  background: var(--py-surface-raised);
+}
+.exercise h3, .practice-lab h3 { margin: 8px 0 10px; font-size: 18px; }
+.exercise > p, .practice-prompt { color: var(--py-muted); font-size: 13px; line-height: 2; }
+.exercise-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.exercise-options button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--py-border);
+  border-radius: 11px;
+  color: var(--py-text);
+  background: var(--py-surface);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.exercise-options button.correct { border-color: #27a77e; background: rgba(39,167,126,.13); }
+.exercise-options button.wrong { border-color: #bd705e; background: rgba(189,112,94,.10); }
+.exercise-options button:disabled { opacity: 1; }
+.practice-lab { background: linear-gradient(145deg, var(--py-surface-raised), var(--py-surface)); }
+.practice-lab-heading h3 { margin-block: 7px 12px; font-size: clamp(19px, 2.5vw, 24px); }
+.practice-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.practice-columns > div {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--py-border);
+  border-radius: 12px;
+  background: var(--py-surface);
+}
+.practice-columns h4 { margin: 0 0 8px; color: var(--py-accent-strong); font-size: 13px; }
+.practice-columns ol, .practice-columns ul {
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--py-muted);
+  font-size: 12px;
+  line-height: 2.1;
+}
+.practice-columns li { margin-block: 3px; padding-inline-start: 3px; }
+.practice-example {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--py-accent);
+  border-radius: 9px;
+  background: var(--py-code);
+  color: #d9efeb;
+}
+.practice-example small { color: #a9c5c2; font-size: 11px; }
+.practice-example pre {
+  max-width: 100%;
+  overflow: auto;
+  margin: 8px 0 0;
+  color: #d9efeb;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  font: 12px/1.9 ui-monospace, Consolas, monospace;
+}
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+.lesson-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.runtime-note {
+  margin-top: 20px;
+  padding: 13px 15px;
+  border-inline-start: 3px solid #d5ae6a;
+  border-radius: 10px;
+  color: var(--py-muted);
+  background: color-mix(in srgb, #d5ae6a 8%, var(--py-surface));
+  font-size: 12px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.runtime-note code { direction: ltr; color: var(--py-text); }
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 76px;
+  padding-block: 16px;
+  border-top: 1px solid var(--py-border);
+  color: var(--py-dim);
+  font-size: 11px;
+}
+.footer-brand { color: var(--py-accent-strong); font-weight: 800; }
+@media (max-width: 900px) {
+  .app-shell { width: min(100% - 36px, 760px); }
+  .python-layout { grid-template-columns: minmax(0, 1fr); }
+  .lesson-sidebar { position: static; }
+  .lesson-sidebar ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .app-shell { width: calc(100% - 28px); }
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand sound" "actions actions";
+    gap: 9px 12px;
+    min-height: 0;
+    padding-block: 12px;
+  }
+  .brand { grid-area: brand; }
+  .topbar-actions { display: contents; }
+  .sound-toggle { grid-area: sound; min-width: 42px; padding-inline: 10px; }
+  .sound-toggle .sound-label, .theme-toggle .theme-label { display: none; }
+  .theme-toggle { grid-area: sound; justify-self: end; transform: translateX(-48px); }
+  .topbar-actions > a:first-of-type { grid-area: actions; justify-self: start; }
+  .topbar-actions > a:last-of-type { grid-area: actions; justify-self: end; }
+  .python-page { padding-top: 22px; }
+  .python-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: clamp(20px, 6vw, 28px);
+    border-radius: 19px;
+  }
+  .python-hero h1 { margin-block: 12px; font-size: clamp(30px, 8.2vw, 42px); line-height: 1.55; }
+  .python-hero p { font-size: 14px; line-height: 2.05; }
+  .python-mark { display: none; }
+  .python-progress { padding: 15px; gap: 12px; }
+  .python-progress strong { font-size: 13px; }
+  .lesson-sidebar { padding: 14px; }
+  .lesson-sidebar ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-sidebar button { grid-template-columns: 24px minmax(0, 1fr); padding: 8px 6px; font-size: 10px; }
+  .lesson-sidebar button > :last-child { display: none; }
+  .lesson-panel { padding: 17px; }
+  .lesson-panel h2 { font-size: clamp(22px, 6vw, 28px); }
+  .lesson-body { font-size: 13px; }
+  .exercise-options, .practice-columns { grid-template-columns: minmax(0, 1fr); }
+  .lesson-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .lesson-actions .button { width: 100%; }
+  .site-footer { align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .app-shell { width: calc(100% - 24px); }
+  .brand-copy strong { font-size: 12px; }
+  .brand-copy small { font-size: 9px; }
+  .topbar-actions > a { min-height: 38px; padding-inline: 9px; font-size: 10px; }
+  .python-hero { padding: 18px; }
+  .python-hero h1 { font-size: 29px; letter-spacing: -.035em; }
+  .python-progress { grid-template-columns: minmax(0, 1fr); }
+  .python-progress button { justify-self: start; }
+  .lesson-sidebar ol { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  :where(a, button, input, textarea):focus-visible { outline: 2px solid Highlight; }
+  .python-hero, .python-progress, .lesson-sidebar, .lesson-panel, .exercise, .practice-lab { border: 1px solid CanvasText; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { color: #111; background: #fff; }
+  .topbar, .python-progress button, .lesson-actions, .site-footer { display: none !important; }
+  .app-shell, .python-page { width: 100%; }
+  .python-hero, .python-progress, .lesson-sidebar, .lesson-panel, .exercise, .practice-lab { color: #111; background: #fff; box-shadow: none; break-inside: avoid; }
+}
