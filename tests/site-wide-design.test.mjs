@@ -6,7 +6,7 @@ const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
 const ROUTES = [
-  "index.html", "identity.html", "learn.html", "projects.html", "knowledge.html",
+  "index.html", "identity.html", "learn.html", "projects.html", "knowledge.html", "admin-support.html",
   "contact.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html",
   "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html",
   "lab.html", "privacy.html", "tools.html", "json-workbench.html", "content.html",
