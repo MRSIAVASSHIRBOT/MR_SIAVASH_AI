@@ -455,3 +455,14 @@ body[data-page] .practice-outcome {
   .lab-experiment { grid-template-columns:1fr; }
   .lab-experiment-number { font-size:1.1rem; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page] .discipline-page *,
+  body[data-page] .discipline-page *::before,
+  body[data-page] .discipline-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
