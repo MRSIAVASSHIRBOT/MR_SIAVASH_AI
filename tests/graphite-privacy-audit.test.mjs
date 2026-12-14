@@ -79,11 +79,13 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   const privacy = await read("privacy.html");
   const themeJs = await read("assets/js/visual-themes.js");
   const sw = await read("sw.js");
-  assert.equal(manifest.theme_color, "#111820");
-  assert.equal(manifest.background_color, "#111820");
-  assert.match(index, /name="theme-color" content="#111820"/);
-  assert.match(privacy, /name="theme-color" content="#111820"/);
-  assert.match(themeJs, /classic:\s*\{\s*dark:\s*"#111820",\s*light:\s*"#f1eee8"/);
+  assert.equal(manifest.theme_color, "#08171d");
+  assert.equal(manifest.background_color, "#08171d");
+  assert.match(index, /name="theme-color" content="#08171d"/);
+  assert.match(privacy, /name="theme-color" content="#08171d"/);
+  assert.match(themeJs, /classic:\s*\{\s*dark:\s*"#08171d",\s*light:\s*"#eef7f6"/);
+  const siteWide = await read("assets/css/site-wide-design.css");
+  assert.match(siteWide, /--accent:\s*#50d5c7/);
   assert.match(themeJs, /boy:\s*\{\s*dark:\s*"#0d1724",\s*light:\s*"#edf5f9"/);
   assert.match(themeJs, /girl:\s*\{\s*dark:\s*"#1a1422",\s*light:\s*"#fff2f8"/);
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v95"/);
