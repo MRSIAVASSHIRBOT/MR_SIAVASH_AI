@@ -218,8 +218,8 @@ test("PWA manifest opens the active homepage with Persian RTL metadata", () => {
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.lang, "fa");
   assert.equal(manifest.dir, "rtl");
-  assert.equal(manifest.theme_color, "#111820");
-  assert.equal(manifest.background_color, "#111820");
+  assert.equal(manifest.theme_color, "#08171d");
+  assert.equal(manifest.background_color, "#08171d");
 });
 
 test("learning paths link to practical courses and use inline SVG icons", () => {
