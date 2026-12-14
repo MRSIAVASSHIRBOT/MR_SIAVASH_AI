@@ -1322,7 +1322,9 @@ test("flagship styles and interface audio are loaded on both entry points and of
   assert.match(html, /href="\.\/studio\.css"/);
   assert.match(html, /src="\.\/ui-sounds\.js"/);
   assert.match(pythonHtml, /href="\\.\\/python-course\\.css"/);
-  assert.doesNotMatch(pythonHtml, /href="\.\/(?:experience|studio|experience-next|atelier|field-notes|brand-refresh|editorial-rebuild|workspace-visual-system)\.css"/);
+  for (const legacy of ["experience.css", "studio.css", "experience-next.css", "atelier.css", "field-notes.css", "brand-refresh.css", "editorial-rebuild.css", "workspace-visual-system.css"]) {
+    assert.ok(!pythonHtml.includes('href="./' + legacy + '"'), "Python course must not load legacy layer: " + legacy);
+  }
   assert.match(pythonHtml, /src="\.\/ui-sounds\.js"/);
   assert.match(sw, /"\.\/experience\.css"/);
   assert.match(sw, /"\.\/studio\.css"/);
