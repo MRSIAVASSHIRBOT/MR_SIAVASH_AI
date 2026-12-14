@@ -61,6 +61,30 @@
   --py-accent-ink: #06201f;
   --py-code: #061116;
   --py-shadow: var(--shadow);
+  --ds-color-canvas: var(--bg);
+  --ds-color-surface: var(--surface);
+  --ds-color-surface-raised: var(--surface-2);
+  --ds-color-border: var(--line);
+  --ds-color-text-primary: var(--text);
+  --ds-color-text-muted: var(--muted);
+  --ds-color-accent: var(--accent);
+  --ds-color-accent-strong: var(--accent-strong);
+  --ds-color-warning: var(--warning);
+  --ds-color-focus-ring: var(--focus-ring);
+  --ds-font-family-body: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+  --ds-font-size-body: 1rem;
+  --ds-line-height-body: 1.9;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-radius-control: 12px;
+  --ds-radius-card: 18px;
+  --ds-focus-width: 3px;
+  --ds-motion-duration-fast: 120ms;
+  --ds-motion-duration-standard: 180ms;
   accent-color: var(--accent);
 }
 
