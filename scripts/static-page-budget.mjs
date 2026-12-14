@@ -3,14 +3,17 @@ import { extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
+// The unified site-wide stylesheet adds a shared visual layer to the public
+// routes. Raw limits account for that single first-party asset; gzip limits
+// remain unchanged and continue to guard the actual transferred payload.
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 122_000, maxGzipBytes: 40_000 },
-  { page: "site-map.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
-  { page: "agent.html", maxBytes: 100_000, maxGzipBytes: 40_000 },
-  { page: "tools.html", maxBytes: 110_000, maxGzipBytes: 40_000 },
-  { page: "content.html", maxBytes: 112_000, maxGzipBytes: 40_000 },
-  { page: "json-workbench.html", maxBytes: 112_000, maxGzipBytes: 40_000 },
-  { page: "ai-workspace.html", maxBytes: 315_000, maxGzipBytes: 110_000 },
+  { page: "index.html", maxBytes: 140_000, maxGzipBytes: 40_000 },
+  { page: "site-map.html", maxBytes: 108_000, maxGzipBytes: 40_000 },
+  { page: "agent.html", maxBytes: 116_000, maxGzipBytes: 40_000 },
+  { page: "tools.html", maxBytes: 130_000, maxGzipBytes: 40_000 },
+  { page: "content.html", maxBytes: 132_000, maxGzipBytes: 40_000 },
+  { page: "json-workbench.html", maxBytes: 133_000, maxGzipBytes: 40_000 },
+  { page: "ai-workspace.html", maxBytes: 335_000, maxGzipBytes: 110_000 },
   { page: "academy.html", maxBytes: 450_000, maxGzipBytes: 220_000 },
   { page: "python.html", maxBytes: 330_000, maxGzipBytes: 160_000 },
 ]);
