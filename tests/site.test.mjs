@@ -1321,7 +1321,7 @@ test("flagship styles and interface audio are loaded on both entry points and of
   const pythonHtml = await readFile(new URL("../python.html", import.meta.url), "utf8");
   assert.match(html, /href="\.\/studio\.css"/);
   assert.match(html, /src="\.\/ui-sounds\.js"/);
-  assert.match(pythonHtml, /href="\\.\\/python-course\\.css"/);
+  assert.ok(pythonHtml.includes('href="./python-course.css"'));
   for (const legacy of ["experience.css", "studio.css", "experience-next.css", "atelier.css", "field-notes.css", "brand-refresh.css", "editorial-rebuild.css", "workspace-visual-system.css"]) {
     assert.ok(!pythonHtml.includes('href="./' + legacy + '"'), "Python course must not load legacy layer: " + legacy);
   }
