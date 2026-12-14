@@ -147,7 +147,7 @@ test("active public design tokens and responsive controls use the graphite miner
 });
 
 test("service worker v95 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v95"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v96"/);
   assert.ok(sw.includes('"./assets/css/visual-themes.css"'));
   assert.ok(sw.includes('"./assets/js/visual-themes.js"'));
   for (const path of [
