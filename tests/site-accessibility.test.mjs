@@ -36,3 +36,9 @@ test("CI runs the site accessibility audit in the pinned Chromium environment", 
   assert.match(workflow, /Run site accessibility and responsive smoke audit/);
   assert.match(workflow, /node scripts\/site-accessibility-e2e\.cjs/);
 });
+
+test("Python course browser audit detects clipped hero text and verifies theme switching", () => {
+  for (const check of ["pythonLayout", "titleClipping", "descriptionClipping", "Python course content is clipped", "theme toggle failed"]) {
+    assert.ok(script.includes(check), "missing Python course browser check: " + check);
+  }
+});
