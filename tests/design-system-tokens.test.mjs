@@ -67,8 +67,8 @@ test("all public routes use the same canonical visual system without legacy alia
   }
 });
 
-test("interactive route families load workspace visual styles after their existing stacks", async () => {
-  const pages = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "python.html", "subtitle-studio.html", "admin-support.html"];
+test("interactive route families declare their intended visual architecture", async () => {
+  const pages = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html", "admin-support.html"];
   for (const page of pages) {
     const html = await read(page);
     const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
@@ -76,6 +76,10 @@ test("interactive route families load workspace visual styles after their existi
     assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
     assert.ok(html.includes("data-route-family="), page + " must declare its visual route family");
   }
+  const python = await read("python.html");
+  const pythonStyles = [...python.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(pythonStyles, ["./python-course.css"]);
+  assert.ok(python.includes('data-route-family="python"'));
 });
 
 test("legacy route family identity is explicit and does not infer account or runtime capabilities", async () => {
