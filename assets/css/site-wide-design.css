@@ -278,6 +278,8 @@ body[data-route-family="academy"] .academy-orbit {
 }
 
 body[data-route-family="academy"] .academy-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
 }
@@ -789,7 +791,7 @@ body[data-route-family="ai-workspace"] .tool-panel {
   body[data-route-family="academy-content-studio"] .app-shell,
   body[data-route-family="studio"] .studio-shell,
   body[data-route-family="subtitle-studio"] .shell {
-    width: min(100% - 28px, 720px);
+    width: min(calc(100% - 28px), 720px);
   }
   body[data-route-family="academy"] .topbar,
   body[data-route-family="academy-content-studio"] .topbar {
