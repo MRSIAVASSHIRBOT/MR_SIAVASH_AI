@@ -89,4 +89,5 @@ test("the new editorial components have route-specific responsive layouts", () =
   assert.match(css, /@media \(max-width: 700px\)/);
   assert.match(css, /@media \(max-width: 420px\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /animation-duration:\s*0\.01ms/);
 });
