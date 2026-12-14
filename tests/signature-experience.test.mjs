@@ -29,12 +29,14 @@ test("active homepage uses the unified graphite layer while workspace routes ret
   assert.match(index, /href="\.\/foundation\.css"/);
   assert.ok(index.indexOf("foundation.css") > index.indexOf("studio.css"));
   assert.match(index, /name="theme-color" content="#111820"/);
-  for (const html of [python, academy]) {
-    assert.match(html, /href="\.\/atelier\.css"/);
-    assert.ok(html.indexOf("studio.css") < html.indexOf("experience-next.css"));
-    assert.ok(html.indexOf("atelier.css") > html.indexOf("experience-next.css"));
-    assert.doesNotMatch(html, /href="\.\/experience-signature\.css"/);
-  }
+  assert.match(python, /href="\.\/python-course\.css"/);
+  assert.doesNotMatch(python, /href="\.\/(?:experience|studio|experience-next|atelier|field-notes|brand-refresh|editorial-rebuild)\.css"/);
+  assert.match(python, /id="themeToggle"/);
+  assert.match(academy, /href="\.\/atelier\.css"/);
+  assert.ok(academy.indexOf("studio.css") < academy.indexOf("experience-next.css"));
+  assert.ok(academy.indexOf("atelier.css") > academy.indexOf("experience-next.css"));
+  assert.doesNotMatch(academy, /href="\.\/experience-signature\.css"/);
+
 });
 
 test("editorial material contrast, original typography and local-only assets are present", () => {
