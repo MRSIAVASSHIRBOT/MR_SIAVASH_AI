@@ -5,7 +5,7 @@ function theme(){
   {id:"boy",title:"تم پسرونه · مدار",description:"آبی الکتریکی و فیروزه‌ای؛ هندسی و پرانرژی"},
   {id:"girl",title:"تم دخترونه · شکوفه",description:"یاسی و صورتی؛ نرم و درخشان"}
  ];
- const browserColors={classic:{dark:"#111820",light:"#f1eee8"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
+ const browserColors={classic:{dark:"#08171d",light:"#eef7f6"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
  const syncBrowserTheme=()=>{const palette=root.dataset.palette||"classic",mode=root.dataset.theme==="light"?"light":"dark",meta=$('meta[name="theme-color"]');if(meta)meta.content=(browserColors[palette]||browserColors.classic)[mode]};
  const applyPalette=id=>{const palette=choices.some(item=>item.id===id)?id:"classic";root.dataset.palette=palette;store.set("mrsiavash-palette",palette);if(picker)picker.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===palette)));syncBrowserTheme()};
  let picker=$("#visualThemePicker");
