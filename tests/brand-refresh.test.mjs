@@ -30,7 +30,8 @@ test("interactive route styles are explicit and Python Academy is isolated from 
   assert.doesNotMatch(python, /experience\.css|studio\.css|brand-refresh\.css|editorial-rebuild\.css|workspace-visual-system\.css/);
   const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
   const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
-  assert.ok(privacyStyles.at(-1)?.includes("public-design-system.css"));
+  assert.ok(privacyStyles.at(-1)?.includes("site-wide-rebuild.css"));
+  assert.ok(privacyStyles.some(item => item.includes("public-design-system.css")));
   assert.ok(privacy.includes("./assets/css/privacy.css"));
 });
 
