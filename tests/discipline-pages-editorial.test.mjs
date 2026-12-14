@@ -10,7 +10,7 @@ const [ai, software, security, research, lab, css] = await Promise.all([
   "cybersecurity.html",
   "research.html",
   "lab.html",
-  "assets/css/site-wide-rebuild.css",
+  "assets/css/discipline-pages.css",
 ].map(read));
 
 const pages = [
@@ -62,7 +62,7 @@ test("external references are HTTPS, open in a new tab, and use safe link relati
   for (const [file, html] of pages) {
     const links = [...html.matchAll(/<a\b[^>]*href="(https:[^"]+)"[^>]*>/g)];
     assert.ok(links.length >= 2, file);
-    for (const [, href, fullTag] of links) {
+    for (const [fullTag, href] of links) {
       assert.equal(new URL(href).protocol, "https:", file);
       assert.match(fullTag, /target="_blank"/, href);
       assert.match(fullTag, /rel="[^"]*noopener[^"]*"/, href);
