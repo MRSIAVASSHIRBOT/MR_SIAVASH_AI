@@ -73,7 +73,7 @@ test("privacy CSP remains restrictive and all page styling is self-hosted", asyn
   assert.doesNotMatch(privacy, /<style\b|\sstyle=/i);
 });
 
-test("PWA metadata, active theme controller, and offline shell use the graphite v95 release", async () => {
+test("PWA metadata, active theme controller, and offline shell use the graphite v96 release", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const index = await read("index.html");
   const privacy = await read("privacy.html");
@@ -113,13 +113,13 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
   assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v96"/);
-  assert.match(audit, /active Service Worker v95/);
+  assert.match(audit, /active Service Worker v96/);
   assert.doesNotMatch(audit, /active Service Worker v84/);
   assert.match(audit, /serviceWorkers: "allow"/);
   assert.match(audit, /registration\?\.active/);
   assert.match(audit, /privacyHtmlCached/);
   assert.match(audit, /privacyCssCached/);
-  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v95"/);
+  assert.match(audit, /cacheName !== "mr-siavash-ai-shell-v96"/);
   assert.match(audit, /Mobile 390x844/);
   assert.match(audit, /Desktop 1440x900/);
 });
