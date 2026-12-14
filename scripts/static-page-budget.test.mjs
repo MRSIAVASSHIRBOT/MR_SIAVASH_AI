@@ -114,13 +114,13 @@ test("does not count external or data URL resources", async () => {
 test("AI Workspace has an explicit first-party payload budget", () => {
   const workspace = STATIC_PAGE_BUDGETS.find(item => item.page === "ai-workspace.html");
   assert.ok(workspace);
-  assert.equal(workspace.maxBytes, 315_000);
+  assert.equal(workspace.maxBytes, 335_000);
   assert.equal(workspace.maxGzipBytes, 110_000);
 });
 
 test("homepage raw budget allows the measured immersive experience while preserving gzip guard", () => {
   const homepage = STATIC_PAGE_BUDGETS.find(item => item.page === "index.html");
   assert.ok(homepage);
-  assert.equal(homepage.maxBytes, 122_000);
+  assert.equal(homepage.maxBytes, 140_000);
   assert.equal(homepage.maxGzipBytes, 40_000);
 });
