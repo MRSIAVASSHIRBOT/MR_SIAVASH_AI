@@ -108,6 +108,30 @@ async function auditPage(page, route) {
   });
   await page.waitForTimeout(350);
 
+  // Validate dark/light controls on routes that provide one, including route-family pages.
+  const themeControl = page.locator("#themeToggle, .route-theme-toggle").first();
+  if (await themeControl.count()) {
+    await themeControl.waitFor({ state: "visible" });
+    const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "dark");
+    await themeControl.click();
+    const afterTheme = await page.evaluate(() => ({
+      mode: document.documentElement.dataset.theme || "dark",
+      pressed: document.querySelector("#themeToggle, .route-theme-toggle")?.getAttribute("aria-pressed"),
+      label: document.querySelector("#themeToggle, .route-theme-toggle")?.getAttribute("aria-label"),
+      themeColor: document.querySelector('meta[name="theme-color"]')?.content
+    }));
+    if (afterTheme.mode === beforeTheme ||
+        afterTheme.pressed !== String(afterTheme.mode === "light") ||
+        !afterTheme.label || !afterTheme.themeColor) {
+      throw new Error(route + ": dark/light theme control failed: " + JSON.stringify(afterTheme));
+    }
+    await themeControl.click();
+    const restoredTheme = await page.evaluate(() => document.documentElement.dataset.theme || "dark");
+    if (restoredTheme !== beforeTheme) {
+      throw new Error(route + ": dark/light theme control did not restore the initial mode");
+    }
+  }
+
   // Exercise the grouped drawer only on routes that load the shared public navigation module.
   const hasSharedNavigation = await page.evaluate(() =>
     Boolean(document.querySelector("#menuToggle") && document.querySelector("#mainNav") &&
