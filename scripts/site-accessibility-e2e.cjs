@@ -96,6 +96,23 @@ async function auditPage(page, route) {
 
   const response = await page.goto("http://127.0.0.1:4174/" + route, { waitUntil: "load", timeout: 20000 });
   if (!response || !response.ok()) throw new Error(route + ": page returned an unsuccessful response");
+  if (route !== "python.html") {
+    const sharedVisual = await page.evaluate(() => {
+      const link = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .find(item => new URL(item.href).pathname.endsWith("/assets/css/site-wide-rebuild.css"));
+      const loaded = Boolean(link && [...document.styleSheets].some(sheet => sheet.href === link.href));
+      return {
+        present: Boolean(link),
+        loaded,
+        href: link?.href || null,
+        accent: getComputedStyle(document.documentElement).getPropertyValue("--site-accent").trim()
+      };
+    });
+    if (!sharedVisual.present || !sharedVisual.loaded || !sharedVisual.accent) {
+      throw new Error(route + ": unified visual system is missing or failed to load: " +
+        JSON.stringify(sharedVisual));
+    }
+  }
   // Scroll through reveal-on-view sections so axe measures the settled, fully revealed text rather than an in-progress opacity transition.
   await page.evaluate(async () => {
     const targets = [...document.querySelectorAll("[data-reveal]")];
@@ -535,7 +552,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v94") {
+  if (serviceWorkerState.declaredCacheVersion !== "v95") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -543,8 +560,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v94") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v94: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v95") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v95: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -756,7 +773,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v94, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v95, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

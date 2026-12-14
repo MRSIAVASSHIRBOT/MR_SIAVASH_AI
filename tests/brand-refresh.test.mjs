@@ -17,7 +17,12 @@ test("interactive route styles are explicit and Python Academy is isolated from 
   for (const file of ["legacy-app.html", "studio.html", "academy.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
-    assert.ok(stylesheets.at(-1)?.includes("workspace-visual-system.css"), file + ": workspace visual layer must load last");
+    if (file !== "admin-support.html") {
+      assert.ok(stylesheets.at(-1)?.includes("site-wide-rebuild.css"), file + ": unified visual layer must load last");
+      assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), file + ": workspace visual layer must remain loaded");
+    } else {
+      assert.ok(stylesheets.at(-1)?.includes("workspace-visual-system.css"), file + ": admin workspace visual layer must load last");
+    }
   }
   const python = await readFile(new URL("../python.html", import.meta.url), "utf8");
   const pythonStyles = [...python.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
@@ -25,7 +30,8 @@ test("interactive route styles are explicit and Python Academy is isolated from 
   assert.doesNotMatch(python, /experience\.css|studio\.css|brand-refresh\.css|editorial-rebuild\.css|workspace-visual-system\.css/);
   const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
   const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
-  assert.ok(privacyStyles.at(-1)?.includes("public-design-system.css"));
+  assert.ok(privacyStyles.at(-1)?.includes("site-wide-rebuild.css"));
+  assert.ok(privacyStyles.some(item => item.includes("public-design-system.css")));
   assert.ok(privacy.includes("./assets/css/privacy.css"));
 });
 
@@ -36,8 +42,8 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v94", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v94"/);
+test("offline shell precaches the shared stylesheet and advances to cache v95", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v95"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });
