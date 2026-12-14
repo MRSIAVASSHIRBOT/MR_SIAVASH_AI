@@ -45,23 +45,23 @@ test("Python course browser audit detects clipped hero text and verifies theme s
 
 
 test("all audited non-Python routes load the unified site-wide visual system", async () => {
-  const routeMatch = script.match(/const ROUTES = (\\[[^;]+\\]);/);
-  assert.ok(routeMatch, "audited route manifest must be readable");
-  const routes = JSON.parse(routeMatch[1]);
+  const start = script.indexOf("const ROUTES = ") + "const ROUTES = ".length;
+  const end = script.indexOf(";", start);
+  assert.ok(start >= 0 && end > start, "audited route manifest must be readable");
+  const routes = JSON.parse(script.slice(start, end));
   assert.ok(routes.length >= 24, "expected the full public and application route set");
   for (const route of routes.filter(item => item !== "python.html")) {
     const html = await readFile(new URL("../" + route, import.meta.url), "utf8");
-    assert.match(html, /assets\\/css\\/site-wide-rebuild\\.css/,
-      "missing unified visual system on " + route);
+    assert.ok(html.includes("assets/css/site-wide-rebuild.css"), "missing unified visual system on " + route);
   }
   const css = await readFile(new URL("../assets/css/site-wide-rebuild.css", import.meta.url), "utf8");
-  assert.match(css, /--site-accent:\\s*#56d9d2/);
-  assert.match(css, /@media \\(max-width: 640px\\)/);
-  assert.match(css, /prefers-reduced-motion:\\s*reduce/);
+  assert.ok(css.includes("--site-accent: #56d9d2"));
+  assert.ok(css.includes("@media (max-width: 640px)"));
+  assert.ok(css.includes("prefers-reduced-motion: reduce"));
 });
 
 test("offline shell v95 precaches the unified site-wide stylesheet", async () => {
   const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.match(worker, /CACHE_NAME = CACHE_PREFIX \\+ "v95"/);
-  assert.match(worker, /"\\.\\/assets\\/css\\/site-wide-rebuild\\.css"/);
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v95"'));
+  assert.ok(worker.includes('"./assets/css/site-wide-rebuild.css"'));
 });
