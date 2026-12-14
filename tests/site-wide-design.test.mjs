@@ -49,6 +49,9 @@ test("every public and application route loads the site-wide stylesheet last", a
 test("independent route families receive an accessible dark/light theme control", async () => {
   const theme = await read("assets/js/route-theme.js");
   assert.match(theme, /mrsiavash-theme/);
+  assert.match(theme, /mrsiavash-palette/);
+  assert.match(theme, /visual-themes\\.css/);
+  assert.match(theme, /dataset\\.palette/);
   assert.match(theme, /localStorage/);
   assert.match(theme, /setAttribute\("aria-pressed"/);
   assert.match(theme, /setAttribute\("aria-label"/);
@@ -69,6 +72,8 @@ test("the offline shell precaches both site-wide design assets and advances to v
 test("responsive browser audit checks heading and lead-text clipping across route families", async () => {
   const audit = await read("scripts/site-accessibility-e2e.cjs");
   assert.match(audit, /criticalTextClips/);
+  assert.match(audit, /dark.light controls/);
+  assert.match(audit, /route-theme-toggle/);
   assert.match(audit, /main h1, \.hero h1/);
   assert.match(audit, /range\.getClientRects/);
   assert.match(audit, /critical heading or lead text is clipped/);
