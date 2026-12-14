@@ -284,7 +284,10 @@ body[data-page] .practice-outcome {
   font: .82rem/1.85 ui-monospace, SFMono-Regular, Consolas, monospace;
   tab-size:4;
 }
-.code-example code { white-space:pre; overflow-wrap:normal; }
+.code-example pre:focus-visible,
+.security-table-wrap:focus-visible { outline:2px solid var(--site-accent); outline-offset:3px; }
+.code-example pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.code-example code { white-space:inherit; overflow-wrap:anywhere; }
 
 /* Defensive security: trust boundary flow, asset/control ledger and review questions. */
 .security-hero {
