@@ -74,13 +74,13 @@
       <p>نکتهٔ مهندسی فقط فرمول نیست؛ ورودی نامعتبر باید رفتار تعریف‌شده داشته باشد و همان رفتار در آزمون ثبت شود.</p>
     </div>
     <div class="code-example">
-      <pre dir="ltr"><code>def percentage(done: int, total: int) -> int:
+      <pre dir="ltr" tabindex="0"><code>def percentage(done: int, total: int) -> int:
     if done &lt; 0 or total &lt; 0 or done &gt; total:
         raise ValueError("invalid progress")
     if total == 0:
         return 0
     return round(done * 100 / total)</code></pre>
-      <pre dir="ltr"><code>import unittest
+      <pre dir="ltr" tabindex="0"><code>import unittest
 
 class ProgressTests(unittest.TestCase):
     def test_partial_progress(self):
