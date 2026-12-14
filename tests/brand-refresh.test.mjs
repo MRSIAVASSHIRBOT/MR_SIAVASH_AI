@@ -13,12 +13,16 @@ test("legacy editorial palette remains graphite and blue", () => {
   assert.match(css, /body\{[^}]*background:[^}]*#0b1018/s);
 });
 
-test("workspace visual system is the final presentation layer on interactive routes", async () => {
-  for (const file of ["legacy-app.html", "studio.html", "academy.html", "python.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
+test("interactive route styles are explicit and Python Academy is isolated from legacy global layers", async () => {
+  for (const file of ["legacy-app.html", "studio.html", "academy.html", "subtitle-studio.html", "admin-support.html", "academy-content-studio.html"]) {
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
     assert.ok(stylesheets.at(-1)?.includes("workspace-visual-system.css"), file + ": workspace visual layer must load last");
   }
+  const python = await readFile(new URL("../python.html", import.meta.url), "utf8");
+  const pythonStyles = [...python.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(pythonStyles, ["./python-course.css"]);
+  assert.doesNotMatch(python, /experience\.css|studio\.css|brand-refresh\.css|editorial-rebuild\.css|workspace-visual-system\.css/);
   const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
   const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
   assert.ok(privacyStyles.at(-1)?.includes("public-design-system.css"));

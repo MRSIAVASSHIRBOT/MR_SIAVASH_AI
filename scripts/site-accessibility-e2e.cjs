@@ -108,6 +108,69 @@ async function auditPage(page, route) {
   });
   await page.waitForTimeout(350);
 
+  if (route === "python.html") {
+    const pythonLayout = await page.evaluate(() => {
+      const hero = document.querySelector(".python-hero");
+      const title = hero?.querySelector("h1");
+      const description = hero?.querySelector("p");
+      const topbar = document.querySelector(".topbar");
+      const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .map(link => new URL(link.href).pathname);
+      const clippedText = element => {
+        if (!element || !hero) return [];
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const heroRect = hero.getBoundingClientRect();
+        const heroStyle = getComputedStyle(hero);
+        const left = heroRect.left + parseFloat(heroStyle.paddingLeft || "0");
+        const right = heroRect.right - parseFloat(heroStyle.paddingRight || "0");
+        return [...range.getClientRects()].map(rect => ({
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10
+        })).filter(rect => rect.left < left - 2 || rect.right > right + 2);
+      };
+      return {
+        hasHero: Boolean(hero),
+        title: title?.textContent?.trim() || "",
+        titleClipping: clippedText(title),
+        descriptionClipping: clippedText(description),
+        stylesheetCount: stylesheets.length,
+        stylesheets,
+        topbarClientWidth: topbar?.clientWidth || 0,
+        topbarScrollWidth: topbar?.scrollWidth || 0,
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        themeButton: Boolean(document.querySelector("#themeToggle"))
+      };
+    });
+    if (!pythonLayout.hasHero || !pythonLayout.title || !pythonLayout.themeButton) {
+      throw new Error("Python course shell is missing required responsive UI elements: " +
+        JSON.stringify(pythonLayout));
+    }
+    if (pythonLayout.stylesheetCount !== 1 ||
+        !pythonLayout.stylesheets[0]?.endsWith("/python-course.css")) {
+      throw new Error("Python course must use its isolated stylesheet only: " +
+        JSON.stringify(pythonLayout.stylesheets));
+    }
+    if (pythonLayout.titleClipping.length || pythonLayout.descriptionClipping.length ||
+        pythonLayout.topbarScrollWidth > pythonLayout.topbarClientWidth + 1 ||
+        pythonLayout.documentWidth > pythonLayout.viewportWidth) {
+      throw new Error("Python course content is clipped or overflows its viewport: " +
+        JSON.stringify(pythonLayout));
+    }
+    const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "dark");
+    await page.locator("#themeToggle").click();
+    const toggledTheme = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      pressed: document.querySelector("#themeToggle")?.getAttribute("aria-pressed")
+    }));
+    if (toggledTheme.theme === beforeTheme ||
+        toggledTheme.pressed !== String(toggledTheme.theme === "light")) {
+      throw new Error("Python course theme toggle failed: " + JSON.stringify(toggledTheme));
+    }
+    await page.locator("#themeToggle").click();
+  }
+
   // Exercise the grouped drawer only on routes that load the shared public navigation module.
   const hasSharedNavigation = await page.evaluate(() =>
     Boolean(document.querySelector("#menuToggle") && document.querySelector("#mainNav") &&
@@ -515,7 +578,7 @@ async function auditPage(page, route) {
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
   const publicDesignRoutes = ["index.html", "agent.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
-  const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
+  const workspaceVisualRoutes = ["studio.html", "academy.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
   if (publicDesignRoutes.includes(route) &&
       (!publicDesignStylesheet || publicDesignStylesheet.status !== 200)) {
     findings.push("assets/css/public-design-system.css did not load with HTTP 200: " +
@@ -525,6 +588,15 @@ async function auditPage(page, route) {
       (!workspaceVisualStylesheet || workspaceVisualStylesheet.status !== 200)) {
     findings.push("assets/css/workspace-visual-system.css did not load with HTTP 200: " +
       JSON.stringify(workspaceVisualStylesheet || null));
+  }
+  if (route === "python.html") {
+    const pythonStylesheet = stylesheetResponses.find(item =>
+      item.url.endsWith("/python-course.css")
+    );
+    if (!pythonStylesheet || pythonStylesheet.status !== 200) {
+      findings.push("python-course.css did not load with HTTP 200: " +
+        JSON.stringify(pythonStylesheet || null));
+    }
   }
   if (["identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"].includes(route) &&
       (!sharedStylesheet || sharedStylesheet.status !== 200)) {
