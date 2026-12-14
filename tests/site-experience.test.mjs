@@ -22,6 +22,6 @@ assert.ok(css.includes("site-search-dialog"));assert.match(css,/site-breadcrumb/
 test("shared CSS covers Persian typography, small screens, reduced motion, print and forced colors",()=>{
 assert.ok(css.includes("font-size:clamp(16px"));assert.ok(css.includes("@media(max-width:380px)"));assert.ok(css.includes("prefers-reduced-motion:reduce"));assert.ok(css.includes("@media print"));assert.ok(css.includes("forced-colors:active"));
 });
-test("new shared routes are cached offline in service worker v94",()=>{
-assert.match(worker,/CACHE_NAME = CACHE_PREFIX \+ "v94"/);for(const p of ["./site-map.html","./og-image.svg","./assets/js/site-experience.js"])assert.ok(worker.includes('"'+p+'"'),p);assert.match(nav,/site-map\.html/);
+test("new shared routes are cached offline in service worker v95",()=>{
+assert.match(worker,/CACHE_NAME = CACHE_PREFIX \+ "v95"/);for(const p of ["./site-map.html","./og-image.svg","./assets/js/site-experience.js"])assert.ok(worker.includes('"'+p+'"'),p);assert.match(nav,/site-map\.html/);
 });
