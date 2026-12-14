@@ -61,6 +61,10 @@
       const host = document.querySelector(".topbar");
       return { host, before: host?.querySelector(".button-quiet") || null };
     }
+    if (family === "admin-support") {
+      const host = document.querySelector(".admin-support-intro");
+      return { host, before: host?.querySelector("a.button") || null };
+    }
     return {
       host: document.querySelector(".topbar-actions, .header-actions, header"),
       before: null
