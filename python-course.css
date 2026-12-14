@@ -520,7 +520,7 @@ button { color: inherit; }
   .brand { grid-column: 1; }
   .topbar-actions {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 42px 42px minmax(0, 1fr) minmax(0, 1.2fr);
     gap: 6px;
     width: 100%;
   }
