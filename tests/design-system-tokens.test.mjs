@@ -73,7 +73,12 @@ test("interactive route families declare their intended visual architecture", as
     const html = await read(page);
     const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
-    assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
+    if (page !== "admin-support.html") {
+      assert.ok(stylesheets.at(-1).includes("site-wide-rebuild.css"), page + " must load the unified visual layer last");
+      assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), page + " must preserve workspace visual styles");
+    } else {
+      assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
+    }
     assert.ok(html.includes("data-route-family="), page + " must declare its visual route family");
   }
   const python = await read("python.html");
