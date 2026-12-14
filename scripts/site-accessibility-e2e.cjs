@@ -531,6 +531,8 @@ async function auditPage(page, route) {
       catalogJsCached: await cached("assets/js/project-catalog.js"),
       catalogCssCached: await cached("assets/css/project-catalog.css"),
       sharedCssCached: await cached("assets/css/style.css"),
+      siteWideDesignCssCached: await cached("assets/css/site-wide-design.css"),
+      routeThemeJsCached: await cached("assets/js/route-theme.js"),
       publicDesignCssCached: await cached("assets/css/public-design-system.css"),
       siteVisualCssCached: await cached("assets/css/site-visual-system.css"),
       compactVisualCssCached: await cached("assets/css/site-visual-compact.css"),
@@ -566,6 +568,8 @@ async function auditPage(page, route) {
       !serviceWorkerState.catalogJsCached ||
       !serviceWorkerState.catalogCssCached ||
       !serviceWorkerState.sharedCssCached ||
+      !serviceWorkerState.siteWideDesignCssCached ||
+      !serviceWorkerState.routeThemeJsCached ||
       !serviceWorkerState.publicDesignCssCached ||
       !serviceWorkerState.siteVisualCssCached ||
       !serviceWorkerState.compactVisualCssCached ||
@@ -582,11 +586,18 @@ async function auditPage(page, route) {
   const publicDesignStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/public-design-system.css")
   );
+  const siteWideDesignStylesheet = stylesheetResponses.find(item =>
+    item.url.endsWith("/assets/css/site-wide-design.css")
+  );
   const workspaceVisualStylesheet = stylesheetResponses.find(item =>
     item.url.endsWith("/assets/css/workspace-visual-system.css")
   );
   const publicDesignRoutes = ["index.html", "agent.html", "identity.html", "learn.html", "projects.html", "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html", "lab.html", "knowledge.html", "contact.html", "404.html", "privacy.html", "tools.html", "json-workbench.html", "content.html"];
   const workspaceVisualRoutes = ["studio.html", "academy.html", "python.html", "legacy-app.html", "academy-content-studio.html", "subtitle-studio.html"];
+  if (!siteWideDesignStylesheet || siteWideDesignStylesheet.status !== 200) {
+    findings.push("assets/css/site-wide-design.css did not load with HTTP 200: " +
+      JSON.stringify(siteWideDesignStylesheet || null));
+  }
   if (publicDesignRoutes.includes(route) &&
       (!publicDesignStylesheet || publicDesignStylesheet.status !== 200)) {
     findings.push("assets/css/public-design-system.css did not load with HTTP 200: " +
