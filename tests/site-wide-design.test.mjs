@@ -11,7 +11,7 @@ const ROUTES = [
   "research.html", "ai-engineering.html", "software-engineering.html", "cybersecurity.html",
   "lab.html", "privacy.html", "tools.html", "json-workbench.html", "content.html",
   "agent.html", "site-map.html", "ai-workspace.html", "legacy-app.html",
-  "academy-content-studio.html", "academy-runner.html", "404.html"
+  "academy-content-studio.html", "404.html"
 ];
 
 const THEME_ROUTES = [
