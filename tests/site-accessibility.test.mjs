@@ -45,9 +45,11 @@ test("Python course browser audit detects clipped hero text and verifies theme s
 
 
 test("all audited non-Python routes load the unified site-wide visual system", async () => {
-  const start = script.indexOf("const ROUTES = ") + "const ROUTES = ".length;
+  const declaration = script.indexOf("const ROUTES = ");
+  assert.ok(declaration >= 0, "audited route manifest must be readable");
+  const start = declaration + "const ROUTES = ".length;
   const end = script.indexOf(";", start);
-  assert.ok(start >= 0 && end > start, "audited route manifest must be readable");
+  assert.ok(end > start, "audited route manifest must be complete");
   const routes = JSON.parse(script.slice(start, end));
   assert.ok(routes.length >= 24, "expected the full public and application route set");
   for (const route of routes.filter(item => item !== "python.html")) {
