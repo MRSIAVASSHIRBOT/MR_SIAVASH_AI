@@ -39,17 +39,17 @@ test("offline shell precaches the shared stylesheet and advances to cache v95", 
 });
 
 
-test("global favicon and 404 route use the graphite and restrained green identity", async () => {
+test("global favicon and 404 route use the turquoise graphite identity", async () => {
   const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
   const notFound = await readFile(new URL("../404.html", import.meta.url), "utf8");
   assert.match(favicon, /fill="#08171d"/);
-  assert.match(favicon, /fill="#edf1f4"/);
-  assert.match(favicon, /stroke="#82b99a"/);
+  assert.match(favicon, /fill="#edf8f7"/);
+  assert.match(favicon, /stroke="#50d5c7"/);
   assert.match(notFound, /name="theme-color" content="#08171d"/);
   assert.match(notFound, /href="\.\/privacy\.html">حریم خصوصی<\/a>/);
 });
 
-test("all page families use the graphite browser chrome with restrained green accent", async () => {
+test("all page families use the turquoise graphite browser chrome", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   assert.equal(manifest.theme_color, "#08171d");
   assert.equal(manifest.background_color, "#08171d");
