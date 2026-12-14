@@ -417,3 +417,50 @@ test("offline course navigation returns a bounded 503 when its own page is not c
   assert.equal(response.status, 503);
   assert.match(await response.text(), /نسخه آفلاین صفحه در دسترس نیست/);
 });
+
+test("network-first shell assets serve the latest network response and refresh the cache", async () => {
+  const cached = new Response("stale asset", {
+    status: 200,
+    headers: { "Content-Type": "text/css" }
+  });
+  const url = "https://example.test/app/assets/css/style.css";
+  const { listeners, reads, writes } = createHarness(async () => {
+    const response = new Response("fresh asset", {
+      status: 200,
+      headers: { "Content-Type": "text/css" }
+    });
+    // Browser same-origin fetch responses use type "basic"; Node's synthetic
+    // Response defaults to "default", so model the browser response explicitly.
+    Object.defineProperty(response, "type", { value: "basic" });
+    return response;
+  }, cached);
+  const response = await dispatchFetch(listeners, {
+    method: "GET", mode: "cors", url
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "fresh asset");
+  assert.deepEqual(reads, []);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].key, url);
+  assert.equal(await writes[0].value.text(), "fresh asset");
+});
+
+test("network-first shell assets use the cached response only when the network is unavailable", async () => {
+  const cached = new Response("cached offline asset", {
+    status: 200,
+    headers: { "Content-Type": "text/css" }
+  });
+  const url = "https://example.test/app/assets/css/style.css";
+  const { listeners, reads, writes } = createHarness(async () => {
+    throw new Error("offline");
+  }, cached);
+  const response = await dispatchFetch(listeners, {
+    method: "GET", mode: "cors", url
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "cached offline asset");
+  assert.deepEqual(reads, [url]);
+  assert.equal(writes.length, 0);
+});
