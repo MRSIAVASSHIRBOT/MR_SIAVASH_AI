@@ -6,7 +6,27 @@
   if (!root || !body) return;
 
   const STORAGE_KEY = "mrsiavash-theme";
+  const PALETTE_KEY = "mrsiavash-palette";
   const meta = document.querySelector('meta[name="theme-color"]');
+
+  const readPalette = () => {
+    try {
+      const value = window.localStorage.getItem(PALETTE_KEY);
+      return value === "boy" || value === "girl" ? value : "classic";
+    } catch {
+      return "classic";
+    }
+  };
+
+  root.dataset.palette = readPalette();
+  if (root.dataset.palette !== "classic" &&
+      !document.querySelector('link[data-visual-themes-css]')) {
+    const paletteStyles = document.createElement("link");
+    paletteStyles.rel = "stylesheet";
+    paletteStyles.href = "./assets/css/visual-themes.css";
+    paletteStyles.dataset.visualThemesCss = "1";
+    document.head.append(paletteStyles);
+  }
 
   const readMode = () => {
     try {
@@ -78,7 +98,14 @@
     mode = nextMode === "light" ? "light" : "dark";
     root.dataset.theme = mode;
 
-    if (meta) meta.content = mode === "light" ? "#eef7f6" : "#08171d";
+    if (meta) {
+      const paletteColors = {
+        classic: { dark: "#08171d", light: "#eef7f6" },
+        boy: { dark: "#0d1724", light: "#edf5f9" },
+        girl: { dark: "#1a1422", light: "#fff2f8" }
+      };
+      meta.content = paletteColors[root.dataset.palette || "classic"][mode];
+    }
     if (button) {
       button.setAttribute("aria-pressed", String(mode === "light"));
       button.setAttribute(
