@@ -49,7 +49,7 @@ test("engineering pages teach distinct subject-specific decisions", () => {
 
 test("research and laboratory distinguish proposals from executed results", () => {
   assert.match(research, /نتیجهٔ آزمایش منتشرشده در این صفحه وجود ندارد/);
-  assert.equal((research.match(/<b>پیشنهاد<\\/b>/g) || []).length, 3);
+  assert.equal((research.match(/<b>پیشنهاد/g) || []).length, 3);
   assert.match(lab, /نتیجهٔ جدیدی گزارش نشده است/);
   assert.equal((lab.match(/پیشنهادی · اجرا نشده/g) || []).length, 3);
   assert.match(lab, /دادهٔ ساختگی/);
