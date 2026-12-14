@@ -38,7 +38,7 @@ test("CI runs the site accessibility audit in the pinned Chromium environment", 
 });
 
 test("Python course browser audit detects clipped hero text and verifies theme switching", () => {
-  for (const check of ["pythonLayout", "titleClipping", "descriptionClipping", "Python course content is clipped", "theme toggle failed"]) {
+  for (const check of ["pythonLayout", "titleClipping", "descriptionClipping", "Python course content is clipped", "python-course.css did not load", "theme toggle failed"]) {
     assert.ok(script.includes(check), "missing Python course browser check: " + check);
   }
 });
