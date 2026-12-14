@@ -41,6 +41,8 @@ test("every public and application route loads the site-wide stylesheet last", a
     const position = html.lastIndexOf(link);
     assert.ok(position >= 0, route + " is missing the site-wide design stylesheet");
     assert.ok(position < html.indexOf("</head>"), route + " loads the design layer outside the document head");
+    const themeColor = html.match(/<meta[^>]*name="theme-color"[^>]*>/i)?.[0] || "";
+    assert.match(themeColor, /content="#08171d"/, route + " must start with the unified browser theme color");
     const stylePositions = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(match => match.index);
     assert.equal(position, stylePositions.at(-1), route + " must load the shared design layer after its route styles");
   }
