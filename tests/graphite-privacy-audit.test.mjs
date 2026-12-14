@@ -86,7 +86,7 @@ test("PWA metadata, active theme controller, and offline shell use the graphite 
   assert.match(themeJs, /classic:\s*\{\s*dark:\s*"#111820",\s*light:\s*"#f1eee8"/);
   assert.match(themeJs, /boy:\s*\{\s*dark:\s*"#0d1724",\s*light:\s*"#edf5f9"/);
   assert.match(themeJs, /girl:\s*\{\s*dark:\s*"#1a1422",\s*light:\s*"#fff2f8"/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v95"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v96"/);
   for (const asset of ["./privacy.html", "./404.html", "./favicon.svg", "./assets/css/style.css", "./assets/css/public-design-system.css", "./assets/css/site-visual-system.css", "./assets/css/site-visual-compact.css", "./assets/css/workspace-visual-system.css", "./assets/css/privacy.css", "./assets/js/main.js"]) {
     assert.ok(sw.includes('"' + asset + '"'), "offline shell must include " + asset);
   }
@@ -112,7 +112,7 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /pageErrors/);
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
-  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v95"/);
+  assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v96"/);
   assert.match(audit, /active Service Worker v95/);
   assert.doesNotMatch(audit, /active Service Worker v84/);
   assert.match(audit, /serviceWorkers: "allow"/);
