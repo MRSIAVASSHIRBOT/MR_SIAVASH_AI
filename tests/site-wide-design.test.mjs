@@ -66,6 +66,7 @@ test("the offline shell precaches both site-wide design assets and advances to v
   const sw = await read("sw.js");
   assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v95"/);
   assert.ok(sw.includes('"./assets/css/site-wide-design.css"'));
+  assert.ok(sw.includes('"./admin-support.html"'));
   assert.ok(sw.includes('"./assets/js/route-theme.js"'));
 });
 
