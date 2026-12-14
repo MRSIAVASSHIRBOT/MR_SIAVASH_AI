@@ -97,3 +97,9 @@ test("public pages share one canonical design stylesheet and UAI is in quality c
   assert.match(budget, /page: "agent\.html"/);
   assert.match(audit, /"agent\.html"/);
 });
+
+test("UAI summary panel is a labeled group, not a nested complementary landmark", async () => {
+  const page = await read("agent.html");
+  assert.match(page, /<div class="agent-console" role="group" aria-label="خلاصه قرارداد UAI">/);
+  assert.doesNotMatch(page, /<aside class="agent-console"/);
+});
