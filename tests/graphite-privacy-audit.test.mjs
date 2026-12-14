@@ -113,6 +113,8 @@ test("responsive browser audit measures both required viewports and captures run
   assert.match(audit, /assets\/css\/style\.css/);
   assert.match(audit, /assets\/css\/privacy\.css/);
   assert.match(audit, /serviceWorkerState\.declaredCacheVersion !== "v94"/);
+  assert.match(audit, /active Service Worker v94/);
+  assert.doesNotMatch(audit, /active Service Worker v84/);
   assert.match(audit, /serviceWorkers: "allow"/);
   assert.match(audit, /registration\?\.active/);
   assert.match(audit, /privacyHtmlCached/);
