@@ -5,19 +5,19 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
-test("active site stylesheet defines the graphite and restrained-green system for dark and light themes", async () => {
-  const css = await read("assets/css/public-design-system.source.css");
-  assert.match(css, /--bg:\s*#111820/);
-  assert.match(css, /--surface:\s*#192532/);
-  assert.match(css, /--text:\s*#edf1f4/);
-  assert.match(css, /--accent:\s*#82b99a/);
-  assert.match(css, /--accent-strong:\s*#b7dfc8/);
-  assert.match(css, /--bg:\s*#f1eee8/);
-  assert.match(css, /--accent:\s*#477a67/);
+test("active site-wide design layer defines the turquoise graphite palette for both theme modes", async () => {
+  const css = await read("assets/css/site-wide-design.css");
+  assert.match(css, /--bg:\\s*#08171d/);
+  assert.match(css, /--surface:\\s*#122b34/);
+  assert.match(css, /--text:\\s*#edf8f7/);
+  assert.match(css, /--accent:\\s*#50d5c7/);
+  assert.match(css, /--accent-strong:\\s*#91eee2/);
+  assert.match(css, /:root\\[data-theme="light"\\]/);
+  assert.match(css, /--bg:\\s*#eef7f6/);
+  assert.match(css, /--accent:\\s*#087f79/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /forced-colors:\s*active/);
-  assert.match(css, /--copper:\s*#82b99a/);
+  assert.match(css, /prefers-reduced-motion:\\s*reduce/);
+  assert.match(css, /forced-colors:\\s*active/);
 });
 
 test("privacy page uses the same application shell, theme control, navigation and footer", async () => {
