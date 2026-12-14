@@ -1,0 +1,193 @@
+/* Shared palette, typography, overflow and keyboard-focus contract for every public page. */
+/* MR_SIAVASH_AI — Site-wide visual system
+   Shared semantic palette + route-family composition.
+   Load after each page's existing stylesheets. Behavior and content stay in their own modules. */
+
+:root {
+  color-scheme: dark;
+  --bg: #08171d;
+  --bg-soft: #0c2028;
+  --surface: #122b34;
+  --surface-2: #1a3b45;
+  --surface-3: #214b55;
+  --line: rgba(170, 220, 218, .14);
+  --line-strong: rgba(170, 220, 218, .27);
+  --border: var(--line);
+  --text: #edf8f7;
+  --muted: #b8cfce;
+  --dim: #92afb0;
+  --accent: #50d5c7;
+  --accent-strong: #91eee2;
+  --accent-soft: rgba(80, 213, 199, .12);
+  --green: #50d5c7;
+  --green-bright: #91eee2;
+  --green-dark: #087f79;
+  --copper: #50d5c7;
+  --amber: #e7c98b;
+  --warning: var(--amber);
+  --radius: 18px;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+  --experience-accent: var(--accent);
+  --experience-accent-strong: var(--accent-strong);
+  --experience-accent-soft: var(--accent-soft);
+  --experience-border: var(--line);
+  --experience-border-strong: var(--line-strong);
+  --experience-muted: var(--muted);
+  --experience-content: 1200px;
+  --experience-shadow: var(--shadow);
+  --focus-ring: #91eee2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  accent-color: var(--accent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef7f6;
+  --bg-soft: #e4f0ef;
+  --surface: #fbfefd;
+  --surface-2: #eaf5f3;
+  --surface-3: #deeeeb;
+  --line: rgba(20, 54, 60, .14);
+  --line-strong: rgba(20, 54, 60, .25);
+  --border: var(--line);
+  --text: #173138;
+  --muted: #526b6e;
+  --dim: #687f81;
+  --accent: #087f79;
+  --accent-strong: #075b58;
+  --accent-soft: rgba(8, 127, 121, .10);
+  --green: #087f79;
+  --green-bright: #075b58;
+  --green-dark: #064e4b;
+  --copper: #087f79;
+  --amber: #906b3d;
+  --warning: var(--amber);
+  --shadow: 0 18px 48px rgba(17, 48, 53, .08);
+  --experience-accent: var(--accent);
+  --experience-accent-strong: var(--accent-strong);
+  --experience-accent-soft: var(--accent-soft);
+  --experience-border: var(--line);
+  --experience-border-strong: var(--line-strong);
+  --experience-muted: var(--muted);
+  --focus-ring: #087f79;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+html {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-padding-top: 96px;
+  background: var(--bg);
+}
+
+body[data-page],
+body[data-route-family] {
+  min-width: 320px;
+  max-width: 100%;
+  color: var(--text);
+  font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+body[data-page]:not([data-page="404"]),
+body[data-route-family]:not([data-route-family="python"]) {
+  background-color: var(--bg);
+}
+
+body[data-page] :where(main, section, article, aside, header, footer, nav, form, div),
+body[data-route-family] :where(main, section, article, aside, header, footer, nav, form, div) {
+  min-width: 0;
+}
+
+body[data-page] :where(img, video, canvas, iframe, svg),
+body[data-route-family] :where(img, video, canvas, iframe, svg) {
+  max-width: 100%;
+}
+
+body[data-page] :where(h1, h2, h3, h4, p, li, label, small, a, button),
+body[data-route-family] :where(h1, h2, h3, h4, p, li, label, small, a, button) {
+  overflow-wrap: anywhere;
+}
+
+
+
+body[data-page] :where(button, input, select, textarea, summary, a, [tabindex]):focus-visible,
+body[data-route-family] :where(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
