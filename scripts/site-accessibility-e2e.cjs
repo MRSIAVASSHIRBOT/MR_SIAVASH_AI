@@ -96,6 +96,23 @@ async function auditPage(page, route) {
 
   const response = await page.goto("http://127.0.0.1:4174/" + route, { waitUntil: "load", timeout: 20000 });
   if (!response || !response.ok()) throw new Error(route + ": page returned an unsuccessful response");
+  if (route !== "python.html") {
+    const sharedVisual = await page.evaluate(() => {
+      const link = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .find(item => new URL(item.href).pathname.endsWith("/assets/css/site-wide-rebuild.css"));
+      const loaded = Boolean(link && [...document.styleSheets].some(sheet => sheet.href === link.href));
+      return {
+        present: Boolean(link),
+        loaded,
+        href: link?.href || null,
+        accent: getComputedStyle(document.documentElement).getPropertyValue("--site-accent").trim()
+      };
+    });
+    if (!sharedVisual.present || !sharedVisual.loaded || !sharedVisual.accent) {
+      throw new Error(route + ": unified visual system is missing or failed to load: " +
+        JSON.stringify(sharedVisual));
+    }
+  }
   // Scroll through reveal-on-view sections so axe measures the settled, fully revealed text rather than an in-progress opacity transition.
   await page.evaluate(async () => {
     const targets = [...document.querySelectorAll("[data-reveal]")];
