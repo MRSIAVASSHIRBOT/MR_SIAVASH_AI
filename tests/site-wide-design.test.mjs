@@ -16,7 +16,7 @@ const ROUTES = [
 
 const THEME_ROUTES = [
   "academy.html", "studio.html", "subtitle-studio.html",
-  "legacy-app.html", "academy-content-studio.html"
+  "legacy-app.html", "academy-content-studio.html", "admin-support.html"
 ];
 
 test("site-wide design system defines one turquoise graphite palette for dark and light modes", async () => {
