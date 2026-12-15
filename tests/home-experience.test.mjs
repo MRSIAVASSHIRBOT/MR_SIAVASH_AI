@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [html, css, js, sw] = await Promise.all(["index.html","assets/css/home-experience.css","assets/css/home-editorial-renewal.css","assets/js/home-experience.js","sw.js"].map(read));
+const [html, baseCss, css, js, sw] = await Promise.all(["index.html","assets/css/home-experience.css","assets/css/home-editorial-renewal.css","assets/js/home-experience.js","sw.js"].map(read));
 
 test("homepage reads as a personal learning and making journal", () => {
   assert.match(html, /دفتر شخصیِ یادگیری و ساخت/);
