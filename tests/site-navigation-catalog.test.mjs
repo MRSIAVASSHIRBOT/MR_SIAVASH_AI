@@ -153,6 +153,8 @@ test("all deferred navigation and catalog assets are included in offline shell v
   for (const asset of [
     "./project-catalog.json",
     "./assets/js/site-navigation.js",
+    "./assets/css/route-navigation.css",
+    "./assets/js/route-navigation-bootstrap.js",
     "./assets/js/project-catalog.js",
     "./assets/css/site-navigation.css",
     "./assets/css/project-catalog.css"
