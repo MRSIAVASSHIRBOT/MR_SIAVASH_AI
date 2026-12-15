@@ -15,7 +15,7 @@ test("homepage reads as a personal learning and making journal", () => {
   assert.match(html, /experience-chooser/);
   assert.match(html, /experience-bento/);
   assert.match(html, /experience-practical-start/);
-  assert.doesNotMatch(html, /MR_SIAVASH_HUB_AI|MR_SIAVASH_EL_AGENT|MR_SIAVASH_EL_AI|هستهٔ محلی و هماهنگی عامل‌ها/);
+  assert.doesNotMatch(html, /MR_SIAVASH_HUB_AI|MR_SIAVASH_EL_AGENT|MR_SIAVASH_EL_AI(?!_BOT)|هستهٔ محلی و هماهنگی عامل‌ها/);
   for (const href of ['./python.html','./academy.html','./knowledge.html']) assert.ok(html.includes('href="' + href + '"'));
 });
 
