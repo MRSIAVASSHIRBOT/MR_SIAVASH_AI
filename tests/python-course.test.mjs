@@ -37,7 +37,7 @@ test("each Python lesson includes a practical task, steps, criteria and sample o
 
 test("Python course uses one isolated stylesheet instead of conflicting global layers", () => {
   const stylesheets = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(stylesheets, ["./python-course.css", "./assets/css/route-theme-matrix.css"]);
+  assert.deepEqual(stylesheets, ["./python-course.css", "./assets/css/route-theme-matrix.css", "./assets/css/route-navigation.css"]);
   for (const legacy of ["experience.css", "studio.css", "experience-next.css", "atelier.css", "field-notes.css", "brand-refresh.css", "editorial-rebuild.css", "workspace-visual-system.css"]) {
     assert.ok(!html.includes(legacy), "legacy visual layer still loaded: " + legacy);
   }
