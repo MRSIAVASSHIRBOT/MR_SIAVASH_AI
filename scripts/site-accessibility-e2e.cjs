@@ -157,14 +157,18 @@ async function auditPage(page, route) {
         topbarScrollWidth: topbar?.scrollWidth || 0,
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
-        themeButton: Boolean(document.querySelector("#themeToggle"))
+        themeButton: Boolean(document.querySelector("#themeToggle")),
+        navigationReady: document.documentElement.classList.contains("site-navigation-ready"),
+        menuToggle: Boolean(document.querySelector("#menuToggle")),
+        mainNav: Boolean(document.querySelector("#mainNav")),
+        navigationDrawer: Boolean(document.querySelector("#siteNavDrawer"))
       };
     });
-    if (!pythonLayout.hasHero || !pythonLayout.title || !pythonLayout.themeButton) {
+    if (!pythonLayout.hasHero || !pythonLayout.title || !pythonLayout.themeButton || !pythonLayout.navigationReady || !pythonLayout.menuToggle || !pythonLayout.mainNav || !pythonLayout.navigationDrawer) {
       throw new Error("Python course shell is missing required responsive UI elements: " +
         JSON.stringify(pythonLayout));
     }
-    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css"];
+    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css", "/assets/css/route-navigation.css"];
     if (pythonLayout.stylesheetCount !== requiredPythonStyles.length ||
         requiredPythonStyles.some(asset => !pythonLayout.stylesheets.some(href => href.endsWith(asset)))) {
       throw new Error("Python course must use only its isolated course and shared theme stylesheets: " +
@@ -175,6 +179,29 @@ async function auditPage(page, route) {
         pythonLayout.documentWidth > pythonLayout.viewportWidth) {
       throw new Error("Python course content is clipped or overflows its viewport: " +
         JSON.stringify(pythonLayout));
+    }
+    await page.locator("#menuToggle").click();
+    const openNavigation = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const rect = drawer?.getBoundingClientRect();
+      return {
+        open: drawer?.classList.contains("is-open"),
+        expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+        hidden: drawer?.getAttribute("aria-hidden"),
+        right: rect?.right || 0,
+        left: rect?.left || 0,
+        width: rect?.width || 0,
+        activeLabel: document.activeElement?.getAttribute("aria-label") || ""
+      };
+    });
+    if (!openNavigation.open || openNavigation.expanded !== "true" || openNavigation.hidden !== "false" ||
+        openNavigation.left < -1 || openNavigation.right > 391 || !openNavigation.width) {
+      throw new Error("Python shared navigation did not open accessibly within the mobile viewport: " +
+        JSON.stringify(openNavigation));
+    }
+    await page.keyboard.press("Escape");
+    if (await page.locator("#siteNavDrawer").evaluate(el => el.classList.contains("is-open"))) {
+      throw new Error("Python shared navigation did not close on Escape");
     }
     const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "dark");
     await page.locator("#themeToggle").click();
