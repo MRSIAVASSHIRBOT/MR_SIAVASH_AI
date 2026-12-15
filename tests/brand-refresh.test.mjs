@@ -27,7 +27,7 @@ test("interactive route styles are explicit and Python Academy is isolated from 
   }
   const python = await readFile(new URL("../python.html", import.meta.url), "utf8");
   const pythonStyles = [...python.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(pythonStyles, ["./python-course.css"]);
+  assert.deepEqual(pythonStyles, ["./python-course.css", "./assets/css/route-theme-matrix.css"]);
   assert.doesNotMatch(python, /experience\.css|studio\.css|brand-refresh\.css|editorial-rebuild\.css|workspace-visual-system\.css/);
   const privacy = await readFile(new URL("../privacy.html", import.meta.url), "utf8");
   const privacyStyles = [...privacy.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
