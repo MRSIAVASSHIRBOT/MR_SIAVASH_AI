@@ -84,7 +84,7 @@ test("interactive route families declare their intended visual architecture", as
   }
   const python = await read("python.html");
   const pythonStyles = [...python.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(pythonStyles, ["./python-course.css"]);
+  assert.deepEqual(pythonStyles, ["./python-course.css", "./assets/css/route-theme-matrix.css"]);
   assert.ok(python.includes('data-route-family="python"'));
 });
 
