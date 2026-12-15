@@ -157,14 +157,18 @@ async function auditPage(page, route) {
         topbarScrollWidth: topbar?.scrollWidth || 0,
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
-        themeButton: Boolean(document.querySelector("#themeToggle"))
+        themeButton: Boolean(document.querySelector("#themeToggle")),
+        navigationReady: document.documentElement.classList.contains("site-navigation-ready"),
+        menuToggle: Boolean(document.querySelector("#menuToggle")),
+        mainNav: Boolean(document.querySelector("#mainNav")),
+        navigationDrawer: Boolean(document.querySelector("#siteNavDrawer"))
       };
     });
-    if (!pythonLayout.hasHero || !pythonLayout.title || !pythonLayout.themeButton) {
+    if (!pythonLayout.hasHero || !pythonLayout.title || !pythonLayout.themeButton || !pythonLayout.navigationReady || !pythonLayout.menuToggle || !pythonLayout.mainNav || !pythonLayout.navigationDrawer) {
       throw new Error("Python course shell is missing required responsive UI elements: " +
         JSON.stringify(pythonLayout));
     }
-    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css"];
+    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css", "/assets/css/route-navigation.css"];
     if (pythonLayout.stylesheetCount !== requiredPythonStyles.length ||
         requiredPythonStyles.some(asset => !pythonLayout.stylesheets.some(href => href.endsWith(asset)))) {
       throw new Error("Python course must use only its isolated course and shared theme stylesheets: " +
@@ -175,6 +179,29 @@ async function auditPage(page, route) {
         pythonLayout.documentWidth > pythonLayout.viewportWidth) {
       throw new Error("Python course content is clipped or overflows its viewport: " +
         JSON.stringify(pythonLayout));
+    }
+    await page.locator("#menuToggle").click();
+    const openNavigation = await page.evaluate(() => {
+      const drawer = document.querySelector("#siteNavDrawer");
+      const rect = drawer?.getBoundingClientRect();
+      return {
+        open: drawer?.classList.contains("is-open"),
+        expanded: document.querySelector("#menuToggle")?.getAttribute("aria-expanded"),
+        hidden: drawer?.getAttribute("aria-hidden"),
+        right: rect?.right || 0,
+        left: rect?.left || 0,
+        width: rect?.width || 0,
+        activeLabel: document.activeElement?.getAttribute("aria-label") || ""
+      };
+    });
+    if (!openNavigation.open || openNavigation.expanded !== "true" || openNavigation.hidden !== "false" ||
+        openNavigation.left < -1 || openNavigation.right > 391 || !openNavigation.width) {
+      throw new Error("Python shared navigation did not open accessibly within the mobile viewport: " +
+        JSON.stringify(openNavigation));
+    }
+    await page.keyboard.press("Escape");
+    if (await page.locator("#siteNavDrawer").evaluate(el => el.classList.contains("is-open"))) {
+      throw new Error("Python shared navigation did not close on Escape");
     }
     const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "dark");
     await page.locator("#themeToggle").click();
@@ -553,7 +580,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v104") {
+  if (serviceWorkerState.declaredCacheVersion !== "v105") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -561,8 +588,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v104") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v104: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v105") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v105: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -774,7 +801,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v104, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v105, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

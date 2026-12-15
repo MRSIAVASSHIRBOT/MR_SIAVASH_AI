@@ -10,7 +10,8 @@ test("Academy loads its route-specific visual repair after conflicting legacy st
   const shared = html.indexOf('./assets/css/site-wide-rebuild.css');
   const repair = html.indexOf('./assets/css/academy-visual-fix.css');
   const themeMatrix = html.indexOf('./assets/css/route-theme-matrix.css');
-  assert.ok(shared >= 0 && repair > shared && themeMatrix > repair, "Academy repair and theme matrix must load after shared editorial layers");
+  const routeNavigation = html.indexOf('./assets/css/route-navigation.css');
+  assert.ok(shared >= 0 && repair > shared && themeMatrix > repair && routeNavigation > themeMatrix, "Academy repair and theme matrix must load after shared editorial layers");
 });
 
 test("Academy mobile header and learning surfaces use readable dark semantic tokens", async () => {
@@ -38,7 +39,7 @@ test("Academy repair retains a readable light-mode fallback", async () => {
 
 test("service worker precaches Academy repair and advances cache version", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v104"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v105"/);
   assert.ok(sw.includes('"./assets/css/academy-visual-fix.css"'));
   assert.ok(sw.includes('"./assets/css/route-theme-matrix.css"'));
   assert.ok(sw.includes('"./assets/js/route-theme-mode.js"'));

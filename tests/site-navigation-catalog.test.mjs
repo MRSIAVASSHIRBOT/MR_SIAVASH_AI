@@ -148,11 +148,13 @@ test("responsive drawer is grouped, keyboard-operable and progressively enhanced
   assert.ok(navCss.includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
 });
 
-test("all deferred navigation and catalog assets are included in offline shell v104", () => {
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v104"'));
+test("all deferred navigation and catalog assets are included in offline shell v105", () => {
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v105"'));
   for (const asset of [
     "./project-catalog.json",
     "./assets/js/site-navigation.js",
+    "./assets/css/route-navigation.css",
+    "./assets/js/route-navigation-bootstrap.js",
     "./assets/js/project-catalog.js",
     "./assets/css/site-navigation.css",
     "./assets/css/project-catalog.css"
