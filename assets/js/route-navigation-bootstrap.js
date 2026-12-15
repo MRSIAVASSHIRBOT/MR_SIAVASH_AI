@@ -1,1 +1,0 @@
-(()=>{"use strict";if(typeof window.initSiteNavigation!=="function")return;window.initSiteNavigation();const toggle=document.getElementById("menuToggle");if(!toggle)return;toggle.addEventListener("click",()=>{const drawer=document.getElementById("siteNavDrawer");if(drawer?.classList.contains("is-open"))window.closeSiteNavigation?.();else window.openSiteNavigation?.()})})();
