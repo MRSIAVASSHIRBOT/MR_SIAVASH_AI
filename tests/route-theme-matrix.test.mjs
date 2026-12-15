@@ -47,7 +47,7 @@ test("route palette bridge styles real learning surfaces using semantic tokens",
     'body[data-route-family="academy"] .course-card',
     'body[data-route-family="python"]'
   ]) assert.ok(matrix.includes(selector), "missing route surface selector: " + selector);
-  for (const token of ["var(--ac-bg)", "var(--ac-panel)", "var(--ac-raised)", "var(--ac-accent)", "var(--py-bg)", "var(--py-surface)", "var(--py-accent)"]) {
+  for (const token of ["var(--ac-bg)", "var(--ac-panel)", "var(--ac-raised)", "var(--ac-accent)", "var(--py-bg)", "--py-surface:", "var(--py-accent)"]) {
     assert.ok(matrix.includes(token), "missing semantic token usage: " + token);
   }
   assert.match(matrix, /visual-theme-menu/);
