@@ -1,5 +1,22 @@
+/* Four visual identity families, each supporting dark and light mode. */
+:root[data-palette="brand"] {
+  --bg:#111820; --bg-soft:#151f29; --surface:#192532; --surface-2:#22313f; --surface-3:#2a3948;
+  --line:rgba(195,209,224,.15); --line-strong:rgba(195,209,224,.27); --border:var(--line);
+  --text:#edf1f4; --muted:#b7c3cf; --dim:#a4b1bf;
+  --accent:#56d9d2; --accent-strong:#a8f4ef; --accent-soft:rgba(86,217,210,.13);
+  --copper:#8ddfd9; --green:#83b9a2; --amber:#d7b27c; --warning:var(--amber);
+  --shadow:0 24px 70px rgba(0,0,0,.24); --focus-ring:#8cebe5;
+}
+:root[data-theme="light"][data-palette="brand"] {
+  --bg:#f1f6f5; --bg-soft:#e8f0ef; --surface:#fbfdfc; --surface-2:#e5efee; --surface-3:#d8e7e5;
+  --line:rgba(25,57,58,.14); --line-strong:rgba(25,57,58,.25); --border:var(--line);
+  --text:#1d3032; --muted:#4e6667; --dim:#657c7c;
+  --accent:#087f7a; --accent-strong:#075e5a; --accent-soft:rgba(8,127,122,.10);
+  --copper:#167d78; --green:#287d68; --amber:#8e693b; --warning:var(--amber);
+  --shadow:0 18px 48px rgba(24,62,62,.09); --focus-ring:#087f7a;
+}
 /* Personal visual palettes: a neutral core plus two expressive, optional directions. */
-:root[data-palette="boy"] {
+:root[data-palette="masculine"] {
   --bg:#0d1724; --bg-soft:#121e2d; --surface:#15273a; --surface-2:#1d344b; --surface-3:#29465f;
   --line:rgba(165,211,239,.16); --line-strong:rgba(165,211,239,.29); --border:var(--line);
   --text:#edf8ff; --muted:#b5c9d8; --dim:#91adbf;
@@ -7,7 +24,7 @@
   --copper:#82bfff; --green:#7ce0c4; --amber:#f1c47b; --warning:var(--amber);
   --shadow:0 24px 65px rgba(2,8,18,.36); --focus-ring:#86eaf2;
 }
-:root[data-theme="light"][data-palette="boy"] {
+:root[data-theme="light"][data-palette="masculine"] {
   --bg:#edf5f9; --bg-soft:#e5f0f5; --surface:#fbfdff; --surface-2:#e3eef5; --surface-3:#d4e4ee;
   --line:rgba(23,65,88,.13); --line-strong:rgba(23,65,88,.24); --border:var(--line);
   --text:#182d3b; --muted:#496577; --dim:#637d8c;
@@ -15,7 +32,7 @@
   --copper:#236fb4; --green:#247f6e; --amber:#92652b; --warning:var(--amber);
   --shadow:0 18px 48px rgba(23,65,88,.10); --focus-ring:#076d8c;
 }
-:root[data-palette="girl"] {
+:root[data-palette="feminine"] {
   --bg:#1a1422; --bg-soft:#211728; --surface:#2a1e32; --surface-2:#382642; --surface-3:#47304f;
   --line:rgba(240,209,246,.15); --line-strong:rgba(240,209,246,.28); --border:var(--line);
   --text:#fff0fb; --muted:#d3bfd7; --dim:#b9a2c2;
@@ -23,7 +40,7 @@
   --copper:#c7a6ff; --green:#a8d7c4; --amber:#f0c58f; --warning:var(--amber);
   --shadow:0 24px 65px rgba(9,4,14,.38); --focus-ring:#f1bbdc;
 }
-:root[data-theme="light"][data-palette="girl"] {
+:root[data-theme="light"][data-palette="feminine"] {
   --bg:#fff2f8; --bg-soft:#f8e8f1; --surface:#fffafd; --surface-2:#f6e7f1; --surface-3:#edd9e8;
   --line:rgba(95,54,93,.14); --line-strong:rgba(95,54,93,.25); --border:var(--line);
   --text:#38253b; --muted:#6c566f; --dim:#826a85;
@@ -32,51 +49,73 @@
   --shadow:0 18px 48px rgba(95,54,93,.10); --focus-ring:#b94f91;
 }
 
+
+:root[data-palette="neutral"] {
+  --bg:#181a1d; --bg-soft:#202327; --surface:#282c31; --surface-2:#343a41; --surface-3:#414850;
+  --line:rgba(220,226,232,.14); --line-strong:rgba(220,226,232,.25); --border:var(--line);
+  --text:#f0f2f4; --muted:#c0c6cc; --dim:#9ca5ad;
+  --accent:#c0cbd4; --accent-strong:#edf2f6; --accent-soft:rgba(192,203,212,.12);
+  --copper:#b8c2ca; --green:#9eb8ad; --amber:#d9bd8c; --warning:var(--amber);
+  --shadow:0 24px 65px rgba(0,0,0,.32); --focus-ring:#d5e0e8;
+}
+:root[data-theme="light"][data-palette="neutral"] {
+  --bg:#f3f4f6; --bg-soft:#e9ecef; --surface:#ffffff; --surface-2:#e8ebee; --surface-3:#dce1e5;
+  --line:rgba(45,53,61,.14); --line-strong:rgba(45,53,61,.25); --border:var(--line);
+  --text:#252b31; --muted:#56616b; --dim:#68747e;
+  --accent:#596a78; --accent-strong:#3d4d59; --accent-soft:rgba(89,106,120,.10);
+  --copper:#5e7180; --green:#477b69; --amber:#8b6939; --warning:var(--amber);
+  --shadow:0 18px 48px rgba(38,48,58,.09); --focus-ring:#526b7d;
+}
+:root[data-palette="neutral"] body[data-page] {
+  background:radial-gradient(ellipse at 82% 0%,rgba(190,201,211,.08),transparent 34rem),var(--bg);
+}
+:root[data-palette="neutral"] body[data-page] .site-header { border-block-end-color:var(--line-strong); }
+
 /* Palette atmosphere is intentionally subtle, so content remains the focus. */
-:root[data-palette="boy"] body[data-page] {
+:root[data-palette="masculine"] body[data-page] {
   background:
     radial-gradient(ellipse at 84% 3%,rgba(75,215,232,.13),transparent 34rem),
     radial-gradient(ellipse at 4% 45%,rgba(65,132,255,.09),transparent 30rem),
     linear-gradient(125deg,rgba(17,47,70,.10),transparent 58%),
     var(--bg);
 }
-:root[data-palette="girl"] body[data-page] {
+:root[data-palette="feminine"] body[data-page] {
   background:
     radial-gradient(ellipse at 84% 2%,rgba(232,164,208,.15),transparent 34rem),
     radial-gradient(ellipse at 4% 48%,rgba(164,132,255,.11),transparent 31rem),
     linear-gradient(135deg,rgba(112,60,106,.08),transparent 60%),
     var(--bg);
 }
-:root[data-palette="boy"] body[data-page] .site-header,
-:root[data-palette="girl"] body[data-page] .site-header {
+:root[data-palette="masculine"] body[data-page] .site-header,
+:root[data-palette="feminine"] body[data-page] .site-header {
   border-block-end-color:var(--line-strong);
 }
-:root[data-palette="boy"] body[data-page] .card {
+:root[data-palette="masculine"] body[data-page] .card {
   border-radius:19px;
   background:linear-gradient(145deg,color-mix(in srgb,var(--surface-2) 72%,transparent),var(--surface) 72%);
   box-shadow:inset 0 1px rgba(255,255,255,.045),0 14px 34px rgba(2,8,18,.15);
   backdrop-filter:blur(10px);
 }
-:root[data-palette="girl"] body[data-page] .card {
+:root[data-palette="feminine"] body[data-page] .card {
   border-radius:22px;
   background:linear-gradient(145deg,color-mix(in srgb,var(--surface-2) 74%,transparent),var(--surface) 76%);
   box-shadow:inset 0 1px rgba(255,255,255,.055),0 16px 38px rgba(15,5,20,.14);
   backdrop-filter:blur(12px);
 }
-:root[data-palette="boy"] body[data-page="home"] .hero-art {
+:root[data-palette="masculine"] body[data-page="home"] .hero-art {
   border-color:color-mix(in srgb,var(--accent) 48%,var(--line));
   background:radial-gradient(ellipse at 76% 18%,rgba(75,215,232,.19),transparent 48%),linear-gradient(145deg,#172e43,#0e1a29);
   box-shadow:0 30px 80px rgba(3,14,28,.32),inset 0 1px rgba(255,255,255,.11);
 }
-:root[data-palette="girl"] body[data-page="home"] .hero-art {
+:root[data-palette="feminine"] body[data-page="home"] .hero-art {
   border-color:color-mix(in srgb,var(--accent) 48%,var(--line));
   background:radial-gradient(ellipse at 78% 17%,rgba(232,164,208,.22),transparent 45%),radial-gradient(ellipse at 14% 88%,rgba(164,132,255,.17),transparent 48%),linear-gradient(145deg,#392642,#211829);
   box-shadow:0 30px 80px rgba(18,6,24,.34),inset 0 1px rgba(255,255,255,.13);
 }
-:root[data-theme="light"][data-palette="boy"] body[data-page="home"] .hero-art {
+:root[data-theme="light"][data-palette="masculine"] body[data-page="home"] .hero-art {
   background:radial-gradient(ellipse at 78% 16%,rgba(75,215,232,.22),transparent 47%),linear-gradient(145deg,#d9edf5,#b9d8e8);
 }
-:root[data-theme="light"][data-palette="girl"] body[data-page="home"] .hero-art {
+:root[data-theme="light"][data-palette="feminine"] body[data-page="home"] .hero-art {
   background:radial-gradient(ellipse at 78% 16%,rgba(232,164,208,.25),transparent 47%),linear-gradient(145deg,#f9dfef,#e9d9f4);
 }
 
@@ -114,9 +153,10 @@ body[data-page] .visual-theme-option {
 body[data-page] .visual-theme-option:hover { border-color:var(--accent); background:var(--surface-2); transform:translateY(-1px); }
 body[data-page] .visual-theme-option[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
 body[data-page] .visual-theme-swatch { display:block; width:38px; height:38px; border:1px solid rgba(255,255,255,.22); border-radius:12px; }
-body[data-page] .visual-theme-swatch--classic { background:linear-gradient(135deg,#111820 0 50%,#82b99a 50%); }
-body[data-page] .visual-theme-swatch--boy { background:linear-gradient(135deg,#0d1724 0 48%,#4bd7e8 49% 73%,#82bfff 74%); }
-body[data-page] .visual-theme-swatch--girl { background:linear-gradient(135deg,#1a1422 0 48%,#e8a4d0 49% 73%,#c7a6ff 74%); }
+body[data-page] .visual-theme-swatch--brand { background:linear-gradient(135deg,#111820 0 48%,#56d9d2 49% 73%,#8ddfd9 74%); }
+body[data-page] .visual-theme-swatch--masculine { background:linear-gradient(135deg,#0d1724 0 48%,#4bd7e8 49% 73%,#82bfff 74%); }
+body[data-page] .visual-theme-swatch--feminine { background:linear-gradient(135deg,#1a1422 0 48%,#e8a4d0 49% 73%,#c7a6ff 74%); }
+body[data-page] .visual-theme-swatch--neutral { background:linear-gradient(135deg,#181a1d 0 48%,#c0cbd4 49% 73%,#f3f4f6 74%); }
 body[data-page] .visual-theme-option-copy { display:grid; gap:1px; min-width:0; overflow-wrap:anywhere; }
 body[data-page] .visual-theme-option-copy strong { font-size:12px; }
 body[data-page] .visual-theme-option-copy small { color:var(--muted); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
