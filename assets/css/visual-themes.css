@@ -181,3 +181,5 @@
 @media(forced-colors:active) {
    :is( :is(body[data-page],body[data-route-family="academy"],body[data-route-family="python"]),body[data-route-family="academy"],body[data-route-family="python"]) .visual-theme-menu, :is( :is(body[data-page],body[data-route-family="academy"],body[data-route-family="python"]),body[data-route-family="academy"],body[data-route-family="python"]) .visual-theme-option { border:1px solid CanvasText; }
 }
+
+:is(body[data-page],body[data-route-family="academy"],body[data-route-family="python"]) .visual-theme-picker:not([open]) > .visual-theme-menu{display:none}
