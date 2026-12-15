@@ -52,7 +52,7 @@ test("EL_AI evidence distinguishes the last known production Worker from newer m
   assert.match(primary, /نسخهٔ ۶۴/);
   assert.match(primary, /۱۰۰٪ ترافیک/);
   assert.match(primary, /6bbe1a1/);
-  assert.match(primary, /3418f20/);
+  assert.match(primary, /98eeacd/);
   assert.match(primary, /بدون read-back تازه/);
   assert.match(primary, /@MR_SIAVASH_EL_AI_BOT/);
   assert.doesNotMatch(primary, /هیچ توکن ربات تلگرام پیکربندی نشده/);
@@ -61,10 +61,10 @@ test("EL_AI evidence distinguishes the last known production Worker from newer m
 
 test("all four product cards provide a source repository and current evidence", () => {
   for (const [id, sha] of [
-    ["hub", "459ca8e"],
-    ["site", "82c49e7"],
-    ["telegram", "3418f20"],
-    ["agent", "59db30b"]
+    ["hub", "269add9"],
+    ["site", "3d61e4c"],
+    ["telegram", "98eeacd"],
+    ["agent", "e23e2b4"]
   ]) {
     const card = primary.slice(primary.indexOf('data-project="' + id + '"'));
     assert.ok(card.includes(sha), "missing current evidence for " + id);
@@ -81,14 +81,14 @@ test("print portfolio mirrors the canonical four products and keeps side project
     assert.ok(printCore.includes(name), "print view is missing " + name);
   }
   assert.match(printSide, /Gshop/);
-  assert.match(print, /بازبینی شواهد عمومی: ۱۱ دسامبر ۲۰۲۶/);
+  assert.match(print, /بازبینی شواهد عمومی: ۱۵ دسامبر ۲۰۲۶/);
   assert.doesNotMatch(print, /۱۲ نوامبر ۲۰۲۶|هیچ توکن ربات تلگرام پیکربندی نشده/);
 });
 
 test("project catalog is a validated four-item canonical data source", () => {
   assert.equal(catalog.schema, "mrsiavash-ai/project-catalog");
   assert.equal(catalog.version, 1);
-  assert.equal(catalog.updated_on, "2026-12-11");
+  assert.equal(catalog.updated_on, "2026-12-15");
   assert.deepEqual(new Set(catalog.projects.map(item => item.id)), new Set(["site", "hub", "telegram", "agent"]));
   assert.ok(catalog.projects.every(item => item.repository_url.startsWith("https://github.com/MRSIAVASSHIRBOT/")));
   const bot = catalog.projects.find(item => item.id === "telegram");
@@ -142,10 +142,10 @@ test("portfolio entries are indexed with the four-product and side-project disti
   assert.ok(search.items.some(item => item.href === "./studio.html#side-projects"));
 });
 
-test("studio and lazy project assets are part of offline shell v102", () => {
+test("studio and lazy project assets are part of offline shell v104", () => {
   assert.match(html, /studio-portfolio\.css/);
   assert.match(html, /studio-portfolio\.js/);
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v102"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v104"/);
   for (const asset of ["studio.html", "studio-portfolio.css", "studio-portfolio.js", "project-catalog.json", "assets/js/project-catalog.js", "assets/css/project-catalog.css"]) {
     assert.ok(sw.includes('"./' + asset + '"'), "missing offline asset " + asset);
   }

@@ -81,7 +81,7 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
   }
-  assert.match(index, /یادگیری فنی را به/);
+  assert.match(index, /چیزهایی که یاد می‌گیریم/);
   assert.match(index, /مسیرهای یادگیری/);
   assert.match(index, /پروژه‌های در جریان/);
   assert.match(privacy, /حریم خصوصی/);
@@ -147,7 +147,7 @@ test("active public design tokens and responsive controls use the graphite miner
 });
 
 test("service worker v95 precaches all active public pages and privacy assets", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v102"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v104"/);
   assert.ok(sw.includes('"./assets/css/visual-themes.css"'));
   assert.ok(sw.includes('"./assets/js/visual-themes.js"'));
   for (const path of [
