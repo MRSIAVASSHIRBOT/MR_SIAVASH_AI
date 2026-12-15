@@ -81,8 +81,8 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
     assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
   }
-  assert.match(index, /چیزهایی که یاد می‌گیریم/);
-  assert.match(index, /مسیرهای یادگیری/);
+  assert.match(index, /کنجکاوی را جدی بگیر/);
+  assert.match(index, /مسیرهای آموزشی/);
   assert.match(index, /یک قدم کوچک انتخاب کن/);
   assert.match(privacy, /حریم خصوصی/);
   assert.match(content, /id="contentList"/);
