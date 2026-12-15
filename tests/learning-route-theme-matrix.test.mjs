@@ -26,6 +26,7 @@ test("shared palette picker supports the independent learning header shell", asy
   }
   assert.match(css, /body\[data-route-family="academy"\]/);
   assert.match(css, /body\[data-route-family="python"\]/);
+  assert.match(css, /visual-theme-picker:not\(\[open\]\).*visual-theme-menu\{display:none\}/);
 });
 
 test("Academy and Python define all eight palette and mode combinations", async () => {
