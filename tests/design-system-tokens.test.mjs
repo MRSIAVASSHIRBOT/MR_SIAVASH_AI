@@ -74,7 +74,8 @@ test("interactive route families declare their intended visual architecture", as
     const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
     if (page !== "admin-support.html") {
-      assert.ok(stylesheets.at(-1).includes("site-wide-rebuild.css"), page + " must load the unified visual layer last");
+      if (page === "academy.html") assert.ok(stylesheets.at(-1).includes("academy-visual-fix.css"), page + " must load the Academy visual repair last");
+      else assert.ok(stylesheets.at(-1).includes("site-wide-rebuild.css"), page + " must load the unified visual layer last");
       assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), page + " must preserve workspace visual styles");
     } else {
       assert.ok(stylesheets.at(-1).includes("workspace-visual-system.css"), page + " must load workspace visual styles last");
@@ -100,9 +101,9 @@ test("legacy route family identity is explicit and does not infer account or run
   }
 });
 
-test("the offline shell precaches the canonical public visual system and legacy aliases in v97", async () => {
+test("the offline shell precaches the canonical public visual system and legacy aliases in v98", async () => {
   const sw = await read("sw.js");
-  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v97"'));
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v98"'));
   assert.ok(sw.includes('"./assets/css/public-design-system.css"'));
   assert.ok(sw.includes('"./assets/css/site-visual-system.css"'));
   assert.ok(sw.includes('"./assets/css/workspace-visual-system.css"'));
