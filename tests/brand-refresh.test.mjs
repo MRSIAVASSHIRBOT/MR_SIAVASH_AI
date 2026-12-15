@@ -18,7 +18,7 @@ test("interactive route styles are explicit and Python Academy is isolated from 
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
     if (file !== "admin-support.html") {
-      if (file === "academy.html") assert.ok(stylesheets.at(-1)?.includes("academy-visual-fix.css"), file + ": Academy visual repair must load last");
+      if (file === "academy.html") assert.ok(stylesheets.at(-1)?.includes("route-theme-matrix.css"), file + ": Academy visual repair must load last");
       else assert.ok(stylesheets.at(-1)?.includes("site-wide-rebuild.css"), file + ": unified visual layer must load last");
       assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), file + ": workspace visual layer must remain loaded");
     } else {
