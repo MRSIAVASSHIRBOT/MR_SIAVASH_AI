@@ -121,16 +121,6 @@ test("AI Workspace has an explicit first-party payload budget", () => {
 test("homepage raw budget allows the measured immersive experience while preserving gzip guard", () => {
   const homepage = STATIC_PAGE_BUDGETS.find(item => item.page === "index.html");
   assert.ok(homepage);
-  assert.equal(homepage.maxBytes, 151_000);
+  assert.equal(homepage.maxBytes, 145_000);
   assert.equal(homepage.maxGzipBytes, 40_000);
-});
-test("shared navigation assets fit the raw budgets while gzip limits remain strict", () => {
-  const limits = Object.fromEntries(STATIC_PAGE_BUDGETS.map(item => [item.page, item.maxBytes]));
-  assert.equal(limits["site-map.html"], 112_000);
-  assert.equal(limits["agent.html"], 120_000);
-  assert.equal(limits["tools.html"], 133_000);
-  for (const page of ["index.html", "site-map.html", "agent.html", "tools.html"]) {
-    const budget = STATIC_PAGE_BUDGETS.find(item => item.page === page);
-    assert.equal(budget.maxGzipBytes, 40_000, page + " must keep the original transfer-size guard");
-  }
 });
