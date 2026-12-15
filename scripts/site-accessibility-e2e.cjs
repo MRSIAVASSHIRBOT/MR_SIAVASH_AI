@@ -164,9 +164,10 @@ async function auditPage(page, route) {
       throw new Error("Python course shell is missing required responsive UI elements: " +
         JSON.stringify(pythonLayout));
     }
-    if (pythonLayout.stylesheetCount !== 1 ||
-        !pythonLayout.stylesheets[0]?.endsWith("/python-course.css")) {
-      throw new Error("Python course must use its isolated stylesheet only: " +
+    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css"];
+    if (pythonLayout.stylesheetCount !== requiredPythonStyles.length ||
+        requiredPythonStyles.some(asset => !pythonLayout.stylesheets.some(href => href.endsWith(asset)))) {
+      throw new Error("Python course must use only its isolated course and shared theme stylesheets: " +
         JSON.stringify(pythonLayout.stylesheets));
     }
     if (pythonLayout.titleClipping.length || pythonLayout.descriptionClipping.length ||
