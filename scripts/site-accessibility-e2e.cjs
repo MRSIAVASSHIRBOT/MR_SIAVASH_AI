@@ -553,7 +553,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v104") {
+  if (serviceWorkerState.declaredCacheVersion !== "v105") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -561,8 +561,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v104") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v104: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v105") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v105: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -774,7 +774,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v104, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v105, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
