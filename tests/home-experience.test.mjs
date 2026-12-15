@@ -11,11 +11,11 @@ test("homepage presents an interactive goal-led experience",()=>{
  assert.ok(html.includes('href="./assets/css/home-experience.css"'));assert.ok(html.includes('src="./assets/js/home-experience.js"'));
 });
 test("homepage is responsive, theme-aware and respects reduced motion",()=>{
- assert.ok(css.includes("--accent:#56d9d2"));assert.ok(css.includes("@media(max-width:620px)"));assert.ok(css.includes("prefers-reduced-motion:reduce"));
+ assert.ok(css.includes("--accent:var(--site-accent,#56d9d2)"));assert.ok(css.includes("@media(max-width:620px)"));assert.ok(css.includes("prefers-reduced-motion:reduce"));
 });
 test("intent chooser updates accessible route recommendations without network calls",()=>{
  assert.ok(js.includes("aria-pressed"));assert.ok(js.includes("ai-workspace.html"));assert.ok(js.includes("academy.html"));assert.ok(!js.includes("fetch("));assert.ok(!js.includes("https:"));
 });
-test("homepage assets are included in offline shell v102",()=>{
- assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v102"'));assert.ok(sw.includes('"./assets/css/home-experience.css"'));assert.ok(sw.includes('"./assets/js/home-experience.js"'));
+test("homepage assets are included in offline shell v103",()=>{
+ assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v103"'));assert.ok(sw.includes('"./assets/css/home-experience.css"'));assert.ok(sw.includes('"./assets/js/home-experience.js"'));
 });
