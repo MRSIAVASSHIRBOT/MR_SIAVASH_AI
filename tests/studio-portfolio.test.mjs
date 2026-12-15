@@ -61,10 +61,10 @@ test("EL_AI evidence distinguishes the last known production Worker from newer m
 
 test("all four product cards provide a source repository and current evidence", () => {
   for (const [id, sha] of [
-    ["hub", "459ca8e"],
-    ["site", "82c49e7"],
+    ["hub", "269add9"],
+    ["site", "3d61e4c"],
     ["telegram", "98eeacd"],
-    ["agent", "59db30b"]
+    ["agent", "e23e2b4"]
   ]) {
     const card = primary.slice(primary.indexOf('data-project="' + id + '"'));
     assert.ok(card.includes(sha), "missing current evidence for " + id);
@@ -81,7 +81,7 @@ test("print portfolio mirrors the canonical four products and keeps side project
     assert.ok(printCore.includes(name), "print view is missing " + name);
   }
   assert.match(printSide, /Gshop/);
-  assert.match(print, /بازبینی شواهد عمومی: ۱۱ دسامبر ۲۰۲۶/);
+  assert.match(print, /بازبینی شواهد عمومی: ۱۵ دسامبر ۲۰۲۶/);
   assert.doesNotMatch(print, /۱۲ نوامبر ۲۰۲۶|هیچ توکن ربات تلگرام پیکربندی نشده/);
 });
 
