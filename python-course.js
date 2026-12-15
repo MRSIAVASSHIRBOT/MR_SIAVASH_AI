@@ -8,31 +8,3 @@ function render(){const l=lessons[current];$("#lessonNumber").textContent="در�
 function select(i){if(i<0||i>=12)return;current=i;save();render();$("#lessonTitle").focus({preventScroll:true});}
 function init(){if(!$("#lessonList"))return;load();const params=new URLSearchParams(location.hash.slice(1)),target=Number(params.get("lesson"));if(params.has("lesson")&&Number.isInteger(target)&&target>=0&&target<lessons.length)current=target;list();render();$("#lessonList").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)select(+b.dataset.i);});$("#exerciseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const l=lessons[current],ok=+b.dataset.a===l[6];$("#exerciseOptions").querySelectorAll("button").forEach(x=>{x.disabled=true;x.classList.toggle("correct",+x.dataset.a===l[6]);x.classList.toggle("wrong",x===b&&!ok);});feedback((ok?"آفرین! ":"پاسخ درست نیست. ")+l[7]);if(ok){done.add(current);save();update();list();}});$("#markComplete").addEventListener("click",()=>{done.add(current);save();update();list();feedback("درس به‌عنوان یادگرفته‌شده ثبت شد.");});$("#previousLesson").addEventListener("click",()=>select(current-1));$("#nextLesson").addEventListener("click",()=>select(current+1));$("#resetProgress").addEventListener("click",()=>{if(!confirm("پیشرفت دوره پاک شود؟"))return;done.clear();current=0;save();list();render();});$("#copyCode").addEventListener("click",async()=>{try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText($("#lessonCode").textContent);$("#copyCode").textContent="کپی شد ✓";}catch{feedback("کپی خودکار ممکن نیست؛ کد را انتخاب و دستی کپی کن.");}});window.addEventListener("storage",e=>{if(e.key===key){load();list();render();}});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();
-
-// Route-local theme control shares the public site's persisted dark/light preference.
-(()=> {
-  "use strict";
-  const root = document.documentElement;
-  const button = document.getElementById("themeToggle");
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (!button) return;
-  const readTheme = () => {
-    try { return localStorage.getItem("mrsiavash-theme") === "light" ? "light" : "dark"; }
-    catch { return "dark"; }
-  };
-  const applyTheme = theme => {
-    const light = theme === "light";
-    root.dataset.theme = light ? "light" : "dark";
-    button.setAttribute("aria-pressed", String(light));
-    button.setAttribute("aria-label", light ? "فعال‌کردن تم تیره" : "فعال‌کردن تم روشن");
-    const icon = button.querySelector("[data-theme-icon]");
-    if (icon) icon.textContent = light ? "☾" : "☼";
-    if (meta) meta.content = light ? "#f1f7f6" : "#07151a";
-  };
-  applyTheme(readTheme());
-  button.addEventListener("click", () => {
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    applyTheme(next);
-    try { localStorage.setItem("mrsiavash-theme", next); } catch { /* Theme remains usable for this page session. */ }
-  });
-})();

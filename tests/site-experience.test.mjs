@@ -23,5 +23,5 @@ test("shared CSS covers Persian typography, small screens, reduced motion, print
 assert.ok(css.includes("font-size:clamp(16px"));assert.ok(css.includes("@media(max-width:380px)"));assert.ok(css.includes("prefers-reduced-motion:reduce"));assert.ok(css.includes("@media print"));assert.ok(css.includes("forced-colors:active"));
 });
 test("new shared routes are cached offline in service worker v95",()=>{
-assert.match(worker,/CACHE_NAME = CACHE_PREFIX \+ "v98"/);for(const p of ["./site-map.html","./og-image.svg","./assets/js/site-experience.js"])assert.ok(worker.includes('"'+p+'"'),p);assert.match(nav,/site-map\.html/);
+assert.match(worker,/CACHE_NAME = CACHE_PREFIX \+ "v102"/);for(const p of ["./site-map.html","./og-image.svg","./assets/js/site-experience.js"])assert.ok(worker.includes('"'+p+'"'),p);assert.match(nav,/site-map\.html/);
 });
