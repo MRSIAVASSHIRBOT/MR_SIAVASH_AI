@@ -38,7 +38,7 @@ test("Academy repair retains a readable light-mode fallback", async () => {
 
 test("service worker precaches Academy repair and advances cache version", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v99"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v100"/);
   assert.ok(sw.includes('"./assets/css/academy-visual-fix.css"'));
   assert.ok(sw.includes('"./assets/css/route-theme-matrix.css"'));
   assert.ok(sw.includes('"./assets/js/route-theme-mode.js"'));
