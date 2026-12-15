@@ -49,9 +49,9 @@ test("palette and light-dark mode remain independent controls", async () => {
   assert.match(picker, /store\.set\("mrsiavash-palette",palette\)/);
 });
 
-test("service worker cache version advances to v97 for the changed theme assets", async () => {
+test("service worker cache version advances to v98 for the changed theme assets", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v97"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v98"/);
   assert.ok(sw.includes('"./assets/css/visual-themes.css"'));
   assert.ok(sw.includes('"./assets/js/visual-themes.js"'));
   assert.ok(sw.includes('"./assets/js/main.js"'));
