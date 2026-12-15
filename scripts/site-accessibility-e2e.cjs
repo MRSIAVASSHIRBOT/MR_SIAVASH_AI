@@ -164,9 +164,10 @@ async function auditPage(page, route) {
       throw new Error("Python course shell is missing required responsive UI elements: " +
         JSON.stringify(pythonLayout));
     }
-    if (pythonLayout.stylesheetCount !== 1 ||
-        !pythonLayout.stylesheets[0]?.endsWith("/python-course.css")) {
-      throw new Error("Python course must use its isolated stylesheet only: " +
+    const requiredPythonStyles = ["/python-course.css", "/assets/css/route-theme-matrix.css", "/assets/css/visual-themes.css"];
+    if (pythonLayout.stylesheetCount !== requiredPythonStyles.length ||
+        requiredPythonStyles.some(asset => !pythonLayout.stylesheets.some(href => href.endsWith(asset)))) {
+      throw new Error("Python course must use only its isolated course and shared theme stylesheets: " +
         JSON.stringify(pythonLayout.stylesheets));
     }
     if (pythonLayout.titleClipping.length || pythonLayout.descriptionClipping.length ||
@@ -552,7 +553,7 @@ async function auditPage(page, route) {
       workspaceStudioJsCached: await cached("assets/js/workspace-studio.js")
     };
   });
-  if (serviceWorkerState.declaredCacheVersion !== "v98") {
+  if (serviceWorkerState.declaredCacheVersion !== "v102") {
     findings.push("unexpected declared service-worker cache version: " +
       String(serviceWorkerState.declaredCacheVersion));
   }
@@ -560,8 +561,8 @@ async function auditPage(page, route) {
     findings.push("service worker did not reach the active state: " +
       JSON.stringify(serviceWorkerState));
   }
-  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v98") {
-    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v98: " +
+  if (serviceWorkerState.cacheName !== "mr-siavash-ai-shell-v102") {
+    findings.push("expected active Cache Storage entry mr-siavash-ai-shell-v102: " +
       JSON.stringify(serviceWorkerState));
   }
   if (!serviceWorkerState.privacyHtmlCached ||
@@ -773,7 +774,7 @@ async function main() {
         }))) + "\\n");
       }
     }
-    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v98, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
+    process.stdout.write("Checks: WCAG 2.1 A/AA, 320/360/390px mobile, 768/1024px tablet, landscape and 1440px desktop responsive overflow matrix, unified public-design and workspace CSS HTTP 200, active Service Worker v102, AI provider-vault module and Cache Storage privacy assets, navigation/content landmarks, console errors, failed same-origin requests, HTTP failures, and uncaught page errors.\\n");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
