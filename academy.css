@@ -260,3 +260,10 @@
 @media(max-width:760px){.environment-navigation>summary{min-height:38px;padding-inline:9px;font-size:11px}.environment-navigation-menu{top:70px;right:14px;left:14px;width:auto;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:12px}}
 @media(max-width:360px){.environment-navigation-menu{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.environment-navigation *{transition:none!important}}
+
+@media(max-width:420px){
+ body[data-route-family="academy"] .topbar,body[data-route-family="python"] .topbar,body[data-environment-page="academy-content-studio"] .topbar{flex-wrap:wrap;row-gap:8px}
+ body[data-route-family="academy"] .topbar-actions,body[data-route-family="python"] .topbar-actions{width:100%;justify-content:space-between;flex-wrap:wrap;gap:7px}
+ body[data-route-family="academy"] .environment-navigation>summary,body[data-route-family="python"] .environment-navigation>summary{min-height:36px;padding-inline:9px}
+ body[data-environment-page="academy-content-studio"] .environment-navigation>summary{min-height:36px;padding-inline:9px}
+}
