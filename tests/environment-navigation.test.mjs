@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 
-test("isolated learning and creative environments load the shared navigation behavior and scoped styling", async () => {
+test("isolated learning and creative environments load shared navigation behavior and scoped styling", async () => {
   const cases = [
     ["academy.html", "./assets/css/route-theme-matrix.css"],
     ["python.html", "./assets/css/route-theme-matrix.css"],
@@ -16,7 +16,7 @@ test("isolated learning and creative environments load the shared navigation beh
   for (const [path, stylesheet] of cases) {
     const html = await read(path);
     assert.ok(html.includes(stylesheet), path + " must load its route-specific visual layer");
-    assert.ok(html.includes("./assets/js/site-navigation.js"), path + " must load shared navigation behavior");
+    assert.ok(html.includes("./assets/js/environment-navigation.js"), path + " must load shared environment navigation");
   }
   const academy = await read("academy.html");
   const python = await read("python.html");
@@ -29,7 +29,7 @@ test("isolated learning and creative environments load the shared navigation beh
 });
 
 test("shared environment navigation groups all first-party destinations and closes accessibly", async () => {
-  const script = await read("assets/js/site-navigation.js");
+  const script = await read("assets/js/environment-navigation.js");
   const stylesheets = ["assets/css/route-theme-matrix.css", "studio-portfolio.css", "subtitle-studio.css", "academy.css"];
   const css = (await Promise.all(stylesheets.map(read))).join("\n");
   for (const route of ["./index.html", "./learn.html", "./academy.html", "./python.html", "./ai-workspace.html", "./studio.html", "./subtitle-studio.html", "./tools.html", "./projects.html", "./knowledge.html", "./research.html", "./lab.html", "./contact.html", "./privacy.html"]) {
@@ -43,9 +43,9 @@ test("shared environment navigation groups all first-party destinations and clos
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
-test("shared navigation assets remain in the offline shell v106", async () => {
+test("standalone navigation module is included in the offline shell v107", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v106"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v107"/);
+  assert.ok(sw.includes('"./assets/js/environment-navigation.js"'));
   assert.ok(sw.includes('"./assets/js/site-navigation.js"'));
-  assert.ok(sw.includes('"./assets/css/site-navigation.css"'));
 });
