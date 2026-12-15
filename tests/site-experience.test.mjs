@@ -7,7 +7,7 @@ const [home,map,css,js,nav,sitemap,index,worker,manifest]=await Promise.all([
 "assets/js/site-navigation.js","sitemap.xml","agent-index.json","sw.js","scripts/verify-pages-publication.mjs"
 ].map(read));
 test("home page has one primary action and evidence-based trust links",()=>{
-const hero=home.slice(home.indexOf('<section class="hero"'),home.indexOf("</section>"));
+const heroStart=home.indexOf('<section class="hero"');const hero=home.slice(heroStart,home.indexOf("</section>",heroStart));
 assert.equal((hero.match(/class="button button-primary"/g)||[]).length,1);
 assert.match(hero,/hero-utility-links/);assert.match(home,/trust-proof-strip/);
 });
