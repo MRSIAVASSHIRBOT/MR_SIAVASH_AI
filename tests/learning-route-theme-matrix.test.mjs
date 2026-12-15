@@ -51,9 +51,9 @@ test("shared mode controller preserves local preference and updates accessible c
   assert.match(js, /addEventListener\("storage"/);
 });
 
-test("offline shell precaches both shared learning theme assets in v100", async () => {
+test("offline shell precaches both shared learning theme assets in v101", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v100"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v101"/);
   assert.ok(sw.includes('"./assets/css/route-theme-matrix.css"'));
   assert.ok(sw.includes('"./assets/js/route-theme-mode.js"'));
 });
