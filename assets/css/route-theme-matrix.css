@@ -36,3 +36,8 @@ body[data-route-family="academy"] .academy-guide,body[data-route-family="academy
 :root[data-theme="light"] body[data-route-family="python"]{background:radial-gradient(ellipse at 86% 0%,color-mix(in srgb,var(--py-accent) 10%,transparent),transparent 34rem),linear-gradient(180deg,var(--py-bg),var(--py-bg-soft))!important}
 :root[data-theme="light"] body[data-route-family="academy"] .academy-hero,:root[data-theme="light"] body[data-route-family="academy"] .course-card,:root[data-theme="light"] body[data-route-family="academy"] .academy-learning{background:linear-gradient(145deg,var(--ac-panel),var(--ac-bg))!important}
 @media(max-width:760px){:where(body[data-route-family="academy"],body[data-route-family="python"]) .visual-theme-menu{width:min(320px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important}}
+
+body[data-route-family="academy"] .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--ac-line);border-radius:11px;background:var(--ac-panel);color:var(--ac-text);cursor:pointer}
+body[data-route-family="academy"] .theme-toggle:hover{border-color:var(--ac-accent);background:var(--ac-raised)}
+body[data-route-family="academy"] .theme-toggle:focus-visible{outline:2px solid var(--ac-accent);outline-offset:3px}
+@media(max-width:760px){body[data-route-family="academy"] .theme-toggle{width:38px;min-width:38px;height:38px;padding:0}body[data-route-family="academy"] .theme-toggle .theme-label{display:none}}
