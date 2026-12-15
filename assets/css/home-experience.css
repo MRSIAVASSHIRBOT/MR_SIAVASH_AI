@@ -8,7 +8,7 @@ body[data-page="home"]{
 }
 body[data-page="home"] main.container{max-width:1240px}
 body[data-page="home"] .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);align-items:center;gap:clamp(28px,5vw,70px);min-height:590px;padding-block:64px 54px;overflow:visible}
-body[data-page="home"] .hero:before{content:"";position:absolute;z-index:-1;inset:-12% 32% auto -10%;height:520px;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 13%,transparent),transparent 68%);pointer-events:none}
+body[data-page="home"] .hero:before{content:"";position:absolute;z-index:-1;inset:-12% 32% auto 0;height:520px;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 13%,transparent),transparent 68%);pointer-events:none}
 .experience-kicker,.experience-eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.015em}
 .experience-kicker i{width:7px;height:7px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent);transform:rotate(45deg)}
 .experience-hero h1{max-width:760px;margin:22px 0 20px;font-size:clamp(42px,5.6vw,74px);line-height:1.36;letter-spacing:-.055em;font-weight:900}
