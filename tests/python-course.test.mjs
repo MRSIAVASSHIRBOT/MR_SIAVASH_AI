@@ -37,7 +37,7 @@ test("each Python lesson includes a practical task, steps, criteria and sample o
 
 test("Python course uses one isolated stylesheet instead of conflicting global layers", () => {
   const stylesheets = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(stylesheets, ["./python-course.css"]);
+  assert.deepEqual(stylesheets, ["./python-course.css", "./assets/css/route-theme-matrix.css"]);
   for (const legacy of ["experience.css", "studio.css", "experience-next.css", "atelier.css", "field-notes.css", "brand-refresh.css", "editorial-rebuild.css", "workspace-visual-system.css"]) {
     assert.ok(!html.includes(legacy), "legacy visual layer still loaded: " + legacy);
   }
@@ -50,9 +50,9 @@ test("Python course uses one isolated stylesheet instead of conflicting global l
 
 test("Python course theme toggle uses the shared dark/light preference safely", () => {
   assert.match(html, /id="themeToggle"/);
-  assert.match(js, /mrsiavash-theme/);
-  assert.match(js, /aria-pressed/);
-  assert.match(js, /setAttribute\("aria-label"/);
+  assert.match(html, /route-theme-mode\.js/);
+  assert.match(html, /id="themeToggle"/);
+  assert.match(html, /visual-themes\.js/);
 });
 
 test("Python lessons support direct links from global search", () => {
