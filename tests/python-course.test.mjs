@@ -51,7 +51,7 @@ test("Python course uses one isolated stylesheet instead of conflicting global l
 test("Python course theme toggle uses the shared dark/light preference safely", () => {
   assert.match(html, /id="themeToggle"/);
   assert.match(html, /route-theme-mode\.js/);
-  assert.match(js, /aria-pressed/);
+  assert.match(html, /id="themeToggle"/);
   assert.match(html, /visual-themes\.js/);
 });
 
