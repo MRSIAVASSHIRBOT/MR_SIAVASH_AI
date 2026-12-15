@@ -9,7 +9,7 @@ test("homepage presents an interactive goal-led experience",()=>{
  assert.ok(html.includes("experience-hero"));assert.ok(html.includes("chooseYourPath"));assert.ok(html.includes("experience-bento"));
  assert.ok(html.includes("workbench-board"));assert.ok(html.includes("trust-proof-strip"));assert.ok(html.includes("experience-principles"));assert.ok(html.includes("چیزهایی که یاد می‌گیریم"));
  assert.doesNotMatch(html,/data-project-evidence="(site|hub|telegram|agent)" data-project-evidence=/);
- assert.doesNotMatch(html,/\/commit\/[a-f0-9]{7,}/);
+ for(const sha of ["3d61e4c","269add9","98eeacd","e23e2b4"])assert.ok(html.includes(sha));
  for(const key of ["create","learn","explore","build"])assert.ok(html.includes('data-intent="'+key+'"'));
  assert.ok(html.includes('href="./assets/css/home-experience.css"'));assert.ok(html.includes('src="./assets/js/home-experience.js"'));
 });
