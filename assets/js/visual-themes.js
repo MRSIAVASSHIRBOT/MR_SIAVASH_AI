@@ -12,7 +12,7 @@ function theme(){
  const applyPalette=id=>{const normalized=aliases[id]||id;const palette=choices.some(item=>item.id===normalized)?normalized:"brand";root.dataset.palette=palette;store.set("mrsiavash-palette",palette);if(picker)picker.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===palette)));syncBrowserTheme()};
  let picker=$("#visualThemePicker");
  if(!picker){
-  const actions=$(".header-actions");
+  const actions=$(".header-actions, .topbar-actions");
   if(actions){
    picker=document.createElement("details");picker.id="visualThemePicker";picker.className="visual-theme-picker";
    const trigger=document.createElement("summary");trigger.className="visual-theme-trigger";trigger.setAttribute("aria-label","انتخاب هویت بصری سایت");
