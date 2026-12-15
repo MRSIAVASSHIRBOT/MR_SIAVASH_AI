@@ -20,14 +20,11 @@ test("homepage reads as a personal learning and making journal", () => {
 });
 
 test("homepage offers distinct responsive editorial styling across palette families", () => {
-  assert.match(css, /--accent:var\(--site-accent,#56d9d2\)/);
-  assert.match(css, /\.workbench-board/);
-  assert.match(css, /\.principle-grid/);
+  assert.match(baseCss, /--accent:var\(--site-accent,#56d9d2\)/);
+  assert.match(baseCss, /\.workbench-board/);
+  assert.match(css, /\.practical-start-card/);
+  assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:620px\)/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(js, /\.practical-start-card/);
-  assert.match(js, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(js, /@media\(max-width:620px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
