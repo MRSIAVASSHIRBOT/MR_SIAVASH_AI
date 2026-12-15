@@ -44,7 +44,7 @@ test("Academy and Python define all eight palette and mode combinations", async 
 test("shared mode controller preserves local preference and updates accessible controls", async () => {
   const js = await read("assets/js/route-theme-mode.js");
   assert.match(js, /mrsiavash-theme/);
-  assert.match(js, /data-theme=light\?"light":"dark"/);
+  assert.match(js, /root\.dataset\.theme=light\?"light":"dark"/);
   assert.match(js, /aria-pressed/);
   assert.match(js, /aria-label/);
   assert.match(js, /addEventListener\("storage"/);
