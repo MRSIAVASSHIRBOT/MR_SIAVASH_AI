@@ -8,7 +8,7 @@ test("homepage reads as a personal learning and making journal", () => {
   assert.match(html, /دفتر شخصیِ یادگیری و ساخت/);
   assert.match(html, /کنجکاوی را جدی بگیر/);
   assert.match(html, /من سیاوشم/);
-  assert.match(html, /مسیرهای آماده/);
+  assert.match(html, /یک قدم کوچک انتخاب کن/);
   assert.match(html, /experience-hero/);
   assert.match(html, /workbench-board/);
   assert.match(html, /trust-proof-strip/);
@@ -28,7 +28,7 @@ test("homepage offers distinct responsive editorial styling across palette famil
   assert.match(js, /\.practical-start-card/);
   assert.match(js, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(js, /@media\(max-width:620px\)/);
-  assert.match(js, /prefers-reduced-motion:reduce/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
 test("intent chooser updates accessible route recommendations without network calls", () => {
@@ -36,7 +36,7 @@ test("intent chooser updates accessible route recommendations without network ca
   assert.ok(html.includes('data-intent="learn"'));
   assert.ok(html.includes('data-intent="explore"'));
   assert.ok(html.includes('data-intent="build"'));
-  assert.match(css, /aria-pressed/);
+  assert.match(js, /aria-pressed/);
   assert.ok(["ai-workspace.html","academy.html","research.html","tools.html"].every(x=>js.includes(x)));
   assert.doesNotMatch(js, /fetch\(|https?:/);
 });
