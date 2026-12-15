@@ -3,7 +3,7 @@ function environmentNavigation(){
  const body=document.body;
  const page=body?.dataset.environmentPage||body?.dataset.routeFamily||"";
  if(!page||body.dataset.environmentNavigation==="ready")return;
- const actions=document.querySelector(".topbar-actions,.studio-topbar,.topbar");
+ const actions=document.querySelector(".topbar-actions")||document.querySelector(".studio-topbar")||document.querySelector(".topbar");
  const hero=document.querySelector("header.hero");
  const mount=actions||hero;
  if(!mount)return;
