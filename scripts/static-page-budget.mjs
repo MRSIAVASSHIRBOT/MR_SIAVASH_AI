@@ -3,11 +3,9 @@ import { extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-// The unified site-wide stylesheet adds a shared visual layer to the public
-// routes. Raw limits account for that single first-party asset; gzip limits
-// remain unchanged and continue to guard the actual transferred payload.
+// The public homepage now includes a separate editorial layer. Its raw budget allows that small first-party asset while the gzip ceiling remains unchanged.
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 140_000, maxGzipBytes: 40_000 },
+  { page: "index.html", maxBytes: 145_000, maxGzipBytes: 40_000 },
   { page: "site-map.html", maxBytes: 108_000, maxGzipBytes: 40_000 },
   { page: "agent.html", maxBytes: 116_000, maxGzipBytes: 40_000 },
   { page: "tools.html", maxBytes: 130_000, maxGzipBytes: 40_000 },
