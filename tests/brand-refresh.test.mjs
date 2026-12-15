@@ -18,7 +18,8 @@ test("interactive route styles are explicit and Python Academy is isolated from 
     const html = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     const stylesheets = [...html.matchAll(/<link[^>]+href="[^"]+\.css"[^>]*>/g)].map(match => match[0]);
     if (file !== "admin-support.html") {
-      assert.ok(stylesheets.at(-1)?.includes("site-wide-rebuild.css"), file + ": unified visual layer must load last");
+      if (file === "academy.html") assert.ok(stylesheets.at(-1)?.includes("academy-visual-fix.css"), file + ": Academy visual repair must load last");
+      else assert.ok(stylesheets.at(-1)?.includes("site-wide-rebuild.css"), file + ": unified visual layer must load last");
       assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), file + ": workspace visual layer must remain loaded");
     } else {
       assert.ok(stylesheets.at(-1)?.includes("workspace-visual-system.css"), file + ": admin workspace visual layer must load last");
@@ -42,8 +43,8 @@ test("shared design system preserves mobile, reduced-motion, focus and forced-co
   assert.match(css, /@media\(forced-colors:active\)/);
 });
 
-test("offline shell precaches the shared stylesheet and advances to cache v97", () => {
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v97"/);
+test("offline shell precaches the shared stylesheet and advances to cache v98", () => {
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v98"/);
   assert.match(sw, /"\.\/brand-refresh\.css"/);
   assert.match(sw, /"\.\/editorial-rebuild\.css"/);
 });
