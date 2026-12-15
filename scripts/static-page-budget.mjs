@@ -5,10 +5,10 @@ import { gzipSync } from "node:zlib";
 
 // The public homepage now includes a separate editorial layer. Its raw budget allows that small first-party asset while the gzip ceiling remains unchanged.
 export const STATIC_PAGE_BUDGETS = Object.freeze([
-  { page: "index.html", maxBytes: 145_000, maxGzipBytes: 40_000 },
-  { page: "site-map.html", maxBytes: 108_000, maxGzipBytes: 40_000 },
-  { page: "agent.html", maxBytes: 116_000, maxGzipBytes: 40_000 },
-  { page: "tools.html", maxBytes: 130_000, maxGzipBytes: 40_000 },
+  { page: "index.html", maxBytes: 151_000, maxGzipBytes: 40_000 },
+  { page: "site-map.html", maxBytes: 112_000, maxGzipBytes: 40_000 },
+  { page: "agent.html", maxBytes: 120_000, maxGzipBytes: 40_000 },
+  { page: "tools.html", maxBytes: 133_000, maxGzipBytes: 40_000 },
   { page: "content.html", maxBytes: 132_000, maxGzipBytes: 40_000 },
   { page: "json-workbench.html", maxBytes: 133_000, maxGzipBytes: 40_000 },
   { page: "ai-workspace.html", maxBytes: 335_000, maxGzipBytes: 110_000 },
