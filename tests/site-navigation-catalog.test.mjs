@@ -30,7 +30,7 @@ test("all public project summaries use the same four canonical ecosystem product
   for (const [name, html] of [["home", home], ["projects", projects], ["identity", identity]]) {
     assert.deepEqual(new Set(pageProjectIds(html)), new Set(ids), name + " project catalog is incomplete or inconsistent");
     assert.equal(pageProjectIds(html).length, 4, name + " must render four canonical products exactly once");
-    assert.ok(html.includes("3418f20"), name + " does not show the latest verified EL_AI main commit");
+    assert.ok(html.includes("98eeacd"), name + " does not show the latest verified EL_AI main commit");
   }
   assert.doesNotMatch(home, /data-project-id="gshop"/);
   assert.doesNotMatch(projects, /data-project-id="gshop"/);
@@ -40,7 +40,7 @@ test("all public project summaries use the same four canonical ecosystem product
 test("project catalog validates and documents four distinct product boundaries", () => {
   assert.equal(catalog.schema, "mrsiavash-ai/project-catalog");
   assert.equal(catalog.version, 1);
-  assert.equal(catalog.updated_on, "2026-12-11");
+  assert.equal(catalog.updated_on, "2026-12-15");
   assert.deepEqual(new Set(catalog.projects.map(item => item.id)), new Set(ids));
   assert.equal(catalog.projects.length, 4);
   for (const project of catalog.projects) {
@@ -52,7 +52,7 @@ test("project catalog validates and documents four distinct product boundaries",
   }
   const telegram = catalog.projects.find(item => item.id === "telegram");
   assert.equal(telegram.bot_username, "@MR_SIAVASH_EL_AI_BOT");
-  assert.equal(telegram.evidence.short_sha, "3418f20");
+  assert.equal(telegram.evidence.short_sha, "98eeacd");
   assert.match(telegram.runtime_note, /Worker تولیدی نسخهٔ ۶۴/);
   assert.match(telegram.runtime_note, /لزوماً روی Production منتشر نشده‌اند/);
   assert.match(catalog.projects.find(item => item.id === "hub").runtime_note, /local-first/);
@@ -96,7 +96,7 @@ test("EL_AI portfolio wording distinguishes active bot from last verified deploy
   assert.ok(elai.includes("نسخهٔ ۶۴"));
   assert.ok(elai.includes("۱۰۰٪ ترافیک"));
   assert.ok(elai.includes("6bbe1a1"));
-  assert.ok(elai.includes("3418f20"));
+  assert.ok(elai.includes("98eeacd"));
   assert.ok(elai.includes("بدون read-back تازه"));
   assert.ok(!elai.includes("هیچ توکن ربات تلگرام پیکربندی نشده"));
   assert.ok(!elai.includes("اتصال زندهٔ ربات انجام نشده"));
