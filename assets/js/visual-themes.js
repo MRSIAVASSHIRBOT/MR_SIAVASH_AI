@@ -1,13 +1,15 @@
 (()=>{"use strict";const root=document.documentElement;const $=(selector,scope=document)=>scope.querySelector(selector);const store={get(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch{return fallback}},set(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}};if(!document.querySelector('link[data-visual-themes-css]')){const link=document.createElement("link");link.rel="stylesheet";link.href="./assets/css/"+"visual-themes.css";link.dataset.visualThemesCss="1";document.head.append(link)}
 function theme(){
  const choices=[
-  {id:"classic",title:"تم اصلی",description:"سبز گرافیتی؛ ساده و حرفه‌ای"},
-  {id:"boy",title:"تم پسرونه · مدار",description:"آبی الکتریکی و فیروزه‌ای؛ هندسی و پرانرژی"},
-  {id:"girl",title:"تم دخترونه · شکوفه",description:"یاسی و صورتی؛ نرم و درخشان"}
+  {id:"brand",title:"هویت برند",description:"فیروزه‌ای امضادار؛ مینیمال، دقیق و آینده‌نگر"},
+  {id:"masculine",title:"خانوادهٔ مردانه",description:"آبی عمیق و فیروزه‌ای؛ هندسی و پرانرژی"},
+  {id:"feminine",title:"خانوادهٔ زنانه",description:"یاسی و ارغوانی؛ لطیف و روشن"},
+  {id:"neutral",title:"خانوادهٔ خنثی",description:"گرافیت و نقره‌ای؛ آرام و کم‌کنتراست"}
  ];
- const browserColors={classic:{dark:"#111820",light:"#f1eee8"},boy:{dark:"#0d1724",light:"#edf5f9"},girl:{dark:"#1a1422",light:"#fff2f8"}};
- const syncBrowserTheme=()=>{const palette=root.dataset.palette||"classic",mode=root.dataset.theme==="light"?"light":"dark",meta=$('meta[name="theme-color"]');if(meta)meta.content=(browserColors[palette]||browserColors.classic)[mode]};
- const applyPalette=id=>{const palette=choices.some(item=>item.id===id)?id:"classic";root.dataset.palette=palette;store.set("mrsiavash-palette",palette);if(picker)picker.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===palette)));syncBrowserTheme()};
+ const browserColors={brand:{dark:"#111820",light:"#f1eee8"},masculine:{dark:"#0d1724",light:"#edf5f9"},feminine:{dark:"#1a1422",light:"#fff2f8"},neutral:{dark:"#181a1d",light:"#f3f4f6"}};
+ const aliases={classic:"brand",boy:"masculine",girl:"feminine"};
+ const syncBrowserTheme=()=>{const palette=root.dataset.palette||"brand",mode=root.dataset.theme==="light"?"light":"dark",meta=$('meta[name="theme-color"]');if(meta)meta.content=(browserColors[palette]||browserColors.brand)[mode]};
+ const applyPalette=id=>{const normalized=aliases[id]||id;const palette=choices.some(item=>item.id===normalized)?normalized:"brand";root.dataset.palette=palette;store.set("mrsiavash-palette",palette);if(picker)picker.querySelectorAll("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===palette)));syncBrowserTheme()};
  let picker=$("#visualThemePicker");
  if(!picker){
   const actions=$(".header-actions");
@@ -33,6 +35,6 @@ function theme(){
    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&picker?.open){picker.open=false;trigger.focus()}});
   }
  }
- applyPalette(store.get("mrsiavash-palette","classic"));
+ applyPalette(store.get("mrsiavash-palette","brand"));
 }
 theme();})();

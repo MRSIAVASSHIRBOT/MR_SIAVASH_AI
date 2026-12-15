@@ -11,8 +11,11 @@
   --site-radius-sm: 14px;
   --site-shadow: 0 24px 70px rgba(0, 0, 0, .16);
 }
-:root[data-palette="boy"] { --site-accent: #8bb9ff; }
-:root[data-palette="girl"] { --site-accent: #d9a6c8; }
+:root[data-palette="brand"] { --site-accent: #56d9d2; }
+:root[data-palette="masculine"] { --site-accent: #8bb9ff; }
+:root[data-palette="feminine"] { --site-accent: #d9a6c8; }
+:root[data-palette="neutral"] { --site-accent: #c0cbd4; }
+:root[data-theme="light"][data-palette="neutral"] { --site-accent: #596a78; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 body[data-page], body[data-route-family], body:has(.workspace-shell), body:has(.app-shell) {
