@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../", import.meta.url);
+const read = path => readFile(new URL(path, root), "utf8");
+
+test("isolated learning and creative environments load the shared navigation assets", async () => {
+  for (const path of ["academy.html", "python.html", "studio.html", "subtitle-studio.html", "academy-content-studio.html"]) {
+    const html = await read(path);
+    assert.ok(html.includes("./assets/css/site-navigation.css"), path + " must load shared navigation styling");
+    assert.ok(html.includes("./assets/js/site-navigation.js"), path + " must load shared navigation behavior");
+  }
+  const academy = await read("academy.html");
+  const python = await read("python.html");
+  assert.match(academy, /data-route-family="academy"/);
+  assert.match(python, /data-route-family="python"/);
+  for (const path of ["studio.html", "subtitle-studio.html", "academy-content-studio.html"]) {
+    const html = await read(path);
+    assert.match(html, /data-environment-page=/, path + " must identify its standalone environment");
+  }
+});
+
+test("shared environment navigation groups all first-party destinations and closes accessibly", async () => {
+  const script = await read("assets/js/site-navigation.js");
+  const css = await read("assets/css/site-navigation.css");
+  for (const route of ["./index.html", "./learn.html", "./academy.html", "./python.html", "./ai-workspace.html", "./studio.html", "./subtitle-studio.html", "./tools.html", "./projects.html", "./knowledge.html", "./research.html", "./lab.html", "./contact.html", "./privacy.html"]) {
+    assert.ok(script.includes(route), "missing route in shared environment navigation: " + route);
+  }
+  assert.match(script, /aria-label","بازکردن فهرست همهٔ بخش‌های سایت"/);
+  assert.match(script, /event\.key==="Escape"/);
+  assert.match(script, /document\.addEventListener\("click"/);
+  assert.match(css, /\.environment-navigation-menu/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test("shared navigation assets remain in the offline shell v106", async () => {
+  const sw = await read("sw.js");
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v106"/);
+  assert.ok(sw.includes('"./assets/js/site-navigation.js"'));
+  assert.ok(sw.includes('"./assets/css/site-navigation.css"'));
+});
