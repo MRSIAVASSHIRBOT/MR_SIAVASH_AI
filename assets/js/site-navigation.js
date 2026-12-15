@@ -1,18 +1,10 @@
 const $=(selector,root=document)=>root.querySelector(selector);
 
 function navigation(){
- const header=$(".site-header, .topbar");
- if(!header)return;
- const actions=$(".header-actions, .topbar-actions",header);
- let nav=$("#mainNav");
- if(!nav){
-  nav=document.createElement("nav");
-  nav.id="mainNav";
-  nav.className="main-nav";
-  nav.setAttribute("aria-label","پیمایش اصلی");
-  if(actions)header.insertBefore(nav,actions);else header.append(nav);
- }
- const page=document.body?.dataset.page||document.body?.dataset.routeFamily||"";
+ const nav=$("#mainNav");
+ const header=$(".site-header");
+ if(!nav||!header)return;
+ const page=document.body?.dataset.page||"";
  const groups=[
   {title:"مسیرهای اصلی",items:[
    ["خانه","./index.html","home"],
@@ -20,12 +12,6 @@ function navigation(){
    ["یادگیری","./learn.html","learn"],
    ["پروژه‌ها","./projects.html","projects"],
    ["دانش‌نامه","./knowledge.html","knowledge"]
-  ]},
-  {title:"یادگیری",items:[
-   ["آکادمی یادگیری","./academy.html","academy"],
-   ["دوره Python","./python.html","python"],
-   ["مسیرهای یادگیری","./learn.html","learn"],
-   ["استودیوی محتوای آموزشی","./academy-content-studio.html","academy-content-studio"]
   ]},
   {title:"محیط‌ها و ابزارها",items:[
    ["ابزارها","./tools.html","tools"],
@@ -57,12 +43,11 @@ function navigation(){
   if(page===key)a.setAttribute("aria-current","page");
   return a;
  };
- const primaryKeys=page==="academy"||page==="python"
-  ?new Set(["home","academy","python","projects","tools"])
-  :new Set(["home","learn","projects","knowledge","tools"]);
+ const primaryKeys=new Set(["home","learn","projects","knowledge","tools"]);
  const primary=groups.flatMap(group=>group.items).filter(item=>primaryKeys.has(item[2]));
  nav.replaceChildren(...primary.map(makeLink));
  let toggle=$("#menuToggle");
+ const actions=$(".header-actions",header);
  if(!toggle&&actions){
   toggle=document.createElement("button");
   toggle.type="button";
