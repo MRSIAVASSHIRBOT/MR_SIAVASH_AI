@@ -26,13 +26,13 @@ function pageProjectIds(html) {
   return [...html.matchAll(/data-project-status="([^"]+)"/g)].map(match => match[1]);
 }
 
-test("all public project summaries use the same four canonical ecosystem products", () => {
-  for (const [name, html] of [["home", home], ["projects", projects], ["identity", identity]]) {
+test("projects and identity pages use the same four canonical ecosystem products while home stays editorial", () => {
+  for (const [name, html] of [["projects", projects], ["identity", identity]]) {
     assert.deepEqual(new Set(pageProjectIds(html)), new Set(ids), name + " project catalog is incomplete or inconsistent");
     assert.equal(pageProjectIds(html).length, 4, name + " must render four canonical products exactly once");
     assert.ok(html.includes("98eeacd"), name + " does not show the latest verified EL_AI main commit");
   }
-  assert.doesNotMatch(home, /data-project-id="gshop"/);
+  assert.doesNotMatch(home, /data-project-id="gshop"|data-project-status=/);
   assert.doesNotMatch(projects, /data-project-id="gshop"/);
   assert.doesNotMatch(identity, /data-project-id="gshop"/);
 });
@@ -75,15 +75,14 @@ test("project catalog uses a bounded same-origin loader and text-only DOM update
 });
 
 test("homepage and projects page keep clear fallback status, summary and evidence text without JavaScript", () => {
-  for (const html of [home, projects, identity]) {
+  for (const html of [projects, identity]) {
     for (const id of ids) {
       assert.ok(html.includes('data-project-status="' + id + '"'));
       assert.ok(html.includes('data-project-summary="' + id + '"'));
       assert.ok(html.includes('data-project-evidence="' + id + '"'));
     }
   }
-  assert.ok(home.includes("چهار محصول اصلی"));
-  assert.ok(home.includes("Gshop و سایر کارهای مستقل"));
+  assert.doesNotMatch(home, /چهار محصول اصلی|Gshop و سایر کارهای مستقل|MR_SIAVASH_HUB_AI|MR_SIAVASH_EL_AGENT/);
   assert.ok(projects.includes("وضعیت‌ها و شواهد در کاتالوگ مشترک"));
   assert.ok(projects.includes("این پنل سلامت اجرای زنده"));
 });
