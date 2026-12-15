@@ -74,7 +74,7 @@ test("interactive route families declare their intended visual architecture", as
     const stylesheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi)].map(match => match[0]);
     assert.ok(stylesheets.length > 0, page + " must declare its stylesheet stack");
     if (page !== "admin-support.html") {
-      if (page === "academy.html") assert.ok(stylesheets.at(-1).includes("academy-visual-fix.css"), page + " must load the Academy visual repair last");
+      if (page === "academy.html") assert.ok(stylesheets.at(-1).includes("route-theme-matrix.css"), page + " must load the Academy visual repair last");
       else assert.ok(stylesheets.at(-1).includes("site-wide-rebuild.css"), page + " must load the unified visual layer last");
       assert.ok(stylesheets.some(item => item.includes("workspace-visual-system.css")), page + " must preserve workspace visual styles");
     } else {
