@@ -10,7 +10,8 @@ test("Academy loads its route-specific visual repair after conflicting legacy st
   const shared = html.indexOf('./assets/css/site-wide-rebuild.css');
   const repair = html.indexOf('./assets/css/academy-visual-fix.css');
   const themeMatrix = html.indexOf('./assets/css/route-theme-matrix.css');
-  assert.ok(shared >= 0 && repair > shared && themeMatrix > repair, "Academy repair and theme matrix must load after shared editorial layers");
+  const routeNavigation = html.indexOf('./assets/css/route-navigation.css');
+  assert.ok(shared >= 0 && repair > shared && themeMatrix > repair && routeNavigation > themeMatrix, "Academy repair and theme matrix must load after shared editorial layers");
 });
 
 test("Academy mobile header and learning surfaces use readable dark semantic tokens", async () => {
