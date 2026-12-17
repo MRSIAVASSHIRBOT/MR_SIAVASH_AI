@@ -21,6 +21,12 @@ for(const module of MODULE_KNOWLEDGE){const status=module.type==="LOCAL"?"در �
 
 const json=(req,env,id,status,data)=>{const h=new Headers({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","X-Request-ID":id,"Vary":"Origin"});const origin=req.headers.get("Origin");if(origin&&origins(env).has(origin)){h.set("Access-Control-Allow-Origin",origin);h.set("Access-Control-Allow-Credentials","true");}if(status===405)h.set("Allow","GET, POST, PATCH, OPTIONS");if(status===429)h.set("Retry-After","60");return new Response(JSON.stringify(data),{status,headers:h});};
 const fail=(code,message,id)=>({error:{code,message},request_id:id});
+const ownerJson=(req,id,status,data)=>{
+ const h=new Headers({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Cross-Origin-Resource-Policy":"same-origin","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'","X-Request-ID":id});
+ if(status===405)h.set("Allow","GET, POST, PATCH, OPTIONS");
+ if(status===429)h.set("Retry-After","60");
+ return new Response(JSON.stringify(data),{status,headers:h});
+};
 function withGatewayCors(req,env,response){
  if(!(response instanceof Response))return response;
  const origin=req.headers.get("Origin");
@@ -223,57 +229,57 @@ async function callFrasoBridge(env,{method,path="",textValue}){
  return {response,payload};
 }
 async function adminFraso(req,env,id,identity,path){
- if(!frasoOwnerAllowed(env,identity))return json(req,env,id,403,fail("fraso_owner_access_required","این حساب در فهرست دسترسی اختصاصی فراسو نیست.",id));
+ if(!frasoOwnerAllowed(env,identity))return ownerJson(req,id,403,fail("fraso_owner_access_required","این حساب در فهرست دسترسی اختصاصی فراسو نیست.",id));
  if(path==="/v1/admin/fraso/status"&&req.method==="GET"){
-  return json(req,env,id,200,{bridge_configured:frasoBridgeConfigured(env),publish_requires_telegram_confirmation:true,direct_publish:false,request_id:id});
+  return ownerJson(req,id,200,{bridge_configured:frasoBridgeConfigured(env),publish_requires_telegram_confirmation:true,direct_publish:false,request_id:id});
  }
  if(path==="/v1/admin/fraso/drafts"&&req.method==="POST"){
-  if(!sameOriginOwnerRequest(req))return json(req,env,id,403,fail("same_origin_required","درخواست باید از پنل امن سایت ارسال شود.",id));
-  if(!frasoBridgeConfigured(env))return json(req,env,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
+  if(!sameOriginOwnerRequest(req))return ownerJson(req,id,403,fail("same_origin_required","درخواست باید از پنل امن سایت ارسال شود.",id));
+  if(!frasoBridgeConfigured(env))return ownerJson(req,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
   const parsed=await body(req,8192);
-  if(!parsed.ok)return json(req,env,id,parsed.status,fail("invalid_fraso_payload","بدنه پیش‌نویس نامعتبر یا بیش از حد بزرگ است.",id));
+  if(!parsed.ok)return ownerJson(req,id,parsed.status,fail("invalid_fraso_payload","بدنه پیش‌نویس نامعتبر یا بیش از حد بزرگ است.",id));
   if(Object.keys(parsed.value).sort().join(",")!=="text"||typeof parsed.value.text!=="string"||!parsed.value.text.trim()||parsed.value.text.length>3800||parsed.value.text.includes("\u0000"))
-   return json(req,env,id,400,fail("invalid_fraso_text","متن پست باید بین ۱ تا ۳۸۰۰ نویسه باشد.",id));
-  if(!await limit(env.DB,"admin-fraso-draft",req,5))return json(req,env,id,429,fail("rate_limited","تعداد درخواست‌های پیش‌نویس زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
+   return ownerJson(req,id,400,fail("invalid_fraso_text","متن پست باید بین ۱ تا ۳۸۰۰ نویسه باشد.",id));
+  if(!await limit(env.DB,"admin-fraso-draft",req,5))return ownerJson(req,id,429,fail("rate_limited","تعداد درخواست‌های پیش‌نویس زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
   let upstream;
   try{upstream=await callFrasoBridge(env,{method:"POST",textValue:parsed.value.text});}
   catch(error){
    console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"transport_error",reason:error?.name==="TimeoutError"?"timeout":"unavailable"}));
-   return json(req,env,id,503,fail("fraso_bridge_unavailable","پاسخی قطعی از پل فراسو دریافت نشد؛ پیش از تلاش دوباره، پیام خصوصی ربات را بررسی کن.",id));
+   return ownerJson(req,id,503,fail("fraso_bridge_unavailable","پاسخی قطعی از پل فراسو دریافت نشد؛ پیش از تلاش دوباره، پیام خصوصی ربات را بررسی کن.",id));
   }
   if(!upstream.response.ok){
    const code=upstream.response.status===400?"invalid_fraso_text":upstream.response.status===409?"fraso_channel_not_ready":upstream.response.status===503?"fraso_bridge_unavailable":"fraso_bridge_rejected";
    const status=upstream.response.status===400?400:upstream.response.status===409?409:upstream.response.status===503?503:502;
    console.warn(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"rejected",upstream_status:upstream.response.status}));
-   return json(req,env,id,status,fail(code,"پیش‌نویس در EL_AI ایجاد نشد؛ وضعیت اتصال و دسترسی کانال را بررسی کن.",id));
+   return ownerJson(req,id,status,fail(code,"پیش‌نویس در EL_AI ایجاد نشد؛ وضعیت اتصال و دسترسی کانال را بررسی کن.",id));
   }
   const created=upstream.payload;
   if(!created||created.ok!==true||created.status!=="post_draft_created"||!FRASO_DRAFT_ID.test(created.post_id||"")){
    console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"invalid_upstream_response"}));
-   return json(req,env,id,502,fail("fraso_bridge_invalid_response","پاسخ پل فراسو قابل تأیید نبود؛ پیش از ارسال مجدد، پیام ربات را بررسی کن.",id));
+   return ownerJson(req,id,502,fail("fraso_bridge_invalid_response","پاسخ پل فراسو قابل تأیید نبود؛ پیش از ارسال مجدد، پیام ربات را بررسی کن.",id));
   }
   console.info(JSON.stringify({event:"fraso_draft_created",request_id:id,post_id:created.post_id,confirmation:"telegram_owner",direct_publish:false}));
-  return json(req,env,id,201,{ok:true,status:"post_draft_created",post_id:created.post_id,confirmation:"telegram_owner",request_id:id});
+  return ownerJson(req,id,201,{ok:true,status:"post_draft_created",post_id:created.post_id,confirmation:"telegram_owner",request_id:id});
  }
  const match=/^\/v1\/admin\/fraso\/drafts\/([0-9a-f-]{36})$/i.exec(path);
  if(match){
-  if(req.method!=="GET")return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
-  if(!FRASO_DRAFT_ID.test(match[1]))return json(req,env,id,400,fail("invalid_post_id","شناسه پیش‌نویس معتبر نیست.",id));
-  if(!frasoBridgeConfigured(env))return json(req,env,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
+  if(req.method!=="GET")return ownerJson(req,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
+  if(!FRASO_DRAFT_ID.test(match[1]))return ownerJson(req,id,400,fail("invalid_post_id","شناسه پیش‌نویس معتبر نیست.",id));
+  if(!frasoBridgeConfigured(env))return ownerJson(req,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
   let upstream;
   try{upstream=await callFrasoBridge(env,{method:"GET",path:"/"+match[1]});}
   catch(error){
    console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"read_status",outcome:"transport_error",reason:error?.name==="TimeoutError"?"timeout":"unavailable"}));
-   return json(req,env,id,503,fail("fraso_bridge_unavailable","دریافت وضعیت پیش‌نویس از EL_AI ممکن نشد.",id));
+   return ownerJson(req,id,503,fail("fraso_bridge_unavailable","دریافت وضعیت پیش‌نویس از EL_AI ممکن نشد.",id));
   }
   if(!upstream.response.ok){
    const status=upstream.response.status===404?404:upstream.response.status===503?503:502;
-   return json(req,env,id,status,fail(status===404?"fraso_draft_not_found":"fraso_bridge_unavailable","وضعیت پیش‌نویس در دسترس نیست.",id));
+   return ownerJson(req,id,status,fail(status===404?"fraso_draft_not_found":"fraso_bridge_unavailable","وضعیت پیش‌نویس در دسترس نیست.",id));
   }
   const value=upstream.payload;
   const states=new Set(["pending","sending","sent","failed","cancelled","delivery_unknown"]);
-  if(!value||value.ok!==true||!states.has(value.status))return json(req,env,id,502,fail("fraso_bridge_invalid_response","پاسخ وضعیت پیش‌نویس معتبر نیست.",id));
-  return json(req,env,id,200,{
+  if(!value||value.ok!==true||!states.has(value.status))return ownerJson(req,id,502,fail("fraso_bridge_invalid_response","پاسخ وضعیت پیش‌نویس معتبر نیست.",id));
+  return ownerJson(req,id,200,{
    ok:true,status:value.status,
    expiresAt:Number.isSafeInteger(value.expiresAt)?value.expiresAt:null,
    publishedAt:Number.isSafeInteger(value.publishedAt)?value.publishedAt:null,
@@ -281,8 +287,8 @@ async function adminFraso(req,env,id,identity,path){
    request_id:id
   });
  }
- if(path==="/v1/admin/fraso/drafts")return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
- return json(req,env,id,404,fail("not_found","مسیر فراسو پیدا نشد.",id));
+ if(path==="/v1/admin/fraso/drafts")return ownerJson(req,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
+ return ownerJson(req,id,404,fail("not_found","مسیر فراسو پیدا نشد.",id));
 }
 async function createTicket(req,env,id,value){if(!env.DB)return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی پشتیبانی در دسترس نیست.",id));const subject=typeof value.subject==="string"?value.subject.trim().slice(0,120):"",message=typeof value.message==="string"?value.message.trim().slice(0,4000):"",email=typeof value.contact_email==="string"?value.contact_email.trim().slice(0,254):"",category=CATEGORIES.has(value.category)?value.category:"other";const transcript=Array.isArray(value.messages)?value.messages.slice(-10).filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string"&&x.content.trim()&&x.content.length<=4000):[];if(!subject||(!message&&!transcript.some(x=>x.role==="user"))||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json(req,env,id,400,fail("invalid_ticket","موضوع و پیام لازم است؛ ایمیل اختیاری باید معتبر باشد.",id));if(value.website)return json(req,env,id,202,{accepted:true,request_id:id});if(value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));const retentionDays=configuredSupportRetention(env);if(retentionDays===null)return json(req,env,id,503,fail("support_retention_required","ثبت آنلاین درخواست تا فعال شدن سیاست نگهداری در دسترس نیست.",id));if(!await limit(env.DB,"ticket-create",req,5))return json(req,env,id,429,fail("rate_limited","برای ثبت درخواست جدید کمی صبر کن.",id));const ticketId=crypto.randomUUID(),secret=token(),code="MS-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase(),now=new Date().toISOString();const messages=transcript.length?transcript:[{role:"user",content:message}];if(message&&!messages.some(x=>x.role==="user"&&x.content===message))messages.push({role:"user",content:message});const stmts=[env.DB.prepare("INSERT INTO support_tickets(id,ticket_code,access_token_hash,category,subject,contact_email,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'open',?,?)").bind(ticketId,code,await sha(secret),category,subject,email||null,now,now),...messages.map(x=>env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),ticketId,x.role==="assistant"?"assistant":"user",x.content.trim(),now))];await env.DB.batch(stmts);return json(req,env,id,201,{ticket:{id:ticketId,code,token:secret,status:"open",retention_days:retentionDays},notice:"کلید خصوصی فقط یک‌بار نمایش داده می‌شود؛ درخواست پس از "+retentionDays+" روز بدون به‌روزرسانی حذف می‌شود.",request_id:id});}
 async function publicTicket(req,env,id,ticketCode,reply){
