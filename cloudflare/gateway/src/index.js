@@ -830,7 +830,7 @@ function adminPage(identity,id){
  <div class="stats" id="serviceStatusList"><article class="stat"><span class="muted">پایگاه داده D1</span><strong>—</strong></article><article class="stat"><span class="muted">طرح پایگاه داده</span><strong>—</strong></article><article class="stat"><span class="muted">اتصال Workers AI</span><strong>—</strong></article><article class="stat"><span class="muted">نگهداری پشتیبانی</span><strong>—</strong></article></div>
  <p class="muted">این نما فقط وضعیت اتصال و پیکربندی را گزارش می‌کند؛ هیچ مقدار Secret یا کلید دسترسی نمایش داده نمی‌شود.</p>
 </section>
-<section class="panel" id="frasoPanel" aria-labelledby="frasoHeading">
+<section class="panel" id="fraso" aria-labelledby="frasoHeading">
  <div class="head"><strong id="frasoHeading">استودیوی انتشار فراسو</strong><span class="muted" id="frasoBridgeStatus" role="status" aria-live="polite">در حال بررسی پل امن...</span></div>
  <p class="muted">این بخش فقط از مسیر سروربه‌سرورِ احراز‌شده به EL_AI وصل می‌شود. کلید اتصال در Worker نگهداری می‌شود و هر پیش‌نویس برای تأیید نهایی به گفت‌وگوی خصوصی تلگرام فرستاده خواهد شد.</p>
  <form id="frasoEditor" class="content-form">
