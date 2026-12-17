@@ -238,7 +238,7 @@ async function adminFraso(req,env,id,identity,path){
   if(!frasoOwnerAllowed(env,identity))return ownerJson(req,id,403,fail("fraso_owner_access_required","این حساب در فهرست دسترسی اختصاصی فراسو نیست.",id));
   if(!sameOriginOwnerRequest(req))return ownerJson(req,id,403,fail("same_origin_required","درخواست باید از پنل امن سایت ارسال شود.",id));
   if(!frasoBridgeConfigured(env))return ownerJson(req,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
-  const parsed=await body(req,8192);
+  const parsed=await body(req,16384);
   if(!parsed.ok)return ownerJson(req,id,parsed.status,fail("invalid_fraso_payload","بدنه پیش‌نویس نامعتبر یا بیش از حد بزرگ است.",id));
   if(Object.keys(parsed.value).sort().join(",")!=="text"||typeof parsed.value.text!=="string"||!parsed.value.text.trim()||parsed.value.text.length>3800||parsed.value.text.includes("\u0000"))
    return ownerJson(req,id,400,fail("invalid_fraso_text","متن پست باید بین ۱ تا ۳۸۰۰ نویسه باشد.",id));
