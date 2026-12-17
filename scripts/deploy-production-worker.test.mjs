@@ -226,7 +226,7 @@ test("explicit feature-removal approval is required before version upload can be
     enableSupportRetention: false,
     allowFeatureRemoval: true,
     commitSha: "b".repeat(40),
-    sourceFiles: ["export default {};", "export function createAssistantProvider() {}"],
+    sourceFiles: ["import \"./assistant-provider.js\"; import \"./hub-relay.js\";", "export function createAssistantProvider() {}", "export function handleHubRelayPublic() {}"],
     fetchImpl
   }), /stopped before upload/);
   assert.ok(calls.some(call => call.path.endsWith("/versions") && call.method === "POST"));
