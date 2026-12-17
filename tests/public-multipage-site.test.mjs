@@ -89,6 +89,12 @@ test("fifteen public pages use Persian RTL semantics and route-appropriate style
   assert.match(content, /id="contentArticleBody"/);
 });
 
+test("public homepage links to the Access-protected Fraso owner studio without exposing credentials", () => {
+  assert.match(index, /mr-siavash-ai-gateway\\.mrsiavashirbot\\.workers\\.dev\\/admin#fraso/);
+  assert.match(index, /استودیوی خصوصی مالک فراسو/);
+  assert.doesNotMatch(index, /ELAI_FRASO_BRIDGE_SECRET|CHATGPT_BRIDGE_SECRET|X-ELAI-Bridge-Key/);
+});
+
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
     [index, 5],
