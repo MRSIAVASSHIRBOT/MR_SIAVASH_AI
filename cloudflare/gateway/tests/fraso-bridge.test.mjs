@@ -195,11 +195,11 @@ test("Fraso bridge validates draft identifiers before making upstream requests",
     throw new Error("invalid draft ids must not reach EL_AI");
   });
   try {
-    const response = await worker.fetch(request("/v1/admin/fraso/drafts/not-a-uuid", {
+    const response = await worker.fetch(request("/v1/admin/fraso/drafts/00000000-0000-0000-0000-000000000000", {
       jwt: fixture.jwt
     }), fixture.env);
-    assert.equal(response.status, 404);
-    assert.equal((await response.json()).error.code, "not_found");
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "invalid_post_id");
   } finally {
     restore();
   }
