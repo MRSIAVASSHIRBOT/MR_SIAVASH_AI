@@ -72,17 +72,21 @@ export function buildVersionMetadata(settings, { expectedDatabaseId, commitSha, 
   };
 }
 
-export function buildWorkerUploadForm(metadata, { indexSource, assistantProviderSource } = {}) {
+export function buildWorkerUploadForm(metadata, { indexSource, assistantProviderSource, hubRelaySource } = {}) {
   if (typeof indexSource !== "string" || !indexSource.trim()) {
     throw new Error("Worker entry module source is required.");
   }
   if (typeof assistantProviderSource !== "string" || !assistantProviderSource.trim()) {
     throw new Error("Imported assistant provider module source is required.");
   }
+  if (typeof hubRelaySource !== "string" || !hubRelaySource.trim()) {
+    throw new Error("Imported Hub relay module source is required.");
+  }
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
   form.append("files", new Blob([indexSource], { type: "application/javascript+module" }), "index.js");
   form.append("files", new Blob([assistantProviderSource], { type: "application/javascript+module" }), "assistant-provider.js");
+  form.append("files", new Blob([hubRelaySource], { type: "application/javascript+module" }), "hub-relay.js");
   return form;
 }
 
@@ -363,11 +367,13 @@ export async function releaseProductionWorker({
 
   const modules = sourceFiles ?? await Promise.all([
     readFile(resolve("cloudflare/gateway/src/index.js"), "utf8"),
-    readFile(resolve("cloudflare/gateway/src/assistant-provider.js"), "utf8")
+    readFile(resolve("cloudflare/gateway/src/assistant-provider.js"), "utf8"),
+    readFile(resolve("cloudflare/gateway/src/hub-relay.js"), "utf8")
   ]);
   const form = buildWorkerUploadForm(metadata, {
     indexSource: modules[0],
-    assistantProviderSource: modules[1]
+    assistantProviderSource: modules[1],
+    hubRelaySource: modules[2]
   });
 
   const uploaded = await cloudflareRequest(prefix + "/versions", { token, fetchImpl, method: "POST", body: form });
