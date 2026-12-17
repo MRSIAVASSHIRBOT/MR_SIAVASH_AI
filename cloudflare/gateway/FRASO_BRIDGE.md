@@ -15,7 +15,7 @@ The bridge does not expose a list-drafts operation, delete, edit, approval, or d
 ## Trust boundaries
 
 1. A user opens the public site's owner-console link. The destination is the existing Cloudflare Access-protected Gateway /admin page.
-2. The Gateway verifies the signed Cloudflare Access JWT and checks the identity against its existing ADMIN_EMAILS allowlist for /v1/admin/*.
+2. The Gateway verifies the signed Cloudflare Access JWT and checks the identity against its existing ADMIN_EMAILS allowlist for /v1/admin/*. Fraso operations require an additional exact match in FRASO_ADMIN_EMAILS.
 3. Browser requests use same-origin relative URLs. No bridge key, Telegram token, or API credential is sent to or stored in browser code.
 4. The Gateway calls one hard-coded EL_AI Worker origin over HTTPS. Redirects are rejected; request bodies are bounded; the upstream timeout is 8 seconds.
 5. The shared secret is sent only as the server-to-server X-ELAI-Bridge-Key header.
@@ -27,6 +27,7 @@ The public .well-known/agent-interface.json, UAI endpoints, public content API, 
 
 Set the same randomly generated value, at least 48 characters long, in two separate Cloudflare Worker secret stores:
 
+- Gateway Worker mr-siavash-ai-gateway, plain-text variable: FRASO_ADMIN_EMAILS (exact owner email allowlist)
 - Gateway Worker mr-siavash-ai-gateway: ELAI_FRASO_BRIDGE_SECRET
 - EL_AI Worker mr-siavash-el-ir-bot: CHATGPT_BRIDGE_SECRET
 
