@@ -41,6 +41,7 @@ function makeAccessFixture({ requestCount = 1 } = {}) {
       CF_ACCESS_TEAM_DOMAIN: "preview-team.cloudflareaccess.com",
       CF_ACCESS_AUD: AUDIENCE,
       ADMIN_EMAILS: "admin@example.test",
+      FRASO_ADMIN_EMAILS: "admin@example.test",
       DB,
       ELAI_FRASO_BRIDGE_SECRET: SECRET
     }
@@ -79,6 +80,21 @@ test("Fraso admin APIs reject requests without Cloudflare Access identity", asyn
   assert.equal(response.status, 401);
   assert.equal((await response.json()).error.code, "admin_auth_required");
   assert.equal(externalCalls, 0);
+});
+
+test("Fraso requires a dedicated owner email allowlist in addition to general admin access", async () => {
+  const fixture = makeAccessFixture();
+  const restore = installFetch(fixture.jwk, async () => {
+    throw new Error("an unapproved admin must not contact EL_AI");
+  });
+  try {
+    const env = { ...fixture.env, FRASO_ADMIN_EMAILS: "owner@example.test" };
+    const response = await worker.fetch(request("/v1/admin/fraso/status", { jwt: fixture.jwt }), env);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, "fraso_owner_access_required");
+  } finally {
+    restore();
+  }
 });
 
 test("Fraso status reports an unconfigured bridge without exposing secret material", async () => {
