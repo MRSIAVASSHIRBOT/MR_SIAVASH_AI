@@ -269,7 +269,7 @@ async function adminFraso(req,env,id,identity,path){
    return json(req,env,id,status,fail(status===404?"fraso_draft_not_found":"fraso_bridge_unavailable","وضعیت پیش‌نویس در دسترس نیست.",id));
   }
   const value=upstream.payload;
-  const states=new Set(["pending","sending","sent","cancelled","delivery_unknown"]);
+  const states=new Set(["pending","sending","sent","failed","cancelled","delivery_unknown"]);
   if(!value||value.ok!==true||!states.has(value.status))return json(req,env,id,502,fail("fraso_bridge_invalid_response","پاسخ وضعیت پیش‌نویس معتبر نیست.",id));
   return json(req,env,id,200,{
    ok:true,status:value.status,
@@ -884,7 +884,7 @@ let selected=null,nextCursor=null,loading=false,reloadRequested=false,searchTime
 const labels={open:"باز",in_progress:"در حال بررسی",waiting_user:"منتظر کاربر",resolved:"بسته‌شده"};
 async function api(path,options={}){const r=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error?.message||"درخواست ناموفق بود");return d}
 let frasoDraftId=null,frasoBridgeReady=false;
-const frasoStateLabels={pending:"پیش‌نویس در انتظار تأیید در تلگرام است.",sending:"تأیید ثبت شده و ارسال در جریان است.",sent:"پست منتشر شده است.",cancelled:"پیش‌نویس لغو شده است.",delivery_unknown:"نتیجه ارسال قطعی نیست؛ کانال را بررسی کن و دوباره ارسال نکن."};
+const frasoStateLabels={pending:"پیش‌نویس در انتظار تأیید در تلگرام است.",sending:"تأیید ثبت شده و ارسال در جریان است.",sent:"پست منتشر شده است.",failed:"ارسال انجام نشد؛ وضعیت خطا را در گفت‌وگوی ربات بررسی کن.",cancelled:"پیش‌نویس لغو شده است.",delivery_unknown:"نتیجه ارسال قطعی نیست؛ کانال را بررسی کن و دوباره ارسال نکن."};
 function renderFrasoStatus(data){
  const root=$("#frasoDraftStatus");root.replaceChildren();
  const label=frasoStateLabels[data.status]||"وضعیت پیش‌نویس مشخص نیست.";
