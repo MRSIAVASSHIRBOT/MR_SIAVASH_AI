@@ -212,7 +212,7 @@ const FRASO_BRIDGE_URL="https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev/
 const FRASO_DRAFT_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function frasoBridgeConfigured(env){return typeof env.ELAI_FRASO_BRIDGE_SECRET==="string"&&env.ELAI_FRASO_BRIDGE_SECRET.length>=48;}
 function sameOriginOwnerRequest(req){const origin=req.headers.get("Origin");return typeof origin==="string"&&origin===new URL(req.url).origin;}
-function frasoOwnerAllowed(env,identity){return typeof env.FRASO_ADMIN_EMAILS==="string"&&env.FRaso_ADMIN_EMAILS.split(",").map(value=>value.trim().toLowerCase()).filter(Boolean).includes(identity?.email||"");}
+function frasoOwnerAllowed(env,identity){return typeof env.FRASO_ADMIN_EMAILS==="string"&&env.FRASO_ADMIN_EMAILS.split(",").map(value=>value.trim().toLowerCase()).filter(Boolean).includes(identity?.email||"");}
 async function callFrasoBridge(env,{method,path="",textValue}){
  if(!frasoBridgeConfigured(env))throw new Error("fraso_bridge_not_configured");
  const headers={"X-ELAI-Bridge-Key":env.ELAI_FRASO_BRIDGE_SECRET,"Accept":"application/json"};
