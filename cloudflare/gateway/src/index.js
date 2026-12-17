@@ -912,7 +912,7 @@ async function loadFrasoBridgeStatus(){
   if(!frasoBridgeReady)$("#frasoDraftStatus").replaceChildren(el("p","muted","پس از تنظیم Secret اختصاصی روی دو Worker، این بخش فعال می‌شود."));
  }catch(error){
   frasoBridgeReady=false;$("#frasoSubmit").disabled=true;
-  $("#frasoBridgeStatus").textContent="وضعیت پل قابل بررسی نیست؛ اتصال را دوباره بررسی کن.";
+  $("#frasoBridgeStatus").textContent=error.message||"وضعیت پل قابل بررسی نیست؛ اتصال را دوباره بررسی کن.";
  }
 }
 async function refreshFrasoDraftStatus(){
