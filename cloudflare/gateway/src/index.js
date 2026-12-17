@@ -208,6 +208,78 @@ function fromB64(s){const v=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Ar
 function jwtPart(s){return JSON.parse(new TextDecoder().decode(fromB64(s)));}
 async function adminIdentity(req,env){if(!env.CF_ACCESS_TEAM_DOMAIN||!env.CF_ACCESS_AUD||!env.ADMIN_EMAILS)return null;let issuer;try{const u=new URL(env.CF_ACCESS_TEAM_DOMAIN.startsWith("https://")?env.CF_ACCESS_TEAM_DOMAIN:"https://"+env.CF_ACCESS_TEAM_DOMAIN);if(u.protocol!=="https:"||u.pathname!=="/")return null;issuer=u.origin;}catch{return null;}const jwt=req.headers.get("Cf-Access-Jwt-Assertion");if(!jwt||jwt.length>8192)return null;const parts=jwt.split(".");if(parts.length!==3)return null;try{const h=jwtPart(parts[0]),c=jwtPart(parts[1]),now=Math.floor(Date.now()/1000);if(h.alg!=="RS256"||!h.kid||c.iss!==issuer||!Array.isArray(c.aud)||!c.aud.includes(env.CF_ACCESS_AUD)||!Number.isFinite(c.exp)||c.exp<=now||(Number.isFinite(c.nbf)&&c.nbf>now)||typeof c.email!=="string")return null;if(!env.ADMIN_EMAILS.split(",").map(x=>x.trim().toLowerCase()).includes(c.email.toLowerCase()))return null;const r=await fetch(issuer+"/cdn-cgi/access/certs");if(!r.ok)return null;const keys=await r.json(),jwk=keys.keys?.find(x=>x.kid===h.kid&&x.kty==="RSA"&&x.alg==="RS256");if(!jwk)return null;const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,fromB64(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));return valid?{email:c.email.toLowerCase()}:null;}catch{return null;}}
 const bearer=req=>{const m=/^Bearer ([a-f0-9]{64})$/i.exec(req.headers.get("Authorization")||"");return m?.[1]||null;};
+const FRASO_BRIDGE_URL="https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev/external/fraso/drafts";
+const FRASO_DRAFT_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function frasoBridgeConfigured(env){return typeof env.ELAI_FRASO_BRIDGE_SECRET==="string"&&env.ELAI_FRASO_BRIDGE_SECRET.length>=48;}
+async function callFrasoBridge(env,{method,path="",textValue}){
+ if(!frasoBridgeConfigured(env))throw new Error("fraso_bridge_not_configured");
+ const headers={"X-ELAI-Bridge-Key":env.ELAI_FRASO_BRIDGE_SECRET,"Accept":"application/json"};
+ const options={method,headers,redirect:"error",signal:AbortSignal.timeout(8000)};
+ if(method==="POST"){headers["Content-Type"]="application/json";options.body=JSON.stringify({text:textValue});}
+ const response=await fetch(FRASO_BRIDGE_URL+path,options);
+ const payload=await response.json().catch(()=>null);
+ return {response,payload};
+}
+async function adminFraso(req,env,id,identity,path){
+ if(path==="/v1/admin/fraso/status"&&req.method==="GET"){
+  return json(req,env,id,200,{bridge_configured:frasoBridgeConfigured(env),publish_requires_telegram_confirmation:true,direct_publish:false,request_id:id});
+ }
+ if(path==="/v1/admin/fraso/drafts"&&req.method==="POST"){
+  if(!frasoBridgeConfigured(env))return json(req,env,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
+  const parsed=await body(req,8192);
+  if(!parsed.ok)return json(req,env,id,parsed.status,fail("invalid_fraso_payload","بدنه پیش‌نویس نامعتبر یا بیش از حد بزرگ است.",id));
+  if(Object.keys(parsed.value).sort().join(",")!=="text"||typeof parsed.value.text!=="string"||!parsed.value.text.trim()||parsed.value.text.length>3800||parsed.value.text.includes("\u0000"))
+   return json(req,env,id,400,fail("invalid_fraso_text","متن پست باید بین ۱ تا ۳۸۰۰ نویسه باشد.",id));
+  if(!await limit(env.DB,"admin-fraso-draft",req,5))return json(req,env,id,429,fail("rate_limited","تعداد درخواست‌های پیش‌نویس زیاد شده است؛ کمی بعد دوباره تلاش کن.",id));
+  let upstream;
+  try{upstream=await callFrasoBridge(env,{method:"POST",textValue:parsed.value.text});}
+  catch(error){
+   console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"transport_error",reason:error?.name==="TimeoutError"?"timeout":"unavailable"}));
+   return json(req,env,id,503,fail("fraso_bridge_unavailable","پاسخی قطعی از پل فراسو دریافت نشد؛ پیش از تلاش دوباره، پیام خصوصی ربات را بررسی کن.",id));
+  }
+  if(!upstream.response.ok){
+   const code=upstream.response.status===400?"invalid_fraso_text":upstream.response.status===409?"fraso_channel_not_ready":upstream.response.status===503?"fraso_bridge_unavailable":"fraso_bridge_rejected";
+   const status=upstream.response.status===400?400:upstream.response.status===409?409:upstream.response.status===503?503:502;
+   console.warn(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"rejected",upstream_status:upstream.response.status}));
+   return json(req,env,id,status,fail(code,"پیش‌نویس در EL_AI ایجاد نشد؛ وضعیت اتصال و دسترسی کانال را بررسی کن.",id));
+  }
+  const created=upstream.payload;
+  if(!created||created.ok!==true||created.status!=="post_draft_created"||!FRASO_DRAFT_ID.test(created.post_id||"")){
+   console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"create_draft",outcome:"invalid_upstream_response"}));
+   return json(req,env,id,502,fail("fraso_bridge_invalid_response","پاسخ پل فراسو قابل تأیید نبود؛ پیش از ارسال مجدد، پیام ربات را بررسی کن.",id));
+  }
+  console.info(JSON.stringify({event:"fraso_draft_created",request_id:id,post_id:created.post_id,confirmation:"telegram_owner",direct_publish:false}));
+  return json(req,env,id,201,{ok:true,status:"post_draft_created",post_id:created.post_id,confirmation:"telegram_owner",request_id:id});
+ }
+ const match=/^\/v1\/admin\/fraso\/drafts\/([0-9a-f-]{36})$/i.exec(path);
+ if(match){
+  if(req.method!=="GET")return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
+  if(!FRASO_DRAFT_ID.test(match[1]))return json(req,env,id,400,fail("invalid_post_id","شناسه پیش‌نویس معتبر نیست.",id));
+  if(!frasoBridgeConfigured(env))return json(req,env,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
+  let upstream;
+  try{upstream=await callFrasoBridge(env,{method:"GET",path:"/"+match[1]});}
+  catch(error){
+   console.error(JSON.stringify({event:"fraso_bridge_request",request_id:id,operation:"read_status",outcome:"transport_error",reason:error?.name==="TimeoutError"?"timeout":"unavailable"}));
+   return json(req,env,id,503,fail("fraso_bridge_unavailable","دریافت وضعیت پیش‌نویس از EL_AI ممکن نشد.",id));
+  }
+  if(!upstream.response.ok){
+   const status=upstream.response.status===404?404:upstream.response.status===503?503:502;
+   return json(req,env,id,status,fail(status===404?"fraso_draft_not_found":"fraso_bridge_unavailable","وضعیت پیش‌نویس در دسترس نیست.",id));
+  }
+  const value=upstream.payload;
+  const states=new Set(["pending","sending","sent","cancelled","delivery_unknown"]);
+  if(!value||value.ok!==true||!states.has(value.status))return json(req,env,id,502,fail("fraso_bridge_invalid_response","پاسخ وضعیت پیش‌نویس معتبر نیست.",id));
+  return json(req,env,id,200,{
+   ok:true,status:value.status,
+   expiresAt:Number.isSafeInteger(value.expiresAt)?value.expiresAt:null,
+   publishedAt:Number.isSafeInteger(value.publishedAt)?value.publishedAt:null,
+   telegramMessageId:Number.isSafeInteger(value.telegramMessageId)?value.telegramMessageId:null,
+   request_id:id
+  });
+ }
+ if(path==="/v1/admin/fraso/drafts")return json(req,env,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
+ return json(req,env,id,404,fail("not_found","مسیر فراسو پیدا نشد.",id));
+}
 async function createTicket(req,env,id,value){if(!env.DB)return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی پشتیبانی در دسترس نیست.",id));const subject=typeof value.subject==="string"?value.subject.trim().slice(0,120):"",message=typeof value.message==="string"?value.message.trim().slice(0,4000):"",email=typeof value.contact_email==="string"?value.contact_email.trim().slice(0,254):"",category=CATEGORIES.has(value.category)?value.category:"other";const transcript=Array.isArray(value.messages)?value.messages.slice(-10).filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string"&&x.content.trim()&&x.content.length<=4000):[];if(!subject||(!message&&!transcript.some(x=>x.role==="user"))||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json(req,env,id,400,fail("invalid_ticket","موضوع و پیام لازم است؛ ایمیل اختیاری باید معتبر باشد.",id));if(value.website)return json(req,env,id,202,{accepted:true,request_id:id});if(value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));const retentionDays=configuredSupportRetention(env);if(retentionDays===null)return json(req,env,id,503,fail("support_retention_required","ثبت آنلاین درخواست تا فعال شدن سیاست نگهداری در دسترس نیست.",id));if(!await limit(env.DB,"ticket-create",req,5))return json(req,env,id,429,fail("rate_limited","برای ثبت درخواست جدید کمی صبر کن.",id));const ticketId=crypto.randomUUID(),secret=token(),code="MS-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase(),now=new Date().toISOString();const messages=transcript.length?transcript:[{role:"user",content:message}];if(message&&!messages.some(x=>x.role==="user"&&x.content===message))messages.push({role:"user",content:message});const stmts=[env.DB.prepare("INSERT INTO support_tickets(id,ticket_code,access_token_hash,category,subject,contact_email,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'open',?,?)").bind(ticketId,code,await sha(secret),category,subject,email||null,now,now),...messages.map(x=>env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),ticketId,x.role==="assistant"?"assistant":"user",x.content.trim(),now))];await env.DB.batch(stmts);return json(req,env,id,201,{ticket:{id:ticketId,code,token:secret,status:"open",retention_days:retentionDays},notice:"کلید خصوصی فقط یک‌بار نمایش داده می‌شود؛ درخواست پس از "+retentionDays+" روز بدون به‌روزرسانی حذف می‌شود.",request_id:id});}
 async function publicTicket(req,env,id,ticketCode,reply){
  if(!env.DB)return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی در دسترس نیست.",id));
@@ -580,6 +652,7 @@ function decodeAdminAuditCursor(value){
 function encodeAdminAuditCursor(event){return event.created_at+"|"+event.id;}
 
 async function admin(req,env,id,path){const identity=await adminIdentity(req,env);if(!identity)return json(req,env,id,401,fail("admin_auth_required","دسترسی مدیریتی تأیید نشد.",id));if(!env.DB)return json(req,env,id,503,fail("database_unavailable","پایگاه داده در دسترس نیست.",id));const relayAdminResponse=await handleHubRelayAdmin(req,env,id,identity,path);if(relayAdminResponse)return relayAdminResponse;
+const frasoAdminResponse=await adminFraso(req,env,id,identity,path);if(frasoAdminResponse)return frasoAdminResponse;
 if(path==="/v1/admin/content"||path==="/v1/admin/content-audit"||path.startsWith("/v1/admin/content/"))return await adminContent(req,env,id,identity,path);
 if(path==="/v1/admin/services"&&req.method==="GET"){
  let databaseStatus="unavailable";
@@ -719,7 +792,7 @@ if(change&&req.method==="PATCH"){
 }return json(req,env,id,404,fail("not_found","مسیر مدیریتی پیدا نشد.",id));}
 function adminPage(identity,id){
   const nonce=token();
-  const page=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>مرکز پشتیبانی | MR_SIAVASH_AI</title><style nonce="${nonce}">
+  const page=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>مرکز مدیریت مالک | MR_SIAVASH_AI</title><style nonce="${nonce}">
   *{box-sizing:border-box}body{margin:0;background:#0b100e;color:#e8f2eb;font:14px Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:28px 18px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #26352b;padding-bottom:18px}.brand{color:#a4e8b4;font-weight:bold;letter-spacing:1px}.muted{color:#9aa99e;font-size:12px}.intro{padding:28px 0}.intro h1{font-size:clamp(28px,5vw,44px);margin:8px 0}.intro h1 span{color:#8fdda3}.layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.8fr);gap:14px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.stat{display:grid;gap:5px;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.stat strong{font-size:22px;color:#a4e8b4}.audit-list{display:grid;gap:8px;margin-top:12px}.panel{border:1px solid #26352b;border-radius:14px;background:#111a14;padding:15px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.items{display:grid;gap:7px;margin-top:12px}.ticket{display:grid;gap:5px;text-align:right;padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;color:#e8f2eb;cursor:pointer}.ticket small{color:#9aa99e}.button,input,select,textarea{border:1px solid #315d40;border-radius:8px;background:#14231a;color:#e8f2eb;padding:9px;font:inherit}.button{cursor:pointer}#ticketSearch{width:100%;margin-top:8px}#loadMore{width:100%;margin-top:8px}#loadOlderMessages,#loadOlderStatusHistory{width:100%;margin-top:8px}.messages{display:grid;gap:9px;max-height:480px;overflow:auto;padding:15px 0}.status-history{display:grid;gap:7px;margin:14px 0;padding:12px;border:1px solid #26352b;border-radius:10px;background:#0b120d}.status-history-item{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid #26352b}.status-history-item:last-child{border-bottom:0}.status-history-item small{color:#9aa99e}.message{padding:11px;border:1px solid #26352b;border-radius:9px;background:#0b120d;white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}.message.admin{border-color:#477d55;background:#14251a}.message small{display:block;color:#9fdfae;margin-bottom:5px}.form{display:grid;gap:9px}.form textarea{width:100%;min-height:95px;resize:vertical}.empty{padding:30px;text-align:center;color:#9aa99e}.error{color:#f0b2a7;font-size:12px;white-space:pre-wrap}.content-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;margin:14px 0}
 .content-form{display:grid;gap:9px;min-width:0}
 .content-form label{display:grid;gap:5px;color:#c7d9ca;font-size:12px}
@@ -737,11 +810,23 @@ function adminPage(identity,id){
 .content-secondary-item small{display:block;color:#9aa99e;margin-top:4px}
 #contentError{min-height:1.5em;color:#f0b2a7;font-size:12px;white-space:pre-wrap}
 #contentStatus{min-height:1.5em}
+#frasoText{width:100%;min-height:140px;resize:vertical;line-height:1.9}#frasoDraftStatus{min-height:1.7em}#frasoCharacterCount{font-size:11px;color:#9aa99e}
 @media(max-width:760px){.layout,.content-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.items{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
   </style></head><body><main><header class="top"><span class="brand">MR_SIAVASH_AI / SUPPORT CONSOLE</span><span class="muted">مدیر احراز هویت‌شده</span></header><section class="intro"><div class="muted">CUSTOMER CARE / PRIVATE INBOX</div><h1>مدیریت <span>درخواست‌های پشتیبانی</span></h1><p class="muted">مشاهده پیام‌ها، پاسخ‌گویی و مدیریت وضعیت درخواست‌ها</p></section><section class="panel" id="adminOverview" aria-labelledby="overviewHeading"><div class="head"><strong id="overviewHeading">نمای کلی سامانه</strong><span class="muted" id="dashboardStatus">در حال دریافت آمار...</span></div><div class="stats" id="dashboardStats"><article class="stat"><span class="muted">کل درخواست‌ها</span><strong>—</strong></article><article class="stat"><span class="muted">باز</span><strong>—</strong></article><article class="stat"><span class="muted">در حال بررسی</span><strong>—</strong></article><article class="stat"><span class="muted">منتظر کاربر</span><strong>—</strong></article><article class="stat"><span class="muted">بسته‌شده</span><strong>—</strong></article></div></section><section class="panel" id="adminServicesPanel" aria-labelledby="servicesHeading">
  <div class="head"><strong id="servicesHeading">وضعیت سرویس‌ها و هوش مصنوعی</strong><div><span class="muted" id="servicesStatus" role="status" aria-live="polite">در حال بررسی...</span> <button class="button" id="refreshServices" type="button">بروزرسانی</button></div></div>
  <div class="stats" id="serviceStatusList"><article class="stat"><span class="muted">پایگاه داده D1</span><strong>—</strong></article><article class="stat"><span class="muted">طرح پایگاه داده</span><strong>—</strong></article><article class="stat"><span class="muted">اتصال Workers AI</span><strong>—</strong></article><article class="stat"><span class="muted">نگهداری پشتیبانی</span><strong>—</strong></article></div>
  <p class="muted">این نما فقط وضعیت اتصال و پیکربندی را گزارش می‌کند؛ هیچ مقدار Secret یا کلید دسترسی نمایش داده نمی‌شود.</p>
+</section>
+<section class="panel" id="frasoPanel" aria-labelledby="frasoHeading">
+ <div class="head"><strong id="frasoHeading">استودیوی انتشار فراسو</strong><span class="muted" id="frasoBridgeStatus" role="status" aria-live="polite">در حال بررسی پل امن...</span></div>
+ <p class="muted">این بخش فقط از مسیر سروربه‌سرورِ احراز‌شده به EL_AI وصل می‌شود. کلید اتصال در Worker نگهداری می‌شود و هر پیش‌نویس برای تأیید نهایی به گفت‌وگوی خصوصی تلگرام فرستاده خواهد شد.</p>
+ <form id="frasoEditor" class="content-form">
+  <label for="frasoText">متن پست فراسو<textarea id="frasoText" maxlength="3800" required placeholder="متن پست را اینجا بنویس..."></textarea></label>
+  <div class="head"><span id="frasoCharacterCount">۰ / ۳۸۰۰</span><span class="muted">انتشار مستقیم از سایت غیرفعال است.</span></div>
+  <div class="content-actions"><button class="button" type="submit" id="frasoSubmit" disabled>ساخت پیش‌نویس و ارسال برای تأیید</button><a class="button" href="https://t.me/MR_SIAVASH_EL_AI_BOT" target="_blank" rel="noopener noreferrer">بازکردن گفت‌وگوی ربات</a></div>
+ </form>
+ <div class="content-secondary"><strong>وضعیت آخرین پیش‌نویس</strong><div id="frasoDraftStatus" class="content-secondary-list" aria-live="polite"><p class="muted">هنوز پیش‌نویسی از این پنل ساخته نشده است.</p></div><div class="content-actions"><button class="button" id="frasoRefreshStatus" type="button" disabled>به‌روزرسانی وضعیت</button></div></div>
+ <p class="muted">برای جلوگیری از انتشار تکراری، در صورت قطع ارتباط یا نامشخص‌بودن نتیجه، پیش از ارسال دوباره ابتدا پیام خصوصی ربات و وضعیت پیش‌نویس را بررسی کن.</p>
 </section>
 <section class="panel" id="analyticsPanel" aria-labelledby="analyticsHeading">
  <div class="head">
@@ -796,6 +881,57 @@ function adminPage(identity,id){
 let selected=null,nextCursor=null,loading=false,reloadRequested=false,searchTimer=null,messageCursor=null,messageLoading=false,statusCursor=null,statusLoading=false;
 const labels={open:"باز",in_progress:"در حال بررسی",waiting_user:"منتظر کاربر",resolved:"بسته‌شده"};
 async function api(path,options={}){const r=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error?.message||"درخواست ناموفق بود");return d}
+let frasoDraftId=null,frasoBridgeReady=false;
+const frasoStateLabels={pending:"پیش‌نویس در انتظار تأیید در تلگرام است.",sending:"تأیید ثبت شده و ارسال در جریان است.",sent:"پست منتشر شده است.",cancelled:"پیش‌نویس لغو شده است.",delivery_unknown:"نتیجه ارسال قطعی نیست؛ کانال را بررسی کن و دوباره ارسال نکن."};
+function renderFrasoStatus(data){
+ const root=$("#frasoDraftStatus");root.replaceChildren();
+ const label=frasoStateLabels[data.status]||"وضعیت پیش‌نویس مشخص نیست.";
+ root.append(el("p","",label));
+ const details=[];
+ if(Number.isSafeInteger(data.telegramMessageId)&&data.telegramMessageId>0)details.push("شناسه پیام: "+data.telegramMessageId);
+ if(Number.isSafeInteger(data.expiresAt)&&data.status==="pending")details.push("اعتبار تا: "+new Date(data.expiresAt*1000).toLocaleString("fa-IR"));
+ if(Number.isSafeInteger(data.publishedAt))details.push("زمان انتشار: "+new Date(data.publishedAt*1000).toLocaleString("fa-IR"));
+ if(details.length)root.append(el("small","muted",details.join(" · ")));
+}
+async function loadFrasoBridgeStatus(){
+ try{
+  const data=await api("/v1/admin/fraso/status");
+  frasoBridgeReady=data.bridge_configured===true;
+  $("#frasoSubmit").disabled=!frasoBridgeReady;
+  $("#frasoBridgeStatus").textContent=frasoBridgeReady?"پل سروربه‌سرور پیکربندی شده است.":"پل سروربه‌سرور هنوز فعال نشده است.";
+  if(!frasoBridgeReady)$("#frasoDraftStatus").replaceChildren(el("p","muted","پس از تنظیم Secret اختصاصی روی دو Worker، این بخش فعال می‌شود."));
+ }catch(error){
+  frasoBridgeReady=false;$("#frasoSubmit").disabled=true;
+  $("#frasoBridgeStatus").textContent="وضعیت پل قابل بررسی نیست؛ اتصال را دوباره بررسی کن.";
+ }
+}
+async function refreshFrasoDraftStatus(){
+ if(!frasoDraftId)return;
+ const data=await api("/v1/admin/fraso/drafts/"+encodeURIComponent(frasoDraftId));
+ renderFrasoStatus(data);
+}
+$("#frasoText").addEventListener("input",event=>{$("#frasoCharacterCount").textContent=event.target.value.length.toLocaleString("fa-IR")+" / ۳۸۰۰";});
+$("#frasoEditor").addEventListener("submit",async event=>{
+ event.preventDefault();const input=$("#frasoText"),postText=input.value.trim(),button=$("#frasoSubmit");
+ if(!postText||!frasoBridgeReady||button.disabled)return;
+ button.disabled=true;$("#frasoBridgeStatus").textContent="در حال ساخت پیش‌نویس در EL_AI...";
+ try{
+  const created=await api("/v1/admin/fraso/drafts",{method:"POST",body:JSON.stringify({text:postText})});
+  frasoDraftId=created.post_id;$("#frasoRefreshStatus").disabled=false;input.value="";$("#frasoCharacterCount").textContent="۰ / ۳۸۰۰";
+  $("#frasoDraftStatus").replaceChildren(el("p","", "پیش‌نویس ساخته شد؛ پیام تأیید را در گفت‌وگوی خصوصی تلگرام بررسی کن."));
+  try{await refreshFrasoDraftStatus();}catch(error){}
+  $("#frasoBridgeStatus").textContent="پیش‌نویس به EL_AI تحویل شد؛ انتشار هنوز نیازمند تأیید تلگرامی است.";
+ }catch(error){
+  $("#frasoBridgeStatus").textContent=error.message||"ساخت پیش‌نویس ناموفق بود.";
+  $("#frasoDraftStatus").replaceChildren(el("p","error","اگر نتیجه درخواست نامشخص است، پیش از تلاش مجدد پیام خصوصی ربات را بررسی کن تا پیش‌نویس تکراری ساخته نشود."));
+ }finally{button.disabled=!frasoBridgeReady;}
+});
+$("#frasoRefreshStatus").addEventListener("click",async()=>{
+ const button=$("#frasoRefreshStatus");button.disabled=true;
+ try{await refreshFrasoDraftStatus();$("#frasoBridgeStatus").textContent="وضعیت پیش‌نویس به‌روز شد.";}
+ catch(error){$("#frasoBridgeStatus").textContent="دریافت وضعیت پیش‌نویس ناموفق بود.";}
+ finally{button.disabled=!frasoDraftId;}
+});
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 const auditActionLabels={"support.ticket.reply":"پاسخ پشتیبانی ثبت شد","support.ticket.status_changed":"وضعیت درخواست تغییر کرد"};
 async function loadServices(){
@@ -1161,7 +1297,7 @@ $("#loadOlderMessages").addEventListener("click",async()=>{if(!selected||!messag
 $("#loadOlderStatusHistory").addEventListener("click",async()=>{if(!selected||!statusCursor||statusLoading)return;statusLoading=true;const button=$("#loadOlderStatusHistory"),id=selected,cursor=statusCursor;button.disabled=true;try{const params=new URLSearchParams({status_limit:"50",status_cursor:cursor});const page=await api("/v1/admin/support/tickets/"+id+"?"+params.toString());if(selected!==id)return;appendStatusHistory(page.status_history,true);statusCursor=page.status_history_next_cursor||null;button.hidden=!page.status_history_has_more;}catch(e){$("#error").textContent=e.message}finally{statusLoading=false;button.disabled=false}});
 $("#ticketStatus").addEventListener("change",async e=>{if(!selected)return;try{await api("/v1/admin/support/tickets/"+selected+"/status",{method:"PATCH",body:JSON.stringify({status:e.target.value})});await load();await open(selected)}catch(x){$("#error").textContent=x.message}});
 $("#reply").addEventListener("submit",async e=>{e.preventDefault();if(!selected)return;const input=$("#replyText"),message=input.value.trim();if(!message)return;try{await api("/v1/admin/support/tickets/"+selected+"/messages",{method:"POST",body:JSON.stringify({message})});input.value="";await open(selected);await load()}catch(x){$("#error").textContent=x.message}});
-Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadAnalytics()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
+Promise.all([load(),loadRetention(),loadDashboard(),loadAudit(),loadContent(),loadContentAudit(),loadAnalytics(),loadFrasoBridgeStatus()]).catch(e=>{$("#status").textContent="خطا در بارگذاری";$("#error").textContent=e.message});
   </script></body></html>`;
   return new Response(page,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'","X-Request-ID":id}});
 }
