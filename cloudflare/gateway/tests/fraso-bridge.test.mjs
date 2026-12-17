@@ -189,6 +189,30 @@ test("Fraso draft creation and status reads use only the server-side EL_AI bridg
   }
 });
 
+test("Fraso bridge accepts a maximum-length multibyte UTF-8 post", async () => {
+  const fixture = makeAccessFixture();
+  const postText = "文".repeat(3800);
+  let forwarded = false;
+  const restore = installFetch(fixture.jwk, async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.text.length, 3800);
+    assert.equal(Buffer.byteLength(body.text, "utf8"), 11400);
+    forwarded = true;
+    return new Response(JSON.stringify({
+      ok: true, status: "post_draft_created", post_id: POST_ID, confirmation: "telegram_owner"
+    }), { status: 201, headers: { "Content-Type": "application/json" } });
+  });
+  try {
+    const response = await worker.fetch(request("/v1/admin/fraso/drafts", {
+      method: "POST", jwt: fixture.jwt, body: { text: postText }
+    }), fixture.env);
+    assert.equal(response.status, 201);
+    assert.equal(forwarded, true);
+  } finally {
+    restore();
+  }
+});
+
 test("Fraso bridge fails closed when upstream is unavailable and sanitizes its response", async () => {
   const fixture = makeAccessFixture();
   const restore = installFetch(fixture.jwk, async () => new Response(
