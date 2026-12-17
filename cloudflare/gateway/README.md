@@ -84,6 +84,9 @@ The adapter performs one attempt with no automatic retry. It caps output at 512 
 | `/v1/admin/content/:id/revisions` | GET | Access-protected immutable content snapshots |
 | `/v1/admin/content-audit` | GET | Access-protected metadata-only editorial audit history |
 | `/v1/admin/analytics/daily` | GET | Access-protected daily aggregate report, bounded to 1–90 days; no user/device identity dimensions |
+| `/v1/admin/fraso/status` | GET | Access-protected Fraso bridge configuration status; never returns secret material |
+| `/v1/admin/fraso/drafts` | POST | Access-protected request to create a pending EL_AI draft; Telegram owner confirmation remains mandatory |
+| `/v1/admin/fraso/drafts/:id` | GET | Access-protected status for one Fraso draft; no list, delete or publish operation |
 
 ## Privacy-safe aggregate analytics (A12 candidate)
 
@@ -111,6 +114,21 @@ The candidate A5 server-side editorial API is defined by migration `0008_content
 - Canonical URLs are limited to HTTPS origins configured in `ALLOWED_ORIGINS`. No social OAuth/publishing adapters or background posting are implemented by this API.
 
 Migration 0008 and its tables are required by readiness and the read-only Production preflight. The migration file in a feature branch is not proof that Preview or Production D1 has applied it. Run the manual Preview workflow and read back the ledger/tables before considering any Worker release.
+
+## Access-protected Fraso owner bridge
+
+The owner console exposes a deliberately narrow server-side path to the existing EL_AI Fraso draft bridge:
+
+- The browser talks only to same-origin /v1/admin/fraso/* routes. Cloudflare Access JWT validation, the existing ADMIN_EMAILS allowlist, and the dedicated FRASO_ADMIN_EMAILS owner allowlist are required for every request.
+- The Gateway calls the fixed EL_AI Worker URL from server-side code. It accepts no caller-supplied upstream URL, does not enable CORS for these owner actions, rejects redirects, bounds the request body and uses an 8-second upstream timeout.
+- Configure the plain-text Gateway Worker variable FRASO_ADMIN_EMAILS with the exact owner email(s) allowed to use Fraso. This is a separate least-privilege allowlist, in addition to ADMIN_EMAILS.
+- Configure the Gateway Worker secret ELAI_FRASO_BRIDGE_SECRET with the same random value as EL_AI's CHATGPT_BRIDGE_SECRET. Both values must be at least 48 characters. They are separate Worker secrets; never put either value in Git, a GitHub Pages asset, HTML, browser JavaScript, query strings, or logs.
+- Missing configuration fails closed. The Gateway supports only create-draft and read-status calls; it cannot publish, approve, delete, enumerate drafts, call HUB routes, or execute arbitrary tools.
+- EL_AI sends the preview to the private Telegram owner chat. Publication still requires the owner's existing Telegram confirmation. The Gateway never receives a channel-publishing operation.
+- Creation is limited to five requests per minute. Structured Worker log events record request IDs, outcomes and draft IDs only; post text and bridge credentials are never logged. If a request times out or the result is uncertain, check the private Telegram chat before retrying to avoid creating a second draft.
+- The public site contains only a link to the Access-protected owner console. The public UAI interface and all public content APIs remain read-only.
+
+This source change does not configure either Worker secret and does not activate the bridge in Production. Enablement requires the same secret to be added separately to both Workers through the authorized Cloudflare secret-management path. The status route intentionally reports the bridge as unconfigured until the Gateway secret exists.
 
 ## Privacy and retention
 
