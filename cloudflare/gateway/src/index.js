@@ -230,7 +230,8 @@ async function callFrasoBridge(env,{method,path="",textValue}){
 }
 async function adminFraso(req,env,id,identity,path){
  if(!frasoOwnerAllowed(env,identity))return ownerJson(req,id,403,fail("fraso_owner_access_required","این حساب در فهرست دسترسی اختصاصی فراسو نیست.",id));
- if(path==="/v1/admin/fraso/status"&&req.method==="GET"){
+ if(path==="/v1/admin/fraso/status"){
+  if(req.method!=="GET")return ownerJson(req,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
   return ownerJson(req,id,200,{bridge_configured:frasoBridgeConfigured(env),publish_requires_telegram_confirmation:true,direct_publish:false,request_id:id});
  }
  if(path==="/v1/admin/fraso/drafts"&&req.method==="POST"){
@@ -288,7 +289,7 @@ async function adminFraso(req,env,id,identity,path){
   });
  }
  if(path==="/v1/admin/fraso/drafts")return ownerJson(req,id,405,fail("method_not_allowed","روش درخواست پشتیبانی نمی‌شود.",id));
- return ownerJson(req,id,404,fail("not_found","مسیر فراسو پیدا نشد.",id));
+ return null;
 }
 async function createTicket(req,env,id,value){if(!env.DB)return json(req,env,id,503,fail("database_unavailable","ذخیره‌سازی پشتیبانی در دسترس نیست.",id));const subject=typeof value.subject==="string"?value.subject.trim().slice(0,120):"",message=typeof value.message==="string"?value.message.trim().slice(0,4000):"",email=typeof value.contact_email==="string"?value.contact_email.trim().slice(0,254):"",category=CATEGORIES.has(value.category)?value.category:"other";const transcript=Array.isArray(value.messages)?value.messages.slice(-10).filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string"&&x.content.trim()&&x.content.length<=4000):[];if(!subject||(!message&&!transcript.some(x=>x.role==="user"))||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json(req,env,id,400,fail("invalid_ticket","موضوع و پیام لازم است؛ ایمیل اختیاری باید معتبر باشد.",id));if(value.website)return json(req,env,id,202,{accepted:true,request_id:id});if(value.consent!==true)return json(req,env,id,400,fail("consent_required","برای ثبت درخواست، تأیید اطلاعیهٔ حریم خصوصی لازم است.",id));const retentionDays=configuredSupportRetention(env);if(retentionDays===null)return json(req,env,id,503,fail("support_retention_required","ثبت آنلاین درخواست تا فعال شدن سیاست نگهداری در دسترس نیست.",id));if(!await limit(env.DB,"ticket-create",req,5))return json(req,env,id,429,fail("rate_limited","برای ثبت درخواست جدید کمی صبر کن.",id));const ticketId=crypto.randomUUID(),secret=token(),code="MS-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase(),now=new Date().toISOString();const messages=transcript.length?transcript:[{role:"user",content:message}];if(message&&!messages.some(x=>x.role==="user"&&x.content===message))messages.push({role:"user",content:message});const stmts=[env.DB.prepare("INSERT INTO support_tickets(id,ticket_code,access_token_hash,category,subject,contact_email,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'open',?,?)").bind(ticketId,code,await sha(secret),category,subject,email||null,now,now),...messages.map(x=>env.DB.prepare("INSERT INTO support_messages(id,ticket_id,sender_role,body,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),ticketId,x.role==="assistant"?"assistant":"user",x.content.trim(),now))];await env.DB.batch(stmts);return json(req,env,id,201,{ticket:{id:ticketId,code,token:secret,status:"open",retention_days:retentionDays},notice:"کلید خصوصی فقط یک‌بار نمایش داده می‌شود؛ درخواست پس از "+retentionDays+" روز بدون به‌روزرسانی حذف می‌شود.",request_id:id});}
 async function publicTicket(req,env,id,ticketCode,reply){
