@@ -72,18 +72,25 @@ test("support retention is opt-in and validates the selected period", () => {
 
 test("production upload includes the complete Worker module graph", async () => {
   const form = buildWorkerUploadForm({ main_module: "index.js" }, {
-    indexSource: 'import { createAssistantProvider } from "./assistant-provider.js";',
-    assistantProviderSource: "export function createAssistantProvider() {}"
+    indexSource: 'import { createAssistantProvider } from "./assistant-provider.js"; import { handleHubRelayPublic } from "./hub-relay.js";',
+    assistantProviderSource: "export function createAssistantProvider() {}",
+    hubRelaySource: "export function handleHubRelayPublic() {}"
   });
   const files = form.getAll("files");
-  assert.equal(files.length, 2);
-  assert.deepEqual(files.map(file => file.name), ["index.js", "assistant-provider.js"]);
+  assert.equal(files.length, 3);
+  assert.deepEqual(files.map(file => file.name), ["index.js", "assistant-provider.js", "hub-relay.js"]);
   assert.match(await files[0].text(), /assistant-provider\.js/);
+  assert.match(await files[0].text(), /hub-relay\.js/);
   assert.match(await files[1].text(), /createAssistantProvider/);
+  assert.match(await files[2].text(), /handleHubRelayPublic/);
 });
 
 test("production upload rejects an incomplete Worker module graph", () => {
   assert.throws(() => buildWorkerUploadForm({}, { indexSource: "export default {}" }), /provider module source is required/);
+  assert.throws(() => buildWorkerUploadForm({}, {
+    indexSource: "import './assistant-provider.js';",
+    assistantProviderSource: "export function createAssistantProvider() {}"
+  }), /Hub relay module source is required/);
 });
 
 test("cron schedule merge preserves existing schedules and adds retention once", () => {
@@ -219,7 +226,7 @@ test("explicit feature-removal approval is required before version upload can be
     enableSupportRetention: false,
     allowFeatureRemoval: true,
     commitSha: "b".repeat(40),
-    sourceFiles: ["export default {};", "export function createAssistantProvider() {}"],
+    sourceFiles: ["import \"./assistant-provider.js\"; import \"./hub-relay.js\";", "export function createAssistantProvider() {}", "export function handleHubRelayPublic() {}"],
     fetchImpl
   }), /stopped before upload/);
   assert.ok(calls.some(call => call.path.endsWith("/versions") && call.method === "POST"));
