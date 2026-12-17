@@ -42,16 +42,18 @@ function makeAccessFixture({ requestCount = 1 } = {}) {
       CF_ACCESS_AUD: AUDIENCE,
       ADMIN_EMAILS: "admin@example.test",
       FRASO_ADMIN_EMAILS: "admin@example.test",
+      ALLOWED_ORIGINS: "https://mrsiavasshirbot.github.io",
       DB,
       ELAI_FRASO_BRIDGE_SECRET: SECRET
     }
   };
 }
 
-function request(path, { method = "GET", jwt, body, origin = "https://gateway.example.test" } = {}) {
+function request(path, { method = "GET", jwt, body, origin } = {}) {
   const headers = {};
   if (jwt) headers["Cf-Access-Jwt-Assertion"] = jwt;
-  if (method !== "GET") headers.Origin = origin;
+  if (origin) headers.Origin = origin;
+  else if (method !== "GET") headers.Origin = "https://gateway.example.test";
   if (body !== undefined) headers["Content-Type"] = "application/json";
   return new Request("https://gateway.example.test" + path, {
     method,
@@ -105,8 +107,9 @@ test("Fraso status reports an unconfigured bridge without exposing secret materi
   try {
     const env = { ...fixture.env };
     delete env.ELAI_FRASO_BRIDGE_SECRET;
-    const response = await worker.fetch(request("/v1/admin/fraso/status", { jwt: fixture.jwt }), env);
+    const response = await worker.fetch(request("/v1/admin/fraso/status", { jwt: fixture.jwt, origin: "https://mrsiavasshirbot.github.io" }), env);
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
     const data = await response.json();
     assert.equal(data.bridge_configured, false);
     assert.equal(data.publish_requires_telegram_confirmation, true);
@@ -131,6 +134,7 @@ test("Fraso draft writes reject cross-origin requests before contacting EL_AI", 
     }), fixture.env);
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error.code, "same_origin_required");
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
     assert.equal(bridgeCalls, 0);
   } finally {
     restore();
