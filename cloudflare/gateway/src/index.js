@@ -211,6 +211,7 @@ const bearer=req=>{const m=/^Bearer ([a-f0-9]{64})$/i.exec(req.headers.get("Auth
 const FRASO_BRIDGE_URL="https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev/external/fraso/drafts";
 const FRASO_DRAFT_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function frasoBridgeConfigured(env){return typeof env.ELAI_FRASO_BRIDGE_SECRET==="string"&&env.ELAI_FRASO_BRIDGE_SECRET.length>=48;}
+function sameOriginOwnerRequest(req){const origin=req.headers.get("Origin");return typeof origin==="string"&&origin===new URL(req.url).origin;}
 async function callFrasoBridge(env,{method,path="",textValue}){
  if(!frasoBridgeConfigured(env))throw new Error("fraso_bridge_not_configured");
  const headers={"X-ELAI-Bridge-Key":env.ELAI_FRASO_BRIDGE_SECRET,"Accept":"application/json"};
@@ -225,6 +226,7 @@ async function adminFraso(req,env,id,identity,path){
   return json(req,env,id,200,{bridge_configured:frasoBridgeConfigured(env),publish_requires_telegram_confirmation:true,direct_publish:false,request_id:id});
  }
  if(path==="/v1/admin/fraso/drafts"&&req.method==="POST"){
+  if(!sameOriginOwnerRequest(req))return json(req,env,id,403,fail("same_origin_required","درخواست باید از پنل امن سایت ارسال شود.",id));
   if(!frasoBridgeConfigured(env))return json(req,env,id,503,fail("fraso_bridge_not_configured","پل امن سروربه‌سرور هنوز پیکربندی نشده است.",id));
   const parsed=await body(req,8192);
   if(!parsed.ok)return json(req,env,id,parsed.status,fail("invalid_fraso_payload","بدنه پیش‌نویس نامعتبر یا بیش از حد بزرگ است.",id));
