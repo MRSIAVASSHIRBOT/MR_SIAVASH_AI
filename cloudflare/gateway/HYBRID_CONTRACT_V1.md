@@ -21,6 +21,19 @@ The public Gateway must not:
 
 An owner console or private cross-service workflow requires a separately designed server-side trust path with explicit identity binding, scoped authorization, audit events, bounded requests, and tests. It must not be implemented by adding private Hub credentials to the public Gateway or browser bundle.
 
+## Implemented narrow owner workflow: EL_AI Fraso
+
+The Fraso Studio source path is a specific EL_AI-only owner workflow, not a Hub connector or a general-purpose proxy. It is constrained as follows:
+
+- Requests require a verified Cloudflare Access JWT, membership in ADMIN_EMAILS, and an additional exact owner-email match in FRASO_ADMIN_EMAILS.
+- The browser calls same-origin, Access-protected Gateway routes only. The Gateway holds the dedicated ELAI_FRASO_BRIDGE_SECRET server-side and sends it only to the fixed EL_AI Fraso endpoint.
+- The only supported operations are creating a pending draft and reading the status of one known draft. There is no publish, approve, delete, enumerate, arbitrary URL, tool-execution, or Hub route.
+- The Gateway does not call private Hub endpoints and does not receive or forward Hub credentials. The public UAI interface and public content APIs remain read-only.
+- EL_AI sends the draft preview to the private Telegram owner chat and independently verifies Telegram owner identity before the existing confirmation callback can publish.
+- Requests are bounded and rate-limited. Structured Worker logs contain request IDs, outcomes and draft IDs only; they never contain post text or credentials.
+
+This narrow EL_AI route does not relax any explicit non-permission above and does not constitute authorization to add broader owner or Hub capabilities. Any expansion requires a separate contract and review.
+
 ## Proposed owner-paired public-query relay
 
 A separate proposed contract describes a Hub-initiated, outbound-only relay for explicitly consented public assistant questions. Its canonical manifest is maintained in the Hub repository at `contracts/hybrid/website-gateway/v1/manifest.json`.
