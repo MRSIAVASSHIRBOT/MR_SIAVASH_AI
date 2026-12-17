@@ -99,6 +99,11 @@ test("admin routes accept only a valid signed Access JWT for the configured audi
   assert.match(pageHtml, /loadContentRevisions/);
   assert.match(pageHtml, /ticketSearch/);
   assert.match(pageHtml, /loadMore/);
+  assert.match(pageHtml, /id="fraso"/);
+  assert.match(pageHtml, /frasoEditor/);
+  assert.match(pageHtml, /loadFrasoBridgeStatus/);
+  assert.match(pageHtml, /publish_requires_telegram_confirmation/);
+  assert.doesNotMatch(pageHtml, /ELAI_FRASO_BRIDGE_SECRET|CHATGPT_BRIDGE_SECRET|X-ELAI-Bridge-Key/);
   assert.match(pageHtml, /contentAdminPanel/);
   assert.match(pageHtml, /contentEditor/);
   assert.match(pageHtml, /contentWorkflowStatus/);
