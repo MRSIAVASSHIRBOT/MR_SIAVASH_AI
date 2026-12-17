@@ -47,9 +47,10 @@ function makeAccessFixture({ requestCount = 1 } = {}) {
   };
 }
 
-function request(path, { method = "GET", jwt, body } = {}) {
+function request(path, { method = "GET", jwt, body, origin = "https://gateway.example.test" } = {}) {
   const headers = {};
   if (jwt) headers["Cf-Access-Jwt-Assertion"] = jwt;
+  if (method !== "GET") headers.Origin = origin;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   return new Request("https://gateway.example.test" + path, {
     method,
@@ -95,6 +96,26 @@ test("Fraso status reports an unconfigured bridge without exposing secret materi
     assert.equal(data.publish_requires_telegram_confirmation, true);
     assert.equal(data.direct_publish, false);
     assert.equal(JSON.stringify(data).includes(SECRET), false);
+  } finally {
+    restore();
+  }
+});
+
+test("Fraso draft writes reject cross-origin requests before contacting EL_AI", async () => {
+  const fixture = makeAccessFixture();
+  let bridgeCalls = 0;
+  const restore = installFetch(fixture.jwk, async () => {
+    bridgeCalls += 1;
+    throw new Error("cross-origin writes must not reach EL_AI");
+  });
+  try {
+    const response = await worker.fetch(request("/v1/admin/fraso/drafts", {
+      method: "POST", jwt: fixture.jwt, origin: "https://attacker.example",
+      body: { text: "متن آزمایشی" }
+    }), fixture.env);
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, "same_origin_required");
+    assert.equal(bridgeCalls, 0);
   } finally {
     restore();
   }
