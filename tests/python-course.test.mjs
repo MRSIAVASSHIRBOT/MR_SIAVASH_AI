@@ -59,3 +59,27 @@ test("Python lessons support direct links from global search", () => {
   assert.match(js, /params\.get\("lesson"\)/);
   assert.match(js, /target<lessons\.length/);
 });
+
+
+test("Python course includes a code-rendered six-chapter lesson player", () => {
+  for (const id of ["pythonScenePlayer", "pythonScenePlay", "pythonSceneTimeline", "pythonSceneCode", "pythonSceneTerminal", "pythonSceneCaption", "pythonSceneChapterList", "pythonSceneFullscreen"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing player element: " + id);
+  }
+  assert.match(js, /chapters\.length!==6/);
+  assert.match(js, /scenes\.length!==24/);
+  assert.match(js, /duration!==175/);
+  assert.match(js, /requestAnimationFrame/);
+  assert.match(js, /replaceChildren/);
+  assert.doesNotMatch(js, /\.innerHTML\s*=/);
+  assert.doesNotMatch(js, /\beval\s*\(/);
+  assert.match(css, /python-scene-stage/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+test("Python scene player exposes keyboard and accessible playback controls", () => {
+  for (const id of ["pythonScenePlay", "pythonSceneBack", "pythonSceneForward", "pythonSceneSpeed", "pythonSceneCaptions", "pythonSceneFullscreen"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing playback control: " + id);
+  }
+  assert.match(js, /event\.code==="Space"/);
+  assert.match(js, /event\.code==="ArrowLeft"/);
+  assert.match(js, /event\.code==="ArrowRight"/);
+});

@@ -8,3 +8,186 @@ function render(){const l=lessons[current];$("#lessonNumber").textContent="در�
 function select(i){if(i<0||i>=12)return;current=i;save();render();$("#lessonTitle").focus({preventScroll:true});}
 function init(){if(!$("#lessonList"))return;load();const params=new URLSearchParams(location.hash.slice(1)),target=Number(params.get("lesson"));if(params.has("lesson")&&Number.isInteger(target)&&target>=0&&target<lessons.length)current=target;list();render();$("#lessonList").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)select(+b.dataset.i);});$("#exerciseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const l=lessons[current],ok=+b.dataset.a===l[6];$("#exerciseOptions").querySelectorAll("button").forEach(x=>{x.disabled=true;x.classList.toggle("correct",+x.dataset.a===l[6]);x.classList.toggle("wrong",x===b&&!ok);});feedback((ok?"آفرین! ":"پاسخ درست نیست. ")+l[7]);if(ok){done.add(current);save();update();list();}});$("#markComplete").addEventListener("click",()=>{done.add(current);save();update();list();feedback("درس به‌عنوان یادگرفته‌شده ثبت شد.");});$("#previousLesson").addEventListener("click",()=>select(current-1));$("#nextLesson").addEventListener("click",()=>select(current+1));$("#resetProgress").addEventListener("click",()=>{if(!confirm("پیشرفت دوره پاک شود؟"))return;done.clear();current=0;save();list();render();});$("#copyCode").addEventListener("click",async()=>{try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText($("#lessonCode").textContent);$("#copyCode").textContent="کپی شد ✓";}catch{feedback("کپی خودکار ممکن نیست؛ کد را انتخاب و دستی کپی کن.");}});window.addEventListener("storage",e=>{if(e.key===key){load();list();render();}});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();
+
+
+/* Independent scene-based player: appended to the existing Python course bundle. */
+(() => {
+"use strict";
+const player=document.querySelector("#pythonScenePlayer");
+if(!player)return;
+const $=selector=>player.querySelector(selector);
+const chapters=[
+{title:"شروع و اولین اجرا",topic:"نصب و آشنایی",lesson:0,scenes:[
+["فایل نخست",7,"main.py","# main.py\nprint('سلام دنیا!')",["سلام دنیا!"],"پایتون را با یک فایل کوچک شروع می‌کنیم؛ لازم نیست از همان ابتدا پروژه‌ای بزرگ بسازی.","هر برنامه از دستورهای ساده و قابل فهم ساخته می‌شود."],
+["اولین دستور print",7,"main.py","print('Python 3')\nprint('اولین اجرای من')",["Python 3","اولین اجرای من"],"تابع print متن یا مقدار را در خروجی نمایش می‌دهد.","هر فراخوانی print معمولاً یک خط تازه در خروجی می‌سازد."],
+["چند خط خروجی",8,"main.py","print('یادگیری')\nprint('تمرین')\nprint('ساختن')",["یادگیری","تمرین","ساختن"],"می‌توانی چند دستور را پشت سر هم بنویسی و خروجی مرتب بگیری.","دستورها از بالا به پایین اجرا می‌شوند."],
+["کامنت‌ها",7,"main.py","# این خط فقط توضیح است\nprint('کد اجرا شد')",["کد اجرا شد"],"علامت # یک کامنت تک‌خطی را آغاز می‌کند؛ کامنت برای توضیح کد است.","مفسر، متن کامنت را به‌عنوان دستور اجرا نمی‌کند."]
+]},
+{title:"متغیرها و انواع داده",topic:"ذخیره و شناخت داده",lesson:2,scenes:[
+["ساخت متغیر",7,"variables.py","name = 'سیاوش'\nprint(name)",["سیاوش"],"متغیر نامی برای نگهداری یک مقدار است؛ مثل برچسبی روی یک جعبه.","در پایتون برای انتساب مقدار از = استفاده می‌کنیم."],
+["عدد صحیح و اعشاری",8,"variables.py","age = 17\nratio = 12.5\nprint(age, ratio)",["17 12.5"],"عدد صحیح از نوع int و عدد اعشاری از نوع float است.","نوع داده مشخص می‌کند با یک مقدار چه عملیاتی می‌توان انجام داد."],
+["مقدار منطقی",7,"types.py","active = True\nprint(type(active).__name__)",["bool"],"نوع bool دو مقدار منطقی دارد: True و False.","مقادیر منطقی در شرط‌ها کاربرد زیادی دارند."],
+["بررسی نوع داده",8,"types.py","items = 4\nratio = 2.5\nname = 'Python'\nprint(type(items).__name__)\nprint(type(ratio).__name__)\nprint(type(name).__name__)",["int","float","str"],"با type() می‌توانی نوع یک مقدار را بررسی کنی.","str برای متن، int برای عدد صحیح و float برای عدد اعشاری است."]
+]},
+{title:"عملگرها و ورودی",topic:"دریافت و پردازش",lesson:4,scenes:[
+["گرفتن ورودی",7,"input.py","name = input('نامت؟ ')\nprint('سلام', name)",["نامت؟ سیاوش","سلام سیاوش"],"تابع input() از کاربر ورودی می‌گیرد و آن را به شکل رشته برمی‌گرداند.","متن داخل پرانتز، پیام راهنمای ورودی است."],
+["تبدیل نوع",7,"input.py","count = int('3')\nprint(count + 1)",["4"],"برای محاسبه با ورودی عددی، معمولاً باید رشته را با int() یا float() تبدیل کنی.","تبدیل متن نامعتبر می‌تواند خطای ValueError ایجاد کند."],
+["محاسبه با عملگرها",7,"operators.py","price = 125\ncount = 3\nprint(price * count)",["375"],"عملگر * دو مقدار را در هم ضرب می‌کند؛ عملگرهای پایه را در برنامه‌های روزمره زیاد می‌بینی.","+ جمع، - تفریق، * ضرب و / تقسیم است."],
+["باقی‌مانده و توان",7,"operators.py","print(17 % 5)\nprint(2 ** 3)",["2","8"],"علامت % باقی‌ماندهٔ تقسیم را می‌دهد و ** برای محاسبهٔ توان است.","۱۷ تقسیم بر ۵، باقی‌ماندهٔ ۲ دارد."]
+]},
+{title:"شرط‌ها: if / elif / else",topic:"تصمیم‌گیری در کد",lesson:6,scenes:[
+["بررسی یک شرط",7,"conditions.py","score = 17\nif score >= 18:\n    print('عالی')\nelse:\n    print('ادامه بده')",["ادامه بده"],"if یک شرط را بررسی می‌کند و وقتی شرط درست باشد، بلوک مربوط را اجرا می‌کند.","بدنهٔ شرط با تورفتگی مشخص می‌شود."],
+["چند مسیر با elif",7,"conditions.py","score = 17\nif score >= 18:\n    print('عالی')\nelif score >= 10:\n    print('قبول')\nelse:\n    print('تمرین بیشتر')",["قبول"],"با elif می‌توانی شرط بعدی را بررسی کنی؛ else مسیر پیش‌فرض است.","به محض برقرار شدن یک شرط، شاخه‌های بعدی بررسی نمی‌شوند."],
+["نتیجهٔ مقایسه",7,"conditions.py","temperature = 24\nis_warm = temperature > 20\nprint(is_warm)",["True"],"عملگرهای مقایسه‌ای نتیجه‌ای منطقی تولید می‌کنند: True یا False.","برای مقایسهٔ برابری از == استفاده می‌شود، نه =."],
+["انتخاب مسیر مناسب",7,"conditions.py","items = []\nif items:\n    print('داده موجود است')\nelse:\n    print('لیست خالی است')",["لیست خالی است"],"در پایتون یک لیست خالی در شرط، مقدار نادرست در نظر گرفته می‌شود.","شرط‌ها به برنامه امکان تصمیم‌گیری می‌دهند."]
+]},
+{title:"حلقه‌ها: for و while",topic:"تکرار هوشمند",lesson:8,scenes:[
+["تکرار با for",8,"loops.py","for number in range(1, 6):\n    print(number)",["1","2","3","4","5"],"حلقهٔ for روی اعضای یک دنباله حرکت می‌کند و هر بار بدنه را اجرا می‌کند.","range(1, 6) عددهای ۱ تا ۵ را تولید می‌کند."],
+["پیمایش یک فهرست",7,"loops.py","tools = ['Python', 'Linux', 'Git']\nfor tool in tools:\n    print(tool)",["Python","Linux","Git"],"می‌توانی با for اعضای یک لیست را یکی‌یکی بخوانی.","لازم نیست برای هر عضو یک print جداگانه بنویسی."],
+["تکرار با while",8,"loops.py","count = 1\nwhile count <= 3:\n    print(count)\n    count += 1",["1","2","3"],"while تا زمانی اجرا می‌شود که شرط آن True باشد.","تغییر مقدارهای وابسته به شرط، جلوی حلقهٔ ناخواسته را می‌گیرد."],
+["توقف حلقه با break",7,"loops.py","for number in range(1, 6):\n    if number == 4:\n        break\n    print(number)",["1","2","3"],"دستور break حلقه را همان لحظه متوقف می‌کند.","از break برای خروج زودهنگام از حلقه استفاده کن."]
+]},
+{title:"توابع و جمع‌بندی",topic:"ساخت برنامهٔ کوچک",lesson:10,scenes:[
+["تعریف تابع",7,"functions.py","def greet(name):\n    print(f'سلام {name}')\n\ngreet('سیاوش')",["سلام سیاوش"],"تابع یک بخش نام‌گذاری‌شده از کد است که می‌توانی بارها از آن استفاده کنی.","def برای تعریف تابع به کار می‌رود."],
+["پارامتر و return",8,"functions.py","def add(a, b):\n    return a + b\n\nprint(add(2, 3))",["5"],"پارامترها ورودی تابع‌اند و return نتیجه را به فراخواننده برمی‌گرداند.","return با print فرق دارد؛ مقدار را برای ادامهٔ محاسبه تحویل می‌دهد."],
+["تابع محاسبهٔ جمع",7,"project.py","def calculate_total(price, count):\n    return price * count\n\nprint(calculate_total(125, 3))",["375"],"با ترکیب پارامترها و return می‌توانی منطق تکراری را در یک تابع نگه داری.","نام تابع بهتر است هدف آن را روشن کند."],
+["جمع‌بندی: از کد تا خروجی",8,"project.py","tasks = ['یادگیری', 'تمرین', 'ساختن']\nfor task in tasks:\n    print('✓', task)",["✓ یادگیری","✓ تمرین","✓ ساختن"],"چند مفهوم پایه را کنار هم گذاشتی؛ قدم بعدی ساخت یک پروژهٔ کوچک و قابل آزمایش است.","مفاهیم را با نوشتن و اجرای کد تثبیت کن."]
+]}
+];
+const scenes=[];
+let duration=0;
+chapters.forEach((chapter,ci)=>{
+ chapter.start=duration;chapter.duration=0;
+ chapter.scenes.forEach((item,si)=>{
+  const scene={title:item[0],duration:item[1],filename:item[2],code:item[3],output:item[4],caption:item[5],note:item[6],chapterIndex:ci,sceneIndex:si,start:duration};
+  duration+=scene.duration;chapter.duration+=scene.duration;scenes.push(scene);
+ });
+});
+if(chapters.length!==6||scenes.length!==24||duration!==175)throw new Error("Python visual lesson timeline is invalid.");
+const playButton=$("#pythonScenePlay"),timeline=$("#pythonSceneTimeline"),codeRoot=$("#pythonSceneCode"),terminalRoot=$("#pythonSceneTerminal"),captionRoot=$("#pythonSceneCaption"),noteRoot=$("#pythonSceneNote"),chapterList=$("#pythonSceneChapterList"),speedButton=$("#pythonSceneSpeed"),captionsButton=$("#pythonSceneCaptions"),statusRoot=$("#pythonSceneStatus");
+const reducedMotion=Boolean(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const speeds=[1,1.25,1.5,2],digits=new Intl.NumberFormat("fa-IR"),fa=value=>digits.format(value);
+let speedIndex=0,currentTime=0,playing=false,frameId=0,lastFrame=0,activeScene=-1,lastChars=-1,lastOutput=-1,lastCaption="",lastNote="";
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+const formatTime=value=>{const n=Math.floor(Math.max(0,value));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");};
+function sceneAt(time){
+ for(let i=0;i<scenes.length;i++){const scene=scenes[i];if(time<scene.start+scene.duration||i===scenes.length-1)return{scene,index:i,elapsed:clamp(time-scene.start,0,scene.duration)};}
+ const scene=scenes[scenes.length-1];return{scene,index:scenes.length-1,elapsed:scene.duration};
+}
+function highlight(parent,source){
+ const pattern=/(#[^\n]*|'[^']*'|"[^"]*"|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b|[=+*%<>-])/g;
+ let offset=0,match;
+ while((match=pattern.exec(source))){
+  if(match.index>offset)parent.append(document.createTextNode(source.slice(offset,match.index)));
+  const token=match[0],span=document.createElement("span");
+  if(token.startsWith("#"))span.className="scene-token-comment";
+  else if(token.startsWith("'")||token.startsWith('"'))span.className="scene-token-string";
+  else if(/^(def|if|elif|else|for|in|while|break|continue|return|True|False|and|or|not)$/.test(token))span.className="scene-token-keyword";
+  else if(/^(print|input|range|len|type|int|float|str|bool)$/.test(token))span.className="scene-token-builtin";
+  else if(/^\d/.test(token))span.className="scene-token-number";
+  else if(/^[A-Za-z_]/.test(token))span.className="scene-token-name";
+  else span.className="scene-token-operator";
+  span.textContent=token;parent.append(span);offset=match.index+token.length;
+ }
+ if(offset<source.length)parent.append(document.createTextNode(source.slice(offset)));
+}
+function renderCode(scene,elapsed){
+ const count=Math.floor(scene.code.length*(reducedMotion?1:clamp(elapsed/(scene.duration*.72),0,1)));
+ if(count===lastChars)return;lastChars=count;codeRoot.replaceChildren();
+ scene.code.slice(0,count).split("\n").forEach((line,index,lines)=>{
+  const row=document.createElement("div");row.className="scene-code-line"+(index===lines.length-1&&count<scene.code.length?" is-active":"");
+  const number=document.createElement("span");number.className="scene-line-number";number.textContent=String(index+1).padStart(2,"0");
+  const text=document.createElement("span");text.className="scene-line-text";highlight(text,line);row.append(number,text);
+  if(index===lines.length-1&&count<scene.code.length&&!reducedMotion){const caret=document.createElement("span");caret.className="scene-caret";caret.setAttribute("aria-hidden","true");row.append(caret);}
+  codeRoot.append(row);
+ });
+}
+function renderTerminal(scene,elapsed){
+ const threshold=scene.duration*.74,progress=elapsed<threshold?0:clamp((elapsed-threshold)/(scene.duration-threshold),0,1);
+ const count=progress===0?0:Math.min(scene.output.length,Math.max(1,Math.ceil(progress*scene.output.length)));
+ if(count===lastOutput)return;lastOutput=count;terminalRoot.replaceChildren();
+ const command=document.createElement("div");command.className="scene-terminal-command";command.textContent="$ python "+scene.filename;terminalRoot.append(command);
+ if(!count){const hint=document.createElement("div");hint.className="scene-terminal-hint";hint.textContent="پس از نمایش کد، خروجی نمونه ظاهر می‌شود…";terminalRoot.append(hint);return;}
+ scene.output.slice(0,count).forEach(value=>{const line=document.createElement("div");line.className="scene-terminal-output";line.textContent=value;terminalRoot.append(line);});
+}
+function buildChapters(){
+ chapterList.replaceChildren();
+ chapters.forEach((chapter,index)=>{
+  const item=document.createElement("li"),button=document.createElement("button");button.type="button";button.className="scene-chapter-button";button.dataset.chapterIndex=String(index);
+  button.setAttribute("aria-label","نمایش فصل "+fa(index+1)+": "+chapter.title);
+  const number=document.createElement("span");number.className="scene-chapter-number";number.textContent=fa(index+1);
+  const copy=document.createElement("span");copy.className="scene-chapter-content";
+  const title=document.createElement("strong");title.textContent=chapter.title;
+  const meta=document.createElement("small");meta.textContent=fa(4)+" صحنه · "+formatTime(chapter.duration);
+  copy.append(title,meta);
+  const marker=document.createElement("span");marker.className="scene-chapter-marker";marker.setAttribute("aria-hidden","true");marker.textContent="›";
+  button.append(number,copy,marker);item.append(button);chapterList.append(item);
+ });
+}
+function updateChapter(index){
+ chapterList.querySelectorAll("[data-chapter-index]").forEach(button=>{
+  const active=Number(button.dataset.chapterIndex)===index;button.classList.toggle("is-active",active);
+  if(active)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");
+ });
+}
+function updateControls(){
+ playButton.textContent=playing?"Ⅱ":"▶";playButton.setAttribute("aria-label",playing?"توقف پخش":"پخش");playButton.setAttribute("aria-pressed",String(playing));playButton.title=playing?"توقف پخش":"شروع پخش";
+ speedButton.textContent=speeds[speedIndex]+"x";captionsButton.setAttribute("aria-pressed",String(!player.classList.contains("captions-hidden")));
+ captionsButton.textContent=player.classList.contains("captions-hidden")?"CC خاموش":"CC";
+ $("#pythonSceneCurrentTime").textContent=formatTime(currentTime);$("#pythonSceneTotalTime").textContent=formatTime(duration);
+ timeline.value=String(Math.round(currentTime*10));timeline.setAttribute("aria-valuetext",formatTime(currentTime)+" از "+formatTime(duration));
+}
+function render(){
+ const current=sceneAt(currentTime),scene=current.scene,chapter=chapters[scene.chapterIndex];
+ if(current.index!==activeScene){
+  activeScene=current.index;lastChars=-1;lastOutput=-1;
+  $("#pythonSceneChapterTitle").textContent="فصل "+fa(scene.chapterIndex+1)+" از ۶ · "+chapter.title;
+  $("#pythonSceneTopic").textContent=chapter.topic;$("#pythonSceneSceneCount").textContent="صحنه "+fa(scene.sceneIndex+1)+" / ۴";
+  $("#pythonSceneFilename").textContent=scene.filename;$("#pythonSceneSceneTitle").textContent=scene.title;updateChapter(scene.chapterIndex);
+ }
+ if(scene.caption!==lastCaption){captionRoot.textContent=scene.caption;lastCaption=scene.caption;}
+ if(scene.note!==lastNote){noteRoot.textContent=scene.note;lastNote=scene.note;}
+ renderCode(scene,current.elapsed);renderTerminal(scene,current.elapsed);updateControls();
+}
+function setTime(value){currentTime=clamp(Number(value)||0,0,duration);render();}
+function pause(message){playing=false;if(frameId)cancelAnimationFrame(frameId);frameId=0;updateControls();if(message)statusRoot.textContent=message;}
+function tick(now){
+ if(!playing)return;const delta=Math.min(.2,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
+ currentTime=Math.min(duration,currentTime+delta*speeds[speedIndex]);render();
+ if(currentTime>=duration){pause("این مرور آموزشی به پایان رسید.");return;}
+ frameId=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing)return;if(currentTime>=duration)setTime(0);playing=true;lastFrame=performance.now();updateControls();
+ statusRoot.textContent="در حال پخش؛ خروجی ترمینال، نمونهٔ آموزشی است و از اجرای واقعی کد به دست نمی‌آید.";
+ frameId=requestAnimationFrame(tick);
+}
+function selectChapter(index,button){
+ const chapter=chapters[index];if(!chapter)return;setTime(chapter.start);
+ const lessonButton=document.querySelector('#lessonList button[data-i="'+chapter.lesson+'"]');if(lessonButton)lessonButton.click();
+ if(button)button.focus({preventScroll:true});statusRoot.textContent="فصل "+fa(index+1)+" انتخاب شد؛ درس متناظر هم باز شد.";
+}
+buildChapters();render();
+playButton.addEventListener("click",()=>{if(playing)pause("پخش متوقف شد.");else play();});
+$("#pythonSceneBack").addEventListener("click",()=>setTime(currentTime-5));
+$("#pythonSceneForward").addEventListener("click",()=>setTime(currentTime+5));
+timeline.addEventListener("input",()=>setTime(Number(timeline.value)/10));
+speedButton.addEventListener("click",()=>{speedIndex=(speedIndex+1)%speeds.length;updateControls();statusRoot.textContent="سرعت پخش: "+speeds[speedIndex]+" برابر.";});
+captionsButton.addEventListener("click",()=>{player.classList.toggle("captions-hidden");updateControls();});
+$("#pythonSceneFullscreen").addEventListener("click",async()=>{
+ try{if(document.fullscreenElement===player)await document.exitFullscreen();else if(player.requestFullscreen)await player.requestFullscreen();else statusRoot.textContent="تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.";}
+ catch{statusRoot.textContent="مرورگر اجازهٔ ورود به حالت تمام‌صفحه را نداد.";}
+});
+chapterList.addEventListener("click",event=>{const button=event.target.closest("[data-chapter-index]");if(button)selectChapter(Number(button.dataset.chapterIndex),button);});
+player.addEventListener("keydown",event=>{
+ if(event.target!==player)return;
+ if(event.code==="Space"){event.preventDefault();if(playing)pause("پخش متوقف شد.");else play();}
+ else if(event.code==="ArrowLeft"){event.preventDefault();setTime(currentTime-5);}
+ else if(event.code==="ArrowRight"){event.preventDefault();setTime(currentTime+5);}
+});
+document.addEventListener("fullscreenchange",()=>{
+ const active=document.fullscreenElement===player,button=$("#pythonSceneFullscreen");
+ button.textContent=active?"خروج از تمام‌صفحه":"تمام‌صفحه";button.setAttribute("aria-label",active?"خروج از تمام‌صفحه":"تمام‌صفحه");
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)pause("با پنهان‌شدن برگه، پخش متوقف شد.");});
+})();

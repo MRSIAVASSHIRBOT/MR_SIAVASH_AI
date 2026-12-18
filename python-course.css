@@ -577,3 +577,72 @@ button { color: inherit; }
   .app-shell, .python-page { width: 100%; }
   .python-hero, .python-progress, .lesson-sidebar, .lesson-panel, .exercise, .practice-lab { color: #111; background: #fff; box-shadow: none; break-inside: avoid; }
 }
+
+
+/* Scene-based course visuals. The editor/terminal stay dark for legibility in both themes. */
+.python-scene-course{margin-block:clamp(28px,5vw,54px);min-width:0}
+.python-scene-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.python-scene-heading-copy{min-width:0}
+.python-scene-heading h2{margin:7px 0 6px;color:var(--py-text);font-size:clamp(23px,3vw,34px);line-height:1.5;font-weight:800;letter-spacing:-.035em}
+.python-scene-heading h2 span{color:var(--py-accent-strong)}
+.python-scene-heading p{max-width:72ch;color:var(--py-muted);font-size:13px;line-height:2}
+.python-scene-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--py-accent-strong);font:700 10px/1.6 ui-monospace,monospace;letter-spacing:.12em}
+.python-scene-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--py-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--py-accent) 16%,transparent)}
+.python-scene-studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,295px);align-items:start;gap:16px;min-width:0}
+.python-scene-player{min-width:0;padding:10px;border:1px solid var(--py-border);border-radius:24px;background:var(--py-surface);box-shadow:var(--py-shadow);overflow:hidden}
+.python-scene-screen{min-width:0;overflow:hidden;border:1px solid rgba(140,186,198,.16);border-radius:18px;color:#eaf5f7;background:radial-gradient(ellipse at 80% 0%,rgba(57,187,190,.13),transparent 36%),linear-gradient(145deg,#091821,#071117)}
+.python-scene-screen-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:13px 15px;border-bottom:1px solid rgba(165,208,220,.12);background:rgba(255,255,255,.018)}
+.python-scene-chapter-chip{display:flex;align-items:center;gap:8px;min-width:0;color:#c3d5dc;font-size:11px;line-height:1.8}
+.python-scene-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#54d6ca;box-shadow:0 0 0 4px rgba(84,214,202,.13);animation:python-scene-pulse 1.9s ease-in-out infinite}
+.python-scene-badges{display:flex;flex-wrap:wrap;gap:6px}
+.python-scene-badge{padding:4px 9px;border:1px solid rgba(135,194,202,.18);border-radius:999px;color:#b7d1d7;background:rgba(110,171,180,.08);font-size:10px;white-space:nowrap}
+.python-scene-badge--ghost{color:#8faab5;background:rgba(255,255,255,.025)}
+.python-scene-stage{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.82fr);gap:11px;padding:13px;min-width:0}
+.python-scene-window{min-width:0;min-height:256px;overflow:hidden;border:1px solid rgba(130,176,190,.16);border-radius:13px;background:rgba(3,11,16,.77)}
+.python-scene-window-bar{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 11px;border-bottom:1px solid rgba(145,180,193,.13);color:#839aa8;background:rgba(255,255,255,.025)}
+.python-scene-window-dots{display:inline-flex;align-items:center;gap:4px}
+.python-scene-window-dots i{width:6px;height:6px;border-radius:50%;background:#647582}
+.python-scene-window-dots i:first-child{background:#e97878}.python-scene-window-dots i:nth-child(2){background:#e5b85b}.python-scene-window-dots i:nth-child(3){background:#56c99e}
+.python-scene-window-name{min-width:0;margin-inline-start:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 10px/1.5 ui-monospace,monospace;direction:ltr}
+.python-scene-window-label{color:#718895;font:700 9px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+.python-scene-code{min-height:218px;max-height:292px;margin:0;padding:13px 10px 16px;overflow:auto;color:#dceaf0;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/2 ui-monospace,monospace;tab-size:4}
+.scene-code-line{display:flex;align-items:baseline;gap:13px;min-width:0;min-height:24px}
+.scene-line-number{width:18px;flex:0 0 18px;color:#607683;text-align:right;user-select:none}
+.scene-line-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.scene-code-line.is-active .scene-line-text{color:#f6fbff}
+.scene-token-comment{color:#77989a}.scene-token-string{color:#9edcba}.scene-token-keyword{color:#c4a6ff}.scene-token-builtin{color:#80d5eb}.scene-token-number{color:#eab978}.scene-token-operator{color:#c0d0dc}.scene-token-name{color:#dceaf0}
+.scene-caret{display:inline-block;width:6px;height:14px;margin-inline-start:2px;transform:translateY(2px);background:#62e0d4;animation:python-scene-caret 1s steps(2,start) infinite}
+.python-scene-terminal{min-height:218px;max-height:292px;padding:13px 12px;overflow:auto;color:#c8dedc;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/2 ui-monospace,monospace}
+.scene-terminal-command{color:#7f9a9e}.scene-terminal-hint{margin-top:8px;color:#6e868d;direction:rtl;text-align:right;font:11px/2 Vazirmatn,Tahoma,sans-serif}.scene-terminal-output{padding-left:2px;color:#9be6cf;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.python-scene-scene-title{display:flex;align-items:center;gap:8px;padding:0 14px 11px;color:#95abb5;font-size:10px}.python-scene-scene-title strong{color:#dcebf0;font-weight:700}
+.python-scene-caption-wrap{margin:0 13px 13px;padding:12px 14px;border:1px solid rgba(111,204,199,.2);border-radius:12px;background:linear-gradient(110deg,rgba(16,43,50,.94),rgba(10,28,36,.97));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.python-scene-caption{color:#f0fbfc;font-size:12px;line-height:2;font-weight:650}.python-scene-note{margin-top:3px;color:#9ab9bf;font-size:10px;line-height:1.9}
+.python-scene-player.captions-hidden .python-scene-caption-wrap{display:none}
+.python-scene-controls{padding:11px 4px 3px}.python-scene-timeline{display:block;width:100%;height:7px;margin:0 0 12px;border-radius:999px;accent-color:var(--py-accent);cursor:pointer}
+.python-scene-controls-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.python-scene-control{display:inline-flex;align-items:center;justify-content:center;min-width:39px;min-height:39px;padding:7px 10px;border:1px solid var(--py-border);border-radius:11px;color:var(--py-text);background:var(--py-surface-raised);font-size:11px;font-weight:700;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.python-scene-control:hover{border-color:var(--py-border-strong);background:var(--py-surface)}.python-scene-control:active{transform:scale(.97)}
+.python-scene-control-primary{min-width:44px;min-height:42px;color:var(--py-accent-ink);border-color:transparent;background:var(--py-accent);font-size:17px}
+.python-scene-time{display:inline-flex;align-items:center;gap:4px;padding-inline:4px;color:var(--py-muted);direction:ltr;font:600 10px/1.6 ui-monospace,monospace;white-space:nowrap}
+.python-scene-time strong{color:var(--py-text);font-weight:750}.python-scene-control-spacer{flex:1 1 auto}
+.python-scene-status{min-height:22px;padding:4px 3px 0;color:var(--py-dim);font-size:10px;line-height:1.6}
+.python-scene-footnote{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding:9px 4px 0;border-top:1px solid var(--py-border);color:var(--py-dim);font-size:10px;line-height:1.8}
+.python-scene-chapter-rail{min-width:0;padding:16px;border:1px solid var(--py-border);border-radius:20px;background:var(--py-surface);box-shadow:var(--py-shadow)}
+.python-scene-rail-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.python-scene-rail-heading strong{color:var(--py-text);font-size:14px;font-weight:800}.python-scene-rail-heading span{color:var(--py-dim);font:700 9px/1.6 ui-monospace,monospace}
+.python-scene-chapter-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.scene-chapter-button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:60px;padding:9px 10px;border:1px solid var(--py-border);border-radius:13px;color:var(--py-muted);background:transparent;text-align:right;cursor:pointer}
+.scene-chapter-button:hover{border-color:var(--py-border-strong);background:var(--py-surface-raised)}.scene-chapter-button.is-active{border-color:var(--py-border-strong);color:var(--py-text);background:color-mix(in srgb,var(--py-accent) 11%,var(--py-surface))}
+.scene-chapter-number{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border:1px solid var(--py-border);border-radius:9px;color:var(--py-accent-strong);background:var(--py-surface-raised);font:750 11px/1 ui-monospace,monospace}
+.scene-chapter-content{display:grid;gap:3px;min-width:0;flex:1 1 auto}.scene-chapter-content strong{overflow:hidden;color:inherit;font-size:11px;line-height:1.6;font-weight:750;text-overflow:ellipsis;white-space:nowrap}.scene-chapter-content small{color:var(--py-dim);font-size:9px;line-height:1.5}
+.scene-chapter-marker{flex:0 0 auto;color:var(--py-accent-strong);font-size:19px;line-height:1}
+.python-scene-shortcut{margin-top:13px;padding:11px;border:1px dashed var(--py-border);border-radius:12px;color:var(--py-dim);font-size:10px;line-height:1.9}
+.python-scene-shortcut kbd{display:inline-block;min-width:22px;padding:1px 5px;border:1px solid var(--py-border-strong);border-radius:5px;color:var(--py-text);background:var(--py-surface-raised);font:700 9px/1.7 ui-monospace,monospace;text-align:center}
+.python-scene-course .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#pythonScenePlayer:fullscreen{width:100%;height:100%;padding:min(3vw,28px);overflow:auto;border:0;border-radius:0;background:var(--py-bg)}
+#pythonScenePlayer:fullscreen .python-scene-screen{max-width:1400px;margin-inline:auto}
+@keyframes python-scene-pulse{0%,100%{box-shadow:0 0 0 4px rgba(84,214,202,.13)}50%{box-shadow:0 0 0 7px rgba(84,214,202,.025)}}
+@keyframes python-scene-caret{50%{opacity:0}}
+@media(max-width:900px){.python-scene-studio{grid-template-columns:minmax(0,1fr)}.python-scene-chapter-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.python-scene-heading{display:block}.python-scene-heading p{font-size:12px}.python-scene-player{padding:7px;border-radius:18px}.python-scene-screen{border-radius:14px}.python-scene-stage{grid-template-columns:minmax(0,1fr);gap:8px;padding:9px}.python-scene-window{min-height:0}.python-scene-code,.python-scene-terminal{min-height:145px;max-height:210px;font-size:11px}.python-scene-screen-top{padding:10px}.python-scene-caption-wrap{margin:0 9px 9px;padding:10px}.python-scene-caption{font-size:11px}.python-scene-controls-row{gap:6px}.python-scene-control{min-height:38px;padding:6px 8px}.python-scene-time{margin-inline-start:0}.python-scene-control-spacer{display:none}.python-scene-chapter-list{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.python-scene-live-dot,.scene-caret{animation:none}.python-scene-control,.scene-chapter-button{transition:none}}

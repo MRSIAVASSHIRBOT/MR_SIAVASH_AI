@@ -189,6 +189,39 @@ async function auditPage(page, route) {
     await page.locator("#themeToggle").click();
   }
 
+  if (route === "python.html") {
+    const playerState = await page.evaluate(() => ({
+      present: Boolean(document.querySelector("#pythonScenePlayer")),
+      chapters: document.querySelectorAll("#pythonSceneChapterList [data-chapter-index]").length,
+      playerWidth: document.querySelector("#pythonScenePlayer")?.clientWidth || 0,
+      playerScrollWidth: document.querySelector("#pythonScenePlayer")?.scrollWidth || 0
+    }));
+    if (!playerState.present || playerState.chapters !== 6 ||
+        playerState.playerScrollWidth > playerState.playerWidth + 1) {
+      throw new Error("Python scene player is missing, incomplete or horizontally clipped: " +
+        JSON.stringify(playerState));
+    }
+    const playControl = page.locator("#pythonScenePlay");
+    await playControl.click();
+    await page.waitForTimeout(250);
+    if (await playControl.getAttribute("aria-pressed") !== "true") {
+      throw new Error("Python scene player did not start playback.");
+    }
+    await playControl.click();
+    if (await playControl.getAttribute("aria-pressed") !== "false") {
+      throw new Error("Python scene player did not pause.");
+    }
+    await page.locator("#pythonSceneChapterList [data-chapter-index='1']").click();
+    const chapterSync = await page.evaluate(() => ({
+      selectedChapter: document.querySelector("#pythonSceneChapterList [data-chapter-index='1']")?.getAttribute("aria-current"),
+      selectedLesson: document.querySelector('#lessonList button[data-i="2"]')?.classList.contains("active")
+    }));
+    if (chapterSync.selectedChapter !== "step" || !chapterSync.selectedLesson) {
+      throw new Error("Python player chapter did not select its matching written lesson: " +
+        JSON.stringify(chapterSync));
+    }
+  }
+
   // Exercise the grouped drawer only on routes that load the shared public navigation module.
   const hasSharedNavigation = await page.evaluate(() =>
     Boolean(document.querySelector("#menuToggle") && document.querySelector("#mainNav") &&
