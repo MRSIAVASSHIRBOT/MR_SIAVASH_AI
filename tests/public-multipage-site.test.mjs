@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+const kaliLinux = await read("kali-linux.html");
 
 const [
   index,
@@ -264,4 +265,19 @@ test("projects page exposes a bounded four-product GitHub status dashboard witho
     "MR_SIAVASH_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI",
   ]));
   assert.ok(fallback.projects.every(item => item.runtime.state === "not_connected"));
+});
+
+
+test("Kali Linux course is a standalone Persian defensive-learning route", () => {
+  assert.match(kaliLinux, /<html lang="fa" dir="rtl">/);
+  assert.match(kaliLinux, /<title>کالی لینوکس و امنیت دفاعی \| فراسو<\/title>/);
+  assert.match(kaliLinux, /kali-linux\.html/);
+  assert.match(kaliLinux, /class="course-notice"/);
+  assert.match(kaliLinux, /faraso_kali_course_progress_v1/);
+  assert.match(kaliLinux, /o\.textContent = res\.out/);
+  assert.doesNotMatch(kaliLinux, /o\.innerHTML\s*=\s*res\.out/);
+  assert.equal((kaliLinux.match(/title:"فصل/g) || []).length, 8);
+  assert.equal((kaliLinux.match(/id:"\d+-\d+"/g) || []).length, 43);
+  assert.ok(kaliLinux.includes("127.0.0.1"));
+  assert.ok(kaliLinux.includes("بازگشت به فراسو"));
 });
