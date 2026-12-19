@@ -1,6 +1,13 @@
 (() => {
   "use strict";
   const status = document.getElementById("loadStatus");
+  const appParts = [
+    "./assets/academy-app.js.gz.b64",
+    "./assets/academy-app-tail-19.b64",
+    "./assets/academy-app-tail-20.b64",
+    "./assets/academy-app-tail-21-23.b64",
+  ];
+
   function showFailure(message) {
     if (!status) return;
     status.hidden = false;
@@ -11,23 +18,43 @@
     retry.addEventListener("click", () => window.location.reload());
     status.append(document.createElement("br"), retry);
   }
-  async function readCompressedText(path) {
+
+  async function readBase64Text(path) {
     const response = await fetch(path, { cache: "no-cache", credentials: "same-origin" });
     if (!response.ok) throw new Error("دریافت فایل ناموفق بود (" + response.status + ")");
-    const encoded = (await response.text()).trim();
-    if (!encoded || !/^[A-Za-z0-9+/=\s]+$/.test(encoded)) throw new Error("قالب فایل فشرده معتبر نیست");
-    const binary = atob(encoded.replace(/\s/g, ""));
+    const encoded = (await response.text()).replace(/\s/g, "");
+    if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+      throw new Error("قالب فایل فشرده معتبر نیست: " + path);
+    }
+    return encoded;
+  }
+
+  async function decompressBase64(encoded) {
+    const binary = atob(encoded);
     const compressed = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) compressed[index] = binary.charCodeAt(index);
-    if (typeof DecompressionStream !== "function") throw new Error("مرورگر از بازکردن فایل فشرده پشتیبانی نمی‌کند");
+    for (let index = 0; index < binary.length; index += 1) {
+      compressed[index] = binary.charCodeAt(index);
+    }
+    if (typeof DecompressionStream !== "function") {
+      throw new Error("مرورگر از بازکردن فایل فشرده پشتیبانی نمی‌کند");
+    }
     const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
     return new Uint8Array(await new Response(stream).arrayBuffer());
   }
+
   async function start() {
     try {
+      const [styleEncoded, appChunks] = await Promise.all([
+        readBase64Text("./assets/academy-styles.css.gz.b64"),
+        Promise.all(appParts.map(readBase64Text)),
+      ]);
+      const appEncoded = appChunks.join("");
+      if (appEncoded.length !== 177044) {
+        throw new Error("باندل برنامه کامل دریافت نشد (" + appEncoded.length + "/177044)");
+      }
       const [styleBytes, scriptBytes] = await Promise.all([
-        readCompressedText("./assets/academy-styles.css.gz.b64"),
-        readCompressedText("./assets/academy-app.js.gz.b64"),
+        decompressBase64(styleEncoded),
+        decompressBase64(appEncoded),
       ]);
       const css = new TextDecoder("utf-8", { fatal: true }).decode(styleBytes);
       const style = document.createElement("style");
@@ -35,12 +62,16 @@
       style.textContent = css;
       document.head.append(style);
       const moduleUrl = URL.createObjectURL(new Blob([scriptBytes], { type: "text/javascript" }));
-      try { await import(moduleUrl); }
-      finally { URL.revokeObjectURL(moduleUrl); }
+      try {
+        await import(moduleUrl);
+      } finally {
+        URL.revokeObjectURL(moduleUrl);
+      }
       if (status) status.remove();
     } catch (error) {
       showFailure(error instanceof Error ? error.message : "خطای ناشناخته");
     }
   }
+
   start();
 })();
