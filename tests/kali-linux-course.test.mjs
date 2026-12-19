@@ -27,6 +27,11 @@ test("Kali simulator is local-only, stores progress in its own namespace, and sa
   assert.ok(course.includes("o.textContent = res.out"));
   assert.doesNotMatch(course, /o\.innerHTML\s*=\s*res\.out/);
   assert.ok(course.includes("127.0.0.1"));
+  assert.match(course, /right:-290px/);
+  assert.match(course, /sidebar\.inert = mobile && !expanded/);
+  assert.match(course, /aria-hidden/);
+  assert.match(course, /aria-expanded/);
+  assert.match(course, /Escape/);
   assert.match(course, /127\.0\.0\.1.*?(?:localhost|::1)/s);
   assert.doesNotMatch(course, /^\s*(?:msfvenom|meterpreter|hydra|aircrack-ng|airodump-ng)\s+/im);
   assert.doesNotMatch(course, /--os-shell|--file-read|rm -rf|shred -u|wipe -rf/i);

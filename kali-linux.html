@@ -238,8 +238,8 @@ code.inline{
 
 @media(max-width:920px){
   #app{grid-template-columns:1fr}
-  .sidebar{position:fixed;top:0;right:0;bottom:0;width:290px;transform:translateX(102%);transition:transform .28s ease}
-  .sidebar.open{transform:translateX(0);box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+  .sidebar{position:fixed;top:0;right:-290px;bottom:0;width:290px;transform:none;visibility:hidden;transition:right .28s ease,visibility 0s linear .28s}
+  .sidebar.open{right:0;visibility:visible;transition:right .28s ease;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
   .menu-btn{display:flex}
   .content{padding:22px 16px 70px}
   .topbar{padding:10px 14px}
@@ -251,7 +251,7 @@ code.inline{
 </head>
 <body>
 <div id="app">
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-hidden="true" inert>
     <div class="brand">
       <div class="brand-logo">🐉</div>
       <div>
@@ -268,7 +268,7 @@ code.inline{
 
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" id="menuBtn" aria-label="منو">☰</button>
+      <button class="menu-btn" id="menuBtn" aria-label="منو" aria-controls="sidebar" aria-expanded="false">☰</button>
       <div class="crumb" id="crumb"></div>
       <a class="site-home-link" href="./index.html">بازگشت به فراسو ↗</a>
       <div class="top-actions">
@@ -2698,6 +2698,7 @@ const miniBar = document.getElementById("miniBar");
 const miniText = document.getElementById("miniText");
 const sidebar = document.getElementById("sidebar");
 const backdrop = document.getElementById("backdrop");
+const menuButton = document.getElementById("menuBtn");
 
 let currentLessonId = null;
 
@@ -2915,16 +2916,31 @@ function renderQuiz(chapter){
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 
+function syncSidebarAccessibility(){
+  const mobile = window.matchMedia("(max-width: 920px)").matches;
+  if(!mobile){
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("show");
+  }
+  const expanded = mobile && sidebar.classList.contains("open");
+  sidebar.inert = mobile && !expanded;
+  sidebar.setAttribute("aria-hidden", String(mobile && !expanded));
+  menuButton.setAttribute("aria-expanded", String(expanded));
+}
 function openSidebar(){
   sidebar.classList.add("open");
   backdrop.classList.add("show");
+  syncSidebarAccessibility();
 }
 function closeSidebar(){
   sidebar.classList.remove("open");
   backdrop.classList.remove("show");
+  syncSidebarAccessibility();
+  if(window.matchMedia("(max-width: 920px)").matches) menuButton.focus();
 }
-document.getElementById("menuBtn").onclick = openSidebar;
+menuButton.onclick = openSidebar;
 backdrop.onclick = closeSidebar;
+window.addEventListener("resize", syncSidebarAccessibility);
 
 function init(){
   renderNav();
@@ -2933,7 +2949,12 @@ function init(){
   const firstCh = navEl.querySelector('.chapter');
   if(firstCh) firstCh.classList.add("open");
 
+  syncSidebarAccessibility();
   document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape" && sidebar.classList.contains("open")){
+      closeSidebar();
+      return;
+    }
     if(e.target && e.target.tagName === "INPUT") return;
     if(!currentLessonId) return;
     const idx = ALL_LESSONS.findIndex(l => l.id === currentLessonId);
