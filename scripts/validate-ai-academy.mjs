@@ -24,13 +24,7 @@ if (!/^[A-Za-z0-9+/]+={0,2}$/.test(rawAppB64) || !/^[A-Za-z0-9+/]+={0,2}$/.test(
   throw new Error("Academy bundles must be valid, non-empty base64.");
 }
 
-// The existing sixth prefix segment contains one verified, isolated character
-// transcription error at offset 71,604. Fail closed if its observed value changes.
-const repairIndex = 71604;
-if (rawAppB64[repairIndex] !== "P") {
-  throw new Error("Unexpected legacy Academy bundle prefix; refusing an unverified repair.");
-}
-const appB64 = rawAppB64.slice(0, repairIndex) + "J" + rawAppB64.slice(repairIndex + 1);
+const appB64 = rawAppB64;
 
 const app = gunzipSync(Buffer.from(appB64, "base64"));
 const css = gunzipSync(Buffer.from(cssB64, "base64"));
