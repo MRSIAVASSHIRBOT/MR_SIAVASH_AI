@@ -44,7 +44,7 @@ test("Python course browser audit detects clipped hero text and verifies theme s
 });
 
 
-test("all audited non-Python routes load the unified site-wide visual system", async () => {
+test("all audited shared-theme routes load the unified site-wide visual system", async () => {
   const declaration = script.indexOf("const ROUTES = ");
   assert.ok(declaration >= 0, "audited route manifest must be readable");
   const start = declaration + "const ROUTES = ".length;
@@ -52,7 +52,7 @@ test("all audited non-Python routes load the unified site-wide visual system", a
   assert.ok(end > start, "audited route manifest must be complete");
   const routes = JSON.parse(script.slice(start, end));
   assert.ok(routes.length >= 24, "expected the full public and application route set");
-  for (const route of routes.filter(item => item !== "python.html")) {
+  for (const route of routes.filter(item => !["python.html", "kali-linux.html"].includes(item))) {
     const html = await readFile(new URL("../" + route, import.meta.url), "utf8");
     assert.ok(html.includes("assets/css/site-wide-rebuild.css"), "missing unified visual system on " + route);
   }
@@ -62,8 +62,8 @@ test("all audited non-Python routes load the unified site-wide visual system", a
   assert.ok(css.includes("prefers-reduced-motion: reduce"));
 });
 
-test("offline shell v108 precaches the unified site-wide stylesheet", async () => {
+test("offline shell v109 precaches the unified site-wide stylesheet", async () => {
   const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v108"'));
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v109"'));
   assert.ok(worker.includes('"./assets/css/site-wide-rebuild.css"'));
 });

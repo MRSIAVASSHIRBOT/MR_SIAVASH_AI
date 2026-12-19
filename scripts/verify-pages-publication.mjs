@@ -34,6 +34,7 @@ export const PAGES_PUBLIC_ASSETS = Object.freeze([
   "assets/js/json-workbench-core.mjs",
   "index.html",
   "learn.html",
+  "kali-linux.html",
   "projects.html",
   "knowledge.html",
   "contact.html",

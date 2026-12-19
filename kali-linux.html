@@ -1,0 +1,2990 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="دورهٔ فارسی کالی لینوکس و امنیت دفاعی؛ ۸ فصل، ۴۳ درس، تمرین محلی، شبیه‌ساز ترمینال و مسیر یادگیری مسئولانه." />
+<link rel="canonical" href="https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/kali-linux.html" />
+<meta name="theme-color" content="#060a12" />
+<title>کالی لینوکس و امنیت دفاعی | فراسو</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐉</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a12; --bg2:#0a1120; --panel:#0e1626; --panel2:#131d31;
+  --border:#1c2942; --text:#e8eef8; --muted:#8fa0bb;
+  --accent:#37c9c1; --accent2:#7489dc; --green:#22c55e;
+  --red:#ef4444; --yellow:#f59e0b; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Vazirmatn',system-ui,-apple-system,sans-serif;
+  background:radial-gradient(1200px 600px at 85% -10%,#10203a 0%,#060a12 62%) no-repeat,#060a12;
+  color:var(--text); min-height:100vh; line-height:1.95; font-size:15.5px;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(0,212,255,.3)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#080d18}
+::-webkit-scrollbar-thumb{background:#1e2c48;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#2b3d61}
+
+#app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}
+
+.sidebar{
+  background:linear-gradient(180deg,#0a1120,#080d18);
+  border-left:1px solid var(--border);
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+  padding:0 0 40px; z-index:60;
+}
+.brand{
+  padding:22px 20px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:12px;
+}
+.brand-logo{
+  width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(135deg,#00d4ff,#8b5cf6);
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 0 24px rgba(0,212,255,.35);
+}
+.brand h1{font-size:15.5px;margin:0;font-weight:800;letter-spacing:-.2px}
+.brand .brand-title{font-size:15.5px;margin:0;font-weight:800;letter-spacing:-.2px;display:block}
+.brand span{font-size:11.5px;color:var(--muted);display:block;font-weight:400}
+
+.nav{padding:14px 12px}
+.chapter{margin-bottom:8px}
+.chapter-head{
+  width:100%; background:transparent; border:0; color:var(--text);
+  font-family:inherit; font-size:13.5px; font-weight:700;
+  display:flex; align-items:center; gap:9px; padding:10px 12px;
+  border-radius:11px; cursor:pointer; text-align:right;
+  transition:background .18s;
+}
+.chapter-head:hover{background:#101a2e}
+.chapter-head .chev{margin-right:auto;font-size:10px;color:var(--muted);transition:transform .2s}
+.chapter.open .chapter-head .chev{transform:rotate(-90deg)}
+.chapter-head .ico{font-size:16px}
+.chapter-head .cnt{font-size:10.5px;color:var(--muted);font-weight:400}
+
+.lessons{display:none;padding:4px 0 6px 0;margin-right:10px;border-right:1px dashed #1a2740}
+.chapter.open .lessons{display:block}
+
+.lesson-btn{
+  width:100%; background:transparent; border:0; color:var(--muted);
+  font-family:inherit; font-size:13px; padding:8px 14px; border-radius:9px;
+  cursor:pointer; text-align:right; display:flex; align-items:center; gap:8px;
+  transition:.16s; line-height:1.6;
+}
+.lesson-btn:hover{background:#101a2e;color:var(--text)}
+.lesson-btn.active{background:linear-gradient(90deg,rgba(0,212,255,.16),rgba(0,212,255,.03));color:var(--accent);font-weight:600}
+.lesson-btn .tick{font-size:11px;color:var(--green);opacity:0;margin-right:auto}
+.lesson-btn.done .tick{opacity:1}
+
+.sidebar-foot{padding:16px 20px;border-top:1px solid var(--border);margin-top:20px}
+.mini-progress{height:7px;background:#0d1626;border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.mini-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00d4ff,#8b5cf6);transition:width .4s}
+.sidebar-foot p{font-size:11.5px;color:var(--muted);margin:9px 0 0;text-align:center}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(6,10,18,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:12px 26px;display:flex;align-items:center;gap:14px;
+}
+.menu-btn{display:none;background:#101a2e;border:1px solid var(--border);color:var(--text);
+  width:38px;height:38px;border-radius:10px;font-size:17px;cursor:pointer;align-items:center;justify-content:center}
+.crumb{font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--text);font-weight:600}
+.top-actions{margin-right:auto;display:flex;gap:9px;align-items:center}
+.site-home-link{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;color:var(--accent);text-decoration:none;font-size:11.5px;white-space:nowrap}
+.site-home-link:hover{background:#101a2e}
+.course-notice{margin:14px auto 0;padding:10px 16px;max-width:960px;width:calc(100% - 32px);border:1px solid rgba(55,201,193,.28);border-right:3px solid var(--accent);border-radius:10px;background:rgba(55,201,193,.06);color:#c7d5e8;font-size:12.5px}
+.course-notice strong{color:var(--accent)}
+.course-heading{font-size:19px;line-height:1.5;margin:0 0 6px;color:var(--text)}
+.course-notice p{margin:0}
+.chip{
+  font-size:11.5px;padding:6px 12px;border-radius:99px;
+  background:#0e1626;border:1px solid var(--border);color:var(--muted);
+}
+.chip.ok{color:var(--green);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+
+.content{padding:34px 30px 90px;max-width:960px;width:100%;margin:0 auto}
+
+h2.lesson-title{
+  font-size:26px;font-weight:800;margin:0 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,#fff,#9fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lesson-meta{font-size:12px;color:var(--muted);margin-bottom:26px;display:flex;gap:14px;flex-wrap:wrap}
+.lesson-meta span{display:flex;align-items:center;gap:5px}
+
+h3{font-size:18px;font-weight:700;margin:34px 0 12px;color:#fff;
+   padding-right:12px;border-right:3px solid var(--accent)}
+h4{font-size:15.5px;font-weight:700;margin:22px 0 8px;color:#cfe6ff}
+p{margin:0 0 14px;color:#c7d5e8}
+ul,ol{margin:0 0 16px;padding-right:22px;color:#c7d5e8}
+li{margin-bottom:7px}
+strong{color:#fff;font-weight:700}
+a{color:var(--accent)}
+
+code.inline{
+  font-family:'JetBrains Mono',monospace;font-size:.86em;
+  background:#101c30;border:1px solid #1e2c48;color:#7fd8ff;
+  padding:2px 7px;border-radius:6px;direction:ltr;display:inline-block;
+  vertical-align:middle;
+}
+
+.code-block{
+  position:relative;direction:ltr;text-align:left;
+  background:#070c16;border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin:16px 0;overflow-x:auto;
+  font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;
+  white-space:pre;color:#d4e4f7;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015);
+}
+.code-block::before{
+  content:attr(data-lang);position:absolute;top:0;right:0;
+  font-size:10px;padding:3px 10px;border-bottom-left-radius:9px;
+  background:#101c30;color:#5f7a99;border-left:1px solid var(--border);border-bottom:1px solid var(--border);
+  font-family:'Vazirmatn',sans-serif;letter-spacing:.4px;
+}
+.copy-btn{
+  position:absolute;top:7px;left:7px;z-index:3;
+  background:#12203a;border:1px solid var(--border);color:var(--muted);
+  font-family:'Vazirmatn',sans-serif;font-size:11px;padding:4px 11px;
+  border-radius:8px;cursor:pointer;transition:.16s;
+}
+.copy-btn:hover{background:#1a2c4a;color:var(--accent);border-color:rgba(0,212,255,.4)}
+
+.tk-c{color:#5f7a99;font-style:italic}
+.tk-s{color:#7ce38b}
+.tk-k{color:#c792ea}
+.tk-n{color:#f7a76c}
+
+.callout{
+  border-radius:12px;padding:14px 18px;margin:18px 0;
+  border-right:3px solid;font-size:14px;
+}
+.callout.tip{background:rgba(34,197,94,.07);border-color:var(--green)}
+.callout.warn{background:rgba(239,68,68,.07);border-color:var(--red)}
+.callout.note{background:rgba(0,212,255,.07);border-color:var(--accent)}
+.callout b{display:block;margin-bottom:5px;font-size:13.5px}
+.callout p:last-child{margin-bottom:0}
+
+.terminal{
+  background:#05080f;border:1px solid var(--border);border-radius:13px;
+  margin:18px 0;overflow:hidden;direction:ltr;text-align:left;
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+}
+.term-bar{display:flex;align-items:center;gap:7px;padding:9px 13px;background:#0b1220;border-bottom:1px solid var(--border)}
+.term-dot{width:11px;height:11px;border-radius:50%}
+.term-dot.r{background:#ff5f57}.term-dot.y{background:#febc2e}.term-dot.g{background:#28c840}
+.term-title{margin-left:auto;font-size:11px;color:#4f6a8c;font-family:'Vazirmatn',sans-serif}
+.term-body{padding:13px;max-height:340px;overflow-y:auto;line-height:1.75}
+.term-out{white-space:pre-wrap;color:#cfe6ff;margin-bottom:8px}
+.term-line{display:flex;gap:0;align-items:center}
+.term-prompt{color:#22c55e;white-space:pre;flex:0 0 auto}
+.term-input{
+  flex:1;background:transparent;border:0;outline:0;color:#e8eef8;
+  font:inherit;padding:0 0 0 6px;caret-color:#00d4ff;
+}
+.term-err{color:#ef4444}
+.term-ok{color:#22c55e}
+.term-cmd{color:#e8eef8}
+
+.btn{
+  font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  border-radius:11px;padding:10px 20px;border:1px solid var(--border);
+  background:#101a2e;color:var(--text);transition:.18s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn:hover{background:#17243c;border-color:#2a3d61}
+.btn.primary{background:linear-gradient(135deg,#00b4e0,#6d5cf6);border:0;color:#fff;
+  box-shadow:0 8px 26px rgba(0,150,255,.28)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent}
+.btn.ok{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:#5ee88a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.lesson-foot{
+  margin-top:44px;padding-top:24px;border-top:1px solid var(--border);
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+}
+.lesson-foot .spacer{flex:1}
+
+.quiz{margin-top:40px;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:24px}
+.quiz h3{margin-top:0;border:0;padding:0;font-size:19px}
+.quiz-q{margin-bottom:24px;padding-bottom:20px;border-bottom:1px dashed #1b2740}
+.quiz-q:last-of-type{border-bottom:0}
+.quiz-q p.qtext{font-weight:600;color:#fff;margin-bottom:12px;font-size:14.5px}
+.quiz-opt{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border:1px solid var(--border);border-radius:10px;margin-bottom:8px;
+  cursor:pointer;transition:.16s;font-size:13.5px;background:#0b1220;
+}
+.quiz-opt:hover{border-color:#2a3d61;background:#101a2e}
+.quiz-opt input{accent-color:var(--accent);cursor:pointer;flex:0 0 auto}
+.quiz-opt.correct{border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.1)}
+.quiz-opt.wrong{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1)}
+.quiz-why{font-size:12.5px;color:var(--muted);margin-top:9px;padding-right:14px;
+  border-right:2px solid var(--border)}
+.quiz-result{
+  margin-top:18px;padding:14px 18px;border-radius:11px;font-weight:600;
+  background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);color:var(--accent);
+}
+
+@media(max-width:920px){
+  #app{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;right:-290px;bottom:0;width:290px;transform:none;visibility:hidden;transition:right .28s ease,visibility 0s linear .28s}
+  .sidebar.open{right:0;visibility:visible;transition:right .28s ease;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+  .menu-btn{display:flex}
+  .content{padding:22px 16px 70px}
+  .topbar{padding:10px 14px}
+  h2.lesson-title{font-size:21px}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55;display:none}
+  .backdrop.show{display:block}
+}
+@media(max-width:360px){
+  .topbar{
+    display:grid;
+    grid-template-columns:38px minmax(0,1fr) auto;
+    gap:6px;
+    padding:8px 10px;
+  }
+  .topbar .menu-btn{grid-column:1;grid-row:1}
+  .topbar .crumb{grid-column:2;grid-row:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .site-home-link{grid-column:3;grid-row:1;max-width:100px;padding:5px 7px;font-size:10px}
+  .topbar .top-actions{grid-column:2 / span 2;grid-row:2;margin-right:0;gap:6px;min-width:0}
+  .topbar .top-actions .chip{font-size:10px;padding:4px 8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar" id="sidebar" aria-hidden="true" inert>
+    <div class="brand">
+      <div class="brand-logo">🐉</div>
+      <div>
+        <strong class="brand-title">کالی لینوکس و امنیت دفاعی</strong>
+        <span>فراسو · ۸ فصل · ۴۳ درس · شبیه‌ساز محلی</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="mini-progress"><i id="miniBar"></i></div>
+      <p id="miniText">۰٪ تکمیل شده</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="منو" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <a class="site-home-link" href="./index.html">بازگشت به فراسو ↗</a>
+      <div class="top-actions">
+        <span class="chip" id="chapChip">فصل ۱</span>
+        <span class="chip ok" id="doneChip">۰ درس</span>
+      </div>
+    </header>
+    <div class="course-notice" role="note"><h1 class="course-heading">کالی لینوکس و امنیت دفاعی</h1><p><strong>مرز تمرین:</strong> ترمینال این صفحه شبیه‌ساز مرورگری است؛ فرمان‌ها روی سیستم شما اجرا نمی‌شوند و هیچ ترافیک شبکه‌ای ارسال نمی‌شود. ارزیابی واقعی فقط با مجوز کتبی و در محدودهٔ مشخص مجاز است.</p></div>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="backdrop" id="backdrop"></div>
+
+<script>
+(function(){
+"use strict";
+
+const COURSE = [
+{
+  id:"ch1", icon:"🐉", title:"فصل ۱ — آشنایی با کالی لینوکس",
+  lessons:[
+    {
+      id:"1-1", title:"کالی لینوکس چیست؟",
+      body:`
+<h3>کالی لینوکس در یک نگاه</h3>
+<p><strong>Kali Linux</strong> یک توزیع لینوکسی مبتنی بر <strong>Debian</strong> است که توسط شرکت <strong>Offensive Security</strong> توسعه داده می‌شود. این توزیع به‌طور اختصاصی برای <strong>تست نفوذ (Penetration Testing)</strong>، <strong>فورنزیک دیجیتال</strong>، <strong>مهندسی معکوس</strong> و <strong>ارزیابی امنیت</strong> ساخته شده است.</p>
+
+<h3>چه چیزی کالی را خاص می‌کند؟</h3>
+<ul>
+  <li><strong>بیش از ۶۰۰ ابزار</strong> از پیش نصب‌شده و آماده استفاده (ابزارهای شبکه، تحلیل ترافیک، فورنزیک و ممیزی امنیتی)</li>
+  <li>مخزن نرم‌افزاری مخصوص <code class="inline">kali-rolling</code> با به‌روزرسانی‌های سریع</li>
+  <li>پشتیبانی از معماری‌های <code class="inline">x86_64</code>، <code class="inline">arm64</code>، <code class="inline">armhf</code> و حتی رایانه‌های تک‌برداری مثل Raspberry Pi</li>
+  <li>پشتیبانی بومی از <strong>WSL</strong> ویندوز، داکر، و ماشین‌های مجازی</li>
+  <li>ابزار اختصاصی <strong>Kali Undercover</strong> برای تغییر ظاهر به شبیه ویندوز</li>
+</ul>
+
+<h3>تفاوت کالی با اوبونتو</h3>
+<p>اوبونتو یک توزیع «همه‌کاره» برای دسکتاپ و سرور است؛ کالی یک «جعبه‌ابزار تخصصی امنیتی». در کالی، بخش عمده ابزارها از پیش نصب‌اند، مخازن خاص خودش را دارد، کاربر پیش‌فرض <code class="inline">kali</code> با رمز <code class="inline">kali</code> است و سیاست‌های امنیتی مثل غیرفعال‌بودن سرویس‌های غیرضروری اعمال شده است.</p>
+
+<div class="callout warn">
+  <b>⚠️ هشدار اخلاقی و قانونی</b>
+  <p>تمام ابزارهای این دوره فقط برای <strong>آزمایشگاه‌های شخصی، ماشین‌های مجازی خودتان، و سیستم‌هایی که مجوز کتبی دارید</strong> استفاده کنید. تست نفوذ بدون مجوز در ایران و اکثر کشورها <strong>جرم کیفری</strong> است. در فصل ۸ به‌طور کامل درباره قوانین صحبت می‌کنیم.</p>
+</div>
+
+<div class="callout note">
+  <b>💡 چرا کالی؟</b>
+  <p>کالی به شما یاد می‌دهد دنیای امنیت از چه ابزارهایی تشکیل شده. اما یادتان باشد: <strong>ابزار بدون دانش، خطرناک است</strong>. در این دوره ابتدا پایه‌های لینوکس را محکم می‌کنیم، بعد به سراغ ابزارها می‌رویم.</p>
+</div>
+`
+    },
+    {
+      id:"1-2", title:"نسخه‌ها و روش‌های نصب",
+      body:`
+<h3>انواع نسخه‌های کالی</h3>
+<ul>
+  <li><strong>Installer</strong> — نسخه استاندارد برای نصب روی سیستم (حدود ۴ گیگابایت)</li>
+  <li><strong>Live</strong> — اجرای مستقیم از USB بدون نصب؛ تغییرات ذخیره نمی‌شوند مگر با <em>persistence</em></li>
+  <li><strong>NetInstaller</strong> — نصب حداقلی + دانلود بسته‌ها از اینترنت</li>
+  <li><strong>Everything</strong> — همه ابزارها؛ حجم بسیار زیاد</li>
+  <li><strong>Kali Linux WSL</strong> — برای ویندوز ۱۰/۱۱</li>
+  <li><strong>Kali ARM</strong> — برای Raspberry Pi و دستگاه‌های ARM</li>
+  <li><strong>Kali Docker</strong> — ایمیج کانتینری برای CI/CD و تست‌های سریع</li>
+</ul>
+
+<h3>روش ۱: ماشین مجازی (توصیه‌شده برای شروع)</h3>
+<p>مزیت اصلی: هر خرابکاری که بکنید، فقط کافیست snapshot را برگردانید. مراحل:</p>
+<ol>
+  <li>نرم‌افزار <strong>VirtualBox</strong> یا <strong>VMware Workstation</strong> را نصب کنید.</li>
+  <li>فایل ISO کالی را از <code class="inline">kali.org/get-kali</code> دانلود کنید.</li>
+  <li>یک VM جدید بسازید: حداقل <strong>۴ گیگابایت RAM</strong> و <strong>۴۰ گیگابایت دیسک</strong>.</li>
+  <li>ISO را به درایو نوری مجازی متصل کنید و بوت بزنید.</li>
+  <li>گزینه <strong>Graphical install</strong> را انتخاب کنید.</li>
+</ol>
+
+<div class="callout tip">
+  <b>✅ نکته حرفه‌ای</b>
+  <p>بعد از نصب در VirtualBox، بسته <code class="inline">virtualbox-guest-x11</code> را نصب کنید تا رزولوشن و کلیپ‌بورد درست کار کند:</p>
+</div>
+
+<pre data-lang="bash">sudo apt update
+sudo apt install -y virtualbox-guest-x11
+sudo reboot</pre>
+
+<h3>روش ۲: نصب روی سخت‌افزار واقعی (Bare Metal)</h3>
+<p>برای تست‌های وای‌فای (که نیاز به کارت شبکه فیزیکی دارند) یا تست‌های عملکردی، نصب فیزیکی بهتر است. یک USB با نرم‌افزار <strong>Rufus</strong> یا <strong>balenaEtcher</strong> بسازید و از آن بوت کنید.</p>
+
+<h3>روش ۳: WSL در ویندوز</h3>
+<pre data-lang="powershell">wsl --install -d kali-linux</pre>
+<p>پس از نصب، کاربر و رمز عبور را تعیین کنید. برای اجرای ابزارهای گرافیکی روی WSL به <strong>WSLg</strong> (ویندوز ۱۱) نیاز دارید.</p>
+
+<h3>روش ۴: اجرا در داکر</h3>
+<pre data-lang="bash">docker pull kalilinux/kali-rolling
+docker run -it --name kali kalilinux/kali-rolling /bin/bash
+apt update && apt install -y kali-linux-headless</pre>
+
+<div class="callout warn">
+  <b>⚠️ ایمیج داکر خالی است</b>
+  <p>ایمیج پایه <code class="inline">kali-rolling</code> هیچ ابزاری ندارد! باید خودتان با <code class="inline">apt install</code> ابزارها را اضافه کنید.</p>
+</div>
+`
+    },
+    {
+      id:"1-3", title:"اولین ورود، محیط دسکتاپ و به‌روزرسانی",
+      body:`
+<h3>ورود به سیستم</h3>
+<p>در نسخه‌های جدید کالی، نام کاربری پیش‌فرض <code class="inline">kali</code> و رمز عبور <code class="inline">kali</code> است. در نسخه‌های قدیمی‌تر کاربر <code class="inline">root</code> با رمز <code class="inline">toor</code> بود.</p>
+
+<h3>محیط دسکتاپ XFCE</h3>
+<p>کالی به‌صورت پیش‌فرض از <strong>XFCE</strong> استفاده می‌کند — سبک، سریع و مناسب ماشین مجازی. در گوشه بالا-چپ منوی <em>Applications</em> قرار دارد که ابزارها در دسته‌های زیر مرتب شده‌اند:</p>
+<ul>
+  <li><strong>01 - Information Gathering</strong> — جمع‌آوری اطلاعات</li>
+  <li><strong>02 - Vulnerability Analysis</strong> — تحلیل آسیب‌پذیری</li>
+  <li><strong>03 - Web Application Analysis</strong> — تحلیل وب</li>
+  <li><strong>04 - Database Assessment</strong> — ارزیابی پایگاه‌داده</li>
+  <li><strong>05 - Password Security</strong> — امنیت و ممیزی رمز عبور</li>
+  <li><strong>06 - Wireless Security</strong> — امنیت شبکهٔ بی‌سیم</li>
+  <li><strong>07 - Reverse Engineering</strong> — مهندسی معکوس</li>
+  <li><strong>08 - Vulnerability Assessment</strong> — ارزیابی آسیب‌پذیری</li>
+  <li><strong>09 - Sniffing &amp; Spoofing</strong> — شنود و جعل</li>
+  <li><strong>10 - Incident Review</strong> — بررسی رخداد و بازیابی</li>
+  <li><strong>11 - Forensics</strong> — فورنزیک</li>
+  <li><strong>12 - Reporting Tools</strong> — گزارش‌گیری</li>
+  <li><strong>13 - Social Engineering</strong> — مهندسی اجتماعی</li>
+</ul>
+
+<h3>باز کردن ترمینال</h3>
+<p>ترمینال مهم‌ترین ابزار شماست. از منو یا با کلیدهای میانبر:</p>
+<ul>
+  <li><code class="inline">Ctrl + Alt + T</code> — باز کردن ترمینال (در XFCE کالی تنظیم شده)</li>
+  <li><code class="inline">Ctrl + Shift + C</code> — کپی از ترمینال</li>
+  <li><code class="inline">Ctrl + Shift + V</code> — چسباندن در ترمینال</li>
+</ul>
+
+<h3>اولین کار: به‌روزرسانی کامل</h3>
+<p>بعد از نصب، همیشه سیستم را به‌روز کنید:</p>
+
+<pre data-lang="bash">sudo apt update
+sudo apt full-upgrade -y
+sudo apt autoremove -y
+sudo apt autoclean</pre>
+
+<p>مخزن‌های کالی در فایل زیر قرار دارند:</p>
+<pre data-lang="bash">cat /etc/apt/sources.list</pre>
+
+<div class="callout note">
+  <b>📌 تفاوت update و upgrade</b>
+  <p><code class="inline">apt update</code> فقط لیست بسته‌ها را از مخزن می‌گیرد و هیچ چیزی نصب نمی‌کند. <code class="inline">apt upgrade</code> بسته‌های نصب‌شده را به‌روز می‌کند. <code class="inline">full-upgrade</code> اجازه می‌دهد بسته‌های وابسته هم حذف/نصب شوند — برای کالی مناسب‌تر است.</p>
+</div>
+
+<h3>تنظیم منطقه زمانی و زبان</h3>
+<pre data-lang="bash">sudo timedatectl set-timezone Asia/Tehran
+sudo dpkg-reconfigure locales</pre>
+`
+    },
+    {
+      id:"1-4", title:"ساختار فایل‌سیستم لینوکس (FHS)",
+      body:`
+<h3>فلسفه: «همه‌چیز یک فایل است»</h3>
+<p>در لینوکس، حتی دستگاه‌های سخت‌افزاری هم به‌صورت فایل نمایش داده می‌شوند. کل سیستم از یک درخت واحد شروع می‌شود که ریشه آن <code class="inline">/</code> است.</p>
+
+<h3>دایرکتوری‌های مهم</h3>
+<ul>
+  <li><code class="inline">/</code> — ریشه کل فایل‌سیستم</li>
+  <li><code class="inline">/bin</code> و <code class="inline">/usr/bin</code> — دستورات پایه کاربران</li>
+  <li><code class="inline">/sbin</code> و <code class="inline">/usr/sbin</code> — دستورات مدیریتی سیستم</li>
+  <li><code class="inline">/etc</code> — فایل‌های پیکربندی (مثل <code class="inline">/etc/passwd</code>، <code class="inline">/etc/hosts</code>)</li>
+  <li><code class="inline">/home</code> — پوشه شخصی کاربران؛ پوشه شما <code class="inline">/home/kali</code></li>
+  <li><code class="inline">/root</code> — پوشه شخصی کاربر root</li>
+  <li><code class="inline">/var</code> — داده‌های متغیر مثل لاگ‌ها (<code class="inline">/var/log</code>)</li>
+  <li><code class="inline">/tmp</code> — فایل‌های موقت؛ با هر ری‌استارت پاک می‌شود</li>
+  <li><code class="inline">/opt</code> — نرم‌افزارهای اختیاری و شخص ثالث</li>
+  <li><code class="inline">/dev</code> — فایل‌های دستگاه‌ها (مثل <code class="inline">/dev/sda</code>)</li>
+  <li><code class="inline">/proc</code> — فایل‌سیستم مجازی اطلاعات پروسه‌ها و کرنل</li>
+  <li><code class="inline">/mnt</code> و <code class="inline">/media</code> — نقاط اتصال درایوها</li>
+  <li><code class="inline">/usr/share</code> — منابع مشترک؛ ابزارهای کالی اینجا هستند</li>
+</ul>
+
+<h3>مسیر مطلق و مسیر نسبی</h3>
+<p><strong>مسیر مطلق</strong> همیشه با <code class="inline">/</code> شروع می‌شود: <code class="inline">/home/kali/Documents</code></p>
+<p><strong>مسیر نسبی</strong> از پوشه فعلی محاسبه می‌شود: <code class="inline">Documents</code> یا <code class="inline">../Desktop</code></p>
+
+<h3>نمادهای ویژه مسیر</h3>
+<ul>
+  <li><code class="inline">.</code> — پوشه فعلی</li>
+  <li><code class="inline">..</code> — پوشه والد (یک سطح بالاتر)</li>
+  <li><code class="inline">~</code> — پوشه خانه کاربر فعلی</li>
+  <li><code class="inline">-</code> — پوشه قبلی (برای <code class="inline">cd -</code>)</li>
+</ul>
+
+<h3>ابزارهای کالی کجا هستند؟</h3>
+<p>بیشتر ابزارها در <code class="inline">/usr/bin</code> و اسکریپت‌های کمکی در <code class="inline">/usr/share</code> قرار دارند:</p>
+<pre data-lang="bash">ls /usr/share | head -30
+ls /usr/share/nmap/scripts | head -20</pre>
+
+<div class="callout tip">
+  <b>💡 ترفند</b>
+  <p>با دستور <code class="inline">which nmap</code> می‌بینید فایل اجرایی کجاست و با <code class="inline">dpkg -L nmap</code> می‌بینید بسته nmap تمام فایل‌هایش را کجا ریخته است.</p>
+</div>
+`,
+      terminal:true
+    },
+    {
+      id:"1-5", title:"ترمینال، شل و میانبرهای حیاتی",
+      body:`
+<h3>شل (Shell) چیست؟</h3>
+<p>شل یک برنامه مترجم است که دستورات متنی شما را به سیستم‌عامل می‌رساند. کالی به‌صورت پیش‌فرض از <strong>Bash</strong> استفاده می‌کند (و Zsh هم نصب است).</p>
+<pre data-lang="bash">echo $SHELL
+echo $0
+cat /etc/shells</pre>
+
+<h3>ساختار Prompt</h3>
+<p>چیزی که در ابتدای خط ترمینال می‌بینید:</p>
+<pre data-lang="bash">┌──(kali㉿kali)-[~]
+└─$</pre>
+<ul>
+  <li><code class="inline">kali</code> اول — نام کاربر</li>
+  <li><code class="inline">㉿kali</code> — نام میزبان (hostname)</li>
+  <li><code class="inline">[~]</code> — پوشه فعلی</li>
+  <li><code class="inline">$</code> — کاربر عادی؛ <code class="inline">#</code> یعنی root</li>
+</ul>
+
+<h3>میانبرهای کلیدی که باید حفظ باشید</h3>
+<ul>
+  <li><code class="inline">Tab</code> — تکمیل خودکار نام فایل/دستور (دو بار Tab = نمایش همه گزینه‌ها)</li>
+  <li><code class="inline">Ctrl + C</code> — توقف اجرای دستور فعلی</li>
+  <li><code class="inline">Ctrl + D</code> — خروج از شل (EOF)</li>
+  <li><code class="inline">Ctrl + L</code> — پاک‌کردن صفحه (مثل clear)</li>
+  <li><code class="inline">Ctrl + A</code> — رفتن به ابتدای خط</li>
+  <li><code class="inline">Ctrl + E</code> — رفتن به انتهای خط</li>
+  <li><code class="inline">Ctrl + U</code> — پاک‌کردن از مکان‌نما تا ابتدای خط</li>
+  <li><code class="inline">Ctrl + K</code> — پاک‌کردن از مکان‌نما تا انتهای خط</li>
+  <li><code class="inline">Ctrl + R</code> — جست‌وجوی معکوس در تاریخچه دستورات</li>
+  <li><code class="inline">↑ / ↓</code> — مرور دستورات قبلی</li>
+  <li><code class="inline">!!</code> — اجرای مجدد آخرین دستور</li>
+  <li><code class="inline">!$</code> — آخرین آرگومان دستور قبلی</li>
+</ul>
+
+<h3>تاریخچه دستورات</h3>
+<pre data-lang="bash">history
+history | tail -20
+history -c        # پاک کردن تاریخچه نشست فعلی</pre>
+<p>تاریخچه در فایل <code class="inline">~/.bash_history</code> ذخیره می‌شود.</p>
+
+<h3>صفحه راهنما (man)</h3>
+<pre data-lang="bash">man ls
+man 5 passwd     # بخش ۵ = فرمت فایل‌ها
+man 1 passwd     # بخش ۱ = دستورات کاربری
+man -k password  # جست‌وجو در توضیحات</pre>
+<p>درون <code class="inline">man</code>: کلید <code class="inline">/</code> برای جست‌وجو، <code class="inline">n</code> برای نتیجه بعدی، <code class="inline">q</code> برای خروج.</p>
+
+<div class="callout note">
+  <b>📌 سطوح man</b>
+  <p>۱: دستورات کاربر &nbsp;|&nbsp; ۲: فراخوانی سیستم &nbsp;|&nbsp; ۳: توابع کتابخانه &nbsp;|&nbsp; ۵: فرمت فایل‌ها &nbsp;|&nbsp; ۸: دستورات مدیریتی</p>
+</div>
+
+<p>همیشه وقتی دستوری را نمی‌شناسید، اول <code class="inline">man</code> و بعد <code class="inline">--help</code> را امتحان کنید:</p>
+<pre data-lang="bash">nmap --help
+ls --help</pre>
+`,
+      terminal:true
+    }
+  ],
+  quiz:[
+    { q:"کالی لینوکس بر پایه کدام توزیع ساخته شده است؟",
+      opts:["Arch Linux","Debian","Fedora","Red Hat"], a:1,
+      why:"کالی لینوکس یک توزیع مبتنی بر Debian است و از سیستم بسته‌بندی apt استفاده می‌کند." },
+    { q:"کدام دستور فقط لیست بسته‌ها را از مخازن به‌روز می‌کند و چیزی نصب نمی‌کند؟",
+      opts:["apt upgrade","apt install","apt update","apt full-upgrade"], a:2,
+      why:"apt update فهرست بسته‌های موجود در مخازن را تازه می‌کند؛ برای ارتقای بسته‌ها باید apt upgrade یا full-upgrade بزنید." },
+    { q:"پوشه /etc برای چه چیزی است؟",
+      opts:["فایل‌های موقت","پیکربندی سیستم","پوشه شخصی کاربران","دستگاه‌های سخت‌افزاری"], a:1,
+      why:"/etc محل نگهداری فایل‌های پیکربندی سیستم و سرویس‌هاست، مثل /etc/passwd و /etc/hosts." },
+    { q:"کدام کلید در ترمینال اجرای دستور فعلی را متوقف می‌کند؟",
+      opts:["Ctrl + D","Ctrl + L","Ctrl + C","Ctrl + Z"], a:2,
+      why:"Ctrl+C سیگنال SIGINT می‌فرستد و اجرای دستور جاری را متوقف می‌کند." },
+    { q:"برای جست‌وجوی معکوس در تاریخچه دستورات کدام میانبر استفاده می‌شود؟",
+      opts:["Ctrl + R","Ctrl + A","Ctrl + U","Ctrl + K"], a:0,
+      why:"Ctrl+R امکان جست‌وجوی تعاملی در تاریخچه دستورات را می‌دهد." }
+  ]
+},
+{
+  id:"ch2", icon:"⌨️", title:"فصل ۲ — دستورات پایه لینوکس",
+  lessons:[
+    {
+      id:"2-1", title:"ناوبری: pwd، ls، cd",
+      body:`
+<h3>pwd — الان کجا هستم؟</h3>
+<p>مسیر مطلق پوشه فعلی را چاپ می‌کند.</p>
+<pre data-lang="bash">pwd
+# خروجی: /home/kali</pre>
+
+<h3>ls — فهرست کردن محتویات</h3>
+<pre data-lang="bash">ls                 # فهرست ساده
+ls -l              # فرمت طولانی (مجوزها، مالک، حجم، تاریخ)
+ls -a              # نمایش فایل‌های مخفی (شروع‌شونده با نقطه)
+ls -la             # ترکیب هر دو
+ls -lh             # حجم‌ها به صورت خوانا (K, M, G)
+ls -lt             # مرتب‌سازی بر اساس زمان تغییر (جدیدترین اول)
+ls -ltr            # مرتب‌سازی معکوس زمانی (قدیمی‌ترین اول) - پرکاربرد
+ls -R              # بازگشتی (زیرپوشه‌ها هم)
+ls -d */           # فقط پوشه‌ها
+ls /etc/apt        # فهرست پوشه دیگر</pre>
+
+<h3>cd — تغییر پوشه</h3>
+<pre data-lang="bash">cd /etc            # رفتن به مسیر مطلق
+cd Documents       # رفتن به زیرپوشه نسبی
+cd ..              # یک سطح بالاتر
+cd ../..           # دو سطح بالاتر
+cd ~               # پوشه خانه
+cd                 # همان cd ~
+cd -               # برگشت به پوشه قبلی
+cd /tmp && pwd     # زنجیره دستورات</pre>
+
+<div class="callout tip">
+  <b>💡 نکته</b>
+  <p>اگر مسیر شامل فاصله است، آن را در کوتیشن بگذارید یا با بک‌اسلش escape کنید: <code class="inline">cd "My Folder"</code> یا <code class="inline">cd My\\ Folder</code></p>
+</div>
+
+<h3>tree — نمایش درختی</h3>
+<pre data-lang="bash">sudo apt install -y tree
+tree -L 2 ~        # تا عمق ۲ سطح
+tree -d            # فقط پوشه‌ها</pre>
+`,
+      terminal:true
+    },
+    {
+      id:"2-2", title:"ساخت و حذف: mkdir، touch، cp، mv، rm",
+      body:`
+<h3>mkdir — ساخت پوشه</h3>
+<pre data-lang="bash">mkdir projects
+mkdir -p projects/web/assets     # ساخت مسیرهای تودرتو
+mkdir -p test/{a,b,c}            # ساخت چند پوشه با brace expansion
+mkdir -m 700 secret              # با تعیین مجوز</pre>
+
+<h3>touch — ساخت فایل خالی یا تغییر زمان</h3>
+<pre data-lang="bash">touch notes.txt
+touch file1.txt file2.txt file3.txt
+touch -a notes.txt      # فقط زمان دسترسی را عوض کن</pre>
+
+<h3>cp — کپی</h3>
+<pre data-lang="bash">cp file.txt backup.txt          # کپی فایل
+cp file.txt /tmp/               # کپی به پوشه دیگر
+cp -r folder/ folder_copy/      # کپی بازگشتی پوشه
+cp -a folder/ backup/           # کپی با حفظ تمام ویژگی‌ها (آرشیو)
+cp -v file.txt new.txt          # نمایش عملیات
+cp -i file.txt existing.txt     # پرسش قبل از بازنویسی</pre>
+
+<h3>mv — انتقال یا تغییر نام</h3>
+<pre data-lang="bash">mv old.txt new.txt              # تغییر نام
+mv file.txt /tmp/               # انتقال به پوشه دیگر
+mv folder1 folder2              # انتقال پوشه</pre>
+
+<h3>rm — حذف</h3>
+<pre data-lang="bash">rm file.txt                     # حذف فایل
+rm -i file.txt                  # با تأیید
+rm -ri folder/                  # حذف تعاملی؛ هر مورد را تأیید کنید
+rmdir empty_folder              # فقط پوشه خالی</pre>
+
+<div class="callout warn">
+  <b>⚠️ حذف بازگشتی نیازمند دقت است</b>
+  <p>عملیات حذف می‌تواند غیرقابل‌بازگشت باشد. از حذف اجباری و بی‌صدا دوری کنید؛ پیش از هر تغییر، مسیر را بررسی و نسخهٔ پشتیبان را تأیید کنید.</p>
+</div>
+
+<h3>ln — لینک</h3>
+<pre data-lang="bash">ln file.txt hardlink.txt        # لینک سخت
+ln -s /opt/tools tool-link      # لینک نمادین (سیمبلیک)</pre>
+<p>لینک سخت: همان inode، اگر اصل پاک شود داده باقی می‌ماند. لینک نمادین: مثل شورتکات ویندوز، اگر اصل برود لینک شکسته می‌شود.</p>
+`,
+      terminal:true
+    },
+    {
+      id:"2-3", title:"خواندن فایل‌ها: cat، less، head، tail",
+      body:`
+<h3>cat — نمایش کل فایل</h3>
+<pre data-lang="bash">cat notes.txt
+cat -n notes.txt          # با شماره خط
+cat -A notes.txt          # نمایش کاراکترهای غیرقابل چاپ
+cat file1 file2           # چسباندن دو فایل</pre>
+
+<h3>less — صفحه‌بندی (بهتر از more)</h3>
+<pre data-lang="bash">less /var/log/syslog</pre>
+<p>کلیدها: <code class="inline">Space</code> صفحه بعد، <code class="inline">b</code> صفحه قبل، <code class="inline">/</code> جست‌وجو، <code class="inline">n</code> نتیجه بعدی، <code class="inline">g</code> ابتدا، <code class="inline">G</code> انتها، <code class="inline">q</code> خروج.</p>
+
+<h3>head و tail — ابتدا و انتهای فایل</h3>
+<pre data-lang="bash">head -n 20 file.txt      # ۲۰ خط اول
+head -n -5 file.txt      # همه به‌جز ۵ خط آخر
+tail -n 50 file.txt      # ۵۰ خط آخر
+tail -f /var/log/syslog  # دنبال‌کردن زنده لاگ
+tail -F /var/log/syslog  # مثل -f ولی مقاوم به چرخش لاگ</pre>
+
+<div class="callout tip">
+  <b>💡 tail -f</b>
+  <p>وقتی دارید یک سرویس را تست می‌کنید، <code class="inline">tail -f /var/log/... </code> در یک ترمینال باز بگذارید و در ترمینال دیگر کار کنید.</p>
+</div>
+
+<h3>wc — شمارش</h3>
+<pre data-lang="bash">wc -l file.txt           # تعداد خطوط
+wc -w file.txt           # تعداد کلمات
+wc -c file.txt           # تعداد بایت‌ها
+wc -l /etc/passwd        # چند کاربر داریم؟</pre>
+
+<h3>file و stat — شناسایی فایل</h3>
+<pre data-lang="bash">file /bin/ls             # نوع فایل
+file image.png
+stat notes.txt           # اطلاعات کامل متادیتا</pre>
+
+<h3>diff — مقایسه دو فایل</h3>
+<pre data-lang="bash">diff file1.txt file2.txt
+diff -u file1.txt file2.txt      # فرمت unified
+sdiff file1.txt file2.txt        # کنار هم</pre>
+`,
+      terminal:true
+    },
+    {
+      id:"2-4", title:"جست‌وجو: find، grep، which",
+      body:`
+<h3>find — جست‌وجوی قدرتمند فایل</h3>
+<pre data-lang="bash">find /home/kali -name "*.txt"
+find . -iname "*.TXT"                  # حساس نبودن به بزرگی/کوچکی
+find /etc -type f -name "*.conf"
+find /var -type d -name "log"
+find . -type f -size +10M              # بزرگ‌تر از ۱۰ مگابایت
+find . -mtime -7                        # تغییر یافته در ۷ روز اخیر
+find . -perm -4000 -type f              # فایل‌های SUID (مهم در امنیت)
+find . -maxdepth 2 -name "*.py"
+find . -name "*.tmp" -print             # فقط فهرست کن؛ حذف را جداگانه بررسی کن
+find . -name "*.log" -print             # فقط فهرست کن و بازبینی کن
+find . -name "*.py" -print0 | xargs -0 wc -l</pre>
+
+<div class="callout note">
+  <b>📌 پرکاربردترین گزینه‌ها</b>
+  <p><code class="inline">-name</code> نام، <code class="inline">-type</code> نوع (f/d/l)، <code class="inline">-size</code> حجم، <code class="inline">-mtime</code> زمان تغییر، <code class="inline">-user</code> مالک، <code class="inline">-perm</code> مجوز.</p>
+</div>
+
+<h3>grep — جست‌وجوی متن</h3>
+<pre data-lang="bash">grep "root" /etc/passwd
+grep -i "error" /var/log/syslog      # حساس نبودن به بزرگ/کوچکی
+grep -r "password" /etc/             # بازگشتی در پوشه
+grep -rn "TODO" ./src/               # بازگشتی + شماره خط
+grep -v "comment" file.txt           # معکوس
+grep -c "http" access.log            # تعداد خطوط مطابق
+grep -E "error|warn|fail" app.log    # عبارت باقاعده
+grep -A 3 -B 1 "ERROR" app.log       # ۳ خط بعد، ۱ خط قبل
+grep -l "pattern" *.txt              # فقط نام فایل‌ها</pre>
+
+<h3>locate — جست‌وجوی سریع از پایگاه داده</h3>
+<pre data-lang="bash">sudo apt install -y mlocate
+sudo updatedb
+locate nmap.conf</pre>
+
+<h3>which، whereis، type</h3>
+<pre data-lang="bash">which python3          # مسیر فایل اجرایی
+whereis nmap           # اجرایی + man + سورس
+type cd                # آیا دستور داخلی شل است؟
+type -a python3        # همه مکان‌ها</pre>
+
+<h3>xargs — تبدیل ورودی به آرگومان</h3>
+<pre data-lang="bash">find . -name "*.txt" -print0 | xargs -0 wc -l
+find . -name "*.log" -print             # فقط فهرست کن و بازبینی کن
+`,
+      terminal:true
+    },
+    {
+      id:"2-5", title:"لوله‌ها، تغییرمسیر و زنجیره دستورات",
+      body:`
+<h3>سه جریان استاندارد</h3>
+<ul>
+  <li><strong>stdin (0)</strong> — ورودی استاندارد</li>
+  <li><strong>stdout (1)</strong> — خروجی استاندارد</li>
+  <li><strong>stderr (2)</strong> — خطای استاندارد</li>
+</ul>
+
+<h3>تغییرمسیر (Redirection)</h3>
+<pre data-lang="bash">echo "سلام" > file.txt          # بازنویسی فایل
+echo "خط دوم" >> file.txt       # افزودن به انتهای فایل
+cat < file.txt                  # ورودی از فایل
+ls /nonexistent 2> err.log      # فقط خطاها به فایل
+ls /etc > out.log 2>&1          # خروجی و خطا هر دو به یک فایل
+ls /etc &> all.log              # معادل کوتاه‌تر در bash
+command > /dev/null 2>&1        # دور ریختن همه خروجی‌ها</pre>
+
+<h3>لوله (Pipe)</h3>
+<p>خروجی یک دستور را به ورودی دستور بعدی می‌دهد:</p>
+<pre data-lang="bash">ls -l | wc -l                        # تعداد فایل‌ها
+cat /etc/passwd | grep bash          # کاربران با شل bash
+ps aux | grep ssh                    # پروسه‌های ssh
+history | tail -20 | grep sudo
+cat access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head</pre>
+
+<h3>tee — هم نمایش بده هم ذخیره کن</h3>
+<pre data-lang="bash">ls -l | tee listing.txt
+ls -l | tee -a listing.txt      # افزودن به فایل</pre>
+
+<h3>زنجیره دستورات</h3>
+<pre data-lang="bash">cd /tmp && ls            # فقط اگر اولی موفق شد
+cd /nonexistent || echo "خطا"   # اگر اولی شکست خورد
+mkdir newdir ; cd newdir        # بدون توجه به نتیجه قبلی</pre>
+
+<h3>تاریخچه، جایگزینی و بسط</h3>
+<pre data-lang="bash">echo {a,b,c}              # a b c
+echo file{1..5}.txt       # file1.txt ... file5.txt
+echo $HOME                # مقدار متغیر محیطی
+echo $(( 5 * 3 ))         # محاسبه حسابی
+VAR="سلام"; echo "$VAR"   # تعریف و استفاده از متغیر</pre>
+
+<div class="callout tip">
+  <b>💡 کوتیشن‌ها</b>
+  <p><code class="inline">'...'</code> هیچ بسطی انجام نمی‌دهد. <code class="inline">"..."</code> متغیرها را بسط می‌دهد. <code class="inline">$(...)</code> خروجی یک دستور را جایگزین می‌کند.</p>
+</div>
+`,
+      terminal:true
+    },
+    {
+      id:"2-6", title:"راهنما، alias و شخصی‌سازی شل",
+      body:`
+<h3>دسترسی به راهنما</h3>
+<pre data-lang="bash">man nmap                 # صفحه راهنما
+nmap --help              # راهنمای سریع
+info coreutils           # مستندات GNU
+apropos "network scan"   # جست‌وجو در توضیحات man
+whatis nmap              # توضیح یک‌خطی</pre>
+
+<h3>alias — میان‌بر سفارشی</h3>
+<pre data-lang="bash">alias ll='ls -la'
+alias ..='cd ..'
+alias update='sudo apt update && sudo apt full-upgrade -y'
+alias ports='ss -tulpn'</pre>
+<p>برای دائمی‌شدن، آن‌ها را در <code class="inline">~/.bashrc</code> قرار دهید:</p>
+<pre data-lang="bash">echo "alias ll='ls -la'" >> ~/.bashrc
+source ~/.bashrc</pre>
+
+<h3>فایل‌های راه‌اندازی شل</h3>
+<ul>
+  <li><code class="inline">~/.bashrc</code> — برای شل تعاملی غیرلاگین (پرکاربردترین)</li>
+  <li><code class="inline">~/.bash_profile</code> یا <code class="inline">~/.profile</code> — برای شل لاگین</li>
+  <li><code class="inline">/etc/bash.bashrc</code> — سراسری برای همه کاربران</li>
+  <li><code class="inline">/etc/profile</code> — سراسری برای شل‌های لاگین</li>
+</ul>
+
+<h3>متغیرهای محیطی مهم</h3>
+<pre data-lang="bash">echo $PATH               # مسیرهای جست‌وجوی دستورات
+echo $HOME
+echo $USER
+echo $SHELL
+export EDITOR=vim        # تعیین ادیتور پیش‌فرض
+export PATH=$PATH:/opt/tools/bin</pre>
+
+<h3>سفارشی‌سازی Prompt</h3>
+<pre data-lang="bash">export PS1="\\[\\e[32m\\]\\u@\\h\\[\\e[0m\\]:\\[\\e[34m\\]\\w\\[\\e[0m\\]\\$ "</pre>
+
+<h3>برخی دستورات مفید دیگر</h3>
+<pre data-lang="bash">clear                    # پاک‌کردن صفحه
+reset                    # ریست کامل ترمینال
+date                     # تاریخ و ساعت
+cal                      # تقویم
+uptime                   # مدت روشن بودن سیستم
+free -h                  # وضعیت حافظه
+df -h                    # فضای دیسک
+du -sh folder/           # حجم یک پوشه
+uname -a                 # اطلاعات کرنل و سیستم
+hostname                 # نام سیستم
+whoami                   # کاربر فعلی
+id                       # شناسه کاربر و گروه‌ها</pre>
+`,
+      terminal:true
+    }
+  ],
+  quiz:[
+    { q:"کدام دستور فهرست فایل‌ها را به‌صورت طولانی و مرتب‌شده بر اساس زمان (قدیمی‌ترین اول) نشان می‌دهد؟",
+      opts:["ls -la","ls -ltr","ls -R","ls -d"], a:1,
+      why:"ls -ltr ترکیب l (طولانی)، t (مرتب‌سازی زمانی) و r (معکوس) است." },
+    { q:"برای ساخت مسیر تودرتوی a/b/c با یک دستور از کدام گزینه استفاده می‌کنیم؟",
+      opts:["mkdir a/b/c","mkdir -p a/b/c","mkdir -r a/b/c","touch a/b/c"], a:1,
+      why:"گزینه -p پوشه‌های والد را در صورت نبودن می‌سازد." },
+    { q:"کدام دستور فقط خطوطی را نشان می‌دهد که الگو را ندارند؟",
+      opts:["grep -c","grep -v","grep -i","grep -r"], a:1,
+      why:"grep -v معکوس عمل می‌کند و خطوط بدون تطابق را چاپ می‌کند." },
+    { q:"خروجی دستور ls /etc را چطور به فایل out.log می‌فرستیم بدون پاک‌شدن محتوای قبلی؟",
+      opts:["ls /etc > out.log","ls /etc >> out.log","ls /etc | out.log","ls /etc 2> out.log"], a:1,
+      why:"عملگر >> به انتهای فایل اضافه می‌کند، در حالی که > محتوای قبلی را پاک می‌کند." },
+    { q:"برای دنبال‌کردن زنده فایل لاگ کدام گزینه مناسب است؟",
+      opts:["cat -f","tail -f","head -f","less -f"], a:1,
+      why:"tail -f فایل را باز نگه می‌دارد و خطوط جدید را نمایش می‌دهد." }
+  ]
+},
+{
+  id:"ch3", icon:"📦", title:"فصل ۳ — متن، آرشیو، مجوزها و بسته‌ها",
+  lessons:[
+    {
+      id:"3-1", title:"پردازش متن: cut، sort، sed، awk",
+      body:`
+<h3>cut — برش ستون‌ها</h3>
+<pre data-lang="bash">cut -d ':' -f 1 /etc/passwd          # ستون اول با جداکننده :
+cut -d ':' -f 1,3,7 /etc/passwd      # ستون‌های ۱ و ۳ و ۷
+cut -c 1-10 file.txt                 # ۱۰ کاراکتر اول هر خط
+cut -d ' ' -f 2 access.log</pre>
+
+<h3>sort و uniq</h3>
+<pre data-lang="bash">sort file.txt                        # مرتب‌سازی الفبایی
+sort -n numbers.txt                  # عددی
+sort -r file.txt                     # نزولی
+sort -u file.txt                     # یکتا
+sort -k2 file.txt                    # بر اساس ستون دوم
+uniq -c sorted.txt                   # شمارش تکرارها
+uniq -d sorted.txt                   # فقط تکراری‌ها</pre>
+
+<p>الگوی بسیار پرکاربرد — ۱۰ مورد پرتکرار:</p>
+<pre data-lang="bash">cat access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -10</pre>
+
+<h3>tr — ترجمه یا حذف کاراکتر</h3>
+<pre data-lang="bash">echo "hello" | tr 'a-z' 'A-Z'        # HELLO
+echo "a b c" | tr -d ' '             # abc
+cat file.txt | tr -s '\\n'           # حذف خطوط خالی اضافه</pre>
+
+<h3>sed — ویرایشگر جریان</h3>
+<pre data-lang="bash">sed 's/old/new/' file.txt            # جایگزینی اولین مورد هر خط
+sed 's/old/new/g' file.txt           # همه موارد
+sed -i 's/old/new/g' file.txt        # تغییر درجا
+sed -n '5,10p' file.txt              # چاپ خطوط ۵ تا ۱۰
+sed '5d' file.txt                    # حذف خط ۵
+sed '/pattern/d' file.txt            # حذف خطوط شامل الگو
+sed -n '/error/,$p' file.txt         # از خط error تا آخر</pre>
+
+<h3>awk — زبان پردازش ستونی</h3>
+<pre data-lang="bash">awk '{print $1}' file.txt            # ستون اول
+awk '{print $1, $3}' file.txt        # ستون ۱ و ۳
+awk -F ':' '{print $1}' /etc/passwd  # با جداکننده سفارشی
+awk -F ':' '{print $1, $3}' /etc/passwd
+awk '{sum += $1} END {print sum}' numbers.txt
+awk 'NR==5' file.txt                 # خط پنجم
+awk '$3 > 100 {print}' data.txt      # شرط
+awk 'length($0) > 80 {print NR}' file.txt</pre>
+
+<div class="callout tip">
+  <b>💡 سه‌گانه طلایی</b>
+  <p><code class="inline">grep</code> برای فیلتر خطوط، <code class="inline">sed</code> برای تغییر متن، <code class="inline">awk</code> برای پردازش ستونی. ترکیب این سه با لوله، قدرت واقعی شل را نشان می‌دهد.</p>
+</div>
+`
+    },
+    {
+      id:"3-2", title:"آرشیو و فشرده‌سازی: tar، gzip، zip",
+      body:`
+<h3>tar — بسته‌بندی</h3>
+<pre data-lang="bash">tar -cvf archive.tar folder/            # ساخت آرشیو
+tar -xvf archive.tar                    # استخراج
+tar -tvf archive.tar                    # مشاهده محتویات بدون استخراج
+tar -czvf archive.tar.gz folder/        # ساخت + gzip
+tar -xzvf archive.tar.gz                # استخراج gzip
+tar -cjvf archive.tar.bz2 folder/       # bzip2
+tar -xJvf archive.tar.xz                # xz
+tar -czvf backup.tgz -C /home kali      # تغییر پوشه مبنا</pre>
+
+<div class="callout note">
+  <b>📌 حافظه‌سپاری</b>
+  <p><strong>c</strong>reate، e<strong>x</strong>tract، lis<strong>t</strong>، <strong>z</strong>gzip، <strong>j</strong>bzip2، <strong>J</strong>xz، <strong>v</strong>erbose، <strong>f</strong>ile.</p>
+</div>
+
+<h3>gzip و gunzip</h3>
+<pre data-lang="bash">gzip file.txt              # file.txt.gz (فایل اصلی حذف می‌شود)
+gzip -k file.txt           # با حفظ فایل اصلی
+gzip -d file.txt.gz        # استخراج
+gunzip file.txt.gz
+zcat file.txt.gz           # مشاهده بدون استخراج</pre>
+
+<h3>zip و unzip</h3>
+<pre data-lang="bash">zip -r archive.zip folder/
+unzip archive.zip
+unzip archive.zip -d /tmp/extract/
+unzip -l archive.zip        # لیست محتوا</pre>
+
+<h3>7z و rar</h3>
+<pre data-lang="bash">sudo apt install -y p7zip-full unrar
+7z a archive.7z folder/
+7z x archive.7z</pre>
+
+<h3>split و cat برای فایل‌های بزرگ</h3>
+<pre data-lang="bash">split -b 100M bigfile.iso part_
+cat part_* > bigfile.iso</pre>
+`
+    },
+    {
+      id:"3-3", title:"مجوزها: chmod، chown، umask، SUID",
+      body:`
+<h3>خواندن خروجی ls -l</h3>
+<pre data-lang="bash">-rwxr-xr--  1 kali kali  4096 Jan  1 12:00 script.sh</pre>
+<ul>
+  <li><strong>r (4)</strong> — خواندن</li>
+  <li><strong>w (2)</strong> — نوشتن</li>
+  <li><strong>x (1)</strong> — اجرا / ورود به پوشه</li>
+</ul>
+
+<h3>chmod — تغییر مجوز</h3>
+<pre data-lang="bash">chmod +x script.sh               # افزودن اجرا به همه
+chmod u+x script.sh              # فقط مالک
+chmod g-w file.txt               # حذف نوشتن از گروه
+chmod 755 script.sh              # rwxr-xr-x
+chmod 644 file.txt               # rw-r--r--
+chmod 600 private.key            # rw-------
+chmod 700 secrets/               # فقط مالک دسترسی دارد
+chmod -R 755 folder/             # بازگشتی</pre>
+
+<div class="callout note">
+  <b>📌 محاسبه عددی</b>
+  <p>rwx = 4+2+1 = 7 &nbsp;|&nbsp; r-x = 4+0+1 = 5 &nbsp;|&nbsp; r-- = 4. پس ۷۵۵ یعنی مالک همه‌کاره، گروه و دیگران فقط خواندن و اجرا.</p>
+</div>
+
+<h3>chown و chgrp</h3>
+<pre data-lang="bash">sudo chown kali file.txt
+sudo chown kali:kali file.txt
+sudo chown -R www-data:www-data /var/www
+sudo chgrp developers project/</pre>
+
+<h3>umask — مجوز پیش‌فرض فایل‌های جدید</h3>
+<pre data-lang="bash">umask              # معمولاً 0022
+umask 077          # فایل‌های جدید فقط برای خودم</pre>
+
+<h3>SUID، SGID و Sticky Bit</h3>
+<pre data-lang="bash">chmod u+s /usr/bin/program     # SUID
+chmod g+s shared_folder/       # SGID
+chmod +t /tmp                  # Sticky bit</pre>
+<p>در خروجی <code class="inline">ls -l</code>، SUID با <code class="inline">s</code> در جای x مالک دیده می‌شود (مثل <code class="inline">-rwsr-xr-x</code>).</p>
+
+<div class="callout warn">
+  <b>⚠️ نکته امنیتی</b>
+  <p>فایل‌های دارای SUID هنگام اجرا با دسترسی مالک (مثلاً root) اجرا می‌شوند. پیدا کردن آن‌ها یکی از اولین کارهای یک تست‌ر نفوذ است:</p>
+  <p><code class="inline">find / -perm -4000 -type f 2>/dev/null</code></p>
+</div>
+
+<h3>acl — کنترل دسترسی پیشرفته</h3>
+<pre data-lang="bash">setfacl -m u:ali:rw file.txt
+getfacl file.txt</pre>
+`
+    },
+    {
+      id:"3-4", title:"مدیریت بسته‌ها: apt، dpkg و مخازن",
+      body:`
+<h3>apt — مدیر بسته سطح بالا</h3>
+<pre data-lang="bash">sudo apt update                          # به‌روزرسانی فهرست
+sudo apt upgrade -y                      # ارتقا
+sudo apt full-upgrade -y                 # ارتقای کامل (کالی)
+sudo apt install nmap                    # نصب
+sudo apt install -y nmap curl git        # ابزارهای عمومی مدیریت و مشاهده
+sudo apt remove nmap                     # حذف (پیکربندی می‌ماند)
+sudo apt purge nmap                      # حذف کامل با پیکربندی
+sudo apt autoremove                      # حذف وابستگی‌های بی‌استفاده
+sudo apt search "port scanner"           # جست‌وجو
+apt show nmap                            # اطلاعات بسته
+apt list --installed | grep -i python    # بسته‌های نصب‌شده
+sudo apt clean                           # پاک‌کردن کش</pre>
+
+<h3>kali-tweaks — ابزار اختصاصی کالی</h3>
+<pre data-lang="bash">sudo apt install -y kali-tweaks
+sudo kali-tweaks</pre>
+<p>با این ابزار می‌توانید متا-بسته‌ها (kali-linux-default، kali-linux-large، kali-linux-everything) را نصب کنید.</p>
+
+<h3>dpkg — مدیر بسته سطح پایین</h3>
+<pre data-lang="bash">sudo dpkg -i package.deb                 # نصب فایل deb
+sudo apt install -f                      # رفع وابستگی‌های ناقص
+dpkg -l                                  # همه بسته‌های نصب‌شده
+dpkg -l | grep nmap
+dpkg -L nmap                             # فایل‌های نصب‌شده توسط بسته
+dpkg -S /usr/bin/nmap                    # کدام بسته این فایل را نصب کرده
+dpkg -s nmap                             # وضعیت بسته</pre>
+
+<h3>مخازن APT</h3>
+<pre data-lang="bash">cat /etc/apt/sources.list
+ls /etc/apt/sources.list.d/</pre>
+<p>در کالی مدرن، مخزن اصلی معمولاً به این شکل است:</p>
+<pre data-lang="bash">deb https://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware</pre>
+
+<h3>افزودن مخزن شخص ثالث (با کلید GPG)</h3>
+<pre data-lang="bash">wget -qO - https://example.com/key.asc | sudo gpg --dearmor -o /usr/share/keyrings/example.gpg
+echo "deb [signed-by=/usr/share/keyrings/example.gpg] https://example.com/repo stable main" | sudo tee /etc/apt/sources.list.d/example.list
+sudo apt update</pre>
+
+<div class="callout warn">
+  <b>⚠️ احتیاط</b>
+  <p>مخزن نامعتبر یا کلید ناشناس می‌تواند سیستم شما را آلوده کند. فقط از منابع رسمی و شناخته‌شده استفاده کنید.</p>
+</div>
+`
+    },
+    {
+      id:"3-5", title:"ادیتورها: nano و vim",
+      body:`
+<h3>nano — ساده و سریع</h3>
+<pre data-lang="bash">nano file.txt
+sudo nano /etc/hosts</pre>
+<p>کلیدهای میانبر پایین صفحه نمایش داده می‌شوند:</p>
+<ul>
+  <li><code class="inline">Ctrl + O</code> — ذخیره (بعد Enter)</li>
+  <li><code class="inline">Ctrl + X</code> — خروج</li>
+  <li><code class="inline">Ctrl + W</code> — جست‌وجو</li>
+  <li><code class="inline">Ctrl + K</code> — برش خط</li>
+  <li><code class="inline">Ctrl + U</code> — چسباندن</li>
+  <li><code class="inline">Alt + U</code> — واگرد (undo)</li>
+</ul>
+
+<h3>vim — قدرتمند اما نیازمند تمرین</h3>
+<pre data-lang="bash">vim file.txt</pre>
+
+<h4>حالت‌ها</h4>
+<ul>
+  <li><strong>Normal</strong> — حالت پیش‌فرض برای حرکت و دستور</li>
+  <li><strong>Insert</strong> — تایپ متن (با <code class="inline">i</code> وارد شوید)</li>
+  <li><strong>Visual</strong> — انتخاب متن (با <code class="inline">v</code>)</li>
+  <li><strong>Command-line</strong> — دستورات (با <code class="inline">:</code>)</li>
+</ul>
+
+<h4>دستورات حیاتی</h4>
+<pre data-lang="bash">:w          ذخیره
+:q          خروج
+:wq         ذخیره و خروج
+:q!         خروج بدون ذخیره
+i           ورود به حالت Insert
+Esc         برگشت به Normal
+dd          حذف خط
+yy          کپی خط
+p           چسباندن
+u           واگرد
+/search     جست‌وجو
+:noh        حذف هایلایت
+gg / G      ابتدا / انتهای فایل
+:set number شماره خطوط</pre>
+
+<div class="callout tip">
+  <b>💡 اگر گم شدید</b>
+  <p>کلید <code class="inline">Esc</code> را چند بار بزنید تا مطمئن شوید در حالت Normal هستید، بعد <code class="inline">:q!</code> بزنید تا بدون ذخیره خارج شوید.</p>
+</div>
+
+<h3>ادیتورهای دیگر</h3>
+<pre data-lang="bash">sudo apt install -y mousepad code
+mousepad file.txt        # گرافیکی سبک
+code file.txt            # VS Code</pre>
+`
+    }
+  ],
+  quiz:[
+    { q:"کدام دستور ستون اول فایل /etc/passwd را با جداکننده : چاپ می‌کند؟",
+      opts:["awk -F ':' '{print $1}' /etc/passwd","cut -f 1 /etc/passwd","sed -n '1p' /etc/passwd","grep ':' /etc/passwd"], a:0,
+      why:"awk با -F جداکننده را تعیین می‌کند و $1 ستون اول است." },
+    { q:"مجوز 750 یعنی چه؟",
+      opts:["rwxr-x---","rwxr--r--","rw-r-x---","rwx------"], a:0,
+      why:"7=r است rwx، 5=r-x، 0=---؛ پس rwxr-x--- می‌شود." },
+    { q:"برای ساخت آرشیو فشرده gzip از کدام گزینه tar استفاده می‌کنیم؟",
+      opts:["tar -xvf","tar -czvf","tar -tjvf","tar -r"], a:1,
+      why:"c ساخت، z فشرده‌سازی gzip، v نمایش، f نام فایل." },
+    { q:"کدام دستور بسته نصبی را همراه با فایل‌های پیکربندی‌اش حذف می‌کند؟",
+      opts:["apt remove","apt purge","apt autoremove","apt clean"], a:1,
+      why:"apt purge علاوه بر بسته، فایل‌های تنظیمات آن را هم پاک می‌کند." },
+    { q:"در vim چطور بدون ذخیره خارج می‌شویم؟",
+      opts:[":wq",":q!",":x",":w"], a:1,
+      why:":q! خروج اجباری بدون ذخیره تغییرات است." }
+  ]
+},
+{
+  id:"ch4", icon:"👤", title:"فصل ۴ — کاربران، پروسه‌ها و سرویس‌ها",
+  lessons:[
+    {
+      id:"4-1", title:"کاربران و گروه‌ها",
+      body:`
+<h3>شناسایی کاربر فعلی</h3>
+<pre data-lang="bash">whoami
+id
+id -u                # فقط UID
+groups
+who                  # کاربران لاگین‌شده
+w                    # جزئیات نشست‌ها
+last                 # تاریخچه ورود</pre>
+
+<h3>فایل‌های کلیدی</h3>
+<pre data-lang="bash">cat /etc/passwd
+# root:x:0:0:root:/root:/bin/bash
+# username:x:UID:GID:comment:home:shell</pre>
+
+<pre data-lang="bash">sudo cat /etc/shadow      # هش رمزها (فقط root)
+cat /etc/group            # گروه‌ها
+cat /etc/sudoers          # قوانین sudo</pre>
+
+<h3>مدیریت کاربران</h3>
+<pre data-lang="bash">sudo useradd -m -s /bin/bash ali         # ساخت کاربر با پوشه خانه
+sudo passwd ali                          # تعیین رمز
+sudo usermod -aG sudo ali                # افزودن به گروه sudo
+sudo usermod -aG docker,www-data ali
+sudo usermod -l newname oldname          # تغییر نام
+sudo userdel -r ali                      # حذف کاربر و پوشه خانه
+sudo groupadd developers
+sudo gpasswd -a ali developers
+sudo deluser ali developers</pre>
+
+<div class="callout note">
+  <b>📌 -aG در برابر -G</b>
+  <p>اگر فقط <code class="inline">-G</code> بزنید، کاربر از تمام گروه‌های قبلی حذف می‌شود و فقط در گروه جدید قرار می‌گیرد! همیشه از <code class="inline">-aG</code> (append) استفاده کنید.</p>
+</div>
+
+<h3>تغییر رمز عبور</h3>
+<pre data-lang="bash">passwd                       # تغییر رمز خود
+sudo passwd ali              # تغییر رمز کاربر دیگر
+sudo passwd -l ali           # قفل کردن حساب
+sudo passwd -u ali           # باز کردن قفل
+sudo chage -l ali            # سیاست انقضای رمز
+sudo chage -M 90 -W 7 ali    # انقضا ۹۰ روز، هشدار ۷ روز قبل</pre>
+
+<h3>گروه‌های مهم در کالی</h3>
+<ul>
+  <li><code class="inline">sudo</code> — اجازه استفاده از sudo</li>
+  <li><code class="inline">adm</code> — خواندن لاگ‌ها</li>
+  <li><code class="inline">www-data</code> — وب‌سرور</li>
+  <li><code class="inline">docker</code> — دسترسی به داکر (خطرناک — معادل root)</li>
+  <li><code class="inline">wireshark</code> — گرفتن بسته شبکه</li>
+</ul>
+`
+    },
+    {
+      id:"4-2", title:"sudo و su — مدیریت دسترسی",
+      body:`
+<h3>تفاوت su و sudo</h3>
+<ul>
+  <li><strong>su</strong> — تغییر کامل هویت به کاربر دیگر (نیاز به رمز کاربر مقصد)</li>
+  <li><strong>sudo</strong> — اجرای یک دستور با دسترسی کاربر دیگر (نیاز به رمز خودتان)</li>
+</ul>
+
+<pre data-lang="bash">su -                       # ورود به شل root
+su - ali                   # ورود به شل کاربر ali
+sudo whoami                # اجرای دستور با دسترسی root
+sudo -i                    # شل تعاملی root
+sudo -s
+sudo -u www-data whoami    # اجرا با کاربر دیگر</pre>
+
+<h3>فایل sudoers</h3>
+<p>هرگز مستقیماً ویرایش نکنید! از <strong>visudo</strong> استفاده کنید که قبل از ذخیره، سینتکس را بررسی می‌کند:</p>
+<pre data-lang="bash">sudo visudo</pre>
+
+<p>نمونه قوانین:</p>
+<pre data-lang="bash"># کاربر ali می‌تواند هر دستوری را اجرا کند
+ali ALL=(ALL:ALL) ALL
+
+# بدون پرسیدن رمز
+ali ALL=(ALL) NOPASSWD: ALL
+
+# فقط یک دستور خاص
+ali ALL=(root) /usr/bin/systemctl restart nginx
+
+# برای گروه
+%sudo ALL=(ALL:ALL) ALL</pre>
+
+<h3>ساختار فایل‌های sudoers.d</h3>
+<pre data-lang="bash">sudo nano /etc/sudoers.d/ali
+sudo chmod 440 /etc/sudoers.d/ali</pre>
+<p>فایل‌های داخل <code class="inline">/etc/sudoers.d/</code> با <code class="inline">#includedir</code> از sudoers اصلی خوانده می‌شوند. مجوز فایل باید ۴۴۰ باشد.</p>
+
+<h3>لاگ sudo</h3>
+<pre data-lang="bash">sudo journalctl -u sudo
+sudo tail -f /var/log/auth.log</pre>
+
+<div class="callout warn">
+  <b>⚠️ خطر امنیتی</b>
+  <p>هر کاربری که در گروه <code class="inline">docker</code> باشد، عملاً معادل root است، چون می‌تواند کانتینر را با <code class="inline">--privileged</code> اجرا کند و فایل‌سیستم میزبان را مانت کند.</p>
+</div>
+`
+    },
+    {
+      id:"4-3", title:"مدیریت پروسه‌ها: ps، top، kill",
+      body:`
+<h3>مشاهده پروسه‌ها</h3>
+<pre data-lang="bash">ps aux                          # همه پروسه‌ها با جزئیات
+ps -ef                          # فرمت کامل
+ps aux | grep ssh               # فیلتر
+ps -eo pid,ppid,user,cmd        # ستون‌های سفارشی
+pstree -p                       # درختی</pre>
+
+<h3>top و htop</h3>
+<pre data-lang="bash">top
+sudo apt install -y htop
+htop</pre>
+<p>در <code class="inline">top</code>: <code class="inline">P</code> مرتب‌سازی بر اساس CPU، <code class="inline">M</code> بر اساس حافظه، <code class="inline">k</code> کشتن پروسه، <code class="inline">q</code> خروج.</p>
+
+<h3>کشتن پروسه</h3>
+<pre data-lang="bash">kill 1234                       # SIGTERM (خاموشی مودبانه)
+kill -9 1234                    # SIGKILL (اجباری)
+kill -15 1234                   # SIGTERM صریح
+kill -HUP 1234                  # SIGUP (اغلب برای بارگذاری مجدد کانفیگ)
+killall nginx                   # کشتن همه پروسه‌های با این نام
+pkill -f "python script.py"     # بر اساس خط فرمان کامل
+kill -l                         # فهرست سیگنال‌ها</pre>
+
+<div class="callout note">
+  <b>📌 سیگنال‌های مهم</b>
+  <p>SIGTERM (15) درخواست پایان، SIGKILL (9) پایان فوری و غیرقابل جلوگیری، SIGINT (2) معادل Ctrl+C، SIGSTOP (19) توقف، SIGCONT (18) ادامه.</p>
+</div>
+
+<h3>کار در پس‌زمینه</h3>
+<pre data-lang="bash">sleep 100 &                # اجرا در پس‌زمینه
+jobs                        # فهرست کارهای پس‌زمینه
+fg %1                       # آوردن کار ۱ به پیش‌زمینه
+bg %1                       # ادامه در پس‌زمینه
+Ctrl + Z                    # تعلیق پروسه فعلی
+nohup ./script.sh &         # ادامه پس از بستن ترمینال
+disown %1                   # جدا کردن از شل</pre>
+
+<h3>ابزارهای تکمیلی</h3>
+<pre data-lang="bash">pgrep -a ssh              # پیدا کردن PID با نام
+pidof nginx
+lsof -i :80               # چه پروسه‌ای پورت ۸۰ را باز کرده
+lsof -p 1234              # فایل‌های باز پروسه
+fuser -k 8080/tcp         # کشتن پروسه روی پورت</pre>
+
+<h3>محدودیت منابع</h3>
+<pre data-lang="bash">nice -n 10 ./script.sh          # با اولویت پایین‌تر
+renice -n 5 -p 1234
+ulimit -a                       # محدودیت‌های کاربر
+timeout 30s ./script.sh         # اجرا با محدودیت زمانی</pre>
+`
+    },
+    {
+      id:"4-4", title:"سرویس‌ها: systemd، systemctl، journalctl",
+      body:`
+<h3>systemd چیست؟</h3>
+<p>سیستم‌عامل‌های مدرن لینوکس (از جمله کالی) از <strong>systemd</strong> به‌عنوان مدیر سرویس و بوت استفاده می‌کنند.</p>
+
+<h3>systemctl — کنترل سرویس‌ها</h3>
+<pre data-lang="bash">systemctl status ssh
+sudo systemctl start ssh
+sudo systemctl stop ssh
+sudo systemctl restart ssh
+sudo systemctl reload ssh          # بارگذاری مجدد کانفیگ بدون قطع
+sudo systemctl enable ssh          # اجرا در بوت
+sudo systemctl disable ssh
+systemctl is-active ssh
+systemctl is-enabled ssh
+systemctl list-units --type=service --state=running
+systemctl list-unit-files | grep enabled</pre>
+
+<h3>لاگ‌ها با journalctl</h3>
+<pre data-lang="bash">journalctl                            # همه لاگ‌ها
+journalctl -u ssh                     # لاگ یک سرویس
+journalctl -u ssh -f                  # دنبال‌کردن زنده
+journalctl --since "10 minutes ago"
+journalctl --since "2024-01-01" --until "2024-01-02"
+journalctl -p err -b                  # فقط خطاها از بوت جاری
+journalctl -n 50                      # ۵۰ خط آخر
+journalctl --disk-usage</pre>
+
+<h3>ساخت یک سرویس سفارشی</h3>
+<pre data-lang="bash">sudo nano /etc/systemd/system/myscript.service</pre>
+<pre data-lang="ini">[Unit]
+Description=My Custom Script
+After=network.target
+
+[Service]
+Type=simple
+User=kali
+WorkingDirectory=/home/kali
+ExecStart=/home/kali/script.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre>
+<pre data-lang="bash">sudo systemctl daemon-reload
+sudo systemctl enable --now myscript.service
+systemctl status myscript</pre>
+
+<h3>سایر دستورات مفید</h3>
+<pre data-lang="bash">sudo systemctl reboot
+sudo systemctl poweroff
+systemd-analyze blame              # کدام سرویس کند بوت می‌شود
+systemd-analyze critical-chain
+hostnamectl                        # اطلاعات سیستم
+timedatectl                        # تاریخ و ساعت</pre>
+`
+    },
+    {
+      id:"4-5", title:"زمان‌بندی: cron، at و تایمرها",
+      body:`
+<h3>cron — زمان‌بند کلاسیک</h3>
+<pre data-lang="bash">crontab -e              # ویرایش زمان‌بند کاربر فعلی
+crontab -l              # مشاهده
+crontab -r              # حذف همه
+sudo crontab -e -u ali  # زمان‌بند کاربر دیگر</pre>
+
+<h3>ساختار زمان‌بندی</h3>
+<pre data-lang="bash"># دقیقه  ساعت  روز  ماه  روزهفته   دستور
+  *      *     *     *     *        command
+  0      2     *     *     *        /home/kali/backup.sh
+  */5    *     *     *     *        /usr/bin/check.sh
+  30     3     *     *     0        /home/kali/weekly.sh
+  0      0     1     *     *        /home/kali/monthly.sh</pre>
+
+<div class="callout note">
+  <b>📌 راهنمای سریع</b>
+  <p><code class="inline">*</code> هر مقدار &nbsp;|&nbsp; <code class="inline">*/5</code> هر ۵ واحد &nbsp;|&nbsp; <code class="inline">1-5</code> محدوده &nbsp;|&nbsp; <code class="inline">1,3,5</code> لیست. روز هفته از ۰ (یکشنبه) تا ۶ (شنبه).</p>
+</div>
+
+<h3>محیط cron</h3>
+<p>cron محیط محدودی دارد. همیشه مسیر مطلق دستورات را بنویسید و متغیرها را تعیین کنید:</p>
+<pre data-lang="bash">PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * * /home/kali/scripts/backup.sh >> /home/kali/logs/backup.log 2>&1</pre>
+
+<h3>at — اجرای یک‌باره</h3>
+<pre data-lang="bash">sudo apt install -y at
+echo "/home/kali/script.sh" | at 03:00
+at now + 5 minutes
+atq                # لیست کارها
+atrm 1             # حذف کار شماره ۱</pre>
+
+<h3>systemd timer — جایگزین مدرن cron</h3>
+<pre data-lang="bash">sudo nano /etc/systemd/system/backup.timer</pre>
+<pre data-lang="ini">[Unit]
+Description=Daily Backup Timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target</pre>
+<pre data-lang="bash">sudo systemctl enable --now backup.timer
+systemctl list-timers --all</pre>
+
+<h3>دایرکتوری‌های cron سیستمی</h3>
+<pre data-lang="bash">ls /etc/cron.d/ /etc/cron.daily/ /etc/cron.hourly/ /etc/cron.weekly/</pre>
+<p>فایل‌های اجرایی داخل <code class="inline">/etc/cron.daily/</code> هر روز اجرا می‌شوند (نیاز به مجوز اجرا دارند).</p>
+`
+    }
+  ],
+  quiz:[
+    { q:"کدام دستور کاربر ali را به گروه sudo اضافه می‌کند بدون حذف گروه‌های قبلی؟",
+      opts:["usermod -G sudo ali","usermod -aG sudo ali","groupadd sudo ali","gpasswd -d ali sudo"], a:1,
+      why:"گزینه -a (append) باعث می‌شود کاربر از گروه‌های قبلی حذف نشود." },
+    { q:"کدام سیگنال پروسه را فوراً و بدون امکان جلوگیری خاتمه می‌دهد؟",
+      opts:["SIGTERM (15)","SIGINT (2)","SIGKILL (9)","SIGHUP (1)"], a:2,
+      why:"SIGKILL قابل نادیده‌گرفتن یا مدیریت توسط پروسه نیست و کرنل آن را اعمال می‌کند." },
+    { q:"برای مشاهده لاگ‌های سرویس ssh در systemd از چه دستوری استفاده می‌کنیم؟",
+      opts:["journalctl -u ssh","systemctl log ssh","cat /var/log/ssh","dmesg | grep ssh"], a:0,
+      why:"journalctl -u نام‌واحد لاگ‌های آن سرویس را نشان می‌دهد." },
+    { q:"عبارت crontab زیر چه زمانی اجرا می‌شود؟ « */15 2 * * * »",
+      opts:["هر ۱۵ دقیقه در ساعت ۲","هر ۱۵ ساعت یک‌بار","هر ۲ دقیقه","هر روز ساعت ۱۵"], a:0,
+      why:"فیلد دقیقه */15 یعنی هر ۱۵ دقیقه، فیلد ساعت 2 یعنی فقط ساعت ۲ بامداد." },
+    { q:"کدام فایل باید با visudo ویرایش شود؟",
+      opts:["/etc/passwd","/etc/group","/etc/sudoers","/etc/shadow"], a:2,
+      why:"visudo فایل /etc/sudoers را با بررسی سینتکس ویرایش می‌کند." }
+  ]
+},
+{
+  id:"ch5", icon:"🌐", title:"فصل ۵ — شبکه در کالی لینوکس",
+  lessons:[
+    {
+      id:"5-1", title:"مفاهیم پایه شبکه",
+      body:`
+<h3>آدرس IP</h3>
+<p>هر دستگاه در شبکه یک آدرس IPv4 (مثل <code class="inline">192.168.1.10</code>) یا IPv6 دارد. آدرس از دو بخش تشکیل می‌شود: <strong>شبکه</strong> و <strong>میزبان</strong> که با <strong>ماسک</strong> مشخص می‌شود.</p>
+<pre data-lang="bash">192.168.1.10/24   → شبکه: 192.168.1.0   میزبان: 10   محدوده: 192.168.1.1 تا .254</pre>
+
+<h3>رنج‌های خصوصی (RFC1918)</h3>
+<ul>
+  <li><code class="inline">10.0.0.0/8</code></li>
+  <li><code class="inline">172.16.0.0/12</code></li>
+  <li><code class="inline">192.168.0.0/16</code></li>
+  <li><code class="inline">127.0.0.0/8</code> — loopback (خود دستگاه)</li>
+  <li><code class="inline">169.254.0.0/16</code> — link-local (APIPA)</li>
+</ul>
+
+<h3>پورت‌ها</h3>
+<p>هر سرویس روی یک پورت گوش می‌دهد. پورت‌های پرکاربرد:</p>
+<ul>
+  <li><strong>21</strong> — FTP</li>
+  <li><strong>22</strong> — SSH</li>
+  <li><strong>23</strong> — Telnet</li>
+  <li><strong>25</strong> — SMTP</li>
+  <li><strong>53</strong> — DNS</li>
+  <li><strong>80</strong> — HTTP</li>
+  <li><strong>443</strong> — HTTPS</li>
+  <li><strong>3306</strong> — MySQL</li>
+  <li><strong>3389</strong> — RDP</li>
+  <li><strong>8080</strong> — HTTP پروکسی/جایگزین</li>
+</ul>
+
+<h3>TCP در برابر UDP</h3>
+<ul>
+  <li><strong>TCP</strong> — اتصال‌گرا، مطمئن، با دست‌دهی سه‌مرحله‌ای (SYN → SYN-ACK → ACK)</li>
+  <li><strong>UDP</strong> — بدون اتصال، سریع، بدون تضمین تحویل (DNS، VoIP، بازی)</li>
+</ul>
+
+<h3>مدل OSI و TCP/IP</h3>
+<p>لایه‌های TCP/IP: <strong>Application</strong> (HTTP, DNS)، <strong>Transport</strong> (TCP, UDP)، <strong>Internet</strong> (IP, ICMP)، <strong>Link</strong> (Ethernet, WiFi).</p>
+
+<h3>DNS</h3>
+<p>DNS نام دامنه را به IP تبدیل می‌کند. فایل <code class="inline">/etc/hosts</code> اولویت دارد:</p>
+<pre data-lang="bash">cat /etc/hosts
+cat /etc/resolv.conf</pre>
+`
+    },
+    {
+      id:"5-2", title:"پیکربندی شبکه: ip، ifconfig، nmcli",
+      body:`
+<h3>ip — ابزار مدرن</h3>
+<pre data-lang="bash">ip addr                        # آدرس‌های شبکه
+ip a                           # کوتاه‌شده
+ip -br a                       # خلاصه
+ip link                        # وضعیت رابط‌ها
+ip route                       # جدول مسیریابی
+ip r
+ip neigh                       # جدول ARP (همسایه‌ها)</pre>
+
+<h3>تنظیم موقت آدرس IP</h3>
+<pre data-lang="bash">sudo ip addr add 192.168.1.50/24 dev eth0
+sudo ip link set eth0 up
+sudo ip link set eth0 down
+sudo ip route add default via 192.168.1.1
+sudo ip addr del 192.168.1.50/24 dev eth0</pre>
+
+<h3>ifconfig — ابزار قدیمی</h3>
+<pre data-lang="bash">ifconfig
+ifconfig eth0
+sudo ifconfig eth0 192.168.1.50 netmask 255.255.255.0
+sudo ifconfig eth0 up</pre>
+
+<h3>nmcli — NetworkManager</h3>
+<pre data-lang="bash">nmcli device status
+nmcli connection show
+nmcli dev wifi list
+sudo nmcli dev wifi connect "MyWiFi" password "mypassword"
+sudo nmcli connection modify "Wired connection 1" ipv4.addresses 192.168.1.50/24
+sudo nmcli connection up "Wired connection 1"</pre>
+
+<h3>فایل‌های پیکربندی</h3>
+<p>در کالی با NetworkManager:</p>
+<pre data-lang="bash">ls /etc/NetworkManager/system-connections/</pre>
+<p>در سیستم‌های بدون NetworkManager:</p>
+<pre data-lang="bash">cat /etc/network/interfaces</pre>
+<pre data-lang="ini">auto eth0
+iface eth0 inet static
+    address 192.168.1.50
+    netmask 255.255.255.0
+    gateway 192.168.1.1
+    dns-nameservers 8.8.8.8 1.1.1.1</pre>
+<pre data-lang="bash">sudo systemctl restart networking</pre>
+
+<h3>تنظیم DNS موقت</h3>
+<pre data-lang="bash">echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf</pre>
+`
+    },
+    {
+      id:"5-3", title:"عیب‌یابی شبکه: ping، dig، ss، traceroute",
+      body:`
+<h3>ping — تست اتصال</h3>
+<pre data-lang="bash">ping 8.8.8.8
+ping -c 4 google.com        # فقط ۴ بسته
+ping -i 0.2 -c 10 1.1.1.1
+ping6 ::1</pre>
+
+<h3>traceroute — مسیر بسته‌ها</h3>
+<pre data-lang="bash">traceroute google.com
+traceroute -n 8.8.8.8        # بدون تبدیل نام
+mtr google.com               # ترکیب ping و traceroute</pre>
+
+<h3>DNS: dig، nslookup، host</h3>
+<pre data-lang="bash">dig google.com
+dig google.com A
+dig google.com MX
+dig google.com NS
+dig @8.8.8.8 google.com
+dig +short google.com
+dig -x 8.8.8.8               # جست‌وجوی معکوس
+nslookup google.com
+host google.com</pre>
+
+<h3>ss — سوکت‌ها (جایگزین netstat)</h3>
+<pre data-lang="bash">ss -tulpn                    # همه پورت‌های شنود
+ss -tan                      # اتصالات TCP
+ss -tn state established
+ss -tulpn | grep :22         # چه کسی روی پورت ۲۲ گوش می‌دهد
+netstat -tulpn               # نسخه قدیمی</pre>
+
+<h3>پورت‌های باز — ابزارهای جایگزین</h3>
+<pre data-lang="bash">sudo lsof -i -P -n | grep LISTEN
+sudo fuser -n tcp 80</pre>
+
+<h3>ARP و همسایه‌ها</h3>
+<pre data-lang="bash">ip neigh
+arp -a
+sudo arp-scan -l             # اسکن شبکه محلی (ابزار کالی)</pre>
+
+<h3>tcpdump — شنود بسته</h3>
+<pre data-lang="bash">sudo tcpdump -i eth0
+sudo tcpdump -i eth0 -nn port 80
+sudo tcpdump -i any -w capture.pcap
+sudo tcpdump -r capture.pcap
+sudo tcpdump -i eth0 -A 'tcp port 80'</pre>
+
+<h3>curl — تست HTTP</h3>
+<pre data-lang="bash">curl http://127.0.0.1:8000
+curl -I http://127.0.0.1:8000      # هدرهای سرویس محلی
+curl -v http://127.0.0.1:8000      # جزئیات اتصال محلی
+curl -o preview.html http://127.0.0.1:8000</pre>
+
+<h3>wget — دانلود</h3>
+<pre data-lang="bash">wget https://example.com/file.zip
+wget -c https://example.com/big.iso       # ادامه دانلود
+wget -r -np -k https://example.com/       # دانلود بازگشتی سایت
+wget --mirror --convert-links https://site.com</pre>
+`
+    },
+    {
+      id:"5-4", title:"SSH، SCP و RSync",
+      body:`
+<h3>SSH — ورود امن به سرور</h3>
+<pre data-lang="bash">ssh kali@127.0.0.1
+ssh -p 2222 user@localhost              # پورت غیر پیش‌فرض
+ssh user@localhost "ls -la"             # اجرای دستور از راه دور
+ssh -i ~/.ssh/id_rsa user@localhost     # با کلید خصوصی
+ssh -v user@localhost                   # حالت دیباگ</pre>
+
+<h3>ساخت کلید SSH</h3>
+<pre data-lang="bash">ssh-keygen -t ed25519 -C "kali@lab"
+ssh-keygen -t rsa -b 4096
+ssh-copy-id kali@localhost              # کپی کلید عمومی به سرور
+cat ~/.ssh/id_ed25519.pub</pre>
+
+<h3>فایل کانفیگ SSH</h3>
+<pre data-lang="bash">nano ~/.ssh/config</pre>
+<pre data-lang="ini">Host lab
+    HostName 127.0.0.1
+    User kali
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519
+
+Host webserver
+    HostName 127.0.0.1
+    User kali</pre>
+<pre data-lang="bash">ssh lab            # استفاده از نام مستعار</pre>
+
+<h3>پیکربندی سرور SSH</h3>
+<pre data-lang="bash">sudo nano /etc/ssh/sshd_config</pre>
+<pre data-lang="ini">Port 2222
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+AllowUsers kali</pre>
+<pre data-lang="bash">sudo systemctl restart ssh
+sudo systemctl status ssh</pre>
+
+<h3>SCP — کپی امن</h3>
+<pre data-lang="bash">scp file.txt user@localhost:/home/kali/
+scp -r folder/ user@localhost:/tmp/
+scp user@localhost:/var/log/syslog ./
+scp -P 2222 file.txt user@localhost:/tmp/</pre>
+
+<h3>rsync — همگام‌سازی هوشمند</h3>
+<pre data-lang="bash">rsync -av source/ dest/
+rsync -avzn source/ user@localhost:/backup/  # dry-run محلی
+rsync -avn --delete source/ dest/      # فقط پیش‌نمایش حذف‌ها؛ بدون تغییر
+rsync -av --exclude="*.tmp" source/ dest/
+rsync -avn source/ dest/               # dry-run</pre>
+
+<div class="callout tip">
+  <b>💡 تونل SSH</b>
+  <p>SSH فقط برای ورود نیست. می‌توانید از آن برای تونل کردن ترافیک استفاده کنید:</p>
+  <p><code class="inline">ssh -L 8080:localhost:80 user@localhost</code> — پورت ۸۰ سرور را روی پورت ۸۰۸۰ خودتان می‌آورد.</p>
+</div>
+
+<h3>SSH Proxy و ProxyJump</h3>
+<pre data-lang="bash">ssh -J kali@localhost kali@localhost
+ssh -D 1080 user@localhost        # فقط در آزمایشگاه محلی</pre>
+`
+    },
+    {
+      id:"5-5", title:"فایروال: iptables، ufw و nftables",
+      body:`
+<h3>مفاهیم iptables</h3>
+<p>iptables از <strong>زنجیره‌ها (chains)</strong> و <strong>جدول‌ها (tables)</strong> تشکیل شده. زنجیره‌های اصلی: INPUT، OUTPUT، FORWARD.</p>
+
+<h3>مشاهده قوانین</h3>
+<pre data-lang="bash">sudo iptables -L -n -v
+sudo iptables -t nat -L -n -v
+sudo iptables -S</pre>
+
+<h3>قوانین پرکاربرد</h3>
+<pre data-lang="bash"># مسدود کردن یک IP خاص
+sudo iptables -A INPUT -s 1.2.3.4 -j DROP
+
+# مسدود کردن یک پورت
+sudo iptables -A INPUT -p tcp --dport 23 -j DROP
+
+# اجازه SSH فقط از یک IP
+sudo iptables -A INPUT -p tcp -s 192.168.1.5 --dport 22 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 22 -j DROP
+
+# مسدود کردن ping
+sudo iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
+
+# پاک کردن همه قوانین
+sudo iptables -F
+sudo iptables -X
+
+# ذخیره قوانین
+sudo apt install -y iptables-persistent
+sudo netfilter-persistent save</pre>
+
+<h3>ufw — فایروال ساده</h3>
+<pre data-lang="bash">sudo apt install -y ufw
+sudo ufw status
+sudo ufw enable
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow from 192.168.1.0/24 to any port 80
+sudo ufw status numbered     # ابتدا فقط وضعیت را بررسی کنید
+sudo ufw status numbered</pre>
+
+<h3>nftables — نسل جدید</h3>
+<pre data-lang="bash">sudo nft list ruleset
+sudo nft add table inet filter
+sudo nft add chain inet filter input '{ type filter hook input priority 0; }'</pre>
+
+<div class="callout warn">
+  <b>⚠️ هشدار</b>
+  <p>اگر از راه دور به سرور وصل هستید و قانونی می‌نویسید که پورت SSH را مسدود می‌کند، قبل از اعمال آن فکر کنید. همیشه قانون «اجازه SSH» را قبل از «مسدود کردن همه» بگذارید.</p>
+</div>
+
+<h3>لاگ کردن</h3>
+<pre data-lang="bash">sudo iptables -A INPUT -p tcp --dport 22 -j LOG --log-prefix "SSH: "
+sudo journalctl -k | grep SSH</pre>
+`
+    }
+  ],
+  quiz:[
+    { q:"کدام رنج IP برای شبکه‌های خصوصی رزرو شده است؟",
+      opts:["192.0.2.0/24","172.16.0.0/12","224.0.0.0/4","169.254.0.0/16"], a:1,
+      why:"طبق RFC1918 رنج‌های 10.0.0.0/8، 172.16.0.0/12 و 192.168.0.0/16 خصوصی هستند." },
+    { q:"کدام دستور همه پورت‌های در حال شنود TCP و UDP را با PID نشان می‌دهد؟",
+      opts:["ss -tulpn","ss -tan","netstat -s","ip link"], a:0,
+      why:"t=TCP، u=UDP، l=لیستن، p=پروسه، n=عدد بدون تبدیل نام." },
+    { q:"در SSH برای کپی کلید عمومی به سرور از چه دستوری استفاده می‌کنیم؟",
+      opts:["scp id_rsa.pub","ssh-copy-id kali@localhost","ssh-keygen -c","rsync -av"], a:1,
+      why:"ssh-copy-id کلید عمومی را به فایل authorized_keys سرور اضافه می‌کند." },
+    { q:"کدام گزینه در rsync باعث می‌شود فایل‌های حذف‌شده در مبدأ از مقصد هم پاک شوند؟",
+      opts:["-a","-z","--delete","--exclude"], a:2,
+      why:"--delete فایل‌هایی که در مبدأ نیستند را از مقصد حذف می‌کند." },
+    { q:"برای مسدود کردن ICMP (پینگ) کدام قانون iptables مناسب است؟",
+      opts:["iptables -A INPUT -p tcp --dport 22 -j DROP","iptables -A INPUT -p icmp --icmp-type echo-request -j DROP","iptables -F","iptables -t nat -L"], a:1,
+      why:"پینگ از پروتکل ICMP استفاده می‌کند و مسدود کردن echo-request جلوی پاسخ به پینگ را می‌گیرد." }
+  ]
+},
+{
+  id:"ch6", icon:"🛡️", title:"فصل ۶ — ارزیابی امنیت و دفاع",
+  lessons:[
+    {
+      id:"6-1", title:"متدولوژی تست نفوذ و قوانین",
+      body:`
+<h3>چرخهٔ ارزیابی دفاعی</h3>
+<ol>
+  <li><strong>مجوز و برنامه‌ریزی</strong> — مالک، محدوده، زمان و شرایط توقف را ثبت کنید.</li>
+  <li><strong>شناخت دارایی‌ها</strong> — فهرست سیستم‌ها و سرویس‌های متعلق به خودتان را مرور کنید.</li>
+  <li><strong>بازبینی پیکربندی</strong> — نسخه‌ها، دسترسی‌ها، به‌روزرسانی‌ها و تنظیمات را بررسی کنید.</li>
+  <li><strong>تحلیل ریسک</strong> — احتمال و اثر هر ضعف را بدون دست‌کاری دادهٔ واقعی ثبت کنید.</li>
+  <li><strong>اصلاح</strong> — اصلاحیه یا تنظیم امن را در محیط آزمایشی اعمال کنید.</li>
+  <li><strong>راستی‌آزمایی و گزارش</strong> — نتیجه و شواهد حداقلی را ثبت کنید.</li>
+</ol>
+<h3>انواع ارزیابی</h3>
+<ul><li><strong>Black Box:</strong> بررسی با اطلاعات محدود و محدودهٔ توافق‌شده.</li><li><strong>White Box:</strong> بررسی با دسترسی به مستندات، معماری و پیکربندی.</li><li><strong>Gray Box:</strong> ترکیبی از دو رویکرد.</li></ul>
+<div class="callout warn"><b>پیش از هر آزمون</b><p>مجوز کتبی، محدودهٔ مشخص، برنامهٔ حفاظت از داده و راه تماس برای توقف کار باید روشن باشند. هیچ حساب، شبکه یا دستگاه متعلق به دیگران را بدون اجازه بررسی نکن.</p></div>
+<h3>محیط تمرین</h3>
+<ul><li>برای تمرین این دوره از شبیه‌ساز داخلی صفحه و سرویس محلی روی <code class="inline">127.0.0.1</code> استفاده کن.</li><li>اگر چند ماشین مجازی لازم شد، آن‌ها را در شبکهٔ جداشدهٔ Host-Only نگه دار و از Bridge استفاده نکن.</li><li>از داده‌های ساختگی استفاده کن و Snapshot بگیر.</li></ul>
+<h3>نمونهٔ ثبت محدوده</h3>
+<pre data-lang="text">مالک: خودم
+محدوده: سرویس آزمایشی روی 127.0.0.1
+زمان: یک نشست آموزشی
+داده: فقط نمونهٔ ساختگی
+کارهای خارج از محدوده: هر میزبان یا حساب دیگر</pre>
+`
+    },
+    {
+      id:"6-2", title:"nmap — مشاهدهٔ سرویس‌های میزبان خود",
+      body:`
+<h3>Nmap چیست؟</h3>
+<p><strong>Nmap</strong> ابزاری برای شناخت سرویس‌های شبکه است. در این دوره، مفهوم پورت و سرویس را می‌آموزیم و شبیه‌ساز آموزشی فقط یک میزبان محلی را نمایش می‌دهد؛ هیچ شبکهٔ بیرونی اسکن نمی‌شود.</p>
+<div class="callout warn"><b>محدودهٔ مجاز تمرین</b><p>برای هر ارزیابی واقعی باید مجوز روشن و محدودهٔ کتبی داشته باشید. تمرین این صفحه به <code class="inline">127.0.0.1</code> محدود است.</p></div>
+<h3>پورت و سرویس</h3>
+<p>پورت، نقطهٔ دسترسی یک سرویس در میزبان است. برای نمونه، سرویس وب معمولاً از پورت‌های ۸۰ یا ۴۴۳ استفاده می‌کند و SSH معمولاً روی ۲۲ قرار دارد. بازبودن پورت به‌تنهایی به معنای وجود آسیب‌پذیری نیست.</p>
+<h3>تمرین محلی و بی‌خطر</h3>
+<pre data-lang="bash">nmap 127.0.0.1
+nmap -sV 127.0.0.1</pre>
+<p>در ترمینال همین صفحه، خروجی بالا فقط یک نمونهٔ ساختگی برای یادگیری خواندن گزارش است؛ فرمان واقعی اجرا نمی‌شود.</p>
+<h3>خواندن گزارش</h3>
+<ul><li><strong>PORT</strong> شماره و پروتکل پورت را نشان می‌دهد.</li><li><strong>STATE</strong> وضعیت گزارش‌شده مانند open یا closed را مشخص می‌کند.</li><li><strong>SERVICE</strong> نام احتمالی سرویس را نشان می‌دهد.</li></ul>
+<h3>دفاع و کاهش سطح حمله</h3>
+<ul><li>سرویس‌های غیرضروری را خاموش کنید.</li><li>نسخهٔ سرویس‌ها را به‌روز نگه دارید.</li><li>دسترسی مدیریتی را به شبکه‌های موردنیاز محدود کنید.</li><li>گزارش‌ها را با فهرست سرویس‌های مورد انتظار مقایسه کنید.</li></ul>
+<div class="callout tip"><b>تمرین</b><p>در خروجی شبیه‌سازی‌شده، تفاوت شمارهٔ پورت و نام سرویس را پیدا کنید و توضیح دهید چرا باید هر سرویس غیرضروری را غیرفعال کرد.</p></div>
+`,
+      terminal:true
+    },
+    {
+      id:"6-3", title:"netcat — درک اتصال‌های TCP در محیط محلی",
+      body:`
+<h3>netcat چه کاری انجام می‌دهد؟</h3>
+<p>netcat یک ابزار عمومی برای بررسی ارتباط‌های TCP و UDP است. همین انعطاف‌پذیری باعث می‌شود فقط در محدودهٔ مشخص و مجاز از آن استفاده شود.</p>
+<h3>مفاهیم مهم</h3>
+<ul><li>آدرس میزبان مشخص می‌کند ارتباط با کدام دستگاه برقرار شود.</li><li>شمارهٔ پورت سرویس مقصد را مشخص می‌کند.</li><li>Timeout از معطل ماندن نامحدود برنامه جلوگیری می‌کند.</li></ul>
+<h3>نمونهٔ بررسی فقط روی رایانهٔ خودت</h3>
+<pre data-lang="bash">ss -lnt
+nc -vz 127.0.0.1 22</pre>
+<p>فرمان اول سوکت‌های TCP در حال گوش‌دادن روی سیستم خودت را فهرست می‌کند. فرمان دوم صرفاً تلاش می‌کند وجود سرویس محلی روی پورت مشخص را بررسی کند.</p>
+<div class="callout warn"><b>مرز این درس</b><p>این دوره روش ساخت اتصال کنترل از راه دور، انتقال فایل به میزبان دیگر یا اجرای فرمان از راه دور را آموزش نمی‌دهد. برای عیب‌یابی، از ابزارهای مشاهده‌گر و لاگ‌های سیستم استفاده کن.</p></div>
+<h3>دفاع</h3>
+<ul><li>سرویس‌های شنونده را دوره‌ای مرور کن.</li><li>سرویس‌های مدیریتی را فقط روی رابط شبکهٔ موردنیاز فعال نگه دار.</li><li>برای دسترسی راه دور از SSH با کلید و احراز هویت چندمرحله‌ای در لایهٔ حساب استفاده کن.</li></ul>
+`
+    },
+    {
+      id:"6-4", title:"امنیت رمز عبور و ارزیابی دفاعی",
+      body:`
+<h3>چرا رمز عبور ضعیف خطرناک است؟</h3>
+<p>رمزهای کوتاه، تکراری یا قابل حدس، احتمال تصاحب حساب را افزایش می‌دهند. ابزارهایی مانند Hydra، John و Hashcat در ارزیابی‌های حرفه‌ای شناخته شده‌اند؛ در این درس فقط نقش آن‌ها و روش‌های دفاع را می‌شناسیم و دستور اجرای حدس رمز یا شکستن هش ارائه نمی‌شود.</p>
+<h3>هش رمز عبور</h3>
+<p>سامانه‌ها نباید رمز عبور را به‌صورت متن ساده ذخیره کنند. برای ذخیرهٔ رمز باید از الگوریتم‌های تخصصی و کندِ مشتق‌سازی کلید مانند Argon2id یا scrypt با salt یکتا استفاده شود؛ هش سریع عمومی مثل MD5 برای این کار مناسب نیست.</p>
+<h3>نمونهٔ آموزشیِ هش یک متن غیرمحرمانه</h3>
+<pre data-lang="bash">printf 'sample text' | sha256sum</pre>
+<p>این نمونه فقط مفهوم اثرانگشت داده را نشان می‌دهد؛ هرگز رمز واقعی یا هش حساب واقعی را در ابزارها و وب‌سایت‌های ناشناس وارد نکن.</p>
+<h3>کنترل‌های دفاعی</h3>
+<ul><li>عبارت عبور بلند و منحصربه‌فرد انتخاب کنید.</li><li>احراز هویت چندمرحله‌ای را فعال کنید.</li><li>برای ورودهای ناموفق، محدودیت نرخ و هشدار ثبت کنید.</li><li>از مدیر رمز معتبر استفاده کنید و رمزها را بین سرویس‌ها تکرار نکنید.</li><li>در صورت افشای رمز، نشست‌ها و توکن‌های فعال را باطل و رمز را عوض کنید.</li></ul>
+<div class="callout tip"><b>تمرین دفاعی</b><p>یک سیاست رمز عبور برای یک سامانهٔ فرضی بنویس: طول مناسب، MFA، محدودیت تلاش، بازیابی حساب و ثبت رویدادها.</p></div>
+`
+    },
+    {
+      id:"6-5", title:"آشنایی دفاعی با Metasploit Framework",
+      body:`
+<h3>Metasploit چیست؟</h3>
+<p>Metasploit چارچوبی برای سازمان‌دهی دانش آسیب‌پذیری‌ها و ارزیابی کنترل‌شدهٔ امنیت است. بعضی اجزای آن می‌توانند اثرگذاری بالایی داشته باشند؛ به همین دلیل در این درس به معماری و استفادهٔ دفاعی می‌پردازیم، نه اجرای اکسپلویت، ساخت پیلود یا گرفتن نشست.</p>
+<h3>واژه‌های پایه</h3>
+<ul><li><strong>Module:</strong> واحدی برای یک کار مشخص، مانند بررسی یا ارزیابی.</li><li><strong>Vulnerability:</strong> ضعف فنی که ممکن است امنیت سامانه را کاهش دهد.</li><li><strong>Payload:</strong> محتوایی که پس از فعال‌شدن یک ماژول اجرا می‌شود؛ ساخت و اجرای آن خارج از تمرین این دوره است.</li><li><strong>Session:</strong> ارتباطی که می‌تواند پس از یک ارزیابی ایجاد شود؛ باید به‌عنوان رویداد امنیتی حساس ثبت و کنترل شود.</li></ul>
+<h3>چرخهٔ دفاعی مدیریت آسیب‌پذیری</h3>
+<ol><li>نسخهٔ نرم‌افزار و دارایی‌های تحت مدیریت را از موجودی سازمان بخوانید.</li><li>اطلاعیهٔ رسمی سازنده و شناسهٔ CVE را بررسی کنید.</li><li>شدت، امکان اثرگذاری و سطح مواجهه را مستند کنید.</li><li>به‌روزرسانی یا راهکار کاهشی را در محیط آزمایشی اعمال کنید.</li><li>پس از اصلاح، نسخه و شواهد را دوباره بررسی کنید.</li></ol>
+<div class="callout note"><b>نکتهٔ مهم</b><p>وجود یک ماژول در پایگاه دانش، به‌تنهایی اثبات نمی‌کند که سامانه آسیب‌پذیر است. نسخه، پیکربندی، پیش‌شرط‌ها و اصلاحیهٔ رسمی باید بررسی شوند.</p></div>
+`
+    },
+    {
+      id:"6-6", title:"تزریق SQL و پیشگیری",
+      body:`
+<h3>تزریق SQL به زبان ساده</h3>
+<p>تزریق SQL زمانی رخ می‌دهد که برنامه، دادهٔ واردشده از کاربر را به‌جای یک مقدار عادی، بخشی از دستور پایگاه‌داده تفسیر کند.</p>
+<h3>الگوی ناامن</h3>
+<pre data-lang="python"># الگوی مفهومی ناامن؛ ورودی را به متن دستور نچسبانید
+query = "SELECT * FROM users WHERE name = '" + user_input + "'"</pre>
+<h3>الگوی امن با پارامتر</h3>
+<pre data-lang="python">import sqlite3
+
+connection = sqlite3.connect(":memory:")
+connection.execute("CREATE TABLE users (name TEXT)")
+connection.execute(
+    "SELECT * FROM users WHERE name = ?",
+    (user_input,),
+)</pre>
+<p>در کوئری پارامتری، مقدار ورودی جدا از ساختار SQL ارسال می‌شود. در نتیجه کاربر نمی‌تواند با تغییر متن ورودی، ساختار دستور را عوض کند.</p>
+<h3>چک‌لیست دفاع</h3>
+<ul><li>از Prepared Statement یا Query Parameter استفاده کنید.</li><li>حساب پایگاه‌داده را با حداقل مجوز لازم اجرا کنید.</li><li>پیام خطای داخلی پایگاه‌داده را به کاربر نمایش ندهید.</li><li>رویدادهای غیرعادی و خطاهای تکرارشونده را ثبت و بررسی کنید.</li><li>برای آزمون، فقط از دادهٔ ساختگی و محیط توسعهٔ متعلق به خودتان استفاده کنید.</li></ul>
+<div class="callout tip"><b>تمرین</b><p>در نمونهٔ امن بالا، علامت سؤال نقش پارامتر را دارد. توضیح بده چرا جداکردن مقدار از دستور، خطر تزریق را کم می‌کند.</p></div>
+`
+    },
+    {
+      id:"6-7", title:"امنیت برنامه‌های وب و بررسی امن",
+      body:`
+<h3>سطح حملهٔ یک برنامهٔ وب</h3>
+<p>برنامهٔ وب از مسیرها، فرم‌ها، نشست‌ها، APIها و سرویس‌های وابسته تشکیل می‌شود. ارزیابی دفاعی یعنی کنترل کنید هر بخش فقط داده و دسترسی موردنیاز را دریافت کند.</p>
+<h3>سه حوزهٔ مهم</h3>
+<ul><li><strong>اعتبارسنجی ورودی:</strong> داده را در سمت سرور بررسی کنید؛ اعتبارسنجی مرورگر به‌تنهایی کافی نیست.</li><li><strong>خروجی امن:</strong> دادهٔ کنترل‌شده توسط کاربر را متناسب با محل نمایش Escape کنید.</li><li><strong>سربرگ‌های امنیتی:</strong> HTTPS، Content-Security-Policy، X-Content-Type-Options و سیاست مناسب کوکی‌ها را بررسی کنید.</li></ul>
+<h3>نمونهٔ امن‌سازی خروجی در Python</h3>
+<pre data-lang="python">from html import escape
+
+user_text = "متن واردشده توسط کاربر"
+safe_html = escape(user_text)
+print(safe_html)</pre>
+<h3>بررسی فقط روی برنامهٔ محلی خودت</h3>
+<pre data-lang="bash">curl -I http://127.0.0.1:8000</pre>
+<p>این درخواست در صورت اجرای وب‌سرور آموزشی روی رایانهٔ خودت، فقط سربرگ پاسخ محلی را نمایش می‌دهد. برای وب‌سایت واقعی، ابتدا مالکیت یا مجوز کتبی و محدودهٔ آزمون لازم است.</p>
+<h3>دفاع و گزارش</h3>
+<ul><li>وابستگی‌ها را به‌روز کنید و کتابخانه‌های بلااستفاده را حذف کنید.</li><li>کوکی نشست را با Secure، HttpOnly و SameSite مناسب تنظیم کنید.</li><li>دسترسی مدیران را محدود و ثبت رویدادها را فعال کنید.</li><li>یافته‌ها را همراه با اثر، شواهد حداقلی و راهکار اصلاح بنویسید.</li></ul>
+`
+    },
+    {
+      id:"6-8", title:"امنیت Wi-Fi و تحلیل دفاعی",
+      body:`
+<h3>امنیت شبکهٔ بی‌سیم</h3>
+<p>امنیت Wi-Fi به نوع رمزنگاری، کیفیت گذرواژه، پیکربندی روتر، به‌روزرسانی Firmware و شیوهٔ مدیریت دسترسی وابسته است.</p>
+<h3>استانداردها و تنظیمات</h3>
+<ul><li>در صورت پشتیبانی، WPA3-Personal را ترجیح دهید؛ در غیر این صورت WPA2-AES را انتخاب کنید.</li><li>WPS را در صورت عدم نیاز خاموش کنید.</li><li>Firmware روتر را از مسیر رسمی سازنده به‌روز کنید.</li><li>برای مهمان‌ها شبکهٔ جداگانه بسازید و دسترسی مدیریتی روتر را از اینترنت عمومی ببندید.</li><li>گذرواژهٔ پیش‌فرض پنل مدیریت را تغییر دهید و MFA را در صورت پشتیبانی فعال کنید.</li></ul>
+<h3>بررسی وضعیت اتصال خودت</h3>
+<pre data-lang="bash">nmcli connection show --active
+ip -br link</pre>
+<p>این فرمان‌ها فقط وضعیت اتصال‌ها و رابط‌های شبکهٔ دستگاه خودت را نشان می‌دهند.</p>
+<div class="callout warn"><b>محدودهٔ تمرین</b><p>شنود ارتباط دیگران، قطع اتصال کاربران، جمع‌آوری دست‌دهی یا حدس‌زدن رمز شبکه در این دوره آموزش داده نمی‌شود. برای ایمن‌سازی، از پنل مدیریتی روتر خودت و مستندات سازنده استفاده کن.</p></div>
+<h3>چک‌لیست روتر</h3>
+<ol><li>رمز Wi-Fi و رمز مدیریت روتر متفاوت و منحصربه‌فرد باشند.</li><li>دسترسی مدیریت از راه دور خاموش باشد، مگر نیاز مشخص و محافظت‌شده‌ای وجود داشته باشد.</li><li>شبکهٔ مهمان از دستگاه‌های شخصی و کاری جدا باشد.</li><li>فهرست دستگاه‌های متصل را فقط از پنل روتر خودت مرور کن.</li></ol>
+`
+    }
+  ],
+  quiz:[
+    { q:"مهم‌ترین شرط پیش از هر ارزیابی امنیتی چیست؟",
+      opts:["داشتن ابزار بیشتر","مجوز کتبی و محدودهٔ روشن","اجرای سریع‌تر","پنهان‌کردن فعالیت"], a:1,
+      why:"مجوز و محدودهٔ روشن، مرز قانونی و فنی ارزیابی را مشخص می‌کند." },
+    { q:"کدام فرمان، سوکت‌های TCP در حال گوش‌دادن روی دستگاه خودمان را نمایش می‌دهد؟",
+      opts:["ss -lnt","ls -la","apt list","history"], a:0,
+      why:"ss -lnt یک نمای محلی از سوکت‌های TCP در حالت LISTEN ارائه می‌کند." },
+    { q:"بهترین راه پیشگیری از تزریق SQL در کد برنامه چیست؟",
+      opts:["چسباندن ورودی به Query","نمایش خطای پایگاه‌داده","استفاده از Query پارامتری","ذخیرهٔ رمز در متن ساده"], a:2,
+      why:"پارامترگذاری، دادهٔ ورودی را از ساختار دستور SQL جدا نگه می‌دارد." },
+    { q:"کدام اقدام امنیت حساب را تقویت می‌کند؟",
+      opts:["تکرار یک رمز در همه‌جا","خاموش‌کردن ثبت رویداد","فعال‌کردن MFA و محدودیت نرخ","استفاده از رمز کوتاه"], a:2,
+      why:"MFA و محدودیت تلاش، احتمال تصاحب حساب را کاهش می‌دهند." },
+    { q:"برای ایمن‌سازی Wi-Fi خانگی کدام انتخاب مناسب‌تر است؟",
+      opts:["روشن‌گذاشتن WPS بدون نیاز","به‌روزرسانی روتر و استفاده از WPA3 یا WPA2-AES","انتشار رمز در گروه","استفاده از رمز پیش‌فرض"], a:1,
+      why:"رمزنگاری مدرن، به‌روزرسانی Firmware و حذف تنظیمات غیرضروری، دفاع پایهٔ شبکهٔ بی‌سیم است." }
+  ]
+},
+{
+  id:"ch7", icon:"📜", title:"فصل ۷ — اسکریپت‌نویسی Bash و Python",
+  lessons:[
+    {
+      id:"7-1", title:"مبانی Bash Scripting",
+      body:`
+<h3>ساخت اولین اسکریپت</h3>
+<pre data-lang="bash">#!/bin/bash
+echo "سلام دنیا!"</pre>
+<pre data-lang="bash">nano hello.sh
+chmod +x hello.sh
+./hello.sh</pre>
+
+<p><strong>shebang</strong> (<code class="inline">#!/bin/bash</code>) خط اول است و مشخص می‌کند با چه مفسری اجرا شود.</p>
+
+<h3>متغیرها</h3>
+<pre data-lang="bash">#!/bin/bash
+NAME="kali"
+AGE=25
+echo "نام: $NAME"
+echo "سن: $AGE"
+echo "نام: \${NAME}world"     # برای جداسازی از متن بعدی</pre>
+
+<p>در Bash نباید دور تعریف متغیر فاصله باشد: <code class="inline">NAME="x"</code> درست است و <code class="inline">NAME = "x"</code> غلط.</p>
+
+<h3>متغیرهای ویژه</h3>
+<pre data-lang="bash">$0      نام اسکریپت
+$1..$9  آرگومان‌های خط فرمان
+$@      همه آرگومان‌ها
+$#      تعداد آرگومان‌ها
+$?      کد خروج آخرین دستور (۰ = موفق)
+$$      PID اسکریپت
+$USER   نام کاربر فعلی
+$HOME   پوشه خانه
+$(cmd)  خروجی دستور</pre>
+
+<h3>خواندن ورودی</h3>
+<pre data-lang="bash">read -p "نامت را وارد کن: " name
+echo "سلام $name"
+
+read -s -p "رمز: " pass
+echo
+echo "طول رمز: \${#pass}"</pre>
+
+<h3>عملیات حسابی</h3>
+<pre data-lang="bash">a=10
+b=3
+echo $((a + b))
+echo $((a * b))
+echo $((a / b))
+echo $((a % b))</pre>
+
+<h3>خروج و کد وضعیت</h3>
+<pre data-lang="bash">exit 0        # موفق
+exit 1        # خطا</pre>
+
+<h3>مثال کاربردی: پشتیبان‌گیری ساده</h3>
+<pre data-lang="bash">#!/bin/bash
+set -e
+BACKUP_DIR="/home/kali/backups"
+DATE=$(date +%Y-%m-%d_%H-%M)
+mkdir -p "$BACKUP_DIR"
+tar -czf "$BACKUP_DIR/docs_$DATE.tar.gz" /home/kali/Documents
+echo "پشتیبان‌گیری در $BACKUP_DIR/docs_$DATE.tar.gz انجام شد"</pre>
+`
+    },
+    {
+      id:"7-2", title:"شرط‌ها و حلقه‌ها در Bash",
+      body:`
+<h3>if / elif / else</h3>
+<pre data-lang="bash">#!/bin/bash
+if [ "$1" = "start" ]; then
+    echo "شروع..."
+elif [ "$1" = "stop" ]; then
+    echo "توقف..."
+else
+    echo "استفاده: $0 {start|stop}"
+    exit 1
+fi</pre>
+
+<h3>عملگرهای مقایسه</h3>
+<pre data-lang="bash"># عددی
+[ "$a" -eq "$b" ]     برابر
+[ "$a" -ne "$b" ]     نابرابر
+[ "$a" -gt "$b" ]     بزرگتر
+[ "$a" -lt "$b" ]     کوچکتر
+[ "$a" -ge "$b" ]     بزرگتر یا مساوی
+[ "$a" -le "$b" ]     کوچکتر یا مساوی
+
+# رشته‌ای
+[ "$s1" = "$s2" ]
+[ "$s1" != "$s2" ]
+[ -z "$s" ]           خالی است
+[ -n "$s" ]           خالی نیست
+
+# فایل
+[ -f "$file" ]        فایل معمولی
+[ -d "$dir" ]         پوشه
+[ -e "$path" ]        وجود دارد
+[ -r "$file" ]        قابل خواندن
+[ -w "$file" ]        قابل نوشتن
+[ -x "$file" ]        قابل اجرا
+[ -s "$file" ]        حجم بزرگتر از صفر</pre>
+
+<div class="callout tip">
+  <b>💡 نکته امنیتی</b>
+  <p>همیشه متغیرها را داخل کوتیشن بگذارید: <code class="inline">[ "$var" = "x" ]</code>. در غیر این صورت اگر متغیر خالی یا شامل فاصله باشد، خطا می‌دهد.</p>
+</div>
+
+<h3>حالت پیشرفته: [[ ]]</h3>
+<pre data-lang="bash">if [[ "$name" == k* ]]; then      # تطابق الگو
+    echo "شروع‌شونده با k"
+fi
+if [[ "$num" =~ ^[0-9]+$ ]]; then  # عبارت باقاعده
+    echo "عدد است"
+fi</pre>
+
+<h3>حلقه for</h3>
+<pre data-lang="bash">for i in 1 2 3 4 5; do
+    echo "عدد: $i"
+done
+
+for file in *.txt; do
+    echo "پردازش $file"
+done
+
+for i in $(seq 1 10); do
+    echo $i
+done
+
+for ((i=0; i<5; i++)); do
+    echo $i
+done</pre>
+
+<h3>حلقه while و until</h3>
+<pre data-lang="bash">count=1
+while [ $count -le 5 ]; do
+    echo $count
+    ((count++))
+done
+
+until [ $count -gt 5 ]; do
+    echo $count
+    ((count++))
+done
+
+while read -r line; do
+    echo "خط: $line"
+done < file.txt</pre>
+
+<h3>case</h3>
+<pre data-lang="bash">case "$1" in
+    start)
+        echo "شروع"
+        ;;
+    stop)
+        echo "توقف"
+        ;;
+    restart|reload)
+        echo "راه‌اندازی مجدد"
+        ;;
+    *)
+        echo "دستور نامعتبر"
+        ;;
+esac</pre>
+
+<h3>break و continue</h3>
+<pre data-lang="bash">for i in {1..10}; do
+    if [ $i -eq 5 ]; then break; fi
+    if [ $((i % 2)) -eq 0 ]; then continue; fi
+    echo $i
+done</pre>
+`
+    },
+    {
+      id:"7-3", title:"توابع و آرگومان‌ها",
+      body:`
+<h3>اعتبارسنجی آرگومان‌ها</h3>
+<p>ورودی خط فرمان را همیشه بررسی کنید. اگر اسکریپت فقط برای فایل‌های محلی طراحی شده، مسیرهای ورودی را به پوشهٔ کاری مورد انتظار محدود نگه دارید.</p>
+<pre data-lang="bash">#!/bin/bash
+set -euo pipefail
+
+SOURCE_DIR="\${1:-$HOME/Documents}"
+if [ ! -d "$SOURCE_DIR" ]; then
+    echo "پوشهٔ ورودی معتبر نیست"
+    exit 1
+fi
+printf 'پوشهٔ انتخاب‌شده: %s\n' "$SOURCE_DIR"</pre>
+<h3>گزینه‌ها با getopts</h3>
+<pre data-lang="bash">#!/bin/bash
+
+while getopts "s:o:" opt; do
+    case $opt in
+        s) source_dir="$OPTARG" ;;
+        o) output_dir="$OPTARG" ;;
+        *) echo "گزینه نامعتبر"; exit 1 ;;
+    esac
+done
+
+printf 'منبع: %s\n' "\${source_dir:-$HOME/Documents}"
+printf 'خروجی: %s\n' "\${output_dir:-$HOME/reports}"</pre>
+<h3>نمونهٔ اسکریپت ممیزی محلی</h3>
+<pre data-lang="bash">#!/bin/bash
+set -euo pipefail
+
+OUTDIR="$HOME/reports/local-audit"
+mkdir -p "$OUTDIR"
+ss -lnt > "$OUTDIR/listening-ports.txt"
+ip -br addr > "$OUTDIR/network-interfaces.txt"
+printf 'گزارش محلی در %s ذخیره شد\n' "$OUTDIR"</pre>
+<div class="callout note"><b>محدودهٔ امن</b><p>این اسکریپت فقط وضعیت محلی دستگاه خودت را می‌خواند. به‌جای ساخت اسکنر عمومی یا پذیرش مقصد دلخواه، گزارش‌های محلی و قابل بازبینی تولید می‌کند.</p></div>
+<h3>set -euo pipefail</h3>
+<ul><li><code class="inline">-e</code> — توقف در صورت خطای دستور</li><li><code class="inline">-u</code> — خطا در صورت استفاده از متغیر تعریف‌نشده</li><li><code class="inline">-o pipefail</code> — خطای هر دستور در لوله باعث خطا می‌شود</li></ul>
+`
+    },
+    {
+      id:"7-4", title:"پایتون در کالی لینوکس",
+      body:`
+<h3>اجرای پایتون</h3>
+<pre data-lang="bash">python3 --version
+python3
+python3 script.py</pre>
+<h3>مبانی</h3>
+<pre data-lang="python">#!/usr/bin/env python3
+
+name = "kali"
+age = 16
+print(f"سلام {name}")
+
+# فهرست ابزارهای عمومی سیستم
+utilities = ["python3", "git", "curl", "ss"]
+for item in utilities:
+    print(item)
+
+# دیکشنری
+info = {"name": "kali", "purpose": "defensive learning"}
+print(info["purpose"])
+
+# شرط
+if age >= 16:
+    print("تمرین با نظارت و محدودهٔ روشن")
+else:
+    print("ابتدا مبانی را مرور کن")
+
+# تابع
+def greet(person):
+    return f"سلام {person}!"
+
+print(greet("دوست من"))
+
+# مدیریت خطا
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("تقسیم بر صفر!")</pre>
+<h3>محیط مجازی پایتون</h3>
+<pre data-lang="bash">python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip list</pre>
+<h3>نمونه: بررسی یک پورت محلی ثابت</h3>
+<pre data-lang="python">import socket
+
+HOST = "127.0.0.1"
+PORT = 8000
+
+try:
+    with socket.create_connection((HOST, PORT), timeout=1):
+        print("سرویس آزمایشی محلی در دسترس است")
+except OSError:
+    print("سرویس محلی در دسترس نیست")</pre>
+<p>مقصد در این نمونه ثابت و فقط Loopback است؛ ورودی دلخواه شبکه‌ای دریافت نمی‌شود.</p>
+<h3>نمونه: درخواست HTTP به سرویس محلی</h3>
+<pre data-lang="python">from urllib.request import urlopen
+
+with urlopen("http://127.0.0.1:8000", timeout=3) as response:
+    print(response.status)
+    print(response.headers.get("Content-Type"))</pre>
+<h3>تحلیل دفاعی گزارش</h3>
+<pre data-lang="python">from pathlib import Path
+
+for line in Path("sample.log").read_text(encoding="utf-8").splitlines():
+    if "ERROR" in line or "WARNING" in line:
+        print(line)</pre>
+<p>برای تمرین از فایل نمونه و ساختگی استفاده کن و اطلاعات خصوصی یا لاگ‌های دیگران را جمع‌آوری نکن.</p>
+`
+    },
+    {
+      id:"7-5", title:"خودکارسازی و اسکریپت‌های عملی",
+      body:`
+<h3>اسکریپت پشتیبان‌گیری هوشمند</h3>
+<pre data-lang="bash">#!/bin/bash
+set -euo pipefail
+
+BACKUP_ROOT="$HOME/backups"
+SRC_DIR="$HOME/Documents"
+DATE=$(date +%Y%m%d_%H%M%S)
+ARCHIVE="$BACKUP_ROOT/docs_$DATE.tar.gz"
+
+mkdir -p "$BACKUP_ROOT"
+tar -czf "$ARCHIVE" -C "$HOME" "$(basename "$SRC_DIR")"
+echo "پشتیبان ذخیره شد: $ARCHIVE"
+du -h "$ARCHIVE"</pre>
+<h3>اسکریپت پایش سلامت</h3>
+<pre data-lang="bash">#!/bin/bash
+
+MEM_USAGE=$(free | awk '/Mem:/ {printf("%.2f"), $3/$2 * 100}')
+DISK_USAGE=$(df -h "$HOME" | awk 'NR==2 {print $5}')
+
+printf 'RAM: %s%%\n' "$MEM_USAGE"
+printf 'فضای دیسک خانه: %s\n' "$DISK_USAGE"
+</pre>
+<h3>گزارش وضعیت شبکهٔ همین دستگاه</h3>
+<pre data-lang="bash">#!/bin/bash
+set -euo pipefail
+
+OUT="$HOME/reports/local-network-status.txt"
+mkdir -p "$(dirname "$OUT")"
+{
+  echo "Interfaces"
+  ip -br addr
+  echo "Listening TCP sockets"
+  ss -lnt
+} > "$OUT"
+printf 'گزارش محلی ذخیره شد: %s\n' "$OUT"</pre>
+<h3>برنامه‌ریزی با cron</h3>
+<pre data-lang="bash">crontab -e</pre>
+<pre data-lang="bash">0 3 * * * $HOME/scripts/backup.sh >> $HOME/logs/backup.log 2>&1</pre>
+<h3>نکات نوشتن اسکریپت خوب</h3>
+<ul><li>همیشه shebang بگذارید.</li><li>از <code class="inline">set -euo pipefail</code> استفاده کنید.</li><li>متغیرها را در کوتیشن بگذارید.</li><li>پیش از تغییر یا حذف فایل، مسیر و اثر عملیات را بررسی کنید.</li><li>خروجی‌های مهم را در فایل گزارش ذخیره کنید.</li><li>از توضیحات (<code class="inline">#</code>) استفاده کنید.</li></ul>
+<div class="callout tip"><b>ShellCheck</b><p>ShellCheck ابزاری برای پیدا کردن خطاهای رایج Bash است. بررسی ایستا را روی اسکریپت‌های خودتان انجام دهید.</p><pre data-lang="bash">sudo apt install shellcheck
+shellcheck myscript.sh</pre></div>
+`
+    }
+  ],
+  quiz:[
+    { q:"در Bash مقایسه عددی «برابر» کدام است؟",
+      opts:["[ $a = $b ]","[ $a -eq $b ]","[ $a -same $b ]","[ $a == $b ]"], a:1,
+      why:"برای مقایسه عددی از -eq و برای مقایسه رشته‌ای از = استفاده می‌شود." },
+    { q:"متغیر $? چه چیزی را نگه می‌دارد؟",
+      opts:["PID اسکریپت","تعداد آرگومان‌ها","کد خروج آخرین دستور","نام اسکریپت"], a:2,
+      why:"$? کد خروج آخرین دستور است؛ ۰ یعنی موفق." },
+    { q:"کدام گزینه در اسکریپت باعث می‌شود در صورت خطا اسکریپت متوقف شود؟",
+      opts:["set -u","set -e","set -x","set -o"], a:1,
+      why:"set -e باعث خروج فوری در صورت بازگشت کد غیرصفر می‌شود." },
+    { q:"در پایتون برای خواندن فایل به‌صورت ایمن از چه ساختاری استفاده می‌کنیم؟",
+      opts:["open()","with open(...) as f:","file.read()","os.open()"], a:1,
+      why:"ساختار with تضمین می‌کند فایل حتی در صورت خطا بسته شود." },
+    { q:"برای خواندن فایل متنی و مدیریت مطمئن مسیرها در پایتون کدام کتابخانهٔ استاندارد مناسب است؟",
+      opts:["pathlib","random","turtle","calendar"], a:0,
+      why:"pathlib برای کار با مسیرها و فایل‌ها به‌شکل خوانا و قابل‌حمل استفاده می‌شود." }
+  ]
+},
+{
+  id:"ch8", icon:"🎯", title:"فصل ۸ — پروژه دفاعی و جمع‌بندی",
+  lessons:[
+    {
+      id:"8-1", title:"چک‌لیست ارزیابی امنیت مجاز",
+      body:`
+<h3>پیش از شروع</h3>
+<ul><li>مجوز کتبی مالک سامانه و محدودهٔ دقیق کار را داشته باشید.</li><li>زمان، سامانه‌ها، حساب‌های آزمایشی، روش‌های مجاز و کارهای ممنوع را ثبت کنید.</li><li>از داده‌های ساختگی استفاده کنید و برای داده‌های واقعی برنامهٔ حفاظت داشته باشید.</li><li>راه تماس اضطراری و شرایط توقف آزمون را مشخص کنید.</li></ul>
+<h3>بازبینی دفاعی میزبان خودت</h3>
+<pre data-lang="bash">ip -br addr
+ss -lnt
+systemctl --failed
+journalctl -p warning -n 30</pre>
+<p>این فرمان‌ها اطلاعات محلی دستگاه خودت را نشان می‌دهند: رابط‌های شبکه، پورت‌های شنونده، سرویس‌های ناموفق و هشدارهای اخیر.</p>
+<h3>بازبینی برنامهٔ محلی</h3>
+<ul><li>نسخهٔ وابستگی‌ها و اصلاحیه‌های امنیتی را ثبت کنید.</li><li>احراز هویت، کنترل دسترسی و مدیریت نشست را مرور کنید.</li><li>از پارامترگذاری کوئری‌ها و خروجی Escape‌شده مطمئن شوید.</li><li>سربرگ‌های امنیتی، TLS و تنظیمات کوکی را بررسی کنید.</li><li>لاگ‌ها را برای خطاهای غیرعادی و دسترسی‌های ناموفق مرور کنید.</li></ul>
+<h3>گزارش نهایی</h3>
+<ol><li>خلاصهٔ مدیریتی و محدودهٔ ارزیابی</li><li>روش بررسی و محدودیت‌ها</li><li>یافته‌ها با شدت و اثر احتمالی</li><li>شواهد حداقلی و غیرحساس</li><li>راهکار اصلاح و روش راستی‌آزمایی</li></ol>
+`
+    },
+    {
+      id:"8-2", title:"پروژه عملی: ساخت آزمایشگاه دفاعی",
+      body:`
+<h3>هدف پروژه</h3>
+<p>یک محیط محلی بساز و امنیت پایهٔ همان محیط را بررسی کن. این پروژه برای یادگیری Linux، شبکه و ثبت شواهد است؛ شامل نفوذ به دستگاه دیگر، ساخت پیلود یا استخراج داده نیست.</p>
+<h3>گام ۱: محیط جداگانه</h3>
+<ol><li>یک ماشین مجازی کالی در VirtualBox بساز.</li><li>برای تمرین محلی از NAT یا Host-Only استفاده کن و Bridge را فعال نکن.</li><li>یک Snapshot تمیز بگیر تا در صورت خطا بتوانی وضعیت را برگردانی.</li></ol>
+<h3>گام ۲: سرویس آزمایشی روی Loopback</h3>
+<p>یک وب‌سرور آموزشی را فقط روی رابط محلی <code class="inline">127.0.0.1</code> اجرا کن. مطمئن شو روی رابط عمومی یا شبکهٔ مدرسه/خانه منتشر نشده است.</p>
+<pre data-lang="bash">python3 -m http.server 8000 --bind 127.0.0.1</pre>
+<h3>گام ۳: مشاهدهٔ پاسخ محلی</h3>
+<pre data-lang="bash">curl -I http://127.0.0.1:8000
+ss -lnt</pre>
+<p>پاسخ را بخوان و توضیح بده کدام پورت در حال گوش‌دادن است و چرا محدودکردن سرویس به Loopback مهم است.</p>
+<h3>گام ۴: اصلاح و مستندسازی</h3>
+<ul><li>سرویس را پس از پایان تمرین متوقف کن.</li><li>نسخهٔ سیستم و به‌روزرسانی‌های موجود را ثبت کن.</li><li>سه ریسک احتمالی و راهکار کاهش آن‌ها را در یک گزارش بنویس.</li><li>هیچ دادهٔ واقعی یا اطلاعات شخصی را در گزارش قرار نده.</li></ul>
+<div class="callout tip"><b>خروجی مورد انتظار</b><p>یک فایل گزارش شامل محدوده، تنظیم شبکه، مشاهدات محلی، سه پیشنهاد دفاعی و نتیجهٔ راستی‌آزمایی اصلاحات.</p></div>
+`
+    },
+    {
+      id:"8-3", title:"ادامه مسیر: منابع و گواهی‌نامه‌ها",
+      body:`
+<h3>مسیر یادگیری پیشنهادی</h3>
+<ol><li>مبانی لینوکس و ترمینال</li><li>شبکه، TCP/IP و عیب‌یابی محلی</li><li>مدیریت کاربران، مجوزها و سرویس‌ها</li><li>امنیت حساب، وب و پایگاه‌داده</li><li>ممیزی دفاعی، ثبت شواهد و گزارش‌نویسی</li></ol>
+<h3>منابع رسمی و پایه</h3>
+<ul><li><strong>مستندات رسمی Kali Linux:</strong> نصب، مدیریت بسته و راهنمای ابزارها.</li><li><strong>OverTheWire Bandit:</strong> تمرین مقدماتی فرمان‌های لینوکس در قالب مسئله‌های آموزشی.</li><li><strong>OWASP:</strong> راهنماهای دفاعی برای امنیت برنامه‌های وب و کنترل‌های رایج.</li><li><strong>مستندات Python:</strong> زبان، کتابخانهٔ استاندارد و مدیریت محیط مجازی.</li></ul>
+<h3>گواهی‌نامه‌ها برای آینده</h3>
+<ul><li><strong>CompTIA Security+:</strong> مبانی امنیت و مدیریت ریسک.</li><li><strong>eJPT و PNPT:</strong> مسیرهای مهارتی برای زمانی که مبانی شبکه و لینوکس را به‌خوبی آموخته باشید.</li><li><strong>OSCP:</strong> مسیر پیشرفته و نیازمند تجربه، آمادگی و رعایت چارچوب‌های آزمون.</li></ul>
+<h3>مهارت‌های مکمل</h3>
+<ul><li>Python و Bash برای خودکارسازی کارهای محلی</li><li>HTTP، HTML و JavaScript برای فهم برنامه‌های وب</li><li>SQL و مدل‌سازی داده</li><li>Git، مستندسازی و گزارش‌نویسی</li><li>مبانی حریم خصوصی، رمزنگاری و مدیریت هویت</li></ul>
+<div class="callout note"><b>📌 اصل حرفه‌ای</b><p>مهارت امنیتی فقط شناخت ابزار نیست؛ توانایی پیشگیری، تشخیص، اصلاح، مستندسازی و توضیح محدودیت‌ها به همان اندازه مهم است.</p></div>
+`
+    },
+    {
+      id:"8-4", title:"اخلاق، قانون و امنیت شخصی",
+      body:`
+<h3>اصول اخلاقی</h3>
+<ul>
+  <li>فقط با <strong>مجوز کتبی</strong> تست کنید</li>
+  <li>محدوده (scope) توافق‌شده را رعایت کنید</li>
+  <li>داده‌های حساس را تغییر ندهید و منتشر نکنید</li>
+  <li>آسیب‌پذیری‌ها را محرمانه به صاحب سیستم گزارش دهید</li>
+  <li>از افشای عمومی (disclosure) تا زمان رفع مشکل خودداری کنید</li>
+</ul>
+
+<h3>چارچوب قانونی</h3>
+<p>در ایران، دسترسی غیرمجاز به سامانه‌های رایانه‌ای طبق <strong>قانون جرایم رایانه‌ای</strong> (مصوب ۱۳۸۸) جرم محسوب می‌شود. در سطح بین‌المللی:</p>
+<ul>
+  <li><strong>CFAA</strong> (آمریکا)</li>
+  <li><strong>Computer Misuse Act</strong> (بریتانیا)</li>
+  <li><strong>GDPR</strong> (اروپا) — حفاظت از داده</li>
+</ul>
+
+<div class="callout warn">
+  <b>⚠️ خط سرخ</b>
+  <p>هیچ توضیحی، هیچ «فقط برای تست»، هیچ «فقط برای یادگیری» توجیه‌کننده دسترسی به سیستم دیگران بدون اجازه نیست.</p>
+</div>
+
+<h3>امنیت شخصی</h3>
+<ul>
+  <li><strong>VPN:</strong> ترافیک خود را رمزنگاری کنید</li>
+  <li><strong>Tor:</strong> برای حفظ حریم خصوصی در تحقیقات</li>
+  <li><strong>VM جداگانه:</strong> هرگز ابزارهای مشکوک را روی سیستم اصلی اجرا نکنید</li>
+  <li><strong>Snapshot:</strong> قبل از هر آزمایش، از ماشین مجازی عکس بگیرید</li>
+  <li><strong>کلیدهای SSH:</strong> از رمز عبور قوی‌ترند؛ کلید خصوصی را محافظت کنید</li>
+  <li><strong>GPG:</strong> برای رمزنگاری فایل‌ها و امضا</li>
+</ul>
+
+<h3>GPG — رمزنگاری</h3>
+<pre data-lang="bash">gpg --gen-key
+gpg --list-keys
+gpg -e -r "ali@example.com" secret.txt      # رمزنگاری
+gpg -d secret.txt.gpg                        # رمزگشایی
+gpg --clearsign message.txt                  # امضای دیجیتال</pre>
+
+<h3>مدیریت امن داده</h3>
+<ul><li>پیش از حذف اطلاعات، مالکیت و نیاز به نگهداری آن را بررسی کنید.</li><li>از نسخهٔ پشتیبان معتبر و آزموده‌شده مطمئن شوید.</li><li>برای رسانه‌های ذخیره‌سازی سازمانی، از فرایند رسمی و مستند پاک‌سازی استفاده کنید.</li><li>فایل‌های آزمایشی را از داده‌های واقعی جدا نگه دارید.</li></ul>
+
+<h3>جمع‌بندی نهایی</h3>
+<div class="callout note">
+  <b>📌 آنچه آموختید</b>
+  <p>در این دوره از ساختار فایل‌سیستم لینوکس شروع کردیم، دستورات پایه را یاد گرفتیم، وضعیت شبکهٔ محلی را خواندیم، با اصول امنیت برنامه و حساب آشنا شدیم، Bash و Python نوشتیم و در نهایت یک ممیزی دفاعی محلی را مستند کردیم.</p>
+  <p>مسیر شما از اینجا شروع می‌شود: <strong>تمرین، تمرین، تمرین</strong>. با مستندسازی دقیق، اصلاح ضعف‌ها و تمرین در محیط‌های مجاز، مهارت خود را مرحله‌به‌مرحله توسعه دهید.</p>
+</div>
+`
+    }
+  ],
+  quiz:[
+    { q:"اولین مرحلهٔ یک ارزیابی امنیتی مسئولانه چیست؟",
+      opts:["اجرای ابزار","مجوز کتبی و تعیین Scope","حذف لاگ‌ها","جمع‌آوری دادهٔ کاربران"], a:1,
+      why:"مجوز و محدوده باید پیش از هر اقدام روشن و ثبت شوند." },
+    { q:"برای مشاهدهٔ پورت‌های شنونده روی سیستم خود کدام فرمان مناسب است؟",
+      opts:["ss -lnt","ls -la","apt list","history"], a:0,
+      why:"ss -lnt اطلاعات محلی و خواندنی دربارهٔ سوکت‌های TCP ارائه می‌دهد." },
+    { q:"چرا سرویس آزمایشی پروژه را به 127.0.0.1 متصل می‌کنیم؟",
+      opts:["برای دسترسی عمومی","برای محدودکردن سرویس به همان دستگاه","برای دورزدن فایروال","برای ناشناس‌ماندن"], a:1,
+      why:"Loopback باعث می‌شود سرویس فقط از همان دستگاه قابل دسترسی باشد." },
+    { q:"گزارش امنیتی خوب باید چه چیزی داشته باشد؟",
+      opts:["رمزهای عبور واقعی","داده‌های خصوصی کاربران","اثر، شواهد حداقلی و راهکار اصلاح","فقط نام ابزارها"], a:2,
+      why:"گزارش باید قابل پیگیری و قابل اصلاح باشد و دادهٔ حساس افشا نکند." },
+    { q:"پس از پایان تمرین آزمایشگاهی چه کاری درست است؟",
+      opts:["بازگذاشتن سرویس محلی","انتشار آدرس آزمایشگاه","توقف سرویس و ثبت نتیجه","استفاده از دادهٔ واقعی"], a:2,
+      why:"جمع‌کردن محیط آزمایشی و ثبت شواهد، بخشی از کار مسئولانه است." }
+  ]
+}
+];
+
+const STORE_KEY = "faraso_kali_course_progress_v1";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { progress = {}; }
+
+function saveProgress(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch(e){} }
+function isDone(id){ return !!progress[id]; }
+function setDone(id, val){ if(val) progress[id]=true; else delete progress[id]; saveProgress(); }
+
+const ALL_LESSONS = [];
+COURSE.forEach((ch, ci) => ch.lessons.forEach(l => ALL_LESSONS.push({...l, chapter:ch, ci})));
+
+function faNum(n){
+  const fa = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+  return String(n).replace(/[0-9]/g, d => fa[+d]);
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function highlight(code){
+  const esc = escapeHtml(code);
+  const rx = /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b(?:if|then|else|elif|fi|for|do|done|while|case|esac|function|def|import|from|print|return|class|True|False|None|try|except|with|as|in|not|and|or|local|exit|set|sudo|echo|cd|ls|cat|rm|cp|mv|mkdir|find|grep|awk|sed|tar|apt)\b)|(\b\d+(?:\.\d+)?\b)/g;
+  return esc.replace(rx, (m, com, str, kw, num) => {
+    if(com) return '<span class="tk-c">'+com+'</span>';
+    if(str) return '<span class="tk-s">'+str+'</span>';
+    if(kw)  return '<span class="tk-k">'+kw+'</span>';
+    if(num) return '<span class="tk-n">'+num+'</span>';
+    return m;
+  });
+}
+
+const FS = {
+  t:"d", c:{
+    home:{ t:"d", c:{
+      kali:{ t:"d", c:{
+        Desktop:{ t:"d", c:{} },
+        Documents:{ t:"d", c:{
+          "notes.txt":{ t:"f", d:"یادداشت‌های من\nخط دوم: تست کالی\nخط سوم: ادامه بده" },
+          "todo.md":{ t:"f", d:"- یادگیری nmap\n- مرور امنیت رمز عبور\n- مطالعه فصل ۷" }
+        }},
+        Downloads:{ t:"d", c:{} },
+        scripts:{ t:"d", c:{
+          "backup.sh":{ t:"f", d:"#!/bin/bash\necho backup" }
+        }},
+        "README.txt":{ t:"f", d:"به کالی لینوکس خوش آمدید!" }
+      }}
+    }},
+    etc:{ t:"d", c:{
+      "passwd":{ t:"f", d:"root:x:0:0:root:/root:/bin/bash\nkali:x:1000:1000:kali:/home/kali:/bin/zsh" },
+      "hosts":{ t:"f", d:"127.0.0.1\tlocalhost\n::1\t\tlocalhost" },
+      "hostname":{ t:"f", d:"kali" }
+    }},
+    tmp:{ t:"d", c:{} },
+    var:{ t:"d", c:{ log:{ t:"d", c:{} } } },
+    usr:{ t:"d", c:{ share:{ t:"d", c:{} } } },
+    root:{ t:"d", c:{} },
+    bin:{ t:"d", c:{} }
+  }
+};
+
+function resolveSegs(path, cwd){
+  let segs;
+  if(path.startsWith("/")) segs = path.split("/").filter(Boolean);
+  else segs = cwd.concat(path.split("/").filter(Boolean));
+  const out = [];
+  for(const s of segs){
+    if(s === ".") continue;
+    if(s === ".."){ out.pop(); continue; }
+    out.push(s);
+  }
+  return out;
+}
+function nodeAt(segs){
+  let n = FS;
+  for(const s of segs){
+    if(!n.c || !n.c[s]) return null;
+    n = n.c[s];
+  }
+  return n;
+}
+
+function runCommand(input, cwd, state){
+  const raw = input.trim();
+  if(!raw) return { out:"", cwd };
+  const parts = raw.split(/\s+/);
+  const cmd = parts[0];
+  const args = parts.slice(1);
+
+  const ok = (s) => ({ out:s, cwd });
+  const err = (s) => ({ out:s, cwd, error:true });
+
+  switch(cmd){
+    case "help":
+      return ok(
+`دستورات پشتیبانی‌شده در این ترمینال آزمایشی:
+  pwd  ls  cd  cat  echo  whoami  id  date
+  uname  hostname  mkdir  touch  rm  clear
+  ifconfig  ip  ping  nmap  apt  help`);
+    case "pwd":
+      return ok("/" + cwd.join("/"));
+    case "whoami":
+      return ok("kali");
+    case "id":
+      return ok("uid=1000(kali) gid=1000(kali) groups=1000(kali),4(adm),27(sudo)");
+    case "date":
+      return ok(new Date().toString());
+    case "hostname":
+      return ok("kali");
+    case "uname":
+      return ok(args[0] === "-a"
+        ? "Linux kali 6.6.9-amd64 #1 SMP PREEMPT_DYNAMIC Kali 6.6.9-1kali1 x86_64 GNU/Linux"
+        : "Linux");
+    case "clear":
+      return { out:"__CLEAR__", cwd };
+
+    case "cd": {
+      const target = args[0] || "~";
+      let segs;
+      if(target === "~") segs = ["home","kali"];
+      else if(target === "-") segs = state.prevCwd || cwd;
+      else segs = resolveSegs(target, cwd);
+      const n = nodeAt(segs);
+      if(!n || n.t !== "d") return err("cd: "+target+": چنین مسیری وجود ندارد");
+      state.prevCwd = cwd;
+      return { out:"", cwd: segs };
+    }
+
+    case "ls": {
+      const flags = args.filter(a => a.startsWith("-"));
+      const path = args.find(a => !a.startsWith("-")) || "";
+      const segs = path ? resolveSegs(path, cwd) : cwd;
+      const n = nodeAt(segs);
+      if(!n) return err("ls: "+path+": چنین مسیری وجود ندارد");
+      if(n.t === "f") return ok(path.split("/").pop());
+      const names = Object.keys(n.c).sort();
+      const showAll = flags.some(f => f.includes("a"));
+      const list = showAll ? [".",".."].concat(names) : names;
+      if(flags.some(f => f.includes("l"))){
+        const lines = list.map(nm => {
+          let node = n.c[nm];
+          if(nm === "." ) node = n;
+          if(nm === "..") node = { t:"d" };
+          const isDir = !node || node.t === "d";
+          const size = isDir ? 4096 : (node.d ? node.d.length : 0);
+          return (isDir ? "drwxr-xr-x" : "-rw-r--r--") + " 1 kali kali " + String(size).padStart(5," ") + " Jan  1 12:00 " + nm;
+        });
+        return ok(lines.join("\n"));
+      }
+      return ok(list.join("  "));
+    }
+
+    case "cat": {
+      if(!args[0]) return err("cat: نام فایل را وارد کنید");
+      const segs = resolveSegs(args[0], cwd);
+      const n = nodeAt(segs);
+      if(!n) return err("cat: "+args[0]+": فایل یافت نشد");
+      if(n.t === "d") return err("cat: "+args[0]+": یک پوشه است");
+      return ok(n.d || "");
+    }
+
+    case "echo": {
+      let s = args.join(" ");
+      s = s.replace(/\$USER/g,"kali").replace(/\$HOME/g,"/home/kali")
+           .replace(/\$PWD/g,"/"+cwd.join("/"));
+      return ok(s);
+    }
+
+    case "mkdir": {
+      const name = args.filter(a => !a.startsWith("-"))[0];
+      if(!name) return err("mkdir: نام پوشه را وارد کنید");
+      const segs = resolveSegs(name, cwd);
+      const parent = nodeAt(segs.slice(0,-1));
+      if(!parent || parent.t !== "d") return err("mkdir: مسیر والد وجود ندارد");
+      if(parent.c[segs.at(-1)]) return err("mkdir: پوشه از قبل وجود دارد");
+      parent.c[segs.at(-1)] = { t:"d", c:{} };
+      return ok("");
+    }
+
+    case "touch": {
+      const name = args[0];
+      if(!name) return err("touch: نام فایل را وارد کنید");
+      const segs = resolveSegs(name, cwd);
+      const parent = nodeAt(segs.slice(0,-1));
+      if(!parent || parent.t !== "d") return err("touch: مسیر والد وجود ندارد");
+      if(!parent.c[segs.at(-1)]) parent.c[segs.at(-1)] = { t:"f", d:"" };
+      return ok("");
+    }
+
+    case "rm": {
+      const target = args.filter(a => !a.startsWith("-"))[0];
+      if(!target) return err("rm: نام فایل را وارد کنید");
+      const segs = resolveSegs(target, cwd);
+      const parent = nodeAt(segs.slice(0,-1));
+      if(!parent || !parent.c[segs.at(-1)]) return err("rm: "+target+": یافت نشد");
+      delete parent.c[segs.at(-1)];
+      return ok("");
+    }
+
+    case "ifconfig":
+    case "ip":
+      return ok(
+`eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.56.101  netmask 255.255.255.0  broadcast 192.168.56.255
+        inet6 fe80::a00:27ff:fe00:1234  prefixlen 64  scopeid 0x20<link>
+        ether 08:00:27:00:12:34  txqueuelen 1000  (Ethernet)
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0`);
+
+    case "ping": {
+      const target = args[0] || "127.0.0.1";
+      if(!["127.0.0.1", "localhost", "::1"].includes(target))
+        return err("این شبیه‌ساز فقط مقصد Loopback را می‌پذیرد؛ هیچ شبکهٔ بیرونی آزمایش نمی‌شود.");
+      return ok(
+`PING ${target} (${target}) — خروجی ساختگی آموزشی
+64 bytes from ${target}: icmp_seq=1 ttl=64 time=0.1 ms
+64 bytes from ${target}: icmp_seq=2 ttl=64 time=0.1 ms
+--- ${target} ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss
+این خروجی شبیه‌سازی شده است و بسته‌ای ارسال نشده است.`);
+    }
+
+    case "nmap": {
+      const target = args.find(a => !a.startsWith("-")) || "127.0.0.1";
+      if(!["127.0.0.1", "localhost", "::1"].includes(target))
+        return err("این شبیه‌ساز فقط مقصد Loopback را می‌پذیرد؛ هیچ میزبان دیگری اسکن نمی‌شود.");
+      return ok(
+`گزارش ساختگی Nmap برای ${target}
+Host is up (simulated).
+PORT     STATE SERVICE       NOTE
+22/tcp   open  ssh           نمونهٔ آموزشی
+8000/tcp open  http-alt      نمونهٔ آموزشی
+
+این فقط دادهٔ ساختگی برای تمرین خواندن گزارش است؛ هیچ اسکن واقعی انجام نشده است.`);
+    }
+
+    case "apt":
+      if(args[0] === "update")
+        return ok("Hit:1 http://kali.download/kali kali-rolling InRelease\nReading package lists... Done\nAll packages are up to date.");
+      return ok("apt: در این ترمینال آزمایشی فقط apt update شبیه‌سازی شده است.");
+
+    default:
+      return err(cmd + ": command not found");
+  }
+}
+
+function mountTerminal(mount){
+  mount.innerHTML = "";
+  mount.className = "terminal";
+  const bar = document.createElement("div");
+  bar.className = "term-bar";
+  bar.innerHTML = '<span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">kali@kali — bash</span>';
+  const body = document.createElement("div");
+  body.className = "term-body";
+  const out = document.createElement("div");
+  out.className = "term-out";
+  out.innerHTML = '<span class="term-ok">شبیه‌ساز محلی — help برای دیدن فرمان‌های محدود</span>';
+  const line = document.createElement("div");
+  line.className = "term-line";
+  const prompt = document.createElement("span");
+  prompt.className = "term-prompt";
+  const input = document.createElement("input");
+  input.className = "term-input";
+  input.setAttribute("spellcheck","false");
+  input.setAttribute("autocomplete","off");
+  input.setAttribute("dir","ltr");
+  line.append(prompt, input);
+  body.append(out, line);
+  mount.append(bar, body);
+
+  const state = { prevCwd:null };
+  let cwd = ["home","kali"];
+
+  function updatePrompt(){
+    prompt.textContent = "kali@kali:" + ("/" + cwd.join("/")).replace("/home/kali","~") + "$ ";
+  }
+  updatePrompt();
+
+  const history = [];
+  let hIdx = -1;
+
+  input.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      const cmd = input.value;
+      input.value = "";
+      const curPrompt = prompt.textContent;
+      const res = runCommand(cmd, cwd, state);
+      if(res.out === "__CLEAR__"){
+        out.innerHTML = "";
+      } else {
+        if(cmd.trim()){
+          const echoLine = document.createElement("div");
+          echoLine.innerHTML = '<span class="term-prompt">'+escapeHtml(curPrompt)+'</span><span class="term-cmd">'+escapeHtml(cmd)+'</span>';
+          out.appendChild(echoLine);
+        }
+        if(res.out){
+          const o = document.createElement("div");
+          if(res.error) o.className = "term-err";
+          o.textContent = res.out;
+          o.style.marginBottom = "10px";
+          out.appendChild(o);
+        }
+      }
+      cwd = res.cwd;
+      updatePrompt();
+      if(cmd.trim()) history.push(cmd);
+      hIdx = history.length;
+      body.scrollTop = body.scrollHeight;
+    }
+    else if(e.key === "ArrowUp"){
+      e.preventDefault();
+      if(hIdx > 0){ hIdx--; input.value = history[hIdx] || ""; }
+    }
+    else if(e.key === "ArrowDown"){
+      e.preventDefault();
+      if(hIdx < history.length - 1){ hIdx++; input.value = history[hIdx] || ""; }
+      else { hIdx = history.length; input.value = ""; }
+    }
+    else if(e.key === "l" && e.ctrlKey){
+      e.preventDefault();
+      out.innerHTML = "";
+    }
+  });
+
+  mount.addEventListener("click", () => input.focus());
+  setTimeout(() => input.focus(), 100);
+}
+
+const contentEl = document.getElementById("content");
+const navEl = document.getElementById("nav");
+const crumbEl = document.getElementById("crumb");
+const chapChip = document.getElementById("chapChip");
+const doneChip = document.getElementById("doneChip");
+const miniBar = document.getElementById("miniBar");
+const miniText = document.getElementById("miniText");
+const sidebar = document.getElementById("sidebar");
+const backdrop = document.getElementById("backdrop");
+const menuButton = document.getElementById("menuBtn");
+
+let currentLessonId = null;
+
+function renderNav(){
+  navEl.innerHTML = "";
+  COURSE.forEach((ch) => {
+    const wrap = document.createElement("div");
+    wrap.className = "chapter";
+    wrap.dataset.ch = ch.id;
+
+    const head = document.createElement("button");
+    head.className = "chapter-head";
+    head.innerHTML = '<span class="ico">'+ch.icon+'</span><span>'+ch.title+'</span>'+
+      '<span class="cnt">'+faNum(ch.lessons.length)+'</span><span class="chev">▾</span>';
+    head.onclick = () => wrap.classList.toggle("open");
+
+    const lessons = document.createElement("div");
+    lessons.className = "lessons";
+    ch.lessons.forEach(l => {
+      const btn = document.createElement("button");
+      btn.className = "lesson-btn" + (isDone(l.id) ? " done" : "");
+      btn.dataset.lesson = l.id;
+      btn.innerHTML = '<span>'+l.title+'</span><span class="tick">✓</span>';
+      btn.onclick = () => { selectLesson(l.id); closeSidebar(); };
+      lessons.appendChild(btn);
+    });
+
+    wrap.appendChild(head);
+    wrap.appendChild(lessons);
+    navEl.appendChild(wrap);
+  });
+}
+
+function updateStats(){
+  const total = ALL_LESSONS.length;
+  const done = ALL_LESSONS.filter(l => isDone(l.id)).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  miniBar.style.width = pct + "%";
+  miniText.textContent = faNum(pct) + "٪ تکمیل شده — " + faNum(done) + " از " + faNum(total) + " درس";
+  doneChip.textContent = faNum(done) + " درس";
+}
+
+function enhanceContent(root){
+  root.querySelectorAll("pre[data-lang]").forEach(pre => {
+    const raw = pre.textContent;
+    const lang = pre.getAttribute("data-lang");
+    pre.classList.add("code-block");
+    pre.innerHTML = "<code>" + highlight(raw) + "</code>";
+    const btn = document.createElement("button");
+    btn.className = "copy-btn";
+    btn.textContent = "کپی";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const text = raw;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "کپی شد ✓";
+          setTimeout(() => btn.textContent = "کپی", 1400);
+        }).catch(()=>{
+          btn.textContent = "خطا";
+          setTimeout(() => btn.textContent = "کپی", 1400);
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); btn.textContent = "کپی شد ✓"; } catch(err){}
+        document.body.removeChild(ta);
+        setTimeout(() => btn.textContent = "کپی", 1400);
+      }
+    };
+    pre.appendChild(btn);
+  });
+  root.querySelectorAll("[data-terminal]").forEach(el => mountTerminal(el));
+}
+
+function selectLesson(id){
+  const item = ALL_LESSONS.find(l => l.id === id);
+  if(!item) return;
+  currentLessonId = id;
+
+  navEl.querySelectorAll(".lesson-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.lesson === id);
+  });
+  const chWrap = navEl.querySelector('.chapter[data-ch="'+item.chapter.id+'"]');
+  if(chWrap) chWrap.classList.add("open");
+
+  crumbEl.innerHTML = '<b>'+item.chapter.title+'</b> — '+item.title;
+  chapChip.textContent = item.chapter.title.split("—")[0].trim();
+
+  const html = `
+    <h2 class="lesson-title">${item.title}</h2>
+    <div class="lesson-meta">
+      <span>📖 ${item.chapter.title}</span>
+      <span>⏱️ مطالعه ≈ ۵ دقیقه</span>
+      <span id="lessonState">${isDone(item.id) ? "✅ تکمیل‌شده" : "⭕ تکمیل‌نشده"}</span>
+    </div>
+    <div class="lesson-body">${item.body}</div>
+    ${item.terminal ? '<div data-terminal></div>' : ""}
+    <div class="lesson-foot">
+      <button class="btn primary" id="prevBtn">← درس قبلی</button>
+      <button class="btn" id="nextBtn">درس بعدی →</button>
+      <div class="spacer"></div>
+      <button class="btn ${isDone(item.id) ? "ok" : ""}" id="doneBtn">${isDone(item.id) ? "✓ خوانده شد" : "علامت‌گذاری به‌عنوان خوانده‌شده"}</button>
+    </div>
+  `;
+  contentEl.innerHTML = html;
+  enhanceContent(contentEl);
+
+  document.getElementById("prevBtn").onclick = () => {
+    const idx = ALL_LESSONS.findIndex(l => l.id === id);
+    if(idx > 0) selectLesson(ALL_LESSONS[idx-1].id);
+  };
+  document.getElementById("nextBtn").onclick = () => {
+    const idx = ALL_LESSONS.findIndex(l => l.id === id);
+    if(idx < ALL_LESSONS.length - 1) selectLesson(ALL_LESSONS[idx+1].id);
+    else {
+      const ch = item.chapter;
+      if(ch.quiz && ch.quiz.length){
+        renderQuiz(ch);
+      }
+    }
+  };
+
+  const doneBtn = document.getElementById("doneBtn");
+  doneBtn.onclick = () => {
+    const newVal = !isDone(id);
+    setDone(id, newVal);
+    doneBtn.className = "btn " + (newVal ? "ok" : "");
+    doneBtn.textContent = newVal ? "✓ خوانده شد" : "علامت‌گذاری به‌عنوان خوانده‌شده";
+    const st = document.getElementById("lessonState");
+    if(st) st.textContent = newVal ? "✅ تکمیل‌شده" : "⭕ تکمیل‌نشده";
+    const navBtn = navEl.querySelector('.lesson-btn[data-lesson="'+id+'"]');
+    if(navBtn) navBtn.classList.toggle("done", newVal);
+    updateStats();
+
+    const chapterLessons = item.chapter.lessons.map(l => l.id);
+    if(newVal && chapterLessons.every(x => isDone(x))){
+      showQuizPrompt(item.chapter);
+    }
+  };
+
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function showQuizPrompt(chapter){
+  if(!chapter.quiz || !chapter.quiz.length) return;
+  const existing = document.getElementById("quizPrompt");
+  if(existing) existing.remove();
+  const box = document.createElement("div");
+  box.id = "quizPrompt";
+  box.className = "callout tip";
+  box.style.marginTop = "22px";
+  box.innerHTML = '<b>🎉 همه درس‌های این فصل را خواندید!</b><p>حالا وقت آزمون است تا مطمئن شوید مفاهیم را یاد گرفته‌اید.</p>';
+  const btn = document.createElement("button");
+  btn.className = "btn primary";
+  btn.textContent = "شروع آزمون فصل";
+  btn.style.marginTop = "10px";
+  btn.onclick = () => renderQuiz(chapter);
+  box.appendChild(btn);
+  contentEl.appendChild(box);
+}
+
+function renderQuiz(chapter){
+  const container = document.createElement("div");
+  container.className = "quiz";
+  container.id = "quizBox";
+  let html = '<h3>📝 آزمون ' + chapter.title.split("—")[0].trim() + '</h3>';
+  chapter.quiz.forEach((q, i) => {
+    html += '<div class="quiz-q" data-q="'+i+'">';
+    html += '<p class="qtext">' + faNum(i+1) + '. ' + q.q + '</p>';
+    q.opts.forEach((opt, j) => {
+      html += '<label class="quiz-opt">' +
+        '<input type="radio" name="quiz-'+chapter.id+'-'+i+'" value="'+j+'">' +
+        '<span>' + opt + '</span>' +
+        '</label>';
+    });
+    html += '<div class="quiz-why" style="display:none"></div>';
+    html += '</div>';
+  });
+  html += '<button class="btn primary" id="quizSubmit">بررسی پاسخ‌ها</button>';
+  html += '<div id="quizResult"></div>';
+  container.innerHTML = html;
+
+  contentEl.innerHTML = "";
+  contentEl.appendChild(container);
+
+  document.getElementById("quizSubmit").onclick = () => {
+    let correct = 0;
+    chapter.quiz.forEach((q, i) => {
+      const qDiv = container.querySelector('.quiz-q[data-q="'+i+'"]');
+      const selected = qDiv.querySelector('input:checked');
+      const opts = qDiv.querySelectorAll('.quiz-opt');
+      opts.forEach((o, j) => {
+        o.classList.remove("correct","wrong");
+        if(j === q.a) o.classList.add("correct");
+      });
+      if(selected){
+        const val = parseInt(selected.value, 10);
+        if(val === q.a) correct++;
+        else opts[val].classList.add("wrong");
+      }
+      const why = qDiv.querySelector('.quiz-why');
+      why.style.display = "block";
+      why.innerHTML = "<b>پاسخ صحیح:</b> " + q.opts[q.a] + " — " + q.why;
+    });
+    const res = document.getElementById("quizResult");
+    res.className = "quiz-result";
+    res.innerHTML = "نتیجه: " + faNum(correct) + " از " + faNum(chapter.quiz.length) +
+      (correct === chapter.quiz.length ? " 🎉 عالی! همه را درست زدید." :
+       correct >= chapter.quiz.length / 2 ? " 👍 خوب بود، مرور کنید." :
+       " 📚 بهتر است فصل را دوباره مرور کنید.");
+    res.scrollIntoView({ behavior:"smooth", block:"center" });
+  };
+
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function syncSidebarAccessibility(){
+  const mobile = window.matchMedia("(max-width: 920px)").matches;
+  if(!mobile){
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("show");
+  }
+  const expanded = mobile && sidebar.classList.contains("open");
+  sidebar.inert = mobile && !expanded;
+  sidebar.setAttribute("aria-hidden", String(mobile && !expanded));
+  menuButton.setAttribute("aria-expanded", String(expanded));
+}
+function openSidebar(){
+  sidebar.classList.add("open");
+  backdrop.classList.add("show");
+  syncSidebarAccessibility();
+}
+function closeSidebar(){
+  sidebar.classList.remove("open");
+  backdrop.classList.remove("show");
+  syncSidebarAccessibility();
+  if(window.matchMedia("(max-width: 920px)").matches) menuButton.focus();
+}
+menuButton.onclick = openSidebar;
+backdrop.onclick = closeSidebar;
+window.addEventListener("resize", syncSidebarAccessibility);
+
+function init(){
+  renderNav();
+  updateStats();
+  if(ALL_LESSONS.length) selectLesson(ALL_LESSONS[0].id);
+  const firstCh = navEl.querySelector('.chapter');
+  if(firstCh) firstCh.classList.add("open");
+
+  syncSidebarAccessibility();
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape" && sidebar.classList.contains("open")){
+      closeSidebar();
+      return;
+    }
+    if(e.target && e.target.tagName === "INPUT") return;
+    if(!currentLessonId) return;
+    const idx = ALL_LESSONS.findIndex(l => l.id === currentLessonId);
+    if(e.key === "ArrowLeft" && idx < ALL_LESSONS.length - 1){
+      selectLesson(ALL_LESSONS[idx+1].id);
+    }
+    if(e.key === "ArrowRight" && idx > 0){
+      selectLesson(ALL_LESSONS[idx-1].id);
+    }
+  });
+}
+
+init();
+})();
+</script>
+</body>
+</html>

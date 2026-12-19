@@ -18,7 +18,7 @@ test("offline shell includes the local JSON workbench and AI workspace files", (
 });
 
 test("service worker cache version advances when offline shell assets change", () => {
-  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v108"/);
+  assert.match(source, /const CACHE_NAME = CACHE_PREFIX \+ "v109"/);
 });
 
 function createHarness(fetchImpl = async () => new Response("asset", {
@@ -160,6 +160,7 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/site-search.js"));
   assert.ok(precache.precache.includes("https://example.test/app/search-index.json"));
   assert.ok(precache.precache.includes("https://example.test/app/python.html"));
+  assert.ok(precache.precache.includes("https://example.test/app/kali-linux.html"));
   assert.ok(precache.precache.includes("https://example.test/app/experience.css"));
   assert.ok(precache.precache.includes("https://example.test/app/studio.css"));
   assert.ok(precache.precache.includes("https://example.test/app/experience-next.css"));
@@ -192,7 +193,7 @@ test("install precaches the complete shell before activating the worker", async 
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/json-workbench-core.mjs"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/site-wide-rebuild.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/js/environment-navigation.js"));
-  assert.equal(precache.precache.length, 120);
+  assert.equal(precache.precache.length, 121);
   assert.ok(precache.precache.includes("https://example.test/app/content.html"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/content.css"));
   assert.ok(precache.precache.includes("https://example.test/app/assets/css/site-visual-compact.css"));
@@ -373,6 +374,7 @@ test("online navigation caches each supported course document at its own URL", a
     ["https://example.test/app/", "https://example.test/app/index.html"],
     ["https://example.test/app/index.html", "https://example.test/app/index.html"],
     ["https://example.test/app/python.html", "https://example.test/app/python.html"],
+    ["https://example.test/app/kali-linux.html", "https://example.test/app/kali-linux.html"],
     ["https://example.test/app/academy.html", "https://example.test/app/academy.html"],
     ["https://example.test/app/studio.html", "https://example.test/app/studio.html"],
     ["https://example.test/app/subtitle-studio.html", "https://example.test/app/subtitle-studio.html"],
@@ -396,7 +398,7 @@ test("offline Python and academy direct navigation restores each page from its o
     status: 200,
     headers: { "Content-Type": "text/html; charset=utf-8" }
   });
-  for (const path of ["python.html", "academy.html", "studio.html", "subtitle-studio.html", "privacy.html", "content.html"]) {
+  for (const path of ["python.html", "academy.html", "kali-linux.html", "studio.html", "subtitle-studio.html", "privacy.html", "content.html"]) {
     const { listeners, reads, writes } = createHarness(async () => {
       throw new Error("offline");
     }, cached);
