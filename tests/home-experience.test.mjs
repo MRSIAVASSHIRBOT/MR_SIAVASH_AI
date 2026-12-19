@@ -15,6 +15,9 @@ test("homepage reads as a personal learning and making journal", () => {
   assert.match(html, /experience-chooser/);
   assert.match(html, /experience-bento/);
   assert.match(html, /experience-practical-start/);
+  assert.match(html, /استودیوی انتشار فراسو/);
+  assert.match(html, /https:\/\/t\.me\/MR_SIAVASH_EL_AI_BOT/);
+  assert.match(html, /فقط برای مالکِ احراز هویت‌شده/);
   assert.doesNotMatch(html, /MR_SIAVASH_HUB_AI|MR_SIAVASH_EL_AGENT|MR_SIAVASH_EL_AI(?!_BOT)|هستهٔ محلی و هماهنگی عامل‌ها/);
   for (const href of ['./python.html','./academy.html','./knowledge.html']) assert.ok(html.includes('href="' + href + '"'));
 });
@@ -23,6 +26,8 @@ test("homepage offers distinct responsive editorial styling across palette famil
   assert.match(baseCss, /--accent:var\(--site-accent,#56d9d2\)/);
   assert.match(baseCss, /\.workbench-board/);
   assert.match(css, /\.practical-start-card/);
+  assert.match(baseCss, /\.fraso-entry/);
+  assert.match(baseCss, /@media\(max-width:620px\)/);
   assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:620px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
