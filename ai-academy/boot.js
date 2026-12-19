@@ -52,9 +52,17 @@
       if (appEncoded.length !== 177044) {
         throw new Error("باندل برنامه کامل دریافت نشد (" + appEncoded.length + "/177044)");
       }
+      // The legacy sixth prefix segment has one known transcription error.
+      // Correct that single verified character before decoding the source bundle.
+      const repairIndex = 71604;
+      if (appEncoded[repairIndex] !== "P") {
+        throw new Error("نسخهٔ پیشوند باندل با منبع تأییدشده هم‌خوان نیست");
+      }
+      const verifiedAppEncoded =
+        appEncoded.slice(0, repairIndex) + "J" + appEncoded.slice(repairIndex + 1);
       const [styleBytes, scriptBytes] = await Promise.all([
         decompressBase64(styleEncoded),
-        decompressBase64(appEncoded),
+        decompressBase64(verifiedAppEncoded),
       ]);
       const css = new TextDecoder("utf-8", { fatal: true }).decode(styleBytes);
       const style = document.createElement("style");

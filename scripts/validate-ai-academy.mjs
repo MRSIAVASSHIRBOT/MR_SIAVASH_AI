@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -11,22 +12,35 @@ const appParts = [
   "academy-app-tail-20.b64",
   "academy-app-tail-21-23.b64",
 ];
-const appB64 = appParts
+const rawAppB64 = appParts
   .map(name => readFileSync(resolve(assets, name), "utf8").replace(/\s/g, ""))
   .join("");
 const cssB64 = readFileSync(resolve(assets, "academy-styles.css.gz.b64"), "utf8").replace(/\s/g, "");
 
-if (appB64.length !== 177044) {
-  throw new Error(`Academy app bundle is incomplete: ${appB64.length}/177044 base64 characters.`);
+if (rawAppB64.length !== 177044) {
+  throw new Error(`Academy app bundle is incomplete: ${rawAppB64.length}/177044 base64 characters.`);
 }
-if (!/^[A-Za-z0-9+/]+={0,2}$/.test(appB64) || !/^[A-Za-z0-9+/]+={0,2}$/.test(cssB64)) {
+if (!/^[A-Za-z0-9+/]+={0,2}$/.test(rawAppB64) || !/^[A-Za-z0-9+/]+={0,2}$/.test(cssB64)) {
   throw new Error("Academy bundles must be valid, non-empty base64.");
 }
 
+// The existing sixth prefix segment contains one verified, isolated character
+// transcription error at offset 71,604. Fail closed if its observed value changes.
+const repairIndex = 71604;
+if (rawAppB64[repairIndex] !== "P") {
+  throw new Error("Unexpected legacy Academy bundle prefix; refusing an unverified repair.");
+}
+const appB64 = rawAppB64.slice(0, repairIndex) + "J" + rawAppB64.slice(repairIndex + 1);
+
 const app = gunzipSync(Buffer.from(appB64, "base64"));
 const css = gunzipSync(Buffer.from(cssB64, "base64"));
-if (app.length !== 460212) throw new Error(`Unexpected Academy JavaScript size: ${app.length} bytes.`);
-if (css.length !== 30437) throw new Error(`Unexpected Academy stylesheet size: ${css.length} bytes.`);
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+if (app.length !== 460212 || sha256(app) !== "e2894445248552aa0733c7a8a8ead761ce8ecd906d5ad48171b9b2a26c02b3e2") {
+  throw new Error("Academy JavaScript does not match the verified build artifact.");
+}
+if (css.length !== 30437 || sha256(css) !== "2314157b09593558228c77d3917eff0a5c564f9cf8817e40a4ce5b67927702bd") {
+  throw new Error("Academy stylesheet does not match the verified build artifact.");
+}
 
 const sourcePath = resolve(root, ".academy-app-check.mjs");
 writeFileSync(sourcePath, app);
@@ -57,4 +71,4 @@ const required = [
 ];
 for (const [label, passed] of required) if (!passed) throw new Error("Missing integration: " + label);
 
-console.log(`AI Academy validation passed: JS ${app.length} bytes, CSS ${css.length} bytes; complete gzip/base64, module syntax, homepage and offline routes verified.`);
+console.log(`AI Academy validation passed: verified JS ${app.length} bytes and CSS ${css.length} bytes, including SHA-256, gzip/base64, module syntax, homepage and offline routes.`);
