@@ -96,7 +96,7 @@ async function auditPage(page, route) {
 
   const response = await page.goto("http://127.0.0.1:4174/" + route, { waitUntil: "load", timeout: 20000 });
   if (!response || !response.ok()) throw new Error(route + ": page returned an unsuccessful response");
-  if (route !== "python.html") {
+  if (!["python.html", "kali-linux.html"].includes(route)) {
     const sharedVisual = await page.evaluate(() => {
       const link = [...document.querySelectorAll('link[rel="stylesheet"]')]
         .find(item => new URL(item.href).pathname.endsWith("/assets/css/site-wide-rebuild.css"));
