@@ -38,9 +38,9 @@ test("intent chooser updates accessible route recommendations without network ca
   assert.doesNotMatch(js, /fetch\(|https?:/);
 });
 
-test("renewed homepage stylesheet is loaded and included in offline shell v108", () => {
+test("renewed homepage stylesheet is loaded and included in offline shell v109", () => {
   assert.ok(html.includes('./assets/css/home-editorial-renewal.css'));
-  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v108"'));
+  assert.ok(sw.includes('CACHE_NAME = CACHE_PREFIX + "v109"'));
   assert.ok(sw.includes('"./assets/css/home-editorial-renewal.css"'));
   assert.ok(sw.includes('"./assets/css/home-experience.css"'));
   assert.ok(sw.includes('"./assets/js/home-experience.js"'));

@@ -43,9 +43,9 @@ test("shared environment navigation groups all first-party destinations and clos
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
-test("standalone navigation module is included in the offline shell v108", async () => {
+test("standalone navigation module is included in the offline shell v109", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v108"/);
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ "v109"/);
   assert.ok(sw.includes('"./assets/js/environment-navigation.js"'));
   assert.ok(sw.includes('"./assets/js/site-navigation.js"'));
 });

@@ -62,8 +62,8 @@ test("all audited non-Python routes load the unified site-wide visual system", a
   assert.ok(css.includes("prefers-reduced-motion: reduce"));
 });
 
-test("offline shell v108 precaches the unified site-wide stylesheet", async () => {
+test("offline shell v109 precaches the unified site-wide stylesheet", async () => {
   const worker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v108"'));
+  assert.ok(worker.includes('CACHE_NAME = CACHE_PREFIX + "v109"'));
   assert.ok(worker.includes('"./assets/css/site-wide-rebuild.css"'));
 });
