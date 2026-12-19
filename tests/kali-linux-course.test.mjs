@@ -23,6 +23,8 @@ test("Kali course keeps its Persian RTL identity, standalone route, and 8 chapte
 
 test("Kali simulator is local-only, stores progress in its own namespace, and safely renders terminal output", () => {
   assert.ok(course.includes('class="course-notice"'));
+  assert.match(course, /<h1 class="course-heading">کالی لینوکس و امنیت دفاعی<\/h1>/);
+  assert.match(course, /@media\(max-width:360px\)[\s\S]*?grid-template-columns:38px minmax\(0,1fr\) auto/);
   assert.ok(course.includes('faraso_kali_course_progress_v1'));
   assert.ok(course.includes("o.textContent = res.out"));
   assert.doesNotMatch(course, /o\.innerHTML\s*=\s*res\.out/);
