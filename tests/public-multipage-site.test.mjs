@@ -98,7 +98,7 @@ test("public homepage links to the Access-protected Fraso owner studio without e
 
 test("public routes expose the expected primary navigation destinations", () => {
   for (const [html, expectedLinks] of [
-    [index, 5],
+    [index, 6],
     [learn, 5],
     [projects, 5],
     [knowledge, 5],
